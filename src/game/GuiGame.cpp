@@ -5580,7 +5580,6 @@ void RadarManager::AddBlip(ABILITYTRIGGER *trig) {
  * Bionicle.ps2/radar; the PC's are far from the other radar code). */
 void RadarManager::AddBlip(PUZZLESEGMENT *seg) {
     int crit;
-    int x;
     int y;
     RadarBlip *blip;
 
@@ -5589,8 +5588,7 @@ void RadarManager::AddBlip(PUZZLESEGMENT *seg) {
             return;
         }
         y = seg->CanisterHiddenId / 10;
-        x = seg->CanisterHiddenId - y * 10;
-        if (TheProfile.GetRequirement(0, y, x, 0) == 0 && seg->Parent->Pos.Magnitude() > 0.0f) {
+        if (TheProfile.GetRequirement(0, y, seg->CanisterHiddenId - y * 10, 0) == 0 && seg->Parent->Pos.Magnitude() > 0.0f) {
             blip = AddBlipInternal(&seg->Parent->Pos, 0);
             if (blip != NULL) {
                 blip->type = (seg->CanisterHiddenId <= 100) + 9;
@@ -5620,7 +5618,7 @@ void RadarManager::AddBlip(Creature *cr) {
             if (cr->cdata->IsBoss != 0) {
                 blip->type = 5;
             } else {
-                blip->type = (cr->cdata->IsFriendly != 0) * 2 + 4;
+                blip->type = cr->cdata->IsFriendly != 0 ? 6 : 4;
             }
             if (blip->range_sqr < m_HostileRange * m_HostileRange) {
                 found_hostile = 1;

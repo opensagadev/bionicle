@@ -426,14 +426,18 @@ void PickupManager::PickBlock(LEGOSTATIC *LegoBlock) {
                 if (DAT_00652cbc->CanistWinGold != NULL) {
                     DAT_00652cbc->CanistWinGold->Activate(1);
                 }
-                if (TheProfile.GetRequirement(0, LegoBlock->UnlockId / 10, LegoBlock->UnlockId - LegoBlock->UnlockId / 10 * 10, 0) == 0) {
+                int y = LegoBlock->UnlockId / 10;
+                int x = LegoBlock->UnlockId - y * 10;
+                if (TheProfile.GetRequirement(0, y, x, 0) == 0) {
                     DAT_006517c0->PendingCanisterCol[1]++;
                 }
             } else {
                 if (DAT_00652cbc->CanistWinSilv != NULL) {
                     DAT_00652cbc->CanistWinSilv->Activate(1);
                 }
-                if (TheProfile.GetRequirement(1, LegoBlock->UnlockId / 6, LegoBlock->UnlockId - LegoBlock->UnlockId / 6 * 6, Indx) == 0) {
+                int y = LegoBlock->UnlockId / 6;
+                int x = LegoBlock->UnlockId - y * 6;
+                if (TheProfile.GetRequirement(1, y, x, Indx) == 0) {
                     DAT_006517c0->PendingCanisterCol[0]++;
                 }
             }

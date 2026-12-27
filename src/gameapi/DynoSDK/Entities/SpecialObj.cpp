@@ -63,8 +63,8 @@ void SpecialObj::SetTransform(VuMtx *T) {
 void SpecialObj::Render(VuMtx &Transform) {
     if (Instance) {
         if (NuSpecialGetDrawMtx(&Handle)) {
-            float s = Scale[0];
             VuMtx M = Transform;
+            float s = Scale[0];
             M.m[0][0] = M.m[0][0] * s;
             M.m[0][1] = M.m[0][1] * s;
             M.m[0][2] = M.m[0][2] * s;

@@ -94,10 +94,10 @@ void RadarMapLoadCallback(DOWNLOADINFO *Info) {
 void RadarMapLoadSegment(int id, RADARMEMSLOT *Slot) {
     DOWNLOADINFO Info;
 
-    Info.Func = RadarMapLoadCallback;
     Info.BGAction = BG_LOADEXTERNAL;
     Info.BGParamA = id;
     Info.BGParamB = (int)Slot;
+    Info.Func = RadarMapLoadCallback;
     DownloadBGPostRequest(1, &Info);
 }
 

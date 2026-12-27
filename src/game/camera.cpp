@@ -104,8 +104,8 @@ void BaseCamera::Initialise(NUCAMERA *cam, NUVIEWPORT2 *vp) {
         if (gameVPSet == 0) {
             NuVpGetCurrent2(&NuVp);
             vp = &NuVp;
-            gameVPSet = 1;
             gameViewPort = *vp;
+            gameVPSet = 1;
         } else {
             NuVp = gameViewPort;
         }

@@ -16,8 +16,8 @@ Geom::Geom() {
     Convex = 0;
     Castable = 1;
     Terrainable = 1;
-    Swept = 0;
     GroupMask = 1;
+    Swept = 0;
 }
 
 Geom::~Geom() {

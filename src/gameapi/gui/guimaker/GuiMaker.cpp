@@ -3565,8 +3565,10 @@ void GUIMaker::DrawBox(float x, float y, float w, float h, float u0, float v0, f
 /* Draws a plain coloured box. */
 void GUIMaker::DrawBox(float x, float y, float w, float h, NUCOLOUR32 c, void *mtl) {
     unsigned char alpha;
-    float x2;
-    float y2;
+    float nx;
+    float ny;
+    float nw;
+    float nh;
 
     if (gui_draw_enabled_607c20 == 0) {
         return;
@@ -3578,27 +3580,25 @@ void GUIMaker::DrawBox(float x, float y, float w, float h, NUCOLOUR32 c, void *m
     w = display.s * w;
     h = display.s * h;
     alpha = (unsigned char)(int)((float)((c >> 24) & 0xff) * display.a);
-    x = x * PhysToVirtualRatioWidth + physicalDisplay.x;
-    y = y * PhysToVirtualRatioHeight + physicalDisplay.y;
-    w = w * PhysToVirtualRatioWidth;
-    h = h * PhysToVirtualRatioHeight;
+    nx = x * PhysToVirtualRatioWidth + physicalDisplay.x;
+    ny = y * PhysToVirtualRatioHeight + physicalDisplay.y;
+    nw = w * PhysToVirtualRatioWidth;
+    nh = h * PhysToVirtualRatioHeight;
     if (alpha == 0) {
         return;
     }
     NuRndrBegin2d(3, 5, (NUMTL *)mtl);
     c = (alpha << 24) | (c & 0xffffff);
     GuiVtxColour2d(c);
-    NuRndrAddVtx2d(x, y);
+    NuRndrAddVtx2d(nx, ny);
     GuiVtxColour2d(c);
-    x2 = w + x;
-    NuRndrAddVtx2d(x2, y);
+    NuRndrAddVtx2d(nw + nx, ny);
     GuiVtxColour2d(c);
-    y2 = h + y;
-    NuRndrAddVtx2d(x2, y2);
+    NuRndrAddVtx2d(nw + nx, nh + ny);
     GuiVtxColour2d(c);
-    NuRndrAddVtx2d(x, y2);
+    NuRndrAddVtx2d(nx, nh + ny);
     GuiVtxColour2d(c);
-    NuRndrAddVtx2d(x, y);
+    NuRndrAddVtx2d(nx, ny);
     NuRndrEnd2d();
 }
 
