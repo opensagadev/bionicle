@@ -643,9 +643,7 @@ void UpdatePartEmits(float frametime) {
                     } else {
                         float timeoff;
 
-                        timeoff = NuRandFloatSeeded(&partseed) * pt->ival_off_ran + pt->ival_off;
-
-                        nextemit = timeoff + pe->offtime;
+                        nextemit = (NuRandFloatSeeded(&partseed) * pt->ival_off_ran + pt->ival_off) + pe->offtime;
                         pe->ontime = nextemit;
                         nextemit += 0.001f;
                         pe->lastemit = (nextemit - emitival) + 0.001f;

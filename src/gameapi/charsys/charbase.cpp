@@ -2042,12 +2042,11 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                             return i->cur_state.state;
                         }
                     }
-                    entry = cas->entry;
 
-                    cas->rate = entry->rate;
-                    cas->run_vel.y = entry->run_vel.y;
-                    cas->run_vel.x = entry->run_vel.x;
-                    cas->run_vel.z = entry->run_vel.z;
+                    cas->rate = cas->entry->rate;
+                    cas->run_vel.y = cas->entry->run_vel.y;
+                    cas->run_vel.x = cas->entry->run_vel.x;
+                    cas->run_vel.z = cas->entry->run_vel.z;
                     if (cas->run_vel.x == FLT_MAX) {
                         cas->run_vel.x = i->cur_state.run_vel.x;
                     }
@@ -2070,16 +2069,15 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                         blend_time = cas->entry->blend_time;
                     }
                     cas->blend_vel = cas->entry->blend_vel;
-                    entry = cas->entry;
                     cas->blend_time = blend_time;
 
-                    cas->vel_sin_offset = entry->vel_sin_offset;
-                    cas->vel_sin_apply = entry->vel_sin_apply;
-                    cas->vel_sin_scale = entry->vel_sin_scale;
-                    cas->lock_before_time = entry->lock_before_time;
+                    cas->vel_sin_offset = cas->entry->vel_sin_offset;
+                    cas->vel_sin_apply = cas->entry->vel_sin_apply;
+                    cas->vel_sin_scale = cas->entry->vel_sin_scale;
+                    cas->lock_before_time = cas->entry->lock_before_time;
                     cas->frozen = 0;
                     if (next != NULL) {
-                        endframe = NuAnimEndFrameOld((NUANIMDATA *)cd->anims[entry->anim].anim);
+                        endframe = NuAnimEndFrameOld((NUANIMDATA *)cd->anims[cas->entry->anim].anim);
                         if (endframe <= FLT_EPSILON) {
                             endframe = 1.0f;
                         }

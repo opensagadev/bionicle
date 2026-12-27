@@ -776,8 +776,8 @@ int VFX_LoadData(char *filename, VARIPTR *buff, VARIPTR buffend, int alloc_edit_
         }
     }
     if (space > 350 * sizeof(VFX_KEY_EXTRA_SPECIAL) + 15) {
-        vfx_data->VFXExtraSpecials = (VFX_KEY_EXTRA_SPECIAL *)scratch.voidptr;
         scratch.intaddr = (scratch.intaddr - 350 * sizeof(VFX_KEY_EXTRA_SPECIAL)) & ~15;
+        vfx_data->VFXExtraSpecials = (VFX_KEY_EXTRA_SPECIAL *)scratch.voidptr;
         vfx_data->VFXExtraSpecialCount = 0;
         space -= 350 * sizeof(VFX_KEY_EXTRA_SPECIAL) + 15;
         memset(scratch.voidptr, 0, 350 * sizeof(VFX_KEY_EXTRA_SPECIAL));
@@ -1808,10 +1808,10 @@ void VFX_Process(float dt) {
                                     ic++;
                                 }
                                 if (ic < 16) {
-                                    icut_name = VFX_GetCutsceneName((NUGCUTSCENE *)vfx->key[j].handle);
                                     icut_ptr.voidptr = NuMemBlkAlloc(vfx_data->icut_buffer_memblk);
                                     cutscene = (NUGCUTSCENE *)vfx->key[j].handle;
-                                    newcut = instNuGCutSceneCreate(cutscene, NULL, NULL, icut_name, &icut_ptr, 0);
+                                    newcut = instNuGCutSceneCreate(cutscene, NULL, NULL,
+                                                                   VFX_GetCutsceneName((NUGCUTSCENE *)vfx->key[j].handle), &icut_ptr, 0);
                                     if (newcut != NULL) {
                                         if (vfx->key[j].flags & VFX_KEY_FLAG_FACEON) {
                                             VFX_RotateMtxToFaceOn(&m2);

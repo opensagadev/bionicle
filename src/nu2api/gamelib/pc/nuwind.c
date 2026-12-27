@@ -151,12 +151,11 @@ void NuWindUpdateArray(NUVEC **pos) {
     if (!(NuIsPaused())) {
         NuWindDir += 0x85;
         NuWindDir2 += 0x179;
-        t10 = NU_SIN_LUT(NuWindDir) * 8192.0f;
         NuWindWave += 0x1f5;
-        t12 = t10 + 16384.0f;
+        t12 = (NU_SIN_LUT(NuWindDir) * 8192.0f) + 16384.0f;
         grp = NuWindGroup;
         WindVec.x = NU_SIN_LUT((int)t12) * 0.75f + NU_COS_LUT(NuWindDir2) * 0.15f;
-        WindVec.z = NU_SIN_LUT((int)t10) * 0.75f - NU_SIN_LUT(NuWindDir2) * 0.15f;
+        WindVec.z = NU_SIN_LUT((int)(NU_SIN_LUT(NuWindDir) * 8192.0f)) * 0.75f - NU_SIN_LUT(NuWindDir2) * 0.15f;
         anyplrinrange = 0;
         for (lp = 0; lp < maxgroups; lp++, grp++) {
             if (grp->allocated) {

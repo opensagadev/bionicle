@@ -1190,7 +1190,6 @@ static unsigned int eduicbProcessTexturePick(EDUIMENU *m, EDUIITEM *item, float 
     int dy;
     int ladj;
     int radj;
-    float v;
 
     dx = pad->l_alg_x - 128;
     if (dx > 0) {
@@ -1235,13 +1234,11 @@ static unsigned int eduicbProcessTexturePick(EDUIMENU *m, EDUIITEM *item, float 
         radj = pad->r1_alg;
     }
     if (ladj) {
-        v = ((EDUIITEM_TEXTUREPICK *)item)->zoom - (float)ladj / 4192.0f;
-        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MAX(1.0f, v);
+        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MAX(1.0f, ((EDUIITEM_TEXTUREPICK *)item)->zoom - (float)ladj / 4192.0f);
         return 1;
     }
     if (radj) {
-        v = (float)radj / 4192.0f + ((EDUIITEM_TEXTUREPICK *)item)->zoom;
-        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MIN(16.0f, v);
+        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MIN(16.0f, ((EDUIITEM_TEXTUREPICK *)item)->zoom + (float)radj / 4192.0f);
         return 1;
     }
     if (pad->paddata_db & 0x100) {

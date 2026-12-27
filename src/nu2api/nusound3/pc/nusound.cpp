@@ -709,10 +709,8 @@ static DWORD WINAPI PCSoundSampleWorker(void *unused) {
                 if (PCSoundSampleWorkerStop != 0) {
                     break;
                 }
-                bool loaded = SoundVoiceManager.samples[i].valid_byte;
-                u16 bits = PCSoundMixDestination[i / 16] & (1 << (i & 15));
-                bool requested = bits != 0;
-                if (requested != loaded) {
+                bool requested = (PCSoundMixDestination[i / 16] & (1 << (i & 15))) != 0;
+                if (requested != SoundVoiceManager.samples[i].valid_byte) {
                     if (requested) {
                         if (SoundVoiceManager.samples[i].failed_byte == 0) {
                             NuFileGetCurrentDirectory(dir);

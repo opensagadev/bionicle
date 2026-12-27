@@ -21,9 +21,9 @@ static __inline float AbsF(float f) {
 
 /* What both constructors do with the mesh's data (name ours). */
 inline void ConvexMesh::Set(u16 nv, VuVec *v, dynoPolygon *po, u16 *ix, int ni, int np) {
+    NumVerts = nv;
     NumTris = np;
     NumPolys = np;
-    NumVerts = nv;
     Verts = v;
     NumIndecies = ni;
     Indeces = ix;

@@ -2578,10 +2578,8 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
         GamePad->MenuActivate = Pad[0]->paddata_db >> 6;
         GamePad->MenuCancel = Pad[0]->paddata_db >> 4;
         GamePad->MenuCheat = (Pad[0]->paddata_db & 0x80) != 0 && (Pad[0]->paddata & 0x20) != 0;
-        Temp = (Pad[0]->paddata & 0x8000) != 0 || DPad[0] < 0.0f;
-        GamePad->MenuLeftNoDB = Temp;
-        Temp = (Pad[0]->paddata & 0x2000) != 0 || DPad[0] > 0.0f;
-        GamePad->MenuRightNoDB = Temp;
+        GamePad->MenuLeftNoDB = ((Pad[0]->paddata & 0x8000) != 0 || DPad[0] < 0.0f);
+        GamePad->MenuRightNoDB = ((Pad[0]->paddata & 0x2000) != 0 || DPad[0] > 0.0f);
         Temp = (Pad[0]->paddata_db & 0x1000) != 0 || (DPad[1] < -MenuStickThreshold && OldDPad[1] >= -MenuStickThreshold);
         GamePad->MenuUp = Temp;
         Temp = (Pad[0]->paddata_db & 0x4000) != 0 || (DPad[1] > MenuStickThreshold && OldDPad[1] <= MenuStickThreshold);
@@ -2602,11 +2600,10 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
         GAMEPAD_FLAGS |= (PcInput_KeyChanged(0x9c) != 0 || PcInput_KeyChanged(0x1c) != 0) << 11;
         GAMEPAD_FLAGS |= (PcInput_KeyChanged(1) & 1) << 12;
         GAMEPAD_FLAGS |= (PcInput_KeyDown(0xcb) & 1) << 16;
-        Temp = PcInput_KeyDown(0xcd);
         Old = GAMEPAD_FLAGS;
-        GAMEPAD_FLAGS = Old | (Temp & 1) << 17;
+        GAMEPAD_FLAGS = Old | (PcInput_KeyDown(0xcd) & 1) << 17;
         if ((Old & 0x1000) != 0) {
-            GAMEPAD_FLAGS = Old | (Temp & 1) << 17;
+            GAMEPAD_FLAGS = Old | (PcInput_KeyDown(0xcd) & 1) << 17;
         }
         if (GenFlags[0x79] == 0) {
             GamePad->Strafe = 0.0f;

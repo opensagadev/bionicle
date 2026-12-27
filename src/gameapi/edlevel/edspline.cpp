@@ -708,9 +708,7 @@ int SplineEditor::BezierLinePos(VuVec *pos, VuVec *p1, VuVec *c1, VuVec *p2, VuV
         i++;
         dt = dt * 0.5f;
     } while (i < 256);
-    pos->x = pnts[5].x;
-    pos->y = pnts[5].y;
-    pos->z = pnts[5].z;
+    *pos = pnts[5];
     return 1;
 }
 

@@ -222,10 +222,9 @@ ContactPoint2 *GetManifoldBoxBox(Geom *Box0, Geom *Box1) {
         int FaceB = 0;
         float MaxCosTheta = -FLT_MAX;
         for (int i = 0; i < 3; i++) {
-            float FabsCosTheta = fabsf(NormalA.x * mb[i * 4] + NormalA.z * mb[i * 4 + 2] + NormalA.y * mb[i * 4 + 1]);
-            if (FabsCosTheta > MaxCosTheta) {
+            if (fabsf(NormalA.x * mb[i * 4] + NormalA.z * mb[i * 4 + 2] + NormalA.y * mb[i * 4 + 1]) > MaxCosTheta) {
                 FaceB = i;
-                MaxCosTheta = FabsCosTheta;
+                MaxCosTheta = fabsf(NormalA.x * mb[i * 4] + NormalA.z * mb[i * 4 + 2] + NormalA.y * mb[i * 4 + 1]);
             }
         }
         VuVec QuadB[4];
@@ -253,12 +252,10 @@ ContactPoint2 *GetManifoldBoxBox(Geom *Box0, Geom *Box1) {
             VuVec VV = ScaleFwd(ExtV, *(VuVec *)&mb[Vi * 4]);
             VuVec Offs = ScaleFwd((&BoxB->Extents.x)[FaceB], NormalB);
             VuVec FaceBCentre = Offs.AddFwd(*(VuVec *)&mb[12]);
-            VuVec UpF = UV.AddFwd(FaceBCentre);
-            QuadB[0] = VV.AddFwd(UpF);
-            QuadB[1] = SubFwd(UpF, VV);
-            VuVec FmU = SubFwd(FaceBCentre, UV);
-            QuadB[2] = SubFwd(FmU, VV);
-            QuadB[3] = VV.AddFwd(FmU);
+            QuadB[0] = VV.AddFwd(UV.AddFwd(FaceBCentre));
+            QuadB[1] = SubFwd(UV.AddFwd(FaceBCentre), VV);
+            QuadB[2] = SubFwd(SubFwd(FaceBCentre, UV), VV);
+            QuadB[3] = VV.AddFwd(SubFwd(FaceBCentre, UV));
             for (int i = 0; i < 4; i++) {
                 QuadB[i].x = QuadB[i].x - MA->m[3][0];
                 QuadB[i].y = QuadB[i].y - MA->m[3][1];

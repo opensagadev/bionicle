@@ -182,7 +182,7 @@ extern "C" void PCStencilCylinder(NUCYLINDER *cylinder, NUMTX *mtx, NUVEC *ext) 
         uz = a.z;
         NuVecCross(&n, &a, ext);
         m = n.x * n.x + n.y * n.y + n.z * n.z;
-        if (m > 0.0f) {
+        if ((n.x * n.x + n.y * n.y + n.z * n.z) > 0.0f) {
             m = NuFsqrt(m);
             if (m != 0.0f) {
                 m = 1.0f / m;
@@ -242,10 +242,9 @@ extern "C" void PCStencilCylinder(NUCYLINDER *cylinder, NUMTX *mtx, NUVEC *ext) 
                     q.z = (-uz - n.z * k * 0.707107) - s * uz * 0.707107;
                     break;
                 case 4:
-                    s = la * k;
-                    p.x = (-ux - n.x * k * 0.707107) - s * ux * 0.707107;
-                    p.y = (-uy - n.y * k * 0.707107) - s * uy * 0.707107;
-                    p.z = (-uz - n.z * k * 0.707107) - s * uz * 0.707107;
+                    p.x = (-ux - n.x * k * 0.707107) - (la * k) * ux * 0.707107;
+                    p.y = (-uy - n.y * k * 0.707107) - (la * k) * uy * 0.707107;
+                    p.z = (-uz - n.z * k * 0.707107) - (la * k) * uz * 0.707107;
                     q.x = -ux - n.x * k;
                     q.y = -uy - n.y * k;
                     q.z = -uz - n.z * k;
@@ -340,7 +339,7 @@ extern "C" void PCStencilCylinder(NUCYLINDER *cylinder, NUMTX *mtx, NUVEC *ext) 
         uz = a.z;
         NuVecCross(&n, &a, ext);
         m = n.x * n.x + n.y * n.y + n.z * n.z;
-        if (m > 0.0f) {
+        if ((n.x * n.x + n.y * n.y + n.z * n.z) > 0.0f) {
             m = NuFsqrt(m);
             if (m != 0.0f) {
                 m = 1.0f / m;
@@ -471,7 +470,6 @@ extern "C" void PCStencilEllipsoid(NUELLIPSOID *e, NUMTX *mtx, NUVEC *ext, float
         pc_stencil_starts[pc_stencil_nstarts] = pc_stencil_vertex_count;
         pc_stencil_nstarts++;
     }
-    col = curlightcol;
     p = &pc_stencil_ring[0].y;
     for (i = 1, k = 8; k != 0; k--, i++, p += 3) {
         float pa;
@@ -484,7 +482,6 @@ extern "C" void PCStencilEllipsoid(NUELLIPSOID *e, NUMTX *mtx, NUVEC *ext, float
         float py;
 
         NUVEC4 t[4];
-        int n = i & 7;
 
         pc_stencil_stat += 2;
         pa = ((a.z * p[1] + a.x * p[-1]) + a.y * p[0]) * la;
@@ -493,9 +490,9 @@ extern "C" void PCStencilEllipsoid(NUELLIPSOID *e, NUMTX *mtx, NUVEC *ext, float
         t[0].y = pa * a.y + pb * b.y + d.y * pc;
         t[0].x = pa * a.x + pb * b.x + d.x * pc;
         t[0].z = pa * a.z + pb * b.z + pc * d.z;
-        qa = ((a.z * pc_stencil_ring[n].z + a.x * pc_stencil_ring[n].x) + a.y * pc_stencil_ring[n].y) * la;
-        qb = ((b.z * pc_stencil_ring[n].z + b.x * pc_stencil_ring[n].x) + b.y * pc_stencil_ring[n].y) * lb;
-        qc = ((d.z * pc_stencil_ring[n].z + d.x * pc_stencil_ring[n].x) + d.y * pc_stencil_ring[n].y) * lc;
+        qa = ((a.z * pc_stencil_ring[i & 7].z + a.x * pc_stencil_ring[i & 7].x) + a.y * pc_stencil_ring[i & 7].y) * la;
+        qb = ((b.z * pc_stencil_ring[i & 7].z + b.x * pc_stencil_ring[i & 7].x) + b.y * pc_stencil_ring[i & 7].y) * lb;
+        qc = ((d.z * pc_stencil_ring[i & 7].z + d.x * pc_stencil_ring[i & 7].x) + d.y * pc_stencil_ring[i & 7].y) * lc;
         t[1].y = qa * a.y + qb * b.y + d.y * qc;
         t[1].z = qa * a.z + qb * b.z + qc * d.z;
         t[1].x = qa * a.x + qb * b.x + d.x * qc;
@@ -511,22 +508,22 @@ extern "C" void PCStencilEllipsoid(NUELLIPSOID *e, NUMTX *mtx, NUVEC *ext, float
         t[3].x = t[1].x + ext->x;
         t[3].y = t[1].y + ext->y;
         t[3].z = t[1].z + ext->z;
-        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = col;
+        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = curlightcol;
         pc_stencil_vertices[pc_stencil_vertex_count].x = px;
         pc_stencil_vertices[pc_stencil_vertex_count].y = py;
         pc_stencil_vertices[pc_stencil_vertex_count].z = t[0].z;
         pc_stencil_vertex_count++;
-        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = col;
+        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = curlightcol;
         pc_stencil_vertices[pc_stencil_vertex_count].z = t[2].z;
         pc_stencil_vertices[pc_stencil_vertex_count].y = t[2].y;
         pc_stencil_vertices[pc_stencil_vertex_count].x = t[2].x;
         pc_stencil_vertex_count++;
-        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = col;
+        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = curlightcol;
         pc_stencil_vertices[pc_stencil_vertex_count].y = t[3].y;
         pc_stencil_vertices[pc_stencil_vertex_count].z = t[3].z;
         pc_stencil_vertices[pc_stencil_vertex_count].x = t[3].x;
         pc_stencil_vertex_count++;
-        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = col;
+        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = curlightcol;
         pc_stencil_vertices[pc_stencil_vertex_count].y = t[1].y;
         pc_stencil_vertices[pc_stencil_vertex_count].z = t[1].z;
         pc_stencil_vertices[pc_stencil_vertex_count].x = t[1].x;

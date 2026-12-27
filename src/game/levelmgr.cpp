@@ -4920,9 +4920,8 @@ void LevelManager::RenderPuzzle() {
                     }
                     seg = cpuzz->PuzzleSegment;
                     while (seg != NULL) {
-                        Ref = seg->InstCutScenes->RefCuts[0];
-                        if (seg->ICut == Ref && Ref != NULL) {
-                            rig = Ref->irigids->irigids;
+                        if (seg->ICut == seg->InstCutScenes->RefCuts[0] && seg->InstCutScenes->RefCuts[0] != NULL) {
+                            rig = seg->InstCutScenes->RefCuts[0]->irigids->irigids;
                             k = 0;
                             while (k < seg->ICut->cutscene->rigids->nrigids) {
                                 j = 0;
@@ -7070,11 +7069,10 @@ ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoin
             if ((Slot == 5 || Game.PortalRoomList[0][*(int *)((char *)&AbilityHelpPoints[Slot][j] + 0xc)] != 0)) {
                 NuVecInvMtxTransform((NUVEC *)&Rel, (NUVEC *)&AbilityHelpPoints[Slot][j], (NUMTX *)&DAT_00652cbc->UseCamMtx);
                 if (Rel.z <= 30.0f && Rel.z > 0.3f) {
-                    FabsDist2DX = AbsCopy(Rel.x);
                     Dist2DY = AbsCopy(Rel.y * (1.0f / Rel.z));
-                    if (FabsDist2DX * (1.0f / Rel.z) < 0.6f && Dist2DY < 0.45f && n < 16) {
+                    if (AbsCopy(Rel.x) * (1.0f / Rel.z) < 0.6f && Dist2DY < 0.45f && n < 16) {
                         FabsDist2DY = AbsCopy(Rel.y);
-                        BestPointVals[n] = FabsDist2DY * 0.5f + FabsDist2DX;
+                        BestPointVals[n] = FabsDist2DY * 0.5f + AbsCopy(Rel.x);
                         BestPoints[n] = &AbilityHelpPoints[Slot][j];
                         n++;
                     }

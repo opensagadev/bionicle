@@ -2304,8 +2304,7 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];
         } else {
             sy = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
-            sxz = TERRCHAR(this).Radius;
-            SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
+            SHIELD_SCALE_MTX(ShieldMtx, TERRCHAR(this).Radius, sy)
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
             Align.y = Align.y - sy * 0.5f;
@@ -2314,9 +2313,7 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];
         }
     } else {
-        sxz = TERRCHAR(this).Radius;
-        sy = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
-        SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
+        SHIELD_SCALE_MTX(ShieldMtx, TERRCHAR(this).Radius, (TERRCHAR(this).ScaleY * TERRCHAR(this).Radius))
         if (Dir == NULL) {
             return;
         }
@@ -3255,8 +3252,7 @@ void Creature::NewDefaultMove() {
     if (0 != Flying && ApiDead == 0 && Constracting == 0) {
         if (((AIPATHINFO_s *)ai_pathinfo)->onpath != 0) {
             if (Opponent != NULL) {
-                VuVec OpponentPos = Opponent->GetPos();
-                SetTargetFlyingHeight(CruisingHeight + OpponentPos.y);
+                SetTargetFlyingHeight(CruisingHeight + Opponent->GetPos().y);
             } else {
                 SetTargetFlyingHeightAboveGround(CruisingHeight);
             }

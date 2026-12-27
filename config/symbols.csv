@@ -137,7 +137,7 @@ address,symbol,size,ctype,unit
 0x004064f0,?MagnetiseToPoint@Creature@@QAEXPAUVuMtx@@@Z,180,,game/creature.cpp
 0x004065b0,?GetMoveDirection2D@Creature@@QAEHAAUVuVec@@M@Z,357,,game/creature.cpp
 0x00406720,?UpdateAttack@Creature@@QAEXXZ,255,,game/creature.cpp
-0x00406820,?GetShieldMtx@Creature@@QAEXAAUVuMtx@@PAUVuVec@@@Z,635,,game/creature.cpp
+0x00406820,?GetShieldMtx@Creature@@QAEXAAUVuMtx@@PAUVuVec@@@Z,617,,game/creature.cpp
 0x00406a80,?ProcessShieldHit@Creature@@QAEXXZ,131,,game/creature.cpp
 0x00406b10,?UpdateShield@Creature@@QAEXXZ,409,,game/creature.cpp
 0x00406cb0,?UpdateJump@Creature@@QAEXXZ,252,,game/creature.cpp
@@ -206,7 +206,7 @@ address,symbol,size,ctype,unit
 0x0040d940,?PoiAttack@Creature@@QAEXPAUnumtx_s@@PAUcharanimpoiinfo_s@@@Z,121,,game/creature.cpp
 0x0040d9c0,?FootstepPoiCB@Creature@@SAXPAUcharinst_s@@PAUnumtx_s@@PAXPAUcharanimpoiinfo_s@@@Z,300,,game/creature.cpp
 0x0040daf0,?UpdateTerrChar@Creature@@QAEXXZ,815,,game/creature.cpp
-0x0040de20,?NewDefaultMove@Creature@@QAEXXZ,2643,,game/creature.cpp
+0x0040de20,?NewDefaultMove@Creature@@QAEXXZ,2613,,game/creature.cpp
 0x0040e810,?NidhikiMove@Creature@@QAEXXZ,15,,game/creature.cpp
 0x0040e820,?UpdateAnimState@Creature@@QAEXXZ,1060,,game/creature.cpp
 0x0040ec50,?Add@CreatureList@@QAEXPAUCreature@@@Z,99,,game/creature.cpp
@@ -492,7 +492,7 @@ address,symbol,size,ctype,unit
 0x00419b60,?SetLOS@CreatureManager@@QAEXPAUCreature@@0H@Z,115,,game/creaturemgr.cpp
 0x00419be0,?Initialise@CreatureManager@@SAXPATvariptr_u@@T2@@Z,657,,game/creaturemgr.cpp
 0x00419e80,?RemoveDependancies@CreatureManager@@UAEHHH@Z,80,,game/creaturemgr.cpp
-0x00419ed0,?ProcessNodeLOS@CreatureManager@@QAEXXZ,624,,game/creaturemgr.cpp
+0x00419ed0,?ProcessNodeLOS@CreatureManager@@QAEXXZ,671,,game/creaturemgr.cpp
 0x0041a170,?ProcessLocatorLOS@CreatureManager@@QAEXXZ,864,,game/creaturemgr.cpp
 0x0041a4d0,?Render@CreatureManager@@UAEXH@Z,95,,game/creaturemgr.cpp
 0x0041a530,?PostRender@CreatureManager@@UAEXH@Z,47,,game/creaturemgr.cpp
@@ -613,7 +613,7 @@ address,symbol,size,ctype,unit
 0x00420060,game/cutscn.cpp:?CUT_FindCharacters@@YAXPAUNUGCUTSCENE_s@@@Z,372,,
 0x004201e0,?LoadFunc@CutSceneManager@@QAEXPAUCutInfo@@HPAUnugscn_s@@@Z,163,,game/cutscn.cpp
 0x00420290,?Play@CutSceneManager@@QAEHPAUCUTSCENE@@PAUVuMtx@@HHHHPADHPAUVuVec@@H@Z,623,,game/cutscn.cpp
-0x00420500,?Process@CutSceneController@@QAEXXZ,704,,game/cutscn.cpp
+0x00420500,?Process@CutSceneController@@QAEXXZ,703,,game/cutscn.cpp
 0x004207c0,?CreateCutSceneInfo@@YAPAUCutSceneInfo@@AAUMemoryBuffer@@@Z,101,,game/cutscn.cpp
 0x00420830,?CreateSceneInfo@@YAPAUSceneInfo@@AAUMemoryBuffer@@@Z,104,,game/cutscn.cpp
 0x004208a0,?CreateCharacterInfo@@YAPAUCharacterInfo@@AAUMemoryBuffer@@@Z,107,,game/cutscn.cpp
@@ -847,7 +847,7 @@ address,symbol,size,ctype,unit
 0x0042fd70,?Exit@MapRoomStuff@@QAEHXZ,159,,game/frontend.cpp
 0x0042fe10,?Initialise@MapRoomStuff@@QAEXHPAUFrontEnd@@PATvariptr_u@@1@Z,1624,,game/frontend.cpp
 0x00430470,?Render@MapRoomStuff@@QAEXXZ,376,,game/frontend.cpp
-0x004305f0,?Process@MapRoomStuff@@QAEXPAUgamepad_s@@@Z,3679,,game/frontend.cpp
+0x004305f0,?Process@MapRoomStuff@@QAEXPAUgamepad_s@@@Z,3695,,game/frontend.cpp
 0x00431430,?RequestLoadCutScene@PlayGRoomStuff@@QAEHH@Z,66,,game/frontend.cpp
 0x00431480,?PirCutFinished@PlayGRoomStuff@@QAEHH@Z,30,,game/frontend.cpp
 0x004314a0,?Process@PlayGRoomStuff@@QAEHXZ,340,,game/frontend.cpp
@@ -1263,7 +1263,7 @@ address,symbol,size,ctype,unit
 0x0044bd20,?RemoveDependancies@GameSystem@@QAEXHH@Z,21,,game/gamesys.cpp
 0x0044bd40,?SetupRoomVisList@GameSystem@@QAEXPATvariptr_u@@0@Z,105,,game/gamesys.cpp
 0x0044bdb0,?GetParamInfo@GameSystem@@QAEXHPAPADPAPAM@Z,72,,game/gamesys.cpp
-0x0044be00,?InterpretPad@GameSystem@@QAEXPAUgamepad_s@@PAPAUnupad_s@@PAH@Z,3017,,game/gamesys.cpp
+0x0044be00,?InterpretPad@GameSystem@@QAEXPAUgamepad_s@@PAPAUnupad_s@@PAH@Z,3039,,game/gamesys.cpp
 0x0044c9e0,?AddAnalogueStickToDpad@GameSystem@@QAEXPAUnupad_s@@PAI1@Z,207,,game/gamesys.cpp
 0x0044cab0,?NextFreeMemWatch@GameSystem@@QAEPAUmemwatch_s@@PAD@Z,123,,game/gamesys.cpp
 0x0044cb30,?MemWatchResetToPermMem@GameSystem@@QAEXXZ,72,,game/gamesys.cpp
@@ -1708,14 +1708,14 @@ address,symbol,size,ctype,unit
 0x00462730,??4GUIStyle@@QAEAAV0@ABV0@@Z,159,,game/GuiGame.cpp
 0x004627d0,?GUI_GetToaStyle@@YAXPAVGUIWindow@@PAXH@Z,736,,game/GuiGame.cpp
 0x00462ab0,?GUI_AddGameSpecificQueries@@YAXPAVGUIMaker@@@Z,2373,,game/GuiGame.cpp
-0x00463400,?GUI_DrawTextTicker@@YAXPAVGUIWindow@@PAVGUINamed@@@Z,3884,,game/GuiGame.cpp
+0x00463400,?GUI_DrawTextTicker@@YAXPAVGUIWindow@@PAVGUINamed@@@Z,3868,,game/GuiGame.cpp
 0x00464360,?GUI_AddGameSpecificActions@@YAXPAVGUIMaker@@@Z,2303,,game/GuiGame.cpp
 0x00464c60,?Initialise@Help@@QAEXHPATvariptr_u@@0@Z,721,,game/help.cpp
 0x00464f40,??1Help@@UAE@XZ,31,,game/help.cpp
 0x00464f60,?Reset@Help@@UAEXXZ,26,,game/help.cpp
 0x00464f80,?ProcessHints@Help@@QAEXXZ,6486,,game/help.cpp
 0x004668e0,?GenAbility@Help@@QAEXPAUVuVec@@HHH@Z,519,,game/help.cpp
-0x00466af0,?Process@Help@@UAEXPAUgamepad_s@@PAPAUnupad_s@@@Z,1439,,game/help.cpp
+0x00466af0,?Process@Help@@UAEXPAUgamepad_s@@PAPAUnupad_s@@@Z,1432,,game/help.cpp
 0x00467090,?Render@Help@@UAEXH@Z,119,,game/help.cpp
 0x00467110,??0Help@@QAE@PAXHPATvariptr_u@@1@Z,95,,game/help.cpp
 0x00467170,??_GHelp@@UAEPAXI@Z,10,,game/help.cpp
@@ -2043,7 +2043,7 @@ address,symbol,size,ctype,unit
 0x00472cb0,?RenderFaceOns3D@LevelManager@@QAEXXZ,230,,game/levelmgr.cpp
 0x00472da0,game/levelmgr.cpp:?GetAbilityType@@YAHPAD@Z,173,,
 0x00472e50,?GetClimbStrafeMtx@LevelManager@@QAEHAAUVuMtx@@PAUABILITYTRIGGER@@HM0@Z,991,,game/levelmgr.cpp
-0x00473230,?CollideAbilityTrigger@LevelManager@@QAEPAUABILITYTRIGGER@@PAUVuVec@@PAPAU3@@Z,1190,,game/levelmgr.cpp
+0x00473230,?CollideAbilityTrigger@LevelManager@@QAEPAUABILITYTRIGGER@@PAUVuVec@@PAPAU3@@Z,1242,,game/levelmgr.cpp
 0x00473720,?CollideAbilityTriggerExit@LevelManager@@QAEHPAUVuVec@@H@Z,163,,game/levelmgr.cpp
 0x004737d0,?RenderAbilityTrigger@LevelManager@@QAEXXZ,254,,game/levelmgr.cpp
 0x004738d0,?GetPointOfInterest@LevelManager@@QAEPAUPOINTOFINTEREST@@HPAUVuMtx@@@Z,465,,game/levelmgr.cpp
@@ -2178,7 +2178,7 @@ address,symbol,size,ctype,unit
 0x00483df0,?Process@NewStatusGoldCanisters@@QAEHH@Z,440,,game/LoadingScreen.cpp
 0x00483fb0,?Process@NewStatusSilverCanisters@@QAEHH@Z,548,,game/LoadingScreen.cpp
 0x004841e0,?LoadingScreenLoop_NewStatus@@YAXP6AXH@ZH@Z,3192,,game/LoadingScreen.cpp
-0x00484e60,?LoadingScreenLoop_New@@YAXP6AXPAUbgprocinfo_s@@@ZH@Z,4834,,game/LoadingScreen.cpp
+0x00484e60,?LoadingScreenLoop_New@@YAXP6AXPAUbgprocinfo_s@@@ZH@Z,4845,,game/LoadingScreen.cpp
 0x00486160,?DebugTimeBarToggle@@YAHH@Z,24,,game/main.cpp
 0x00486180,?TexViewProcess@@YAHHPAUnupad_s@@@Z,151,,game/main.cpp
 0x00486220,?TexViewDisplay@@YAXXZ,29,,game/main.cpp
@@ -2272,7 +2272,7 @@ address,symbol,size,ctype,unit
 0x0048da60,?GenerateDynamicEllipseEmitBitsWithLimit@PickupManager@@QAEHPAUDYNAMICPICKUPINIT@@HH@Z,583,,game/pickup.cpp
 0x0048dcb0,?GenerateDynamicEllipseCheckStack@PickupManager@@QAEXXZ,67,,game/pickup.cpp
 0x0048dd00,?GenerateDynamicEllipse@PickupManager@@QAEXPAUDYNAMICPICKUPINIT@@@Z,590,,game/pickup.cpp
-0x0048df50,?Process@PickupManager@@UAEXPAUgamepad_s@@PAPAUnupad_s@@@Z,2525,,game/pickup.cpp
+0x0048df50,?Process@PickupManager@@UAEXPAUgamepad_s@@PAPAUnupad_s@@@Z,2573,,game/pickup.cpp
 0x0048e950,??_GPickupManager@@UAEPAXI@Z,14,,game/pickup.cpp
 0x0048e960,game/jiggy.cpp:?NormaliseRow@@YAXPAUVuVec@@0@Z,,,
 0x0048e960,game/player.cpp:?NormaliseRow@@YAXPAUVuVec@@0@Z,20,,
@@ -2332,7 +2332,7 @@ address,symbol,size,ctype,unit
 0x004947d0,?CalcRanking@FPSPlayer@@QAEHH@Z,840,,game/player.cpp
 0x00494b20,?InitCharacters@FPSPlayer@@QAEXHPATvariptr_u@@0@Z,696,,game/player.cpp
 0x00494de0,?SetupCharacterFromSlot@FPSPlayer@@QAEXH@Z,464,,game/player.cpp
-0x00494fb0,?ProcessMove@FPSPlayer@@QAEXPAUgamepad_s@@@Z,4677,,game/player.cpp
+0x00494fb0,?ProcessMove@FPSPlayer@@QAEXPAUgamepad_s@@@Z,4707,,game/player.cpp
 0x00496220,?ProcessCharacters@FPSPlayer@@QAEXPAUgamepad_s@@@Z,403,,game/player.cpp
 0x004963c0,?ProcessWeapons@FPSPlayer@@QAEXPAUgamepad_s@@@Z,278,,game/player.cpp
 0x004964e0,?SetHealth@FPSPlayer@@QAEXMH@Z,246,,game/player.cpp
@@ -2361,7 +2361,7 @@ address,symbol,size,ctype,unit
 0x00498de0,?Process@FaceInfo@@QAEXPAUgamepad_s@@@Z,564,,game/player.cpp
 0x00499020,?SetPlayerToFinalPosition@FPSPlayer@@QAEXXZ,27,,game/player.cpp
 0x00499040,?ResetToCheckpoint@FPSPlayer@@QAEXHH@Z,91,,game/player.cpp
-0x004990a0,?ResetToCheckpoint@FPSPlayer@@QAEXPADH@Z,172,,game/player.cpp
+0x004990a0,?ResetToCheckpoint@FPSPlayer@@QAEXPADH@Z,174,,game/player.cpp
 0x00499150,?ProcessDeath@FPSPlayer@@QAEXPAUgamepad_s@@@Z,1113,,game/player.cpp
 0x004995b0,?Process@FPSPlayer@@UAEXPAUgamepad_s@@PAPAUnupad_s@@@Z,2419,,game/player.cpp
 0x00499f30,?BlockingMenuInProgress@Profile@@QAEHXZ,27,,game/profile.cpp
@@ -2614,7 +2614,7 @@ address,symbol,size,ctype,unit
 0x004a8690,?RegisterTargetDamage@TargetManager@@QAEXPAUTargetInfo@@MMH@Z,390,,game/target.cpp
 0x004a8830,?ProcessTargetDamage@TargetManager@@QAEXXZ,500,,game/target.cpp
 0x004a8a30,?Process@TargetManager@@UAEXPAUgamepad_s@@PAPAUnupad_s@@@Z,38,,game/target.cpp
-0x004a8a60,?Render@TargetManager@@UAEXH@Z,1058,,game/target.cpp
+0x004a8a60,?Render@TargetManager@@UAEXH@Z,1061,,game/target.cpp
 0x004a8e80,game/levelmgr.cpp:?BoxesOverlap@@YAHPAUVuVec@@000@Z,,,
 0x004a8e80,game/terrchar.cpp:?BoxesOverlap@@YAHPAUVuVec@@000@Z,83,,
 0x004a8ee0,?ClearTerrColliders@@YAXXZ,11,,game/terrchar.cpp
@@ -2637,7 +2637,7 @@ address,symbol,size,ctype,unit
 0x004aa9f0,?Destroy@TerrainCharacter@@QAEXXZ,88,,game/terrchar.cpp
 0x004aaa50,?ProcessEnd@TerrainCharacter@@QAEXXZ,25,,game/terrchar.cpp
 0x004aaa70,?SimpleTerrCast@TerrainCharacter@@QAEHPAUVuVec@@00MH@Z,1058,,game/terrchar.cpp
-0x004aaea0,?Move@TerrainCharacter@@QAEXPAUVuVec@@PAM@Z,4776,,game/terrchar.cpp
+0x004aaea0,?Move@TerrainCharacter@@QAEXPAUVuVec@@PAM@Z,4780,,game/terrchar.cpp
 0x004ac0f0,?AddOnceOnlyThings@@YAXPATvariptr_u@@0@Z,1412,,game/things.cpp
 0x004ac680,?AddLevelExtraThing@@YAXPAUleveldata_s@@PADHPATvariptr_u@@2@Z,1985,,game/things.cpp
 0x004ace50,?AddLevelOnlyThings@@YAXPATvariptr_u@@0@Z,279,,game/things.cpp
@@ -3205,7 +3205,7 @@ address,symbol,size,ctype,unit
 0x004c84d0,?charbaseFindAnimState@@YAHPAUcharinst_s@@PAD@Z,74,,gameapi/charsys/charbase.cpp
 0x004c8520,?charbaseFindAnimStateByDef@@YAHPAUchardef_s@@PAD@Z,65,,gameapi/charsys/charbase.cpp
 0x004c8570,?EvalNextAnim@@YAPAUcharanimnext_s@@PAUcharinst_s@@PAUcharanimstate_s@@PAUcharanimentry_s@@H@Z,222,,gameapi/charsys/charbase.cpp
-0x004c8650,?charbaseSetAnim@@YAHPAUcharinst_s@@HH@Z,2158,,gameapi/charsys/charbase.cpp
+0x004c8650,?charbaseSetAnim@@YAHPAUcharinst_s@@HH@Z,2172,,gameapi/charsys/charbase.cpp
 0x004c8eb0,?charbaseModuleFree@@YAXPAUcharinst_s@@@Z,63,,gameapi/charsys/charbase.cpp
 0x004c8ef0,?charbaseFreeInst@@YAXPAUcharinst_s@@@Z,48,,gameapi/charsys/charbase.cpp
 0x004c8f20,?charbaseModuleAlloc@@YAXPAUcharinst_s@@@Z,63,,gameapi/charsys/charbase.cpp
@@ -3501,10 +3501,10 @@ address,symbol,size,ctype,unit
 0x004db790,_AIPathFindNode,112,,gameapi/ai/aisys/aisys.c
 0x004db800,_AIPAthFindPathCnx,190,,gameapi/ai/aisys/aisys.c
 0x004db8c0,_AIPathNodeUpdatePos,747,,gameapi/ai/aisys/aisys.c
-0x004dbbb0,_WithinConnection,1482,,gameapi/ai/aisys/aisys.c
+0x004dbbb0,_WithinConnection,1375,,gameapi/ai/aisys/aisys.c
 0x004dc120,gameapi/ai/aisys/aisys.c:_AIPacketSelectRoute,148,,
 0x004dc1c0,_AISysCharacterSetPathCnx,381,,gameapi/ai/aisys/aisys.c
-0x004dc340,_AISysGetPathPos,5282,,gameapi/ai/aisys/aisys.c
+0x004dc340,_AISysGetPathPos,5271,,gameapi/ai/aisys/aisys.c
 0x004dd7e0,gameapi/ai/aisys/aisys.c:_GetNextConnection,693,,
 0x004ddaa0,gameapi/ai/aisys/aisys.c:_CalculateRightIntersection,746,,
 0x004ddd90,gameapi/ai/aisys/aisys.c:_CalculateIntersection,625,,
@@ -3585,7 +3585,7 @@ address,symbol,size,ctype,unit
 0x004e6800,_AddVariableShotDebrisEffectTimed3,108,,gameapi/gamelib/debris.c
 0x004e6870,_AddVariableShotDebrisEffectMtx3,113,,gameapi/gamelib/debris.c
 0x004e68f0,_DebrisDrawCalculateClipBoxes,713,,gameapi/gamelib/debris.c
-0x004e6bc0,_DebrisProcessControlChunks,2018,,gameapi/gamelib/debris.c
+0x004e6bc0,_DebrisProcessControlChunks,2002,,gameapi/gamelib/debris.c
 0x004e73b0,_DebrisSetTimeIncrement,10,,gameapi/gamelib/debris.c
 0x004e73c0,_DebrisTimeSlip,992,,gameapi/gamelib/debris.c
 0x004e77a0,_DebrisProcessTimeSlip,148,,gameapi/gamelib/debris.c
@@ -3986,7 +3986,7 @@ address,symbol,size,ctype,unit
 0x005002e0,_PARTEmitterPos,52,,gameapi/effects/objects/part.c
 0x00500320,_AddFiniteShotPART,152,,gameapi/effects/objects/part.c
 0x005003c0,_AddPart,1756,,gameapi/effects/objects/part.c
-0x00500aa0,_UpdatePartEmits,2584,,gameapi/effects/objects/part.c
+0x00500aa0,_UpdatePartEmits,2580,,gameapi/effects/objects/part.c
 0x005014f0,_UpdateParts,2786,,gameapi/effects/objects/part.c
 0x00501fe0,_DrawParts,411,,gameapi/effects/objects/part.c
 0x00502180,??_GEdSubSystem@@UAEPAXI@Z,11,,gameapi/edlevel/edspecial.cpp
@@ -4704,7 +4704,7 @@ address,symbol,size,ctype,unit
 0x0052b140,?GetName@SplineEditor@@UAEPADXZ,6,,gameapi/edlevel/edspline.cpp
 0x0052b150,gameapi/edlevel/edspline.cpp:?cbEdSplineSelectSplineMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,19,,
 0x0052b170,gameapi/edlevel/edspline.cpp:?cbEdSplineCreateSplineMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,143,,
-0x0052b200,?BezierLinePos@SplineEditor@@QAEHPAUVuVec@@0000M@Z,2358,,gameapi/edlevel/edspline.cpp
+0x0052b200,?BezierLinePos@SplineEditor@@QAEHPAUVuVec@@0000M@Z,2368,,gameapi/edlevel/edspline.cpp
 0x0052bb40,?ShufflePoints@SplineEditor@@QAEXHH@Z,293,,gameapi/edlevel/edspline.cpp
 0x0052bc70,?ReverseSpline@SplineEditor@@QAEXH@Z,748,,gameapi/edlevel/edspline.cpp
 0x0052bf60,?ReadBlock@SplineEditor@@UAEHPATDATAPTR@@@Z,51,,gameapi/edlevel/edspline.cpp
@@ -5026,7 +5026,7 @@ address,symbol,size,ctype,unit
 0x0053b4b0,_NuRndrShadowOnOff,10,,nu2api/nu3d/pc/nurndr.c
 0x0053b4c0,_NuRndrInitPC,205,,nu2api/nu3d/pc/nurndr.c
 0x0053b590,_NuRndrFlush,5,,nu2api/nu3d/pc/nurndr.c
-0x0053b5a0,_NuRndrGScnObjClipFlag,2407,,nu2api/nu3d/pc/nurndr.c
+0x0053b5a0,_NuRndrGScnObjClipFlag,2409,,nu2api/nu3d/pc/nurndr.c
 0x0053bf10,_NuRndrQueueGobj,708,,nu2api/nu3d/pc/nurndr.c
 0x0053c1e0,_NuRndrQueueGobjEx,706,,nu2api/nu3d/pc/nurndr.c
 0x0053c4b0,_NuRndrItem,500,,nu2api/nu3d/pc/nurndr.c
@@ -5352,7 +5352,7 @@ address,symbol,size,ctype,unit
 0x00551480,_NuAnimNumNodes,30,,nu2api/nu3d/nuanimv3.c
 0x005514a0,_NuAnimEndFrameOld,48,,nu2api/nu3d/nuanimv3.c
 0x005514d0,_CalcValue1648,500,,nu2api/nu3d/nuanimv3.c
-0x005516d0,_ANI_Ani3ExtractAllNodeCurves,982,,nu2api/nu3d/nuanimv3.c
+0x005516d0,_ANI_Ani3ExtractAllNodeCurves,994,,nu2api/nu3d/nuanimv3.c
 0x00551ab0,_ANI_SimpleAni3PlayerV4Joint,1732,,nu2api/nu3d/nuanimv3.c
 0x00552180,_ANI_SimpleAni3PlayerV4Joint_Blend,1251,,nu2api/nu3d/nuanimv3.c
 0x00552660,_ANI_FixUpAddrs,150,,nu2api/nu3d/nuanimv3.c
@@ -5395,8 +5395,8 @@ address,symbol,size,ctype,unit
 0x005560c0,nu2api/nu3d/pc/nudlist_pc.c:_RenderBufferSelect,87,,
 0x00556120,_RenderBufferSwap,107,,nu2api/nu3d/pc/nudlist_pc.c
 0x00556190,_NuRndrStreamInit,153,,nu2api/nu3d/pc/nudlist_pc.c
-0x00556230,_PCStencilCylinder,4332,,nu2api/nu3d/pc/nurndrstencil.cpp
-0x00557310,_PCStencilEllipsoid,1498,,nu2api/nu3d/pc/nurndrstencil.cpp
+0x00556230,_PCStencilCylinder,4336,,nu2api/nu3d/pc/nurndrstencil.cpp
+0x00557310,_PCStencilEllipsoid,1496,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x00557900,_PCStencilPols,702,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x00557bc0,_PCStencilDirAngles,97,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x00557c30,_PCStencilRotate,182,,nu2api/nu3d/pc/nurndrstencil.cpp
@@ -5436,7 +5436,7 @@ address,symbol,size,ctype,unit
 0x0055a8b0,_PCRndrDrawItemMorph,836,,nu2api/nu3d/pc/nurndritem.cpp
 0x0055ac00,_NuInitBloom,468,,nu2api/nu3d/pc/nurndritem.cpp
 0x0055ade0,_PCRndrBloom,1503,,nu2api/nu3d/pc/nurndritem.cpp
-0x0055b3c0,_clipRoomAgainstFrustrum_nodisplaylist,179,,nu2api/nu3d/pc/nuportal_pc.c
+0x0055b3c0,_clipRoomAgainstFrustrum_nodisplaylist,187,,nu2api/nu3d/pc/nuportal_pc.c
 0x0055b470,_Initialise_PS,15,,nu2api/nu3d/pc/nuportal_pc.c
 0x0055b480,_FlagRoomInstancesAsVisible,116,,nu2api/nu3d/pc/nuportal_pc.c
 0x0055b500,_SetAllInstancesVisible,78,,nu2api/nu3d/pc/nuportal_pc.c
@@ -5610,7 +5610,7 @@ address,symbol,size,ctype,unit
 0x00563be0,_NuWindInit,51,,nu2api/gamelib/pc/nuwind.c
 0x00563c20,_NuWindAllocateGrp,61,,nu2api/gamelib/pc/nuwind.c
 0x00563c60,_NuWindCreateMtx,1113,,nu2api/gamelib/pc/nuwind.c
-0x005640c0,_NuWindUpdateArray,2337,,nu2api/gamelib/pc/nuwind.c
+0x005640c0,_NuWindUpdateArray,2341,,nu2api/gamelib/pc/nuwind.c
 0x005649e0,_NuWindUpdate,54,,nu2api/gamelib/pc/nuwind.c
 0x00564a20,_NuWindCallBack,116,,nu2api/gamelib/pc/nuwind.c
 0x00564aa0,_NuWindDraw,360,,nu2api/gamelib/pc/nuwind.c
@@ -5970,7 +5970,7 @@ address,symbol,size,ctype,unit
 0x00572360,_NuFmvGetSoundFactory,6,,nu2api/nusound3/pc/nusound.cpp
 0x00572370,_PCSoundSetOptionD14,23,,nu2api/nusound3/pc/nusound.cpp
 0x00572390,_NuSoundSetSampleTable,323,,nu2api/nusound3/pc/nusound.cpp
-0x005724e0,nu2api/nusound3/pc/nusound.cpp:?PCSoundSampleWorker@@YGKPAX@Z,381,,
+0x005724e0,nu2api/nusound3/pc/nusound.cpp:?PCSoundSampleWorker@@YGKPAX@Z,378,,
 0x00572670,_NuSoundInitPS,245,,nu2api/nusound3/pc/nusound.cpp
 0x00572770,_NuSoundPlayPri,87,,nu2api/nusound3/pc/nusound.cpp
 0x005727d0,_NuSoundPlay3dPri,149,,nu2api/nusound3/pc/nusound.cpp
@@ -6515,7 +6515,7 @@ address,symbol,size,ctype,unit
 0x00595460,?drawSegment@RadarMap@@QAEXPAURDR_SEGMENT@@MMMMMMMMUvertex2d@@PAUnumtl_s@@H@Z,1600,,gameapi/radarmap/radarmap.cpp
 0x00595aa0,?drawSegment3D@RadarMap@@QAEXPAURDR_SEGMENT@@MMMMMMMMUvertex2d@@PAUnumtl_s@@H@Z,2110,,gameapi/radarmap/radarmap.cpp
 0x005962e0,?Draw@RadarMap@@QAEXPAUnumtx_s@@MMMMM@Z,1864,,gameapi/radarmap/radarmap.cpp
-0x00596a30,?BGLoadMapSegment@RadarMap@@QAEXHPAUradarmemslot_s@@@Z,554,,gameapi/radarmap/radarmap.cpp
+0x00596a30,?BGLoadMapSegment@RadarMap@@QAEXHPAUradarmemslot_s@@@Z,553,,gameapi/radarmap/radarmap.cpp
 0x00596c60,?InitMap@RadarMap@@QAEXPADPATvariptr_u@@1@Z,250,,gameapi/radarmap/radarmap.cpp
 0x00596d60,?FindRadarMemSlot@RadarMap@@QAEPAUradarmemslot_s@@H@Z,81,,gameapi/radarmap/radarmap.cpp
 0x00596dc0,?CalcMapSegment@RadarMap@@QAEXXZ,872,,gameapi/radarmap/radarmap.cpp
@@ -6641,7 +6641,7 @@ address,symbol,size,ctype,unit
 0x0059c9e0,?GetTrisNearVerticalLine@KdTerrain@@QAEHAAUVuVec@@PAUDynoTri@@H@Z,735,,gameapi/DynoSDK/Geoms/KdTerrain.cpp
 0x0059ccd0,?GetTrisInAABB@KdTerrain@@QAEHAAUVuVec@@0HPAUDynoTri@@@Z,866,,gameapi/DynoSDK/Geoms/KdTerrain.cpp
 0x0059d040,?GetQuadsInAABB@KdTerrain@@QAEHAAUVuVec@@0HPAH@Z,686,,gameapi/DynoSDK/Geoms/KdTerrain.cpp
-0x0059d2f0,?RayCast@KdTerrain@@UAE_NAAUDynoRay@@AAURayResult@@W4RayFlags@@@Z,1715,,gameapi/DynoSDK/Geoms/KdTerrain.cpp
+0x0059d2f0,?RayCast@KdTerrain@@UAE_NAAUDynoRay@@AAURayResult@@W4RayFlags@@@Z,1721,,gameapi/DynoSDK/Geoms/KdTerrain.cpp
 0x0059d9b0,?SphereCast@KdTerrain@@UAE_NAAUDynoRay@@AAURayResult@@W4RayFlags@@@Z,397,,gameapi/DynoSDK/Geoms/KdTerrain.cpp
 0x0059db40,?EllipseCast@KdTerrain@@UAE_NAAUDynoRay@@AAURayResult@@W4RayFlags@@@Z,414,,gameapi/DynoSDK/Geoms/KdTerrain.cpp
 0x0059dce0,?BionicleCast@KdTerrain@@UAE_NAAUDynoRay@@AAURayResult@@W4RayFlags@@@Z,414,,gameapi/DynoSDK/Geoms/KdTerrain.cpp
@@ -6781,7 +6781,7 @@ address,symbol,size,ctype,unit
 0x005a5bf0,?GetManifoldBoxEllipse@@YAPAUContactPoint2@@PAUGeom@@0@Z,2040,,gameapi/DynoSDK/Contact/ContactBoxEllipse.cpp
 0x005a63f0,?IntersectBoxBox@@YA_NAAUBoxGeom@@0AAH@Z,1649,,gameapi/DynoSDK/Contact/ContactBoxBox.cpp
 0x005a6a70,?ClipQuadToBoxFace@@YAHAAUBoxGeom@@DPAUVuVec@@1@Z,762,,gameapi/DynoSDK/Contact/ContactBoxBox.cpp
-0x005a6d70,?GetManifoldBoxBox@@YAPAUContactPoint2@@PAUGeom@@0@Z,2360,,gameapi/DynoSDK/Contact/ContactBoxBox.cpp
+0x005a6d70,?GetManifoldBoxBox@@YAPAUContactPoint2@@PAUGeom@@0@Z,2474,,gameapi/DynoSDK/Contact/ContactBoxBox.cpp
 0x005a7750,?GetManifoldTerrainConvex@@YAPAUContactPoint2@@PAUGeom@@0@Z,376,,gameapi/DynoSDK/Contact/ContactTerrainConvex.cpp
 0x005a78d0,?ClipPolyToPlanes@@YAHHHPAUVuVec@@00@Z,681,,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp
 0x005a7b80,?ClipFeatures@@YAXAAPAUContactPoint2@@PAUGjkFeature@@1AAUVuVec@@M@Z,1553,,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp
@@ -12871,6 +12871,7 @@ address,symbol,size,ctype,unit
 0x005dbb30,??_C@_06KLGABMJO@?$CF1?403f?$AA@,,,
 0x005dbb38,__real@3ba3d70a,,,
 0x005dbb3c,__real@45830000,,,
+0x005dbb40,__real@3fe0000000000000,,,
 0x005dbb48,__real@43800000,,,
 0x005dbb60,__real@3ff0000000000000,,,
 0x005dbb68,__real@37888889,,,
@@ -15502,6 +15503,9 @@ address,symbol,size,ctype,unit
 0x005f0ca4,??_C@_05LOELCHJN@ifdef?$AA@,,,
 0x005f0cac,??_C@_06EPMMJFDC@define?$AA@,,,
 0x005f0cb4,__real@3f7ff972,,,
+0x005f0cb8,??_C@_09DEPAFKOC@?$CFsmissing?$AA@,,,
+0x005f0cc4,??_C@_07CDFPCGGM@?$CFsp?$CF03d?$AA@,,,
+0x005f0ccc,??_C@_07JMBHDHCJ@?$CFsm?$CF03d?$AA@,,,
 0x005f0cd4,??_C@_0N@KCCHBEBM@?$CFs?1map?1?$CFs_?$CFs?$AA@,,,
 0x005f0ce4,??_C@_0N@FKLELDPN@DYNO_Sphere_?$AA@,,,
 0x005f0cf4,??_C@_0P@BHIHAHLL@DYNO_Sphere_51?$AA@,,,
@@ -15545,8 +15549,8 @@ address,symbol,size,ctype,unit
 0x005f5f64,__real@00000000,,,
 0x005f6198,??_C@_0BE@BGCOCGNL@NuError?5?9?5?$CFs?$CI?$CFd?$CJ?5?3?5?$AA@,,,
 0x005f61ac,??_C@_0BG@EFNIC@NuWarning?5?9?5?$CFs?$CI?$CFd?$CJ?5?3?5?$AA@,,,
-0x005f6594,game/creaturemgr.cpp:$T23973,,,
-0x005f65b8,game/creaturemgr.cpp:$T24309,,,
+0x005f6594,game/creaturemgr.cpp:$T23976,,,
+0x005f65b8,game/creaturemgr.cpp:$T24312,,,
 0x005f65dc,game/credits.cpp:$T16100,,,
 0x005f6600,game/cutscn.cpp:$T20354,,,
 0x005f662c,game/cutscn.cpp:$T21172,,,
@@ -15554,18 +15558,18 @@ address,symbol,size,ctype,unit
 0x005f6674,game/editor.cpp:$T21544,,,
 0x005f68c8,game/editor.cpp:$T21522,,,
 0x005f68ec,game/effectsmgr.cpp:$T21505,,,
-0x005f6918,game/frontend.cpp:$T23893,,,
-0x005f693c,game/frontend.cpp:$T23516,,,
-0x005f6970,game/frontend.cpp:$T24219,,,
-0x005f6994,game/frontend.cpp:$T23803,,,
+0x005f6918,game/frontend.cpp:$T23891,,,
+0x005f693c,game/frontend.cpp:$T23514,,,
+0x005f6970,game/frontend.cpp:$T24217,,,
+0x005f6994,game/frontend.cpp:$T23801,,,
 0x005f69b8,game/GameMgr.cpp:$T14366,,,
 0x005f6a00,game/help.cpp:$T18514,,,
 0x005f6a00,game/help.cpp:$T18519,,,
-0x005f6a3c,game/levelmgr.cpp:$T32330,,,
-0x005f6a60,game/levelmgr.cpp:$T32570,,,
-0x005f6ab0,game/player.cpp:$T27623,,,
-0x005f6adc,game/player.cpp:$T27529,,,
-0x005f6b08,game/player.cpp:$T28661,,,
+0x005f6a3c,game/levelmgr.cpp:$T32335,,,
+0x005f6a60,game/levelmgr.cpp:$T32575,,,
+0x005f6ab0,game/player.cpp:$T27622,,,
+0x005f6adc,game/player.cpp:$T27528,,,
+0x005f6b08,game/player.cpp:$T28664,,,
 0x005f6b2c,game/radar.cpp:$T15519,,,
 0x005f6b50,game/scenemgr.cpp:$T19950,,,
 0x005f6b74,game/scenemgr.cpp:$T19990,,,
@@ -15575,7 +15579,7 @@ address,symbol,size,ctype,unit
 0x005f6c8c,game/things.cpp:$T22513,,,
 0x005f6cb0,game/WeaponArc.cpp:$T17902,,,
 0x005f6cd4,game/WeaponManager.cpp:$T20953,,,
-0x005f6d00,game/WeaponManager.cpp:$T21636,,,
+0x005f6d00,game/WeaponManager.cpp:$T21633,,,
 0x005f6d2c,gameapi/gui/guimaker/GuiMaker.cpp:$T15020,,,
 0x005f6d7c,gameapi/gui/guimaker/GuiMaker.cpp:$T15600,,,
 0x005f6db0,gameapi/gui/guimaker/GuiMaker.cpp:$T15983,,,
@@ -15586,7 +15590,7 @@ address,symbol,size,ctype,unit
 0x005f6e74,gameapi/edlevel/edlevel.cpp:$T8431,,,
 0x005f6e98,gameapi/edlevel/edlevel.cpp:$T8132,,,
 0x005f6eec,gameapi/edlevel/edspecial.cpp:$T8353,,,
-0x005f6f18,nu2api/nusound3/pc/nusound.cpp:$T60862,,,
+0x005f6f18,nu2api/nusound3/pc/nusound.cpp:$T60860,,,
 0x005f6f3c,nu2api/nuwin32/pcapi.cpp:$T90589,,,
 0x005f6f70,nu2api/nu3d/pc/nushadermanager.cpp:$T64795,,,
 0x005f6f9c,nu2api/nu3d/pc/nushadermanager.cpp:$T64903,,,

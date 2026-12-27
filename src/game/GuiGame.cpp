@@ -3935,30 +3935,27 @@ void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
     int X;
     if (caller->age < 0.1f) {
         for (i = 0; i < 4; i++) {
-            Id = Game.LevelMaskIds[i];
             MaskCans[i].state = 0;
             MaskCans[i].icon = NULL;
             MaskCans[i].scale = 1.0f;
             MaskCans[i].alpha = 1.0f;
             MaskCans[i].x = 0.0f;
             MaskCans[i].y = 0.0f;
-            Y = Id / 10;
-            X = Id - Y * 10;
+            Y = Game.LevelMaskIds[i] / 10;
+            X = Game.LevelMaskIds[i] - Y * 10;
             MaskCans[i].state = TheProfile.GetRequirement(0, Y, X, 0) != 0 ? 5 : 0;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (MaskCans[i].state != 0) {
-            continue;
-        }
-        Id = Game.LevelMaskIds[i];
-        Y = Id / 10;
-        X = Id - Y * 10;
-        if (TheProfile.GetRequirement(0, Y, X, 0) != 0 && MaskCans[i].state != 5) {
-            MaskCans[i].state = 1;
-            MaskCans[i].x = 320.0f;
-            MaskCans[i].y = 240.0f;
-            MaskCans[i].scale = 0.0f;
+        if (MaskCans[i].state == 0) {
+            Y = Game.LevelMaskIds[i] / 10;
+            X = Game.LevelMaskIds[i] - Y * 10;
+            if (TheProfile.GetRequirement(0, Y, X, 0) != 0 && MaskCans[i].state != 5) {
+                MaskCans[i].state = 1;
+                MaskCans[i].x = 320.0f;
+                MaskCans[i].y = 240.0f;
+                MaskCans[i].scale = 0.0f;
+            }
         }
     }
     if (caller->age < 0.1f) {
@@ -6780,36 +6777,28 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
         NoEndChar = 1;
         switch ((int)(int)param) {
             case 12:
-                tempBuff = NuStringTableGetByName("STATUS_LEVEL_COMPLETED");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEVEL_COMPLETED"));
                 break;
             case 13:
-                tempBuff = NuStringTableGetByName("STATUS_GRADE");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_GRADE"));
                 break;
             case 14:
-                tempBuff = NuStringTableGetByName("STATUS_LEGO");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEGO"));
                 break;
             case 15:
-                tempBuff = NuStringTableGetByName("STATUS_SILVERC");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_SILVERC"));
                 break;
             case 16:
-                tempBuff = NuStringTableGetByName("STATUS_GOLDC");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_GOLDC"));
                 break;
             case 17:
-                tempBuff = NuStringTableGetByName("STATUS_LEVEL_UNLOCK");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEVEL_UNLOCK"));
                 break;
             case 18:
-                tempBuff = NuStringTableGetByName("STATUS_PIRAKA_UNLOCK");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_PIRAKA_UNLOCK"));
                 break;
             case 19:
-                tempBuff = NuStringTableGetByName("STATUS_ACHEIVEMENT");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_ACHEIVEMENT"));
                 break;
             default:
                 NuStrCpyW(buffer, (NUWCHAR *)param);
@@ -6999,7 +6988,24 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                             letter[0] = buffer[i];
                             alpha = caller->alpha * CurrentUnlockTimer[i];
                         }
-                        if ((firstPass == 1 || letter[0] == 0xa3) && (firstPass == 0 || letter[0] != 0xa3)) {
+                        if ((firstPass != 1 && letter[0] != 0xa3) || (firstPass != 0 && letter[0] == 0xa3)) {
+                            colB = ((unsigned char *)&Style[0].fontColour)[2];
+                            colR = Style[0].fontColour & 0xff;
+                            colG = ((unsigned char *)&Style[0].fontColour)[1];
+                            col = ((((int)(128.0f * alpha) << 8 | (colB & 0xff)) << 8 | (colG & 0xff)) << 8) | (colR & 0xff);
+                            scrollY = 0.0f;
+                            if (scrollText != 0) {
+                                scrollY = teleMoveY;
+                            }
+                            centreOffset = 0.0f;
+                            if (centered != 0) {
+                                centreOffset = (float)stringLength * CHARDISTAPART * -0.5f;
+                            }
+                            if (scrollText == 0 || scrollY + y >= 0.0f) {
+                                theGuiMaker->DrawChar(centreOffset + x, scrollY + y, 2, col, letter, &Style[0]);
+                            }
+                            x = x + CHARDISTAPART;
+                        } else {
                             colB = ((unsigned char *)&Style[1].fontColour)[2];
                             colR = Style[1].fontColour & 0xff;
                             colG = ((unsigned char *)&Style[1].fontColour)[1];
@@ -7022,23 +7028,6 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                                     theGuiMaker->DrawChar(centreOffset + x, (Style[1].fontScale[1] * 0.5f + scrollY) + y, 2, col, letter,
                                                           &Style[1]);
                                 }
-                            }
-                            x = x + CHARDISTAPART;
-                        } else {
-                            colB = ((unsigned char *)&Style[0].fontColour)[2];
-                            colR = Style[0].fontColour & 0xff;
-                            colG = ((unsigned char *)&Style[0].fontColour)[1];
-                            col = ((((int)(128.0f * alpha) << 8 | (colB & 0xff)) << 8 | (colG & 0xff)) << 8) | (colR & 0xff);
-                            scrollY = 0.0f;
-                            if (scrollText != 0) {
-                                scrollY = teleMoveY;
-                            }
-                            centreOffset = 0.0f;
-                            if (centered != 0) {
-                                centreOffset = (float)stringLength * CHARDISTAPART * -0.5f;
-                            }
-                            if (scrollText == 0 || scrollY + y >= 0.0f) {
-                                theGuiMaker->DrawChar(centreOffset + x, scrollY + y, 2, col, letter, &Style[0]);
                             }
                             x = x + CHARDISTAPART;
                         }

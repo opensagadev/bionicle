@@ -609,11 +609,11 @@ int NuRndrGScnObjClipFlag(NUGOBJ *gobj, NUMTX *wm, int outcode) {
     mtx = &nurndr_mtx_pool[nurndr_unk_616a30];
     *mtx = *wm;
     for (geom = gobj->geom; geom != NULL; geom = geom->next) {
-        mtl = geom->mtl;
-        if (!(mtl->unknown_b4 == 0 ||
-              (1 == shader_model ? (((char *)mtl)[0xfc] == -1 ||
-                                    ((unsigned char *)mtl)[0xfe] + ((unsigned char *)mtl)[0xfd] + (unsigned char)((char *)mtl)[0xfc] == 0)
-                                 : (((char *)mtl)[0xfc] != -1)))) {
+        if (!(geom->mtl->unknown_b4 == 0 || (1 == shader_model ? (((char *)geom->mtl)[0xfc] == -1 ||
+                                                                  ((unsigned char *)geom->mtl)[0xfe] + ((unsigned char *)geom->mtl)[0xfd] +
+                                                                          (unsigned char)((char *)geom->mtl)[0xfc] ==
+                                                                      0)
+                                                               : (((char *)geom->mtl)[0xfc] != -1)))) {
             continue;
         }
         if (geom->vbset != NULL) {

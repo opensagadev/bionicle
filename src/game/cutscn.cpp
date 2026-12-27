@@ -1165,12 +1165,11 @@ void CutSceneController::Process() {
                 if ((cr = AIMagnetCreature[j]) == NULL) {
                     sprintf(cBuffer, "aiLock_%x", j + 1);
                     AIMagnetCreature[j] = theCreatureManager->FindNamedCreature(cBuffer);
-                    cr = AIMagnetCreature[j];
-                    if (cr == NULL) {
+                    if (AIMagnetCreature[j] == NULL) {
                         continue;
                     }
                 }
-                cr->MagnetiseToPoint(&AIMagnetMtx[j]);
+                AIMagnetCreature[j]->MagnetiseToPoint(&AIMagnetMtx[j]);
             }
         }
         if (AIQueryLocIx >= 0) {

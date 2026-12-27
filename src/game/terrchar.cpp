@@ -967,11 +967,10 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
         CopyXZ(sv, (terr_pos.*pSub)(*cpos));
         float d2 = sv.x * sv.x + sv.z * sv.z;
         float sum = Radius2D + DAT_006517c0->ConstractionCollisionRadius2D;
-        float sum2 = sum * sum;
         if (Game.GenFlags[0x9f] != 0) {
             DrawDebugSphere3(cpos, DAT_006517c0->ConstractionCollisionRadius2D, 0xff00, 0, 3, 2500.0f);
         }
-        if (d2 < sum2) {
+        if ((sv.x * sv.x + sv.z * sv.z) < sum * sum) {
             Mag = NuFsqrt(d2);
             if (Mag > 0.0f) {
                 float s = 1.0f / Mag;
@@ -1003,10 +1002,9 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
                 DrawDebugSphere3(&cr_pos, TerrColliders[i].Data->Radius, 0xff, 0, 3, 2500.0f);
             }
             dv = terr_pos - cr_pos;
-            float d2 = dv.x * dv.x + dv.z * dv.z;
             float sum = TerrColliders[i].Data->Radius + Radius2D;
-            if (d2 < sum * sum) {
-                Mag = NuFsqrt(d2);
+            if ((dv.x * dv.x + dv.z * dv.z) < sum * sum) {
+                Mag = NuFsqrt((dv.x * dv.x + dv.z * dv.z));
                 if (Mag > 0.0f) {
                     float s = 1.0f / Mag;
                     dv.x = dv.x * s;
@@ -1054,9 +1052,8 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
             NuVecNorm((NUVEC *)&Dir2, (NUVEC *)&Dir2);
             Dir2.w = 1.0f;
             float move = -(ConstractPushSpeed * FRAMETIME);
-            Mag = Dir2.x * tm->x + Dir2.y * tm->y + Dir2.z * tm->z;
-            if (Mag > 0.0f) {
-                move = move - Mag;
+            if ((Dir2.x * tm->x + Dir2.y * tm->y + Dir2.z * tm->z) > 0.0f) {
+                move = move - (Dir2.x * tm->x + Dir2.y * tm->y + Dir2.z * tm->z);
             }
             if (move < Dot) {
                 move = Dot;
@@ -1189,14 +1186,14 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
     } else {
         Start = MTXPOS(Mtx);
         Move_ = TargetMove;
-        Mag = VuVecMagnitude(tm);
-        if (Mag == 0.0f) {
-            Dir = V000;
-        } else {
+        Mag = VuVecMagnitude(&TargetMove);
+        if (Mag != 0.0f) {
             float s = 1.0f / Mag;
             Dir.x = s * tm->x;
             Dir.y = tm->y * s;
             Dir.z = s * tm->z;
+        } else {
+            Dir = V000;
         }
         if (DebugNoAirCast != 0) {
             Hit = 0;

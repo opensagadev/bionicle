@@ -1091,11 +1091,10 @@ static void ReadAnimationLibrary(NUFILE fh) {
 
     gscene->ninstanimdata = NuFileReadInt(fh);
     NuFileReadInt(fh);
-    animlib = &gscene->instanimdata;
-    *animlib = NuMemFileAddr(fh);
+    gscene->instanimdata = NuMemFileAddr(fh);
     for (i = 0; i < gscene->ninstanimdata; i++) {
-        (*animlib)[i] = FIXUP((*animlib)[i]);
-        animdata = (*animlib)[i];
+        gscene->instanimdata[i] = FIXUP(gscene->instanimdata[i]);
+        animdata = gscene->instanimdata[i];
         if (animdata != NULL) {
             animdata->chunks = FIXUP(animdata->chunks);
             for (j = 0; j < animdata->nchunks; j++) {

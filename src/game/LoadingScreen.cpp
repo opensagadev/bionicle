@@ -1835,10 +1835,9 @@ void NewStatusGoldCanisters::Render() {
     if (TheEffectsManager != NULL && Stage != 0 && NewStatusAllDone == 0 && SubCanisterId != -1 && Stage != 5) {
         s = GOLDOBJSCALE * SubCanisterScale;
         GridSize = GGRIDSIZE;
-        s = s * GGRIDSIZE;
-        ScaleRow3(Mtx.m[0], SubCanisterMtx.m[0], s);
-        ScaleRow3(Mtx.m[1], SubCanisterMtx.m[1], s);
-        ScaleRow3(Mtx.m[2], SubCanisterMtx.m[2], s);
+        ScaleRow3(Mtx.m[0], SubCanisterMtx.m[0], s * GGRIDSIZE);
+        ScaleRow3(Mtx.m[1], SubCanisterMtx.m[1], s * GGRIDSIZE);
+        ScaleRow3(Mtx.m[2], SubCanisterMtx.m[2], s * GGRIDSIZE);
         NuMtxRotateX((NUMTX *)&Mtx, ICONCANISTERANGX);
         NuMtxRotateY((NUMTX *)&Mtx, IconCanisterAngY);
         NuMtxRotateX((NUMTX *)&Mtx, SubCanisterAngX);
@@ -1858,10 +1857,9 @@ void NewStatusSilverCanisters::Render() {
         if (SubCanisterId != -1 && Stage != 5) {
             s = SILOBJSCALE * SubCanisterScale;
             GridSize = SGRIDSIZE;
-            s = s * SGRIDSIZE;
-            ScaleRow3(Mtx.m[0], SubCanisterMtx.m[0], s);
-            ScaleRow3(Mtx.m[1], SubCanisterMtx.m[1], s);
-            ScaleRow3(Mtx.m[2], SubCanisterMtx.m[2], s);
+            ScaleRow3(Mtx.m[0], SubCanisterMtx.m[0], s * SGRIDSIZE);
+            ScaleRow3(Mtx.m[1], SubCanisterMtx.m[1], s * SGRIDSIZE);
+            ScaleRow3(Mtx.m[2], SubCanisterMtx.m[2], s * SGRIDSIZE);
             NuMtxRotateX((NUMTX *)&Mtx, ICONCANISTERANGX);
             NuMtxRotateY((NUMTX *)&Mtx, IconCanisterAngY);
             NuMtxRotateX((NUMTX *)&Mtx, SubCanisterAngX);
@@ -3330,10 +3328,9 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         NuRndrBeginSceneEx(1, 2, 1);
         NuRndrClear(0xb00, 0, 1.0f);
         if (theGuiMaker != NULL) {
-            wide = TheProfile.GetPrefWideScreen();
             gm = theGuiMaker;
-            gm->m_Widescreen = wide;
-            gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+            gm->m_Widescreen = TheProfile.GetPrefWideScreen();
+            gm->m_WideMultiplier = TheProfile.GetPrefWideScreen() != 0 ? 0.75f : 1.0f;
             theGuiMaker->Render();
         }
         NuRndrEndScene();

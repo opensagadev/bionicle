@@ -19,7 +19,7 @@ void clipRoomAgainstFrustrum_nodisplaylist(NUGSCN *gsc, NUROOM *room, NUFRUSTRUM
         instance = &gsc->instances[inst];
         if (gsc->instances[inst].anim != NULL || gsc->instances[inst].flags.isspecial) {
             instance->flags.visitest = 1;
-        } else if (!gsc->instances[inst].flags.visitest) {
+        } else if (!gsc->instances[room->instances[i]].flags.visitest) {
             pvis = clipTestSphere(&gsc->bounds.spheres[inst], frust);
             switch (pvis) {
                 case 1:

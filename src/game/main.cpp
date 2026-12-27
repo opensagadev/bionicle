@@ -614,7 +614,7 @@ static void PadRecordInit(VARIPTR *Mem) {
         Base = (Mem->intaddr + 15) & ~15;
         pads = PadRecPads;
         n = PadRecLength * pads;
-        Mem->intaddr = (((Mem->intaddr + 15) & ~15) + n * 0x4b0 + 0x10 + 15) & ~15;
+        Mem->intaddr = (((Mem->intaddr + 15) & ~15) + PadRecLength * pads * 0x4b0 + 0x10 + 15) & ~15;
         ((void (*)(char *, int, int, int, int))NuPCEmptyFolded)(DAT_0060526c, DAT_00652450, n * 0x3c, Base, pads);
     }
 }

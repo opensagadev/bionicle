@@ -118,9 +118,8 @@ void RadarMap::cropToCircle2(vertex2d centrePoint, float radius, RDR_SEGMENT *se
                 }
                 if (!within_x && !within_y) {
                     segment->index[segment->numPoints] = segment->numPoints;
-                    other_point = segment->numPoints;
-                    segment->coord[other_point].x = cp->x;
-                    segment->coord[other_point].y = cp->y;
+                    segment->coord[segment->numPoints].x = cp->x;
+                    segment->coord[segment->numPoints].y = cp->y;
                     segment->numPoints++;
                 } else {
                     if (1 == within_y) {
@@ -726,10 +725,11 @@ void RadarMap::BGLoadMapSegment(int id, RADARMEMSLOT *Slot) {
 
     Slot->CurrentIdent = id;
     Column = id / 1000;
-    Row = id - Column * 1000 - 500;
+    Row = id - Column * 1000;
+    Column -= 500;
+    Row -= 500;
     Slot->DebugRow = Row;
     FileRowIdent = abs(Row);
-    Column -= 500;
     Slot->DebugCol = Column;
     FileColIdent = abs(Column);
     sprintf(FileName, "%s", BaseMapPath);

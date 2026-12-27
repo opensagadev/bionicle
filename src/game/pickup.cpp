@@ -2056,7 +2056,7 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
             if (Game.LevelTime >= p->NextCollisionTime) {
                 ToFi = p->Type >= 0x12 ? FRAMETIME : LOWTYPECASTTIME;
                 Vel = &p->Velocity;
-                RayDir.x = ToFi * Vel->x;
+                RayDir.x = (p->Type >= 0x12 ? FRAMETIME : LOWTYPECASTTIME) * Vel->x;
                 RayDir.y = ToFi * Vel->y;
                 RayDir.z = ToFi * Vel->z;
                 RayDir.y = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + RayDir.y;
@@ -2080,7 +2080,7 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                                 }
                                 fDot = (Vel->z * Normal->z + Vel->y * Normal->y) + Vel->x * Normal->x;
                                 if (fDot > 0.0f) {
-                                    Mag = VuVecMagnitude(Vel);
+                                    Mag = VuVecMagnitude(&p->Velocity);
                                 } else {
                                     VuVecScaleAccum(&p->Velocity, Normal, -((BOUNCEDAMP[p->BounceIndx] + 1.0f) * fDot));
                                     if (p->BounceIndx > 2) {
@@ -2139,7 +2139,7 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                 AddVariableShotDebrisEffect(DynamicParticleId, (NUVEC *)&p->Mtx.m[3][0], 1, 0, 0);
             }
             if (p->CanBePicked != 0 && CanPickup != 0 && p->CanPickupTime <= 0.0f &&
-                VuVecDistSqr((VuVec *)&p->Mtx.m[3][0], PlayerPos) < PICKUPDISTSQR) {
+                VuVecDistSqr((VuVec *)&p->Mtx.m[3][0], FPSPLAYER_TERRPOS(DAT_00652cbc)) < PICKUPDISTSQR) {
                 if (p->Type == 0x6a) {
                     SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "MaskCollected",
                                  GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "FenrahkComing", NULL) + 1.0f, NULL);
@@ -2176,7 +2176,7 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
             for (i = 0; i < StaticRoomCounts[0]; i++, LegoBlock++) {
                 if (LegoBlock->Hidden == 0) {
                     if (LegoBlock->ActiveState != 0) {
-                        if (VuVecDistSqr(&LegoBlock->Pos, PlayerPos) < STATICPICKRADSQR[LegoBlock->PickRadIndx]) {
+                        if (VuVecDistSqr(&LegoBlock->Pos, FPSPLAYER_TERRPOS(DAT_00652cbc)) < STATICPICKRADSQR[LegoBlock->PickRadIndx]) {
                             PickBlock(LegoBlock);
                         }
                     } else if (LegoBlock->RespawnTime != 0.0f && Game.LevelTime >= LegoBlock->RespawnTime) {

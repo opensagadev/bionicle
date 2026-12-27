@@ -253,16 +253,15 @@ void NuLgtArcLaserDraw(int paused) {
             lpmax = 1.0f - step * 1.5f;
             lp = 0.0f;
             do {
-                nlp = lp + step;
-                if (nlp >= 1.0f) {
+                if (lp + step >= 1.0f) {
                     pnts[5].x = pnts[7].x + pnts[6].x;
                     pnts[5].y = pnts[6].y + pnts[7].y;
                     pnts[5].z = pnts[6].z + pnts[7].z;
                     us[2] = (1.0f - lp) / step * (NuLgtArcMtl[0].U0 - NuLgtArcMtl[0].U1) + NuLgtArcMtl[0].U1;
                 } else {
-                    pnts[5].x = NU_SIN_LUT((int)(nlp * 32768.0f)) * pnts[10].x + nlp * pnts[7].x + pnts[6].x;
-                    pnts[5].y = pnts[10].y * NU_SIN_LUT((int)(nlp * 32768.0f)) + nlp * pnts[7].y + pnts[6].y;
-                    pnts[5].z = nlp * pnts[7].z + NU_SIN_LUT((int)(nlp * 32768.0f)) * pnts[10].z + pnts[6].z;
+                    pnts[5].x = NU_SIN_LUT((int)((lp + step) * 32768.0f)) * pnts[10].x + (lp + step) * pnts[7].x + pnts[6].x;
+                    pnts[5].y = pnts[10].y * NU_SIN_LUT((int)((lp + step) * 32768.0f)) + (lp + step) * pnts[7].y + pnts[6].y;
+                    pnts[5].z = (lp + step) * pnts[7].z + NU_SIN_LUT((int)((lp + step) * 32768.0f)) * pnts[10].z + pnts[6].z;
                 }
                 pnts[5].w = 1.0f;
                 NuVec4MtxTransformH(&pnts[5], &pnts[5], vpcsmtx);
@@ -312,7 +311,7 @@ void NuLgtArcLaserDraw(int paused) {
                 pnts[3].x = pnts[2].x;
                 pnts[3].y = pnts[2].y;
                 pnts[3].z = pnts[2].z;
-                lp = nlp;
+                lp = lp + step;
             } while (lp < 1.0f);
         }
         NuRndrEnd2d();
@@ -508,8 +507,7 @@ void NuLgtLaserDraw(int paused) {
         lp = 0.0f;
         lpmax = 1.0f - (step * 1.5f);
         do {
-            nlp = lp + step;
-            if (nlp >= 1.0f) {
+            if (lp + step >= 1.0f) {
                 if (NuLgtLaserData[n].fade) {
                     ca[1] = 0;
                 }
@@ -521,9 +519,9 @@ void NuLgtLaserDraw(int paused) {
                 if (NuLgtLaserData[n].fade) {
                     ca[1] = (int)((1.0f - lp - step) * a);
                 }
-                pnts[5].x = (nlp * pnts[7].x) + pnts[6].x;
-                pnts[5].y = (nlp * pnts[7].y) + pnts[6].y;
-                pnts[5].z = (pnts[7].z * nlp) + pnts[6].z;
+                pnts[5].x = ((lp + step) * pnts[7].x) + pnts[6].x;
+                pnts[5].y = ((lp + step) * pnts[7].y) + pnts[6].y;
+                pnts[5].z = (pnts[7].z * (lp + step)) + pnts[6].z;
             }
             pnts[5].w = 1.0f;
             NuVec4MtxTransformH(&pnts[5], &pnts[5], &vpcsmtx);
@@ -570,7 +568,7 @@ void NuLgtLaserDraw(int paused) {
             pnts[3].y = pnts[2].y;
             pnts[3].z = pnts[2].z;
             ca[0] = ca[1];
-            lp = nlp;
+            lp = lp + step;
             len -= NuLgtLaserData[n].sizel;
         } while (lp < 1.0f);
     }

@@ -320,9 +320,8 @@ bool KdTerrain::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
         KdNode *n = &Nodes[NodeIndex];
         float *Nrm = &R.Normal.x;
         if (!(t > Result.Tofi)) {
-            unsigned char axis = n->Norm_Index;
-            if (axis != 3) {
-                float p = t * Nrm[axis] + AXIS(R.Origin, axis);
+            if (n->Norm_Index != 3) {
+                float p = t * Nrm[n->Norm_Index] + AXIS(R.Origin, n->Norm_Index);
                 if (p < n->Back_Plane) {
                     NearStack.Push(n->Back_Index);
                     NearMinStack.Push(t);

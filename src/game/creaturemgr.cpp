@@ -156,15 +156,13 @@ void CreatureManager::ProcessNodeLOS() {
                     dv = SubRaised(p, cr0->GetPos());
                     VuVec v;
                     v = dv;
-                    float fMagSqr = dv.x * dv.x + (dv.y * dv.y + dv.z * dv.z);
+                    float fMagSqr = (dv.z * dv.z) + (dv.y * dv.y) + (dv.x * dv.x);
                     if (fMagSqr < 10000.0f) {
                         float fMag;
 
-                        VuVec *pv = &v;
-                        fMag = VuVecMagnitude(pv);
-                        float Tofi = fMag;
-                        dir = *pv * (1.0f / fMag);
-                        if (SceneMgr->RayCast(cr0->GetPos(), dir, Tofi, 6, NULL) != NULL) {
+                        fMag = VuVecMagnitude(&v);
+                        dir = v * (1.0f / fMag);
+                        if (SceneMgr->RayCast(cr0->GetPos(), dir, fMag, 6, NULL) != NULL) {
                             node->appflags |= 2;
                         } else {
                             node->appflags &= ~2;

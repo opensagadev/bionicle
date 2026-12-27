@@ -1408,7 +1408,7 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
     int narrow_path;
     float result;
     float rng;
-    float cosdist;
+    float maxz;
 
     if (check_checksum) {
         if (cnx->last_checksum == path->search_checksum) {
@@ -1461,23 +1461,21 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
             node1 = node2;
             r1 = r2;
         }
-        if (p->y < node1->miny) {
-            return 0;
-        }
-        if (p->y > node1->maxy) {
+        if (p->y < node1->miny || p->y > node1->maxy) {
             return 0;
         }
         vec.x = p->x - node1->p.x;
         vec.z = p->z - node1->p.z;
         result = vec.x * vec.x + vec.z * vec.z;
-
-        if (!(r1 * r1 >= result)) {
-            return 0;
+        if (r1 * r1 >= result) {
+            WC_FOUND();
         }
-        WC_FOUND();
+        return 0;
     } else {
         if (rotdp.x < 0.0f) {
-            if (-rotdp.x > r1 && -rotdp.x > r2) {
+            float negx = -rotdp.x;
+
+            if (negx > r1 && negx > r2) {
                 return 0;
             }
         } else if (rotdp.x > r1 && rotdp.x > r2) {
@@ -1496,10 +1494,7 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
         }
         NuVecRotateY(&rotdp2, &rotdp2, -theta);
         if (rotdp2.z < 0.0f) {
-            if (p->y < node1->miny) {
-                return 0;
-            }
-            if (p->y > node1->maxy) {
+            if (p->y < node1->miny || p->y > node1->maxy) {
                 return 0;
             }
             result = NuVecXZDistSqr(p, &node1->p, &dp);
@@ -1507,11 +1502,8 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
                 WC_FOUND();
             }
             return 0;
-        } else if (cosdist = NU_COS_LUT(theta) * cnx->xzdist, rotdp2.z > cosdist) {
-            if (p->y < node2->miny) {
-                return 0;
-            }
-            if (p->y > node2->maxy) {
+        } else if (maxz = NU_COS_LUT(theta) * cnx->xzdist, rotdp2.z > maxz) {
+            if (p->y < node2->miny || p->y > node2->maxy) {
                 return 0;
             }
             result = NuVecXZDistSqr(p, &node2->p, &dp);
@@ -1529,13 +1521,10 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
             } else {
                 float t = (rotdp.z - r1) / (cnx->xzdist - (r2 + r1));
 
-                miny = (1.0f - t) * node1->miny + t * node2->miny;
-                maxy = (1.0f - t) * node1->maxy + t * node2->maxy;
+                miny = (1.0f - t) * node1->miny + (t * node2->miny);
+                maxy = (1.0f - t) * node1->maxy + (t * node2->maxy);
             }
-            if (p->y < miny) {
-                return 0;
-            }
-            if (p->y > maxy) {
+            if (p->y < miny || p->y > maxy) {
                 return 0;
             }
             if (rotdp2.x < r1) {
@@ -1618,10 +1607,7 @@ static __forceinline int WithinConnectionInl(AISYS *aisys, NUVEC *p, AIPATH *pat
             node1 = node2;
             r1 = r2;
         }
-        if (p->y < node1->miny) {
-            return 0;
-        }
-        if (p->y > node1->maxy) {
+        if (p->y < node1->miny || p->y > node1->maxy) {
             return 0;
         }
         vec.x = p->x - node1->p.x;
@@ -1654,10 +1640,7 @@ static __forceinline int WithinConnectionInl(AISYS *aisys, NUVEC *p, AIPATH *pat
         }
         NuVecRotateY(&rotdp2, &rotdp2, -theta);
         if (rotdp2.z < 0.0f) {
-            if (p->y < node1->miny) {
-                return 0;
-            }
-            if (p->y > node1->maxy) {
+            if (p->y < node1->miny || p->y > node1->maxy) {
                 return 0;
             }
             result = NuVecXZDistSqr(p, &node1->p, &dp);
@@ -1666,10 +1649,7 @@ static __forceinline int WithinConnectionInl(AISYS *aisys, NUVEC *p, AIPATH *pat
             }
             return 0;
         } else if (maxz = NU_COS_LUT(theta) * cnx->xzdist, rotdp2.z > maxz) {
-            if (p->y < node2->miny) {
-                return 0;
-            }
-            if (p->y > node2->maxy) {
+            if (p->y < node2->miny || p->y > node2->maxy) {
                 return 0;
             }
             result = NuVecXZDistSqr(p, &node2->p, &dp);
@@ -1690,10 +1670,7 @@ static __forceinline int WithinConnectionInl(AISYS *aisys, NUVEC *p, AIPATH *pat
                 miny = (1.0f - t) * node1->miny + (t * node2->miny);
                 maxy = (1.0f - t) * node1->maxy + (t * node2->maxy);
             }
-            if (p->y < miny) {
-                return 0;
-            }
-            if (p->y > maxy) {
+            if (p->y < miny || p->y > maxy) {
                 return 0;
             }
             if (rotdp2.x < r1) {
@@ -1702,7 +1679,6 @@ static __forceinline int WithinConnectionInl(AISYS *aisys, NUVEC *p, AIPATH *pat
             return 0;
         }
     }
-    return 0;
 }
 
 /* Pick the next special route that both the connection and the character allow

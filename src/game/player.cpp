@@ -923,7 +923,7 @@ void FPSPlayer::ResetToMtx(numtx_s *Mtx) {
 }
 
 void FPSPlayer::ResetToCheckpoint(char *Name, int KeepMasks) {
-    int i;
+    i16 i;
     int Indx;
 
     for (i = 0; i < DAT_006517c0->NumCheckpoints; i++) {
@@ -4513,11 +4513,10 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
         if (Game.GenFlags[0xa3] == 0 && (Flags2 & 0x8000000) == 0) {
             f = (1.0f - ZoomLevel) * f;
         }
-        f = 1.0f - f;
-        NewSeekHalfLife(&TurnSpeedScale, f * Scale, CALCPOW_0_2f);
+        NewSeekHalfLife(&TurnSpeedScale, (1.0f - f) * Scale, CALCPOW_0_2f);
         prev = TurnAngRate * ZoomLookScale;
         NewSeekHalfLife(&AngMomY, ((prev * Turn) * TurnSpeedScale) * MainTurnSpeed, CALCPOW_0_1f);
-        DeltaAngY = DeltaAngY + (int)((f * AngMomY) * FRAMETIME);
+        DeltaAngY = DeltaAngY + (int)(((1.0f - f) * AngMomY) * FRAMETIME);
         NuMtxCopy((NUMTX *)&NewMtx, &numtx_identity);
         Up = &TerrChar()->Upwards;
         *(VuVec *)&NewMtx.m[1][0] = *Up;
@@ -4550,7 +4549,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
     VuVec *Vel;
     Vel = &TerrChar()->Velocity;
     NuVecInvMtxRotate((NUVEC *)&Resolved, (NUVEC *)Vel, (NUMTX *)&TerrMtx());
-    if (Resolved.x > FrictionX) {
+    if (Resolved.x > MoveFrictionXRate * FRAMETIME) {
         Resolved.x = Resolved.x - FrictionX;
     } else if (-FrictionX > Resolved.x) {
         Resolved.x = FrictionX + Resolved.x;
@@ -4699,14 +4698,12 @@ Anim:
 Fixups:
     st = MoveState;
     if (st == 1 || st == 3) {
-        float FabsMoveSpeed;
-        FabsMoveSpeed = NuFabs(MoveSpeed);
-        if (MaxTurn > FabsMoveSpeed) {
+        if (MaxTurn > NuFabs(MoveSpeed)) {
             MoveState = 6;
             if (TheDownloadManager != 0) {
                 TheDownloadManager->Toy.toyAnmBeginRun(6);
             }
-        } else if (-FabsMoveSpeed > MaxTurn) {
+        } else if (-NuFabs(MoveSpeed) > MaxTurn) {
             MoveState = 5;
             if (TheDownloadManager != 0) {
                 TheDownloadManager->Toy.toyAnmBeginRun(5);

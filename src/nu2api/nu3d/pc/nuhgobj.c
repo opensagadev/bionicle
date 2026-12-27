@@ -325,7 +325,7 @@ void NuGHGFixupGobj(VARIPTR start, NUGOBJPC *gobj, NUHGOBJ *hgo) {
                             geom->blend->offsets != NULL ? (int *)((char *)geom->blend->offsets + (int)geom->blend + 4) : NULL;
                         for (i = 0; i < geom->blend->count; i++) {
                             offp = &geom->blend->offsets[i];
-                            if (*offp != 0) {
+                            if (geom->blend->offsets[i] != 0) {
                                 *offp = geom->blend->offsets[i] + (int)geom->blend->offsets + i * 4;
                             }
                         }

@@ -1369,10 +1369,9 @@ void TargetManager::Render(int Flags) {
                     NuQFntSetColour(NULL, col);
                     GenerateTargetScreenCoordsFromLoc((VuVec *)&Target->Mtx->m[3][0], &DAT_00652cbc->CameraMtx, &x, &y);
                     x = x * 0.0015625f;
-                    x = x + x - 1.0f;
                     y = y * 0.0020833334f;
                     y = -(y + y - 1.0f);
-                    NuQFntMove(NULL, x, y, 0.0f);
+                    NuQFntMove(NULL, (x + x - 1.0f), y, 0.0f);
                     NuQFntPrintU(NULL, Text);
                     NuQFntSetScale(NULL, 1.0f, 1.0f);
                     NuQFntPopPrintMode();

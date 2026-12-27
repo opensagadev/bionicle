@@ -1601,8 +1601,7 @@ void DebrisProcessControlChunks(int index) {
             a = debinfo->grav * current_control->fvariable * 2.0f;
             newut = a + deb->my;
             oldut = deb->my * current_control->fvariable;
-            newut = -(newut * current_control->refbounce);
-            a = newut - a;
+            a = (-(newut * current_control->refbounce)) - a;
             deb->my = a;
             newut = a * current_control->fvariable;
             a = deb->y - (newut - oldut);

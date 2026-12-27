@@ -92,8 +92,7 @@ void HingeJoint::AddConstraints(Constraint *C) {
         T = &Body2->GetTransform();
         float bx = (T->m[2][0] * HingeAxisB.z + T->m[1][0] * HingeAxisB.y) + T->m[0][0] * HingeAxisB.x;
         float by = (T->m[0][1] * HingeAxisB.x + HingeAxisB.z * T->m[2][1]) + T->m[1][1] * HingeAxisB.y;
-        float bz = (T->m[0][2] * HingeAxisB.x + HingeAxisB.z * T->m[2][2]) + T->m[1][2] * HingeAxisB.y;
-        AxisB.z = bz;
+        AxisB.z = ((T->m[0][2] * HingeAxisB.x + HingeAxisB.z * T->m[2][2]) + T->m[1][2] * HingeAxisB.y);
         AxisB.x = bx;
         AxisB.y = by;
         VuVec *Com = &Body2->MyRigidMass->WorldCom;

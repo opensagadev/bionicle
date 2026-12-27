@@ -299,7 +299,6 @@ void Help::Process(gamepad_s *GamePad, NUPAD **Pad) {
     Target = (TargetInfo *)DAT_00652cbc->AbilityTargetId;
     Colour = 4;
     if (Target != NULL && Target->Constraction != NULL) {
-        UpgradeAbilityNeeded = Target->Constraction->SegColourUpgrade;
         SuggestedConstractToa = Target->Constraction->SegColour;
         Colour = Target->Constraction->SegColour;
         IdealToa = Target->Constraction->SegColour;
@@ -321,7 +320,8 @@ void Help::Process(gamepad_s *GamePad, NUPAD **Pad) {
             }
             if (Colour < 7) {
                 GotToa = DAT_00652cbc->CurrentCharacterSlot == Colour;
-                GotAbilityLevel = (Colour == 4 && UpgradeAbilityNeeded == 0) || TheProfile.GetToaAbilityLevel(Colour) != 0 ? 1 : 0;
+                GotAbilityLevel =
+                    (Colour == 4 && Target->Constraction->SegColourUpgrade == 0) || TheProfile.GetToaAbilityLevel(Colour) != 0 ? 1 : 0;
                 CouldChange = DAT_00652cbc->CharacterDeathTime[Colour] == 0.0f && GotAbilityLevel != 0 ? 1 : 0;
             } else {
                 if (Colour == 7) {
@@ -371,13 +371,13 @@ void Help::Process(gamepad_s *GamePad, NUPAD **Pad) {
         }
         if (DoAbilityStuff != 0) {
             if (CouldChange == 0) {
-                if (UpgradeAbilityNeeded == 0 && (GotAbilityLevel != 0 || switchAbility != 0)) {
+                if (Target->Constraction->SegColourUpgrade == 0 && (GotAbilityLevel != 0 || switchAbility != 0)) {
                     AlternateFlashGuiWindows(Prompt_ConstractToa, NULL, ConstractAbilityToggle);
                 } else {
                     AlternateFlashGuiWindows(Prompt_ConstractToa_Upgrade, NULL, ConstractAbilityToggle);
                 }
             } else if (GotToa == 0) {
-                if (UpgradeAbilityNeeded == 0 && (GotAbilityLevel != 0 || switchAbility != 0)) {
+                if (Target->Constraction->SegColourUpgrade == 0 && (GotAbilityLevel != 0 || switchAbility != 0)) {
                     AlternateFlashGuiWindows(Prompt_ConstractToa, Prompt_ConstractChange, ConstractAbilityToggle);
                 } else {
                     AlternateFlashGuiWindows(Prompt_ConstractToa_Upgrade, Prompt_ConstractChange, ConstractAbilityToggle);

@@ -1303,40 +1303,33 @@ int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground) {
             return 1;
         }
         if ((moveflags & 7) != 0) {
-            if (ai->pathinfo.onpath == 0) {
-            nojump:
-                ai->jumpmode = 0;
-            check:
-                if (ai->jumpmode == 0) {
-                    return 0;
-                }
-            } else {
+            if (ai->pathinfo.onpath != 0) {
                 obj_cnx = ai->pathinfo.cnx;
                 fromnode = &ai->pathinfo.path->nodes[obj_cnx->ix[ai->pathinfo.dir]];
                 toix = obj_cnx->ix[ai->pathinfo.dir == 0];
                 tonode = &ai->pathinfo.path->nodes[toix];
                 dist = NuVecXZDistSqr(&apiobj->pos, &tonode->p, &dp);
                 if (dist < tonode->r2) {
-                    goto nojump;
-                }
-                if ((obj_cnx->flags[ai->pathinfo.dir] & 0x200) == 0 && ai->insidenodeix != toix &&
-                    (ai->pathinfo.path->occupied[toix / 8] & (1 << (toix % 8))) != 0) {
+                    ai->jumpmode = 0;
+                } else if ((obj_cnx->flags[ai->pathinfo.dir] & 0x200) == 0 && ai->insidenodeix != toix &&
+                           (ai->pathinfo.path->occupied[toix / 8] & (1 << (toix % 8))) != 0) {
                     ai->jumpmode = 1;
-                    goto check;
-                }
-                if (ai->jumpmode == 0) {
+                } else if (ai->jumpmode == 0) {
                     r = ai->pathinfo.dist * obj_cnx->xzdist;
                     ai->jumpmode = 1;
                     if (ai->pathinfo.dir != 0) {
-                        if (!(r < fromnode->r)) {
-                            goto check;
+                        if (r < fromnode->r) {
+                            ai->jumpmode = 0;
                         }
-                        goto nojump;
                     } else if (r > obj_cnx->xzdist - tonode->r) {
-                        goto nojump;
+                        ai->jumpmode = 0;
                     }
-                    goto check;
                 }
+            } else {
+                ai->jumpmode = 0;
+            }
+            if (ai->jumpmode == 0) {
+                return 0;
             }
             dp.x = tonode->p.x - fromnode->p.x;
             dp.y = 0.0f;
@@ -1435,27 +1428,24 @@ int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground) {
                                 checkcr->ApiDead == 0 &&
                                 (CR_AI(checkcr)->pathinfo.cnx != ai->pathinfo.cnx || CR_AI(checkcr)->jumptonode != NULL ||
                                  CR_AI(checkcr)->jumpmode >= ai->jumpmode)) {
-                                r = AISpecialMoveHeightTol + tonode->p.y;
-                                if (r < cr->ApiMin.y) {
-                                    if (!(r < checkcr->ApiMin.y)) {
-                                        goto checkpos;
-                                    }
-                                } else {
-                                    r = tonode->p.y - AISpecialMoveHeightTol;
-                                    if (!(r > cr->ApiMin.y) || !(r > checkcr->ApiMin.y)) {
-                                    checkpos:
-                                        jump_range = checkcr->ai_mover + checkcr->ai_mover + ai->mover;
-                                        dp.x = checkcr->ApiPos.x - tonode->p.x;
-                                        if (dp.x < jump_range && -jump_range < dp.x) {
-                                            dp.z = checkcr->ApiPos.z - tonode->p.z;
-                                            if (dp.z < jump_range && checkcr->ApiMax.y >= tonode->p.y &&
-                                                checkcr->ApiMin.y <= cr->cdata->RADIUS + tonode->p.y &&
-                                                dp.x * dp.x + dp.z * dp.z < jump_range * jump_range) {
-                                                ai->jumpmode = 1;
-                                                apiobj->push_priority |= 0x2000;
-                                                return 1;
-                                            }
-                                        }
+                                if (AISpecialMoveHeightTol + tonode->p.y < cr->ApiMin.y &&
+                                    AISpecialMoveHeightTol + tonode->p.y < checkcr->ApiMin.y) {
+                                    continue;
+                                }
+                                if (tonode->p.y - AISpecialMoveHeightTol > cr->ApiMin.y &&
+                                    tonode->p.y - AISpecialMoveHeightTol > checkcr->ApiMin.y) {
+                                    continue;
+                                }
+                                jump_range = checkcr->ai_mover + checkcr->ai_mover + ai->mover;
+                                dp.x = checkcr->ApiPos.x - tonode->p.x;
+                                if (dp.x < jump_range && -jump_range < dp.x) {
+                                    dp.z = checkcr->ApiPos.z - tonode->p.z;
+                                    if (dp.z < jump_range && checkcr->ApiMax.y >= tonode->p.y &&
+                                        checkcr->ApiMin.y <= cr->cdata->RADIUS + tonode->p.y &&
+                                        dp.x * dp.x + dp.z * dp.z < jump_range * jump_range) {
+                                        ai->jumpmode = 1;
+                                        apiobj->push_priority |= 0x2000;
+                                        return 1;
                                     }
                                 }
                             }

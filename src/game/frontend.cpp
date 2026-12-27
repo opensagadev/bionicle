@@ -696,13 +696,12 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
         }
         IsFacingZoneMid = 0;
         if (ZoneWindowOn != NULL) {
-            BIOSPLINE **zd = &ZoneDirections[ChosenZone];
-            if (ChosenZone > -1 && ChosenZone < 6 && InsideSpline(ZoneWindowOn, &DAT_00652cbc->GetPos()) != 0 && *zd != NULL &&
-                DAT_00652cbc->GetPos().y > -12.0f) {
+            if (ChosenZone > -1 && ChosenZone < 6 && InsideSpline(ZoneWindowOn, &DAT_00652cbc->GetPos()) != 0 &&
+                ZoneDirections[ChosenZone] != NULL && DAT_00652cbc->GetPos().y > -12.0f) {
                 VuVec ZoneDir;
                 VuVec Dir;
 
-                ZoneDir = *(*zd)->Points;
+                ZoneDir = *ZoneDirections[ChosenZone]->Points;
                 Dir = ZoneDir - DAT_00652cbc->GetPos();
                 NuVecNorm((NUVEC *)&Dir, (NUVEC *)&Dir);
                 Dir.w = 1.0f;

@@ -1511,9 +1511,8 @@ void WeaponManager::ProcessBullets() {
                 VuVec v;
 
                 *(VuVec *)&fxMtx.m[0][0] = *(VuVec *)&Bullet->Mtx.m[0][0];
-                v = -*(VuVec *)&Bullet->Mtx.m[1][0];
                 *(VuVec *)&fxMtx.m[1][0] = *(VuVec *)&Bullet->Mtx.m[2][0];
-                *(VuVec *)&fxMtx.m[2][0] = v;
+                *(VuVec *)&fxMtx.m[2][0] = -*(VuVec *)&Bullet->Mtx.m[1][0];
                 *(VuVec *)&fxMtx.m[3][0] = *(VuVec *)&Bullet->Mtx.m[3][0];
                 fxMtx.m[2][3] = 0.0f;
                 if (Bullet->Def->AttachedParticleBehindDist != 0.0f) {

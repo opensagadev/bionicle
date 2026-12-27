@@ -673,7 +673,7 @@ static void rtlCalcLights(NUVEC *pos, NUMTX *rmtx, float scale, RTLIDATA *l) {
             ignore = 0;
             switch (rtl->type) {
                 case RTL_DIRECTIONAL:
-                    rtl->col = rtl->hicol;
+                    l->lgt_ptr[n]->col = l->lgt_ptr[n]->hicol;
                     l->dirs[n] = l->lgt_ptr[n]->dir;
                     break;
                 case RTL_POINT:
@@ -681,7 +681,7 @@ static void rtlCalcLights(NUVEC *pos, NUMTX *rmtx, float scale, RTLIDATA *l) {
                         ignore = 1;
                         break;
                     }
-                    rtl->col = rtl->hicol;
+                    l->lgt_ptr[n]->col = l->lgt_ptr[n]->hicol;
                     NuVecSub(&l->dirs[n], &l->lgt_ptr[n]->pos, pos);
                     NuVecNorm(&l->dirs[n], &l->dirs[n]);
                     break;
@@ -696,7 +696,7 @@ static void rtlCalcLights(NUVEC *pos, NUMTX *rmtx, float scale, RTLIDATA *l) {
                     NuVecNorm(&l->dirs[n], &l->dirs[n]);
                     break;
                 default:
-                    rtl->col = rtl->hicol;
+                    l->lgt_ptr[n]->col = l->lgt_ptr[n]->hicol;
                     l->dirs[n].x = 0.0f;
                     l->dirs[n].y = 0.0f;
                     l->dirs[n].z = 1.0f;
