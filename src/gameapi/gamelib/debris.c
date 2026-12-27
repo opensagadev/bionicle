@@ -667,14 +667,9 @@ static void GenCodeOutward16(debkeydatatype *current_deb_key, debinftype *debinf
 
 /* Pulled in towards the axis, the start lowered by the distance from it, with a random life. */
 static void GenCodeImplode(debkeydatatype *current_deb_key, debinftype *debinfo, uv1deb *deb) {
-    float x;
-    float z;
-
-    z = deb->z;
-    x = deb->x;
     deb->mx -= deb->x * 0.6f;
     deb->mz -= deb->z * 0.6f;
-    deb->y -= NuFsqrt(z * z + x * x) * 0.4f;
+    deb->y -= NuFsqrt(deb->z * deb->z + deb->x * deb->x) * 0.4f;
     deb->etime = 64.0f / ((float)rand() * debinfo->etime / 1503238528.0f + debinfo->etime);
 }
 

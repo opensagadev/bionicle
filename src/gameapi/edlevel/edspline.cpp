@@ -233,7 +233,8 @@ void SplineEditor::DeletePoint(int ix, int kx) {
     int i;
     if (kx >= 0 && kx < Splines[ix].numKnots) {
         for (i = kx + 1; i < spline->numKnots; i++) {
-            NuMemMove(&spline->knots[i - 1], &spline->knots[i], sizeof(EdKnot));
+            EdKnot *dest = &spline->knots[i - 1];
+            NuMemMove(dest, &spline->knots[i], sizeof(EdKnot));
         }
         spline->numKnots--;
     }

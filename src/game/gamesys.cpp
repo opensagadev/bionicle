@@ -245,6 +245,10 @@ void GameSystem::LoadFailed() {
 }
 
 /* Copies a string to base + off (no terminator). Name unknown. */
+static __inline int Max(int a, int b) {
+    return a > b ? a : b;
+}
+
 __inline void CopyStringAt(char *base, char *src, int off) {
     char *d;
 
@@ -2835,7 +2839,7 @@ void GameSystem::Process(gamepad_s *GamePad, NUPAD **Pad, int Val) {
                         for (j = 0; j < 4; j++) {
                             if (LevelsAvailable->GoldCanisterMask[i][j] != -1) {
                                 sprintf(SubString, "[%d]", LevelsAvailable->GoldCanisterMask[i][j]);
-                                CopyStringAt(String, SubString, 0x49 + j * 5);
+                                CopyStringAt(String, SubString, j * 5 + 0x49);
                             }
                         }
                         for (j = 0; j < 4; j++) {
@@ -2851,27 +2855,15 @@ void GameSystem::Process(gamepad_s *GamePad, NUPAD **Pad, int Val) {
                         if (BufferLimit != 0 && LevelsAvailable->BufferSizeUsed[i] >= BufferLimit) {
                             sprintf(SubString, "TOO BIG BY %1.1fK",
                                     (double)((float)(LevelsAvailable->BufferSizeUsed[i] - BufferLimit) * 0.0009765625f));
-                            if (SubString[0] != 0) {
-                                Slot = 0;
-                                Chr = SubString[0];
-                                do {
-                                    String[0x82 + Slot] = Chr;
-                                    Chr = SubString[Slot + 1];
-                                    Slot++;
-                                } while (Chr != 0);
-                            }
+                            CopyStringAt(String, SubString, 0x82);
                         }
                         String[0xa0] = 0;
                         NuFileWriteString(FileHandle, String);
                         NuFileWriteString(FileHandle, "\r\n");
                     }
                 }
-                MaxA = TheDownloadManager->Character.PermCre[0][0].MaxMemUsed;
-                MaxB = TheDownloadManager->Character.PermCre[0][1].MaxMemUsed;
-                MaxMem[0] = MaxA;
-                if (MaxA <= MaxB) {
-                    MaxMem[0] = MaxB;
-                }
+                MaxMem[0] =
+                    Max(TheDownloadManager->Character.PermCre[0][0].MaxMemUsed, TheDownloadManager->Character.PermCre[0][1].MaxMemUsed);
                 MaxB = TheDownloadManager->Character.PermCre[1][1].MaxMemUsed;
                 MaxA = TheDownloadManager->Character.PermCre[1][0].MaxMemUsed;
                 MaxMem[1] = MaxB;

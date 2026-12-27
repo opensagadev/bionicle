@@ -2129,7 +2129,6 @@ static __forceinline VuVec VecSub(VuVec &a, VuVec &b) {
 }
 
 void DayNightStuff::CheckSplines() {
-    VuVec Vec;
     int i;
     float KOut;
     float KIn;
@@ -2158,6 +2157,7 @@ void DayNightStuff::CheckSplines() {
     LEV->TintSplines[8].Active = 0;
     LEV->TintSplines[9].Active = 0;
     for (i = 1; i < 10; i++) {
+        VuVec Vec;
         if (Game.DemoPan != 0) {
             *(NUVEC *)&Vec = *(NUVEC *)&((BaseCamera *)DAT_0063a2cc)->NuCam->mtx._30;
         } else {
@@ -4799,6 +4799,7 @@ void LevelManager::ProcessPointsOfInterest() {
     int i;
 
     if (NumPointsOfInterest != 0) {
+        VuVec Line;
         Poi = &PointOfInterest[NextPointOfInterestVisCheck];
         if (Poi->Active == 0 || (DAT_006517e0 == 0 && Poi->RoomId >= 0 && Game.PortalRoomList[0][Poi->RoomId] == 0)) {
             Poi->Visible = 0;
@@ -4817,7 +4818,6 @@ void LevelManager::ProcessPointsOfInterest() {
                 Poi->Visible = 0;
             }
             if (Poi->Visible != 0 && Poi->NoRayCast == 0) {
-                VuVec Line;
                 VuVec Dir;
                 float fMag;
 
@@ -4826,7 +4826,8 @@ void LevelManager::ProcessPointsOfInterest() {
                 Line.z = Poi->Pos.z - DAT_00652cbc->OldPreZoomCameraMtx.m[3][2];
                 fMag = Line.Magnitude();
                 Dir = Line * (1.0f / fMag);
-                if (SceneMgr->RayCast(*(VuVec *)&DAT_00652cbc->OldPreZoomCameraMtx.m[3][0], Dir, fMag, 2, NULL) != 0) {
+                VuVec *Start = (VuVec *)&DAT_00652cbc->OldPreZoomCameraMtx.m[3][0];
+                if (SceneMgr->RayCast(*Start, Dir, fMag, 2, NULL) != 0) {
                     Poi->Visible = 0;
                 }
             }

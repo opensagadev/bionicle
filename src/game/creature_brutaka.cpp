@@ -272,12 +272,12 @@ int Creature::BrutakaProcess(AISYS_s *ai_system, AIPACKET_s *ai_packet) {
     if (CurrentBoss != this) {
         AiSys = ai_system;
         AiPacket = ai_packet;
+        CurrentBoss = this;
         Difficulty = TheProfile.LevelsCompleted[1] + TheProfile.LevelsCompleted[5] + TheProfile.LevelsCompleted[9] +
                      TheProfile.LevelsCompleted[13] + TheProfile.LevelsCompleted[17] + TheProfile.LevelsCompleted[21];
         Phase = 0;
         SubPhase = 0;
         BossWave = 1;
-        CurrentBoss = this;
         BossWaveOffset = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWaveOffset", NULL);
         BossLocators = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossLocators", NULL);
         DeathState = charbaseFindAnimStateByDef(cdata->CharDef, "death");

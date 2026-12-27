@@ -3550,9 +3550,10 @@ int ToyResidentManager::RenderCharInst(NUMTX *MtlOveride, RTLDATA *UseRtlLights,
             dl->w = 1.0f;
         } else {
             NuMtxSetRotationX((NUMTX *)&Mtx, -LookAngX);
-            WeaponAimDirLoc.x = -Mtx.m[2][0];
-            WeaponAimDirLoc.y = -Mtx.m[2][1];
-            WeaponAimDirLoc.z = -Mtx.m[2][2];
+            VuVec *dir = &WeaponAimDirLoc;
+            dir->x = -Mtx.m[2][0];
+            dir->y = -Mtx.m[2][1];
+            dir->z = -Mtx.m[2][2];
             if (WeaponAimOff == 0) {
                 float TempF;
                 float TempAbs;

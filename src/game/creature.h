@@ -279,11 +279,27 @@ struct PushVec : VuVec {
     PushVec &operator-=(const VuVec &b);
 };
 
-struct Creature {
-    /* 0x000 */ Creature *next;
-    /* 0x004 */ Creature *prev;
-    /* 0x008 */ int m_ok;
-    /* 0x00c */ int m_id;
+/* Creature's two bases. Which fields belong to the second is a guess; that there is more than one
+ * base is not: the exe adds a this adjustment when it calls a creature's MoveFn, MoveAnimFn and
+ * attack function, and the constructor clears the links behind a test of `this`. */
+struct CreatureLink {
+    Creature *next;
+    Creature *prev;
+
+    CreatureLink() {
+        if (this != NULL) {
+            next = NULL;
+            prev = NULL;
+        }
+    }
+};
+
+struct CreatureIdent {
+    int m_ok;
+    int m_id;
+};
+
+struct Creature : CreatureLink, CreatureIdent {
     /* 0x010 */ int m_IsPlayer;
     char pad_014[4];
     /* 0x018 */ u64 m_KnowsAbout;

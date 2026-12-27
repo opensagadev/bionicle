@@ -3480,7 +3480,6 @@ extern "C" int freedebkeyptr;
 
 void GUI_GetLegoCount(GUIWindow *caller, void *destination, int param) {
     int legoCount;
-    float seekcur;
 
     *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
     if (Game.GenFlags[0x12] != 0) {
@@ -3488,6 +3487,7 @@ void GUI_GetLegoCount(GUIWindow *caller, void *destination, int param) {
         return;
     }
     if (Game.Paused() == 0) {
+        float seekcur;
         if (Game.LevelsAvailable->CurrentLevelSlot == 3 || Game.LevelsAvailable->CurrentLevelSlot == 4) {
             legoCount = TheProfile.TotalLegoCollected - TheProfile.TotalLegoSpent;
         } else {
@@ -6028,8 +6028,8 @@ void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
             }
             break;
         case 3:
-            got = 0;
             total = 0;
+            got = 0;
             for (i = 0; i < 4; i++) {
                 id = Game.LevelsAvailable->GoldCanisterMask[UseCurLevel][i];
                 if (id != -1) {

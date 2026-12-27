@@ -357,16 +357,8 @@ int clipTestSphere(NUVEC4 *sphere, NUFRUSTRUM *frust) {
     return 0;
 }
 
-/* One corner of the box against plane i (PS2 writes the eight tests out). */
-#define CLIPTEST_CORNER(n)                                                                                                                 \
-    dot = frust[i].x * p[n].x + (frust[i].y * p[n].y + frust[i].z * p[n].z) + frust[i].w;                                                  \
-    if (dot < 0.0f) {                                                                                                                      \
-        outside++;                                                                                                                         \
-    } else {                                                                                                                               \
-        inside++;                                                                                                                          \
-    }
-
 int clipTestBox(NUVEC4 *min, NUVEC4 *max, NUVEC4 *frust, int nplanes) {
+    int j;
     int i;
     int inside;
     int outside;
@@ -400,14 +392,14 @@ int clipTestBox(NUVEC4 *min, NUVEC4 *max, NUVEC4 *frust, int nplanes) {
     inside = 0;
     for (i = 0; i < nplanes; i++) {
         outside = 0;
-        CLIPTEST_CORNER(0)
-        CLIPTEST_CORNER(1)
-        CLIPTEST_CORNER(2)
-        CLIPTEST_CORNER(3)
-        CLIPTEST_CORNER(4)
-        CLIPTEST_CORNER(5)
-        CLIPTEST_CORNER(6)
-        CLIPTEST_CORNER(7)
+        for (j = 0; j < 8; j++) {
+            dot = frust[i].x * p[j].x + (frust[i].y * p[j].y + frust[i].z * p[j].z) + frust[i].w;
+            if (dot < 0.0f) {
+                outside++;
+            } else {
+                inside++;
+            }
+        }
         if (outside == 8) {
             return 0;
         }

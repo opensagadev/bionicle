@@ -1333,30 +1333,11 @@ PCVU4 pc_clip_src[6];
 
 unsigned int pc_clip_oc[8];
 
-#define PC_CLIP_OUTCODE(i)                                                                                                                 \
-    if (dest[i].z < global_camera.nearclip) {                                                                                              \
-        oc[i] |= NUCAMERA_OUT_NEAR;                                                                                                        \
-    }                                                                                                                                      \
-    if (dest[i].z > farclip) {                                                                                                             \
-        oc[i] |= NUCAMERA_OUT_FAR;                                                                                                         \
-    }                                                                                                                                      \
-    if (dest[i].x < -(dest[i].z * zx)) {                                                                                                   \
-        oc[i] |= NUCAMERA_OUT_LEFT;                                                                                                        \
-    }                                                                                                                                      \
-    if (dest[i].x > dest[i].z * zx) {                                                                                                      \
-        oc[i] |= NUCAMERA_OUT_RIGHT;                                                                                                       \
-    }                                                                                                                                      \
-    if (dest[i].y < -(dest[i].z * zy)) {                                                                                                   \
-        oc[i] |= NUCAMERA_OUT_TOP;                                                                                                         \
-    }                                                                                                                                      \
-    if (dest[i].y > dest[i].z * zy) {                                                                                                      \
-        oc[i] |= NUCAMERA_OUT_BOTTOM;                                                                                                      \
-    }
-
 int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, int clip_to_screen) {
     NUVEC src[8];
     NUVEC dest[8];
     unsigned char oc[8];
+    int i;
 
     if (!pc_clip_test_enabled) {
         return 1;
@@ -1407,18 +1388,30 @@ int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, in
         NuVecMtxTransformArrayPC((float *)dest, (float *)src, (float *)&pc_clip_mtx, 8);
 
         memset(oc, 0, sizeof(oc));
-        PC_CLIP_OUTCODE(0)
-        PC_CLIP_OUTCODE(1)
-        PC_CLIP_OUTCODE(2)
-        PC_CLIP_OUTCODE(3)
-        PC_CLIP_OUTCODE(4)
-        PC_CLIP_OUTCODE(5)
-        PC_CLIP_OUTCODE(6)
-        PC_CLIP_OUTCODE(7)
-        if (oc[7] & oc[6] & oc[5] & oc[4] & oc[3] & oc[2] & oc[1] & oc[0]) {
+        for (i = 0; i < 8; i++) {
+            if (dest[i].z < global_camera.nearclip) {
+                oc[i] |= NUCAMERA_OUT_NEAR;
+            }
+            if (dest[i].z > farclip) {
+                oc[i] |= NUCAMERA_OUT_FAR;
+            }
+            if (dest[i].x < -(dest[i].z * zx)) {
+                oc[i] |= NUCAMERA_OUT_LEFT;
+            }
+            if (dest[i].x > dest[i].z * zx) {
+                oc[i] |= NUCAMERA_OUT_RIGHT;
+            }
+            if (dest[i].y < -(dest[i].z * zy)) {
+                oc[i] |= NUCAMERA_OUT_TOP;
+            }
+            if (dest[i].y > dest[i].z * zy) {
+                oc[i] |= NUCAMERA_OUT_BOTTOM;
+            }
+        }
+        if (oc[0] & oc[1] & oc[2] & oc[3] & oc[4] & oc[5] & oc[6] & oc[7]) {
             return 0;
         }
-        return (oc[7] | oc[6] | oc[5] | oc[4] | oc[3] | oc[2] | oc[1] | oc[0]) ? 2 : 1;
+        return (oc[0] | oc[1] | oc[2] | oc[3] | oc[4] | oc[5] | oc[6] | oc[7]) ? 2 : 1;
     }
 
     pc_clip_src[0].f[0] = min->x;

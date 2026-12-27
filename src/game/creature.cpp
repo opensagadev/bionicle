@@ -763,9 +763,10 @@ void Creature::ProcessBegin() {
     AABBMin.y = AABBMin.y - TERRCHAR(this).RadiusVec.y;
     AABBMin.z = AABBMin.z - TERRCHAR(this).RadiusVec.z;
     *(VuVec *)&AABBMax = *(VuVec *)&TERRCHAR(this).Mtx.m[3][0];
-    AABBMax.x = AABBMax.x + TERRCHAR(this).RadiusVec.x;
-    AABBMax.y = TERRCHAR(this).RadiusVec.y + AABBMax.y;
-    AABBMax.z = TERRCHAR(this).RadiusVec.z + AABBMax.z;
+    NUVEC *max = &AABBMax;
+    max->x = max->x + TERRCHAR(this).RadiusVec.x;
+    max->y = TERRCHAR(this).RadiusVec.y + max->y;
+    max->z = TERRCHAR(this).RadiusVec.z + max->z;
     if (ConstractionProgress != 0.0f) {
         amount = 0.0f;
         if (ConstractionProgress > 0.0f) {
@@ -1277,6 +1278,7 @@ void Creature::GetDeathAnim(int flags, int &deathanim, int &fallanim, float &cyc
     float rnd;
     float val;
     int i;
+    int j;
     int count = 0;
     int add;
 
@@ -1297,16 +1299,16 @@ void Creature::GetDeathAnim(int flags, int &deathanim, int &fallanim, float &cyc
         total = 1.0f / total;
         rnd = NuRandFloat();
         val = 1.0f;
-        for (i = 0; i < count; i++) {
-            val -= total * DeathAnims[i]->Weight;
+        for (j = 0; j < count; j++) {
+            val -= total * DeathAnims[j]->Weight;
             if (rnd > val) {
-                if (DeathAnims[i]->MinTime >= 0.0f && DeathAnims[i]->MaxTime <= 1.0f) {
-                    cycletime = (DeathAnims[i]->MaxTime - DeathAnims[i]->MinTime) * NuRandFloat() + DeathAnims[i]->MinTime;
+                if (DeathAnims[j]->MinTime >= 0.0f && DeathAnims[j]->MaxTime <= 1.0f) {
+                    cycletime = (DeathAnims[j]->MaxTime - DeathAnims[j]->MinTime) * NuRandFloat() + DeathAnims[j]->MinTime;
                 } else {
                     cycletime = 1.0f;
                 }
-                deathanim = DeathAnims[i]->Anim;
-                fallanim = DeathAnims[i]->FallAnim;
+                deathanim = DeathAnims[j]->Anim;
+                fallanim = DeathAnims[j]->FallAnim;
                 return;
             }
         }
@@ -3617,7 +3619,8 @@ void Creature::UpdateTerrChar() {
     *(VuVec *)&RenderMtx.m[0][0] *= cdata->SCALE;
     *(VuVec *)&RenderMtx.m[1][0] *= cdata->SCALE;
     *(VuVec *)&RenderMtx.m[2][0] *= cdata->SCALE;
-    *(VuVec *)&RenderMtx.m[3][0] += JitterVec;
+    VuVec *pos = (VuVec *)&RenderMtx.m[3][0];
+    *pos += JitterVec;
     RenderMtx.m[0][3] = 0.0f;
     RenderMtx.m[1][3] = 0.0f;
     RenderMtx.m[2][3] = 0.0f;
@@ -4051,10 +4054,6 @@ Creature::Creature(int id, int isplayer) {
     NUVEC startpos;
     int i;
 
-    if (this != NULL) {
-        next = NULL;
-        prev = NULL;
-    }
     CREATURE_TERRCHAR(this)->TerrainCharacter::TerrainCharacter();
     AnimQueue.count = 0;
     startpos.x = 0.0f;

@@ -4419,7 +4419,6 @@ static int Action_VisorakAttackLong(AISYS *aisys, AISCRIPTPROCESS *processor, AI
                                     float dt) {
     Creature *cr;
     Creature *opponent;
-    AIPATHINFO pathinfo;
     char *c;
     int i;
 
@@ -4453,6 +4452,7 @@ static int Action_VisorakAttackLong(AISYS *aisys, AISCRIPTPROCESS *processor, AI
     ai->facepos = &opponent->ApiPos;
     processor->action_timer -= dt;
     if ((flags & 4) != 0) {
+        AIPATHINFO pathinfo;
         AIMoveInstruction(ai, &processor->action_pos, 0.1f, &CREATURE_AI(cr)->pathinfo, 1, 0.2f);
     } else if ((flags & 3) == 0) {
         AIMoveInstruction(ai, NULL, 0.0f, NULL, 4, ai->goalrange);
@@ -4465,6 +4465,7 @@ static int Action_VisorakAttackLong(AISYS *aisys, AISCRIPTPROCESS *processor, AI
             return 0;
         }
         if ((flags & 2) != 0) {
+            AIPATHINFO pathinfo;
             flags ^= 2;
             if ((flags & 8) != 0) {
                 return 1;
@@ -4621,9 +4622,10 @@ static int Action_VisorakLaunch(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACK
     }
     result = 0;
     if (tc->HitFlags > 0 && tc->HitNormal.x * tc->Velocity.x + tc->HitNormal.y * tc->Velocity.y + tc->HitNormal.z * tc->Velocity.z < 0.0f) {
-        tc->Velocity.x = AIFloat_600a00 * tc->Velocity.x;
+        VuVec *vel = &tc->Velocity;
+        vel->x = AIFloat_600a00 * vel->x;
         result = 1;
-        tc->Velocity.z = AIFloat_600a00 * tc->Velocity.z;
+        vel->z = AIFloat_600a00 * vel->z;
         cr->AnimQueue.PushState(processor->action_data2, 0xd, 0, 0.5f, -1);
     } else {
         cr->AnimQueue.PushState(processor->action_data1, 0xd, 0, 0.5f, -1);
