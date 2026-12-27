@@ -1034,9 +1034,14 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
                     TargetSweet = DAT_00652cbc->TargetSweet;
                 }
                 Range = BulletDef->Range;
-                Pos = StartPos;
+                Pos.y = StartPos.y;
+                Pos.z = StartPos.z;
+                Pos.x = StartPos.x;
+                Pos.w = StartPos.w;
                 Dir = RayDir;
-                NextDir = RayDir;
+                NextDir.x = RayDir.x;
+                NextDir.z = RayDir.z;
+                NextDir.y = RayDir.y;
                 do {
                     *(IntVec4 *)&Ray.Origin = *(IntVec4 *)&Pos;
                     *(IntVec4 *)&Ray.Normal = *(IntVec4 *)&Dir;
@@ -1118,9 +1123,9 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
             mtx.m[0][3] = 1.0f;
             NuVecCross((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[2][0], (NUVEC *)&mtx.m[0][0]);
             NuVecNorm((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[1][0]);
+            mtx.m[2][3] = 0.0f;
             mtx.m[0][3] = 0.0f;
             mtx.m[1][3] = 0.0f;
-            mtx.m[2][3] = 0.0f;
             mtx.m[3][3] = 1.0f;
             VFX_Trigger(BulletDef->MuzzleVfx, (NUMTX *)&mtx);
         }

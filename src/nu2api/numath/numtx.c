@@ -422,8 +422,8 @@ void NuMtxInvRSS(NUMTX *inv, NUMTX *T) {
     gm._03 = 0.0f;
     gm._12 = -((T->_00 * T->_12 - T->_02 * T->_10) * invdet);
     gm._22 = (T->_00 * T->_11 - T->_01 * T->_10) * invdet;
-    gm._13 = 0.0f;
     gm._23 = 0.0f;
+    gm._13 = 0.0f;
     gm._33 = 1.0f;
     gm._30 = 0.0f;
     gm._31 = 0.0f;

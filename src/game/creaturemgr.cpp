@@ -1049,8 +1049,8 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
         }
     }
     for (i = 0; i < spawnlist.count; i++) {
-        aicreat = spawnlist.entries[i].creat;
         cinfo = spawnlist.entries[i].info;
+        aicreat = spawnlist.entries[i].creat;
         add = 1;
         if (m_CreatureSets[aicreat->set].MaxAlive > 0 && m_CreatureSets[aicreat->set].NumAlive >= m_CreatureSets[aicreat->set].MaxAlive) {
             add = 0;
@@ -1063,10 +1063,10 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
         cr->AiIndex = (unsigned char)spawnlist.entries[i].ix;
         cr->ApiFlags0 |= 0x400;
 
-        cr->ai_area = aicreat->area;
         cr->ai_locator = aicreat->locator;
         cr->ai_respawn_locator = aicreat->respawn_locator;
         cr->ai_n_times_spawned = cinfo->NumRespawn;
+        cr->ai_area = aicreat->area;
         cr->ResetAICreature(aisys);
         if (cinfo->Suspended) {
             cr->Health = cinfo->Health;

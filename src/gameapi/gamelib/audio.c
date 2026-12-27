@@ -886,6 +886,7 @@ void PlayMusic(int Sfx, int Mode) {
         } else {
             short tmp;
 
+            Music.CurSfx = Sfx;
             Music.CurStream = 1 - Music.CurStream;
             tmp = Music.CurSfx;
             Music.CurSfx = Sfx;

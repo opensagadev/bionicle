@@ -1708,10 +1708,10 @@ void xLevel(NUFPAR *Fp) {
                         Indx--;
                     } while (Indx > LevelsAvail->LevelSet[Pos].Indx);
                 }
-                LevelsAvail->LevelName[Indx] = Name;
                 LevelsAvail->RemapName[Indx] = RemapName;
                 LevelsAvail->LevelCFGPath[Indx] = CFGPath;
                 LevelsAvail->Status[Indx] = Status;
+                LevelsAvail->LevelName[Indx] = Name;
                 for (Pos++; Pos < LevelsAvail->NumLevelSets; Pos++) {
                     LevelsAvail->LevelSet[Pos].Indx++;
                 }

@@ -425,9 +425,9 @@ void NuPartSetRepeatBox(NUVEC *box) {
         i++;
     } while (i < 7);
     debris_box_size = size;
-    origin.x = (maxx + minx) * 0.5f - sx * 0.5f;
     origin.y = (maxy + miny) * 0.5f - 0.5f * sy;
     origin.z = (maxz + minz) * 0.5f - sz * 0.5f;
+    origin.x = (maxx + minx) * 0.5f - sx * 0.5f;
     debris_box_origin = origin;
     debris_box_invsize.x = 1.0f / debris_box_size.x;
     debris_box_invsize.y = 1.0f / debris_box_size.y;
@@ -504,10 +504,10 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
     g = zclip / debris_zclip_div;
     D3DXMatrixScaling(scale, distortx * 25.0f, distorty * 25.0f, 1.0f);
     NuMtxCalcDebrisFaceOn(&debris_mtx);
-    u0 = hdr->u0;
-    v0 = hdr->v0;
-    u1 = hdr->u1;
     v1 = hdr->v1;
+    u0 = hdr->u0;
+    u1 = hdr->u1;
+    v0 = hdr->v0;
     if (debris_nbatches > 0) {
         same = 1;
         if (debris_batches[debris_nbatches - 1].mtl.tid != mtl->tid) {

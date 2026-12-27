@@ -117,7 +117,7 @@ inline void GjkSimplex::ComputeDeterminants() {
             DetCache[si][LastPointIndex] = Simplex[i].Dot(EdgeCache[i][LastPointIndex]);
             char j;
             char bj;
-            for (j = 0, bj = 1; j < i; j++, bj <<= 1) {
+            for (j = 0, bj = 1; j < i; bj <<= 1, j++) {
                 if (SimplexMap & bj) {
                     char k = i;
                     char s2 = bj | si;

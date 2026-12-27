@@ -149,8 +149,8 @@ bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
 bool DynoTri::RayCast(DynoRay &ray, RayResult &result, RayFlags flags) {
     VuVec e1;
     e1.x = Verts[1].x - Verts[0].x;
-    e1.z = Verts[1].z - Verts[0].z;
     e1.y = Verts[1].y - Verts[0].y;
+    e1.z = Verts[1].z - Verts[0].z;
     VuVec e2;
     e2.x = Verts[2].x - Verts[0].x;
     e2.y = Verts[2].y - Verts[0].y;

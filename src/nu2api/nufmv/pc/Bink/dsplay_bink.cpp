@@ -833,10 +833,10 @@ BINKTEXTURES *BinkTexturesCreateTiled(BINKD3D *d3d, unsigned int width, unsigned
     tex->tiles = tiles = (IDirect3DTexture9 **)(tex + 1);
     tex->device = d3d->device;
     tex->width = width;
-    tex->pitch = pitch;
     tex->edgew = edgew;
-    tex->ntiles = ntiles;
     tex->edgeh = edgeh;
+    tex->pitch = pitch;
+    tex->ntiles = ntiles;
     tex->bpp = bpp;
     tex->remx = remx;
     tex->height = height;

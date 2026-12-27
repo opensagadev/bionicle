@@ -163,8 +163,8 @@ static void drawSquare(NUVEC *min, NUVEC *max, unsigned int colour) {
     v[6].pnt.y = 0.5f - min->y * 0.5f;
     v[6].pnt.z = 1.0f;
     v[7].pnt.z = 1.0f;
-    v[6].diffuse = colour;
     v[5].diffuse = colour;
+    v[6].diffuse = colour;
     v[7].diffuse = colour;
     v[7].pnt.x = (min->x + 1.0f) * 0.5f;
     v[7].pnt.y = 0.5f - min->y * 0.5f;

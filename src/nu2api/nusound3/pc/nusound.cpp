@@ -421,8 +421,8 @@ opened:
     wf.wBitsPerSample = (WORD)(((signed char)header[3]) << 3);
     wf.cbSize = 0;
     memset(&desc, 0, sizeof(desc));
-    desc.guid3DAlgorithm = PCDS3DAlgorithmDefault;
     desc.dwBufferBytes = bytes_per_sample * header[2];
+    desc.guid3DAlgorithm = PCDS3DAlgorithmDefault;
     desc.lpwfxFormat = &wf;
     desc.dwSize = sizeof(desc);
     desc.dwFlags = 0xb8;

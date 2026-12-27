@@ -999,8 +999,8 @@ static void ReadTexAnimSet(NUFILE fh) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->ntaname = gscene->nametable + (int)tex->ntaname;
-            tex->scriptname = gscene->nametable + (int)tex->scriptname;
+            tex->scriptname += (int)gscene->nametable;
+            tex->ntaname += (int)gscene->nametable;
             tex->mtl = gscene->mtls[(int)tex->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
@@ -1043,8 +1043,8 @@ static void ReadTexAnimSet2(NUFILE fh) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->ntaname = gscene->nametable + (int)tex->ntaname;
-            tex->scriptname = gscene->nametable + (int)tex->scriptname;
+            tex->scriptname += (int)gscene->nametable;
+            tex->ntaname += (int)gscene->nametable;
             tex->mtl = gscene->mtls[(int)tex->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
@@ -1298,17 +1298,15 @@ static void ReadSplineSet(NUFILE fh) {
         gscene->splines[n].pts = NuGScnBufferAllocAligned(gscene->splines[n].ptsize * gscene->splines[n].len, 4);
         dptr.voidptr = gscene->splines[n].pts;
         for (m = 0; m < gscene->splines[n].len; m++) {
-            dptr.f32[0] = ptr.f32[0];
-            dptr.f32[1] = ptr.f32[1];
-            dptr.f32[2] = ptr.f32[2];
+            *(NUVEC *)dptr.voidptr = *(NUVEC *)ptr.voidptr;
             dptr.u8 += gscene->splines[n].ptsize;
             ptr.u8 += sizeof(NUVEC);
         }
     }
-    if (buffer_tmpstart.voidptr == NULL) {
-        buffer_tmpptr = buffer_endptr;
-    } else {
+    if (buffer_tmpstart.voidptr != NULL) {
         buffer_tmpptr = buffer_tmpend;
+    } else {
+        buffer_tmpptr = buffer_endptr;
     }
 }
 

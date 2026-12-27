@@ -617,8 +617,8 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
 
                                 NUVEC *tp = NuSpecialGetPos(&NewDoors[ChosenZone][j]);
                                 Target.z = tp->z;
-                                Target.y = tp->y;
                                 Target.x = tp->x;
+                                Target.y = tp->y;
                                 Target.w = 0.0f;
                                 DAT_00652cbc->VortexJump(&Target);
                             }

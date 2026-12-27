@@ -7308,8 +7308,8 @@ void GUI_DrawTempIcon(GUIWindow *caller, GUINamed *param) {
         y[0] = 0.0f;
         y[1] = 0.0f;
         x[2] = 0.0f;
-        y[2] = H;
         x[1] = W;
+        y[2] = H;
         x[3] = W;
         y[3] = H;
         for (j = 0; j < 4; j++) {

@@ -263,17 +263,17 @@ struct ShaderIncludeFile {
 /* Turns the source (with #define, #if, ... lines and nu2_ declarations) into nodes. */
 struct ShaderCompilerParser {
     char include_dirs[0x100];
-    std::vector<ShaderCompilerBufferAllocator *> includes; /* 0x100 */
-    ShaderLexicalReader reader;                            /* 0x110 */
-    ShaderNode *head;                                      /* 0x114: the first node */
-    ShaderNode **tail;                                     /* 0x118: where the next node's pointer goes */
-    VirtualStackAllocator *arena;                          /* 0x11c */
-    char emit;                                             /* 0x120: copy lines that aren't directives into the text */
-    ShaderCompilerBufferAllocator text;                    /* 0x124: the text since the last node */
-    ShaderNode *branches[100];                             /* 0x134 */
-    int branch_count;                                      /* 0x2c4 */
-    ShaderNode *scopes[100];                               /* 0x2c8 */
-    int scope_count;                                       /* 0x458 */
+    std::vector<ShaderIncludeFile *> includes; /* 0x100 */
+    ShaderLexicalReader reader;                /* 0x110 */
+    ShaderNode *head;                          /* 0x114: the first node */
+    ShaderNode **tail;                         /* 0x118: where the next node's pointer goes */
+    VirtualStackAllocator *arena;              /* 0x11c */
+    char emit;                                 /* 0x120: copy lines that aren't directives into the text */
+    ShaderCompilerBufferAllocator text;        /* 0x124: the text since the last node */
+    ShaderNode *branches[100];                 /* 0x134 */
+    int branch_count;                          /* 0x2c4 */
+    ShaderNode *scopes[100];                   /* 0x2c8 */
+    int scope_count;                           /* 0x458 */
 
     ShaderCompilerParser(void);
     ~ShaderCompilerParser(void);

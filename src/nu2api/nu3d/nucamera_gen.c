@@ -206,9 +206,9 @@ void NuCameraBuildClipPlanes(void) {
     NuMtxMulH(&ClipPlanes.FrustrumPlanes.m, &vmtx, &CamSpaceFrustrumPlanes.m);
     NuMtxMulH(&ClipPlanes.ScissorPlanes.m, &vmtx, &CamSpaceScissorPlanes.m);
 
+    ClipPlanes.NearPlane.v4.z = global_camera.mtx._22;
     ClipPlanes.NearPlane.v4.x = global_camera.mtx._20;
     ClipPlanes.NearPlane.v4.y = global_camera.mtx._21;
-    ClipPlanes.NearPlane.v4.z = global_camera.mtx._22;
     ClipPlanes.NearPlane.v4.w = -(global_camera.mtx._20 * global_camera.mtx._30 + global_camera.mtx._21 * global_camera.mtx._31 +
                                   global_camera.mtx._22 * global_camera.mtx._32) -
                                 global_camera.nearclip;

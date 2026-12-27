@@ -770,11 +770,11 @@ void NuRndrBurstObjEnd(void) {
                 nurndr_unk_616a34--;
                 idx = nurndr_unk_616a34;
                 item = &nurndr_items[idx];
-                item->flags = nurndr_unk_337a294 | 1;
                 item->unknown_0c = nurndr_unk_337a288;
-                item->unknown_1c = mtxs;
                 item->type = 5;
                 item->unknown_10 = nurndr_unk_2cb9f18;
+                item->unknown_1c = mtxs;
+                item->flags = nurndr_unk_337a294 | 1;
                 item->unknown_14 = 1;
                 item->unknown_28 = alphas;
                 item->unknown_20 = geom;
@@ -790,8 +790,8 @@ void NuRndrBurstObjEnd(void) {
                 nurndr_unk_616a34--;
                 idx = nurndr_unk_616a34;
                 item = &nurndr_items[idx];
-                item->flags = nurndr_unk_337a294 | 1;
                 item->unknown_0c = nurndr_unk_337a288;
+                item->flags = nurndr_unk_337a294 | 1;
                 item->unknown_28 = NULL;
                 item->unknown_20 = NULL;
                 item->type = 6;

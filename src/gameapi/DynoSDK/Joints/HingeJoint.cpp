@@ -81,9 +81,9 @@ void HingeJoint::AddConstraints(Constraint *C) {
         AxisA.y = ay;
         VuVec *Com = &Body1->MyRigidMass->WorldCom;
         VuVec W1 = R1.AddFwd(*Com);
-        LeverA.x = W1.x;
         LeverA.y = W1.y;
         LeverA.z = W1.z;
+        LeverA.x = W1.x;
     }
     VuVec R2;
     if (Body2) {
@@ -100,7 +100,9 @@ void HingeJoint::AddConstraints(Constraint *C) {
         AxisB.y = by;
         VuVec *Com = &Body2->MyRigidMass->WorldCom;
         VuVec W2 = R2.AddFwd(*Com);
-        LeverB = W2;
+        LeverB.z = W2.z;
+        LeverB.y = W2.y;
+        LeverB.x = W2.x;
     }
     VuVec Diff = SubFwd(LeverB, LeverA);
     VuVec Cross;

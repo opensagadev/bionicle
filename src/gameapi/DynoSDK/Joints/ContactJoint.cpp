@@ -56,8 +56,10 @@ int ContactJoint::AddConstraints(Constraint *C) {
         Slop = 0.0f;
     }
     C[0].Body1 = BodyA;
+    C[0].J1l.x = Normal.x;
+    C[0].J1l.y = Normal.y;
+    C[0].J1l.z = Normal.z;
     C[0].Body2 = BodyB;
-    C[0].J1l = Normal;
     C[0].J2l = -Normal;
     NuVecCross((NUVEC *)&C[0].J1a, (NUVEC *)&Normal, (NUVEC *)&LeverA);
     NuVecCross((NUVEC *)&C[0].J2a, (NUVEC *)&LeverB, (NUVEC *)&Normal);

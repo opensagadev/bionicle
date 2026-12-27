@@ -174,11 +174,11 @@ void ShaderCompilerParser::SetIncludeDirectories(const char *dirs) {
 
 /* Frees the files #include has read. */
 void ShaderCompilerParser::ClearIncludes(void) {
-    typedef std::vector<ShaderCompilerBufferAllocator *> IncludeList;
+    typedef std::vector<ShaderIncludeFile *> IncludeList;
     IncludeList::iterator it;
 
     for (it = includes.begin(); it < includes.end(); it++) {
-        ShaderIncludeFile *file = (ShaderIncludeFile *)*it;
+        ShaderIncludeFile *file = *it;
         if (file != NULL) {
             file->Release();
             operator delete(file);
@@ -505,8 +505,8 @@ ShaderExprNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAlloca
                         break;
                     }
                     if (ShaderConditionPrecedence(text) > ShaderConditionPrecedence(parent->text)) {
-                        node->left = current;
                         parent->right = node;
+                        node->left = current;
                         current = node;
                         attached = true;
                         break;
@@ -544,9 +544,9 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
     char *name = NULL;
     char *semantic = NULL;
 
+    kind = 4;
     token.text = NULL;
     token.length = 0;
-    kind = 4;
     do {
         if (!reader.Next((ShaderLexicalSlice *)line, pos, &token)) {
             return;
@@ -810,66 +810,60 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
     } while (state != 0x1a);
 }
 
+/* Copies the next directory of a list with semicolons; false at the end. */
+static __inline bool NextIncludeDirectory(const char *paths, int *cursor, char *directory) {
+    if (*cursor >= (int)strlen(paths)) {
+        return false;
+    }
+    paths += *cursor;
+    while (*paths != 0 && *paths != ';') {
+        *directory = *paths;
+        directory++;
+        paths++;
+        (*cursor)++;
+    }
+    *directory = 0;
+    if (*paths == ';') {
+        (*cursor)++;
+    }
+    return true;
+}
+
 /* The text of an #include'd file: one already read, or the first of the include directories
  * (separated by ';') that has it. NULL if it isn't found. */
 ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *name) {
-    std::vector<ShaderCompilerBufferAllocator *>::iterator it;
-    char dir[256];
-    char path[256];
-    char *d;
-    const char *p;
-    int i;
-    int size;
-    NUFILE file;
-    ShaderIncludeFile *entry;
-    ShaderCompilerBufferAllocator *data;
-
-    for (it = includes.begin(); it < includes.end(); it++) {
-        entry = (ShaderIncludeFile *)*it;
-        if (strcmp(entry->name, name) == 0) {
-            return &entry->data;
+    for (std::vector<ShaderIncludeFile *>::iterator i = includes.begin(); i < includes.end(); i++) {
+        ShaderIncludeFile *include = *i;
+        if (strcmp(include->name, name) == 0) {
+            return &include->data;
         }
     }
-    file = 0;
-    i = 0;
-top:
-    for (;;) {
-        d = dir;
-        if (i >= (int)strlen(include_dirs)) {
-            break;
-        }
-        p = include_dirs + i;
-        while (*p != 0 && *p != ';') {
-            *d = *p;
-            d++;
-            p++;
-            i++;
-        }
-        *d = 0;
-        if (*p == ';') {
-            i++;
-        }
+    char directory[256];
+    char path[256];
+    NUFILE file = 0;
+    int cursor = 0;
+
+    while (NextIncludeDirectory(include_dirs, &cursor, directory)) {
         if (file != 0) {
             break;
         }
-        sprintf(path, "%s\\%s", dir, name);
+        sprintf(path, "%s\\%s", directory, name);
         file = NuFileOpen(path, NUFILE_READ);
-        goto top;
     }
-    size = NuFileOpenSize(file);
+    int size = NuFileOpenSize(file);
     if (size <= 0) {
         return NULL;
     }
-    entry = new ShaderIncludeFile(name, size);
-    data = &entry->data;
-    if (entry->data.capacity < size) {
-        entry->data.Resize(size);
+    ShaderIncludeFile *include = new ShaderIncludeFile(name, size);
+    ShaderCompilerBufferAllocator *buffer = &include->data;
+    if (buffer->capacity < size) {
+        buffer->Resize(size);
     }
-    entry->data.length = size;
-    includes.push_back((ShaderCompilerBufferAllocator *)entry);
-    NuFileRead(file, entry->data.buffer, entry->data.length);
+    buffer->length = size;
+    includes.push_back(include);
+    NuFileRead(file, buffer->buffer, include->data.length);
     NuFileClose(file);
-    return data;
+    return buffer;
 }
 
 /* Handles a # line: the keyword is the first token, then #define's name and value, #undef's

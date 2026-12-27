@@ -686,9 +686,9 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
         LoadDebug = 19.0f;
         if (theGuiMaker != NULL) {
             wide = TheProfile.GetPrefWideScreen();
-            gm = theGuiMaker;
-            gm->m_Widescreen = wide;
             gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+            gm->m_Widescreen = wide;
+            gm = theGuiMaker;
             theGuiMaker->Render();
         }
         if (Game.BlockingTrcMenu(0) == 0) {
@@ -924,7 +924,9 @@ int NewStatusBoss3D::Process(int Flags) {
             NewRotationSpeedY = 0.0f;
             NewPirakaTurnStage = 0;
             NewPirakaTurnTimer = 0.0f;
-            NewBasePirakaPos = *(VuVec *)&BOSS3DSTARTPOS;
+            NewBasePirakaPos.x = ((VuVec *)&BOSS3DSTARTPOS)->x;
+            NewBasePirakaPos.y = ((VuVec *)&BOSS3DSTARTPOS)->y;
+            NewBasePirakaPos.z = ((VuVec *)&BOSS3DSTARTPOS)->z;
             NewBasePirakaVel = *(VuVec *)&v000;
             if (Getting == 0) {
                 Ret = 8;
@@ -985,11 +987,14 @@ int NewStatusBoss3D::Process(int Flags) {
             Ret = 1;
             VuVecScaleAccum(&NewBasePirakaPos, &NewBasePirakaVel, FRAMETIME);
             if (NewBasePirakaPos.x < BOSS3DENDPOS.x) {
-                NewBasePirakaPos.w = BOSS3DENDPOS.w;
                 NewBasePirakaPos.x = BOSS3DENDPOS.x;
+                NewBasePirakaPos.w = BOSS3DENDPOS.w;
                 NewBasePirakaPos.y = BOSS3DENDPOS.y;
                 NewBasePirakaPos.z = BOSS3DENDPOS.z;
-                NewBasePirakaVel = *(VuVec *)&v000;
+                NewBasePirakaVel.x = ((VuVec *)&v000)->x;
+                NewBasePirakaVel.y = ((VuVec *)&v000)->y;
+                NewBasePirakaVel.z = ((VuVec *)&v000)->z;
+                NewBasePirakaVel.w = ((VuVec *)&v000)->w;
                 if (LOOPBOSS3D != 0 && Skipping == 0) {
                     Stage = 1;
                     return Ret;
@@ -2832,8 +2837,8 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     Exit = 0;
     Done = 0;
     int AlmostFinished;
-    AlmostFinished = 0;
     PendingStage = 0;
+    AlmostFinished = 0;
     UnlockType = 0;
     Outro = 0;
     Hold = 0;

@@ -3339,8 +3339,8 @@ void Creature::NewDefaultMove() {
     RootMove.x = 0.0f;
     RootMove.y = 0.0f;
     RootMove.z = 0.0f;
-    Move.x = Move.x + PushVel.x;
     Move.y = Move.y + PushVel.y;
+    Move.x = Move.x + PushVel.x;
     Move.z = Move.z + PushVel.z;
     PushVel.w = 1.0f;
     PushVel.x = 0.0f;
@@ -4072,9 +4072,9 @@ Creature::Creature(int id, int isplayer) {
     LookJoints[1].Owner = this;
     LookJoints[1].Data = &cdata->LookJoints[1];
     LookJoints[0].Data = &cdata->LookJoints[0];
-    LookJoints[2].Owner = this;
     LookJoints[2].Data = &cdata->LookJoints[2];
     LookJoints[3].Owner = this;
+    LookJoints[2].Owner = this;
     LookJoints[3].Data = &cdata->LookJoints[3];
     TargVel = *(VuVec *)&v000;
     ((TargetInfo *)Target)->Velocity = &TargVel;
@@ -4143,8 +4143,8 @@ Creature::Creature(int id, int isplayer) {
 
     MaxHealth = Health = cdata->HEALTH;
     NoShockwaveImpulse = cdata->NoShockwaveImpulse;
-    DropLegoOnDamage = cdata->DropLegoOnDamage;
     Magnetised = 0;
+    DropLegoOnDamage = cdata->DropLegoOnDamage;
     WasMagnetised = 0;
     Targetable = 1;
     Pushable = 1;

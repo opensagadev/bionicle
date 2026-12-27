@@ -1797,7 +1797,9 @@ void EffectsEdProcessTimeline(NUPAD *pad) {
             } else if ((pad->paddata & 0x4000) != 0) {
                 *(_VUVEC *)&key->mtx._30 = vec_origin;
                 VuMtxMulAssign(&editing_vfx->key[ki].mtx, 0, &Scale_down.m);
-                *(_VUVEC *)&editing_vfx->key[ki].mtx._30 = stored;
+                ((_VUVEC *)&editing_vfx->key[ki].mtx._30)->x = stored.x;
+                ((_VUVEC *)&editing_vfx->key[ki].mtx._30)->z = stored.z;
+                ((_VUVEC *)&editing_vfx->key[ki].mtx._30)->y = stored.y;
             } else {
                 {
                     _VUVEC *sel;

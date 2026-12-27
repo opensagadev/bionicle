@@ -400,10 +400,12 @@ PART *AddPart(ADDPART *ap) {
         }
 
         part->start_pos = *(NUVEC *)&part->mtx._30;
+        part->target = ap->target;
         part->owner = ap->owner;
         part->owner_flags = ap->owner_flags;
-        part->target = ap->target;
-        part->mom = *ap->mom;
+        part->mom.z = (ap->mom)->z;
+        part->mom.x = (ap->mom)->x;
+        part->mom.y = (ap->mom)->y;
         part->lifeleft = part->maxlifeleft = ap->lifeleft;
         part->id = -1;
         part->player_id = -1;

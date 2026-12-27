@@ -779,10 +779,9 @@ void NuTexAnimEnvProc(NUTEXANIMENV *e) {
                     done = 1;
                     break;
                 case 3:
-                    newix = e->pc;
-                    r = p->code[newix + 2] - p->code[newix + 1] + 1;
-                    r = NuRand(NULL) % r + p->code[newix + 1];
-                    e->tex_ix = MIN(p->code[newix + 4], MAX(p->code[newix + 3], e->tex_ix + r));
+                    r = p->code[e->pc + 2] - p->code[e->pc + 1] + 1;
+                    r = NuRand(NULL) % r + p->code[e->pc + 1];
+                    e->tex_ix = MIN(p->code[e->pc + 4], MAX(p->code[e->pc + 3], e->tex_ix + r));
                     mtl_layer->tid = e->tids[e->tex_ix];
                     if (mtl_layer->unknown_b4) {
                         MTLDESC(mtl_layer)->unknown_004 = (e->tids[e->tex_ix] & 0x7fff) + 1;

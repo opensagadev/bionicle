@@ -201,9 +201,9 @@ void NuAnimBuffEvaluateX_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_ar
     }
     scale_array[255].x = scale_array[255].y = scale_array[255].z = 1.0f;
     WT = mtx_array;
+    ajoint = anim_buff->joints;
     jointdata = hgobj->joints;
     NumJoints = hgobj->num_joints;
-    ajoint = anim_buff->joints;
     if (animdata->NumNodes < NumJoints) {
         NumJoints = animdata->NumNodes;
     }
@@ -212,14 +212,16 @@ void NuAnimBuffEvaluateX_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_ar
     }
     pCurveSetFlags = (unsigned char *)anim_buff->CurveSetFlags;
     scale = &scale_array[0];
-    for (i = 0; i < NumJoints; i++, jointdata++, ajoint++, WT++, scale++) {
-        curvesetflags = *pCurveSetFlags++;
+    for (i = 0; i < NumJoints; i++, ajoint++, WT++, jointdata++, scale++) {
         Parent = jointdata->parent_ix;
+        curvesetflags = *pCurveSetFlags++;
         if (curvesetflags & 1) {
-            r = ajoint->r;
+            r.x = ajoint->r.x;
+            r.y = ajoint->r.y;
+            r.z = ajoint->r.z;
             rf.x = r.x * 10430.378f;
-            rf.z = r.z * 10430.378f;
             rf.y = r.y * 10430.378f;
+            rf.z = r.z * 10430.378f;
             NuMtxSetRotateXYZVU0(WT, &rf);
             if (curvesetflags & 0x20) {
                 NuMtxMulRVU0(WT, WT, &jointdata->orient);
@@ -406,23 +408,24 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
     WT = mtx_array;
     scale_array[255].x = scale_array[255].y = scale_array[255].z = 1.0f;
     jointdata = hgobj->joints;
-    NumJoints = hgobj->num_joints;
     ajoint = anim_buff->joints;
+    NumJoints = hgobj->num_joints;
     if (animdata->NumNodes < hgobj->num_joints) {
         NumJoints = animdata->NumNodes;
     }
     pCurveSetFlags = (unsigned char *)anim_buff->CurveSetFlags;
     trans1.x = trans1.y = trans1.z = 0.0f;
-    for (i = 0; i < NumJoints; i++, jointdata++, ajoint++, WT++) {
+    scale = &scale_array[0];
+    for (i = 0; i < NumJoints; i++, WT++, ajoint++, jointdata++, scale++) {
         Parent = jointdata->parent_ix;
         curvesetflags = *pCurveSetFlags++;
         if (curvesetflags & 1) {
             r.x = ajoint->r.x;
             r.y = ajoint->r.y;
             r.z = ajoint->r.z;
-            rf.x = 10430.378f * r.x;
+            rf.x = r.x * 10430.378f;
             rf.y = r.y * 10430.378f;
-            rf.z = 10430.378f * r.z;
+            rf.z = r.z * 10430.378f;
             NuMtxSetRotateXYZVU0(WT, &rf);
             if (curvesetflags & 0x20) {
                 NuMtxMulRVU0(WT, WT, &jointdata->orient);
@@ -432,7 +435,6 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
         } else {
             NuMtxCopyInl(WT, &numtx_identity);
         }
-        scale = &scale_array[i];
         if (curvesetflags & 8) {
             scale->x = ajoint->s.x;
             scale->y = ajoint->s.y;

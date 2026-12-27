@@ -5398,8 +5398,8 @@ void LevelManager::FindContextMovement(VARIPTR *Buffer, VARIPTR *BufferEnd) {
             i = 0;
             while (i < Data->NumTargets) {
                 TargetH->Radius = 1.0f;
-                TargetH->RadiusSqr = 1.0f;
                 TargetH->RadiusYScale = 1.0f;
+                TargetH->RadiusSqr = 1.0f;
                 TargetH->MaxTargetRange = 160.0f;
                 TargetH->NumSubTargets = 0;
                 TargetH->pMax = &TargetH->Max;
@@ -5409,8 +5409,8 @@ void LevelManager::FindContextMovement(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 TargetH->ContextInterest = 1;
                 TargetH->DamageFn = NULL;
                 TargetH->DamageFnDataParent = NULL;
-                TargetH->pMin = &TargetH->Min;
                 TargetH->Min.x = Point->x - v111.x;
+                TargetH->pMin = &TargetH->Min;
                 TargetH->Min.y = Point->y - v111.y;
                 TargetH->Min.z = Point->z - v111.z;
                 TargetH->pMax->x = v111.x + Point->x;
@@ -5729,9 +5729,9 @@ void LevelManager::FindAbilityTrigger(VARIPTR *Buffer, VARIPTR *BufferEnd) {
         if (Trigger->Type == 3 && Obj != NULL) {
             Valid = 0;
         }
-        Found = 0;
-        Init_stored = NULL;
         Init = LEV->LevelControl.AbilityInit;
+        Init_stored = NULL;
+        Found = 0;
         if (Init != NULL) {
             do {
                 if (Found) {
@@ -5782,9 +5782,9 @@ void LevelManager::FindAbilityTrigger(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 Trigger->Target->AbilityJump = 1;
                 Trigger->Target->NoLineSightReq = 1;
                 Trigger->Target->LookIndirectlyAt = 1;
-                Trigger->Target->ExtraWidth = AbilityTargetExtraWidth;
-                Trigger->Target->DamageFn = NULL;
                 Trigger->Target->DamageFnDataParent = Trigger;
+                Trigger->Target->DamageFn = NULL;
+                Trigger->Target->ExtraWidth = AbilityTargetExtraWidth;
             } else if (Trigger->Type == 6) {
                 Trigger->TargetMtx = Trigger->Mtx;
                 if (TriggerFound) {
@@ -6605,9 +6605,9 @@ void LevelManager::ProcessShootable() {
                                 instNuGCutSceneSetPos(Data->RebuildCutscene, (NUVEC *)&Data->Mtx.m[3][0]);
                                 theCutSceneManager->Play((CUTSCENE *)Data->RebuildCutscene, &Data->Mtx, 1, 0, 1, 0, NULL, -1, NULL, 0);
                                 Data->ReadyToGrow = 0;
-                                Data->Growing = 1;
                                 Data->Grown = 0;
                                 Data->RebuildCutsceneBank->started = 1;
+                                Data->Growing = 1;
                                 Data->Active = 0;
                             }
                             if (DAT_00652cbc->GoldMode != 0 || Data->StopByPuzzle->PuzzleSegment->Completed != 0) {
@@ -6931,7 +6931,9 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
                 k = NuRandInt();
                 name = seg->SpawnCritters[(unsigned int)k % seg->SpawnCount];
                 id = CData.GetID(name);
-                pos = seg->CritterPos;
+                pos.x = seg->CritterPos.x;
+                pos.y = seg->CritterPos.y;
+                pos.z = seg->CritterPos.z;
                 pos.x = NuRandFloatRange(-0.5f, 0.5f) + pos.x;
                 pos.y = NuRandFloatRange(-0.5f, 0.5f) + pos.y;
                 pos.z = NuRandFloatRange(-0.5f, 0.5f) + pos.z;

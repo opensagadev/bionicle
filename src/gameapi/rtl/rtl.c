@@ -311,8 +311,8 @@ int rtlDynamicAlloc(void) {
         rtl->hicol.r = 1.0f;
         rtl->hicol.g = 1.0f;
         rtl->hicol.b = 1.0f;
-        rtl->locol.r = 0.5f;
         rtl->locol.g = 0.5f;
+        rtl->locol.r = 0.5f;
         rtl->locol.b = 0.5f;
         rtl->dir.z = 1.0f;
         rtl->multiplier = 1.0f;
@@ -3469,8 +3469,8 @@ static void edrtlDrawLight(int n) {
             return;
         case 4:
             p[0].pnt = curr_set->rtls[n].pos;
-            p[1].diffuse = col;
             p[0].diffuse = col;
+            p[1].diffuse = col;
             NuVecScale(&p[1].pnt, &curr_set->rtls[n].dir, curr_set->rtls[n].fr);
             NuVecSub(&p[1].pnt, &p[0].pnt, &p[1].pnt);
             {

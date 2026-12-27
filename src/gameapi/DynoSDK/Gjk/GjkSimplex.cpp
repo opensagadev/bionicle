@@ -275,7 +275,10 @@ bool GjkSimplex::penDepth(GjkConvex &a, GjkConvex &b, VuVec &v, VuVec &pa, VuVec
                 NuVecCross((NUVEC *)&aux1, (NUVEC *)&dir, (NUVEC *)&axisVec);
             }
             NuVecMtxTransform((NUVEC *)&Temp, (NUVEC *)&aux1, (NUMTX *)&rot_mat);
-            aux2 = Temp;
+            aux2.x = Temp.x;
+            aux2.y = Temp.y;
+            aux2.z = Temp.z;
+            aux2.w = Temp.w;
             NuVecMtxTransform((NUVEC *)&Temp, (NUVEC *)&aux2, (NUMTX *)&rot_mat);
             aux3 = Temp;
             pBuf[2] = a.SupportPoint(aux1);

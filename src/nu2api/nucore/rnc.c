@@ -144,12 +144,12 @@ void NuPPUnpack(char *paddr, char *waddr) {
                     } while ((int)length.l >= 0);
                     distance.l += 2;
                     do {
-                        temp.l = src.bP[0];
                         second.l = src.bP[1];
                         dst.bP[0] = temp.b;
+                        temp.l = src.bP[0];
                         dst.bP[1] = second.b;
-                        temp.l = src.bP[2];
                         second.l = src.bP[3];
+                        temp.l = src.bP[2];
                         dst.bP[2] = temp.b;
                         dst.bP[3] = second.b;
                         src.bP += 4;
@@ -239,8 +239,8 @@ void NuPPUnpack(char *paddr, char *waddr) {
             do {
                 temp.l = copy.bP[0];
                 second.l = copy.bP[1];
-                dst.bP[1] = second.b;
                 dst.bP[0] = temp.b;
+                dst.bP[1] = second.b;
                 copy.bP += 2;
                 length.l--;
                 dst.bP += 2;

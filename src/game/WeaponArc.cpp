@@ -190,15 +190,15 @@ void WaterArc::Render() {
     NuVecCross((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[2][0], (NUVEC *)&mtx.m[0][0]);
     NuVecNorm((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[1][0]);
     mtx.m[0][3] = 0.0f;
-    mtx.m[1][3] = 0.0f;
     mtx.m[2][3] = 0.0f;
+    mtx.m[1][3] = 0.0f;
     mtx.m[3][3] = 1.0f;
     if (m_Timeout > 1.0f) {
         m_Timeout = 1.0f;
     }
-    traverse_beam = m_BackEdge;
     offset = 0.0f;
     seg_length = 0.0f;
+    traverse_beam = m_BackEdge;
     particle_step = 0;
     if (0.0f < m_FrontEdge) {
         segment = 1;

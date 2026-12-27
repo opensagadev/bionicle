@@ -2129,6 +2129,7 @@ static __forceinline void AIRowSetTurn(AIROW *row) {
 /* Move a row of a wandering group along its path, choosing a random way on at each
  * node. 1 if the group turned round. */
 static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *leader) {
+    AIPATHCNX *cnx;
     int start;
     int i;
     int tonodeix;
@@ -2143,7 +2144,6 @@ static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *
     NUANG goalang;
     NUANG angdiff;
     float distsq;
-    float gr;
 
     if (row->pathinfo.cnx == NULL) {
         return 0;
@@ -2174,7 +2174,11 @@ static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *
                 row->nextcnx = row->pathinfo.cnx;
             }
         }
-        if (row->nextcnx != NULL && (dir = row->nextcnx->ix[0] != tonodeix, row->nextcnx->flags[dir] == 0)) {
+        cnx = row->nextcnx;
+        if (cnx != NULL) {
+            dir = cnx->ix[0] != tonodeix;
+        }
+        if (cnx != NULL && cnx->flags[dir] == 0) {
             AIRowSetTurn(row);
         }
     }
@@ -2198,8 +2202,7 @@ static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *
             na = &row->pathinfo.path->nodes[row->nextcnx->ix[0]];
             nb = &row->pathinfo.path->nodes[row->nextcnx->ix[1]];
             distsq = NuInfiniteLineToPointDistSqr(&na->p, &nb->p, &pivot);
-            gr = group->r;
-            if (distsq <= gr * gr) {
+            if (distsq <= group->r * group->r) {
                 row->turning = 1;
             }
         }
@@ -2499,9 +2502,9 @@ void AIMoveToDestination(AISYS *aisys, AIPACKET *ai, APIOBJECT *apiobj, int grou
     NUVEC *ip;
     int nodeix;
 
+    path = ai->pathinfo.path;
     dir = 0;
     routes_tried = 0;
-    path = ai->pathinfo.path;
     obj_cnx = ai->pathinfo.cnx;
     dest_cnx = ai->dest_pathinfo.cnx;
     objpos = &apiobj->pos;
@@ -2515,7 +2518,9 @@ void AIMoveToDestination(AISYS *aisys, AIPACKET *ai, APIOBJECT *apiobj, int grou
     }
     if (ai->pathinfo.path != ai->dest_pathinfo.path || ai->dest_pathinfo.cnx == NULL) {
         ai->goalr = 0.0f;
-        ai->goalp = ai->dest_pos;
+        ai->goalp.x = ai->dest_pos.x;
+        ai->goalp.y = ai->dest_pos.y;
+        ai->goalp.z = ai->dest_pos.z;
         return;
     }
     if (ai->pathinfo.cnx != ai->dest_pathinfo.cnx) {

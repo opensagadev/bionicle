@@ -111,8 +111,8 @@ void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
             Qa.x = s0 * *Cs + Pos.x;
             Qa.z = s0 * *Sn + Pos.z;
             Qb.x = s0 * NuTrigTable[((lp2 + 0x5000) >> 1) & 0x7fff] + Pos.x;
-            Qb.z = s0 * NuTrigTable[((lp2 + 0x1000) >> 1) & 0x7fff] + Pos.z;
             Qa.y = h0;
+            Qb.z = s0 * NuTrigTable[((lp2 + 0x1000) >> 1) & 0x7fff] + Pos.z;
             Qb.y = h0;
             RenderLineInl(Qa, Qb, Colour);
         }

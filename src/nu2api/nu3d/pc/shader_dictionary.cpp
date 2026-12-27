@@ -5,7 +5,7 @@
 #include "nu2api/nu3d/shadercompiler.h"
 
 /* The lexer's character classes (shader_lexical.cpp), read as bytes here. */
-extern "C" unsigned char shader_lexical_table[128];
+extern "C" signed char shader_lexical_table[128];
 #define SHADER_CLASS(c) (shader_lexical_table[(c)])
 
 /* The shader builder's dictionary (names after opensagadev/saga-pc's shader_dictionary.cpp,
@@ -54,7 +54,7 @@ int ShaderLexicalTokenPredicate::IsSpecialToken(const char *token) {
 }
 
 static __inline bool IsDigitChar(char c) {
-    return SHADER_CLASS(c) >> 1 & 1;
+    return ((unsigned)SHADER_CLASS(c) >> 1) & 1;
 }
 
 /* True for a token that is all digits. */

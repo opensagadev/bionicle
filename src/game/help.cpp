@@ -299,9 +299,9 @@ void Help::Process(gamepad_s *GamePad, NUPAD **Pad) {
     Target = (TargetInfo *)DAT_00652cbc->AbilityTargetId;
     Colour = 4;
     if (Target != NULL && Target->Constraction != NULL) {
-        Colour = Target->Constraction->SegColour;
-        SuggestedConstractToa = Target->Constraction->SegColour;
         UpgradeAbilityNeeded = Target->Constraction->SegColourUpgrade;
+        SuggestedConstractToa = Target->Constraction->SegColour;
+        Colour = Target->Constraction->SegColour;
         IdealToa = Target->Constraction->SegColour;
     }
     if (Prompt_ConstractAbility != NULL && Prompt_ConstractToa_Upgrade != NULL && Prompt_ConstractToa != NULL &&

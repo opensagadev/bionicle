@@ -4372,7 +4372,9 @@ static int Action_JumpAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET 
             return 1;
         }
         if (fMag < cr->cdata->ChargeAttack.Range) {
-            target_pos = *(NUVEC *)&TheDownloadManager->Face.facePos;
+            target_pos.x = ((NUVEC *)&TheDownloadManager->Face.facePos)->x;
+            target_pos.y = ((NUVEC *)&TheDownloadManager->Face.facePos)->y;
+            target_pos.z = ((NUVEC *)&TheDownloadManager->Face.facePos)->z;
         } else {
             pos = TC_ROW(TERRCHAR(cr), 3) + dv * cr->cdata->ChargeAttack.Range;
             target_pos = *(NUVEC *)&pos;

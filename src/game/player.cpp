@@ -3796,8 +3796,8 @@ void FPSPlayer::ProcessAutoLook(gamepad_s *GPad) {
                                 float Fwd;
 
                                 Temp.x = ReferencePoints[i].x - Base.x;
-                                Temp.z = ReferencePoints[i].z - Base.z;
                                 Temp.y = ReferencePoints[i].y - Base.y;
+                                Temp.z = ReferencePoints[i].z - Base.z;
                                 Right = ALDot(&Temp, (VuVec *)&TerrMtx().m[0][0]);
                                 Up = ALDot(&Temp, (VuVec *)&TerrMtx().m[1][0]);
                                 Fwd = ALDot(&Temp, (VuVec *)&TerrMtx().m[2][0]);
@@ -4049,8 +4049,8 @@ void FPSPlayer::ProcessTarget(gamepad_s *GPad) {
     if (TARGET_GONE(LastTargetId)) {
         LastTargetId = 0;
     }
-    OldLegoTarget = LegoTargetId;
     OldFireTarget = FireTargetId;
+    OldLegoTarget = LegoTargetId;
     AbilityTargetInfo = 0;
     ShootableTargetInfo = 0;
     DestTargetWidth = TargetWidthBase;
@@ -4182,7 +4182,9 @@ void FPSPlayer::ProcessTarget(gamepad_s *GPad) {
     currentWeapon = Weapon[CurrentCharacterSlot];
     if (currentWeapon != 0 || (currentWeapon = Weapon[0]) != 0) {
         VuVec Temp;
-        Temp = *(VuVec *)&currentWeapon->FirePositionMtx.m[3][0];
+        Temp.x = ((VuVec *)&currentWeapon->FirePositionMtx.m[3][0])->x;
+        Temp.y = ((VuVec *)&currentWeapon->FirePositionMtx.m[3][0])->y;
+        Temp.z = ((VuVec *)&currentWeapon->FirePositionMtx.m[3][0])->z;
         *(VuVec *)&WeaponRayOrigin.m[3][0] = Temp;
         TargetId = UseTargetId;
         LockTargetId = TargetId;
@@ -4410,8 +4412,8 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
             (TheDownloadManager != 0 && (TheDownloadManager->Toy.Anim_State == 0x15 || TheDownloadManager->Toy.Anim_State == 0x16)) ||
             (theCutSceneManager != 0 && theCutSceneManager->CutCameraInUseCount != 0)) {
             MoveSpeed = 0.0f;
-            DirectSideStepSpeed = 0.0f;
             SideStepSpeed = 0.0f;
+            DirectSideStepSpeed = 0.0f;
         }
         if ((*((unsigned int *)GPad + 0xf) & 0x40) != 0) {
             MoveSpeed = DebugRunScale * MoveSpeed;

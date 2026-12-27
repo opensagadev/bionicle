@@ -614,10 +614,10 @@ void CreatureData::xCreature(NUFPAR *Fp) {
     cd->MAX_VIEWHEIGHT = 10.0f;
     cd->SHORTRANGE = 10.0f;
     cd->DIEWAIT[0] = 10.0f;
-    cd->MAXRANGE = 100.0f;
-    cd->DIEWAIT[1] = 10.0f;
     cd->VIEWDISTANCE = 100.0f;
+    cd->DIEWAIT[1] = 10.0f;
     cd->RADIUS = 1.0f;
+    cd->MAXRANGE = 100.0f;
     cd->SCALE = 1.0f;
     cd->FXBRIGHT = 1.0f;
     cd->HEARDISTANCE2 = 2500.0f;
@@ -869,9 +869,9 @@ static void xCollider(NUFPAR *Fp) {
         memset(parCData->ColliderData, 0, 8 * sizeof(COLLIDERDATA));
     }
     parCollider = &parCData->ColliderData[parCData->NumColliderData++];
+    parCollider->Name = "none";
     parCollider->Radius = 1.0f;
     parCollider->YScale = 1.0f;
-    parCollider->Name = "none";
     parCollider->Damage.DamageAmount = 0;
     parCollider->Damage.DamageType = 0;
     parCollider->Damage.DamageHits = 0;

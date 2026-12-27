@@ -1964,8 +1964,8 @@ void VFX_Render(int paused) {
                         m._31 = 0.0f;
                         m._30 = 0.0f;
                         NuMtxCopy(&scale_m, &numtx_identity);
-                        scale_m._11 = yscale * scale;
                         scale_m._00 = xscale * scale;
+                        scale_m._11 = yscale * scale;
                         scale_m._22 = zscale * scale;
                         if (xrot != 0) {
                             VuMtxRotateX(&scale_m, xrot);
@@ -1984,10 +1984,10 @@ void VFX_Render(int paused) {
                     }
                     if (vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].flags & VFX_KEY_FLAG_FACEON) {
                         temp.x = m._30;
-                        temp.y = m._31;
-                        temp.z = m._32;
                         m._30 = xpos;
+                        temp.y = m._31;
                         m._31 = ypos;
+                        temp.z = m._32;
                         m._32 = zpos;
                         m._33 = 1.0f;
                         VuMtxMult(&m, &m, &faceon);
@@ -1995,8 +1995,8 @@ void VFX_Render(int paused) {
                         m._31 = temp.y + m._31;
                         m._32 = temp.z + m._32;
                     } else {
-                        m._31 = m._31 + ypos;
                         m._30 = m._30 + xpos;
+                        m._31 = m._31 + ypos;
                         m._32 = m._32 + zpos;
                     }
                     if (vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].flags & VFX_KEY_FLAG_GLASS) {

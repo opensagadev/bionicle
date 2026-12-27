@@ -2913,9 +2913,9 @@ void SpineResidentManager::DrawLinks() {
         MtxMul(&OrigMtx[i], &Parent->Toy.SpineJointsMtx[i], &Parent->Toy.DrawMtx);
         CopyMtx16(&Mtx[i], &Parent->Toy.SpineJointsMtx[i]);
         MtxMul(&Mtx[i], &JointOffsetMtx[i], &Parent->Toy.SpineJointsMtx[i]);
-        Mtx[i].m[3][2] = Parent->Toy.SpineJointsMtx[i].m[3][2] + JointOffsetMtx[i].m[3][2];
         Mtx[i].m[3][0] = JointOffsetMtx[i].m[3][0] + Parent->Toy.SpineJointsMtx[i].m[3][0];
         Mtx[i].m[3][1] = JointOffsetMtx[i].m[3][1] + Parent->Toy.SpineJointsMtx[i].m[3][1];
+        Mtx[i].m[3][2] = Parent->Toy.SpineJointsMtx[i].m[3][2] + JointOffsetMtx[i].m[3][2];
         MtxMul(&Mtx[i], &Mtx[i], &Parent->Toy.DrawMtx);
     }
     if (DRAWLINKSMETHOD == 0) {
@@ -3366,8 +3366,8 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
             OffsetCurrent = &JointOffsetMtx[JointIdCurrent];
             MtxMul(&CurrentJointMtx, OffsetCurrent, LinkMtxCurrent);
             CurrentJointMtx.m[3][0] = OffsetCurrent->m[3][0] + LinkMtxCurrent->m[3][0];
-            CurrentJointMtx.m[3][2] = OffsetCurrent->m[3][2] + LinkMtxCurrent->m[3][2];
             CurrentJointMtx.m[3][1] = OffsetCurrent->m[3][1] + LinkMtxCurrent->m[3][1];
+            CurrentJointMtx.m[3][2] = OffsetCurrent->m[3][2] + LinkMtxCurrent->m[3][2];
             NuVecMtxTransform((NUVEC *)&TempVec, (NUVEC *)&DefaultLocalPos[JointIdCurrent], (NUMTX *)&LastJointMtx);
             VuVecTween(&TweenVec, &TempVec, &ROW(CurrentJointMtx, 3), BaseTweenVal);
             MtxMul(&DMtx, &DefaultLocalMtx[JointIdCurrent], &LastJointMtx);
@@ -3616,8 +3616,8 @@ void ToyResidentManager::WeaponJointFunc(CHARINST *Inst, VuMtx *Mtx, void *Data)
         RegenVecA.z = JointDot(ROW(TempMtx, 2), Joint->TargetVec);
         s = (((1.0f - ScaleVec.z) * RegenVecB.z) + (Joint->RecoilVec.z * RecoilScale)) + (ScaleVec.z * RegenVecA.z);
         ROW(TempMtx, 2).x = ROW(TempMtx, 2).x * s;
-        ROW(TempMtx, 2).y = ROW(TempMtx, 2).y * s;
         ROW(TempMtx, 2).z = ROW(TempMtx, 2).z * s;
+        ROW(TempMtx, 2).y = ROW(TempMtx, 2).y * s;
         VuVecScaleAccum(&ROW(TempMtx, 2), &ROW(TempMtx, 1),
                         ((1.0f - ScaleVec.y) * RegenVecB.y) + (Joint->RecoilVec.y * RecoilScale) + (ScaleVec.y * RegenVecA.y));
         VuVecScaleAccum(&ROW(TempMtx, 2), &ROW(TempMtx, 0),
