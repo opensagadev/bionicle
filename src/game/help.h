@@ -2,6 +2,8 @@
 #ifndef HELP_H
 #define HELP_H
 
+#include <stddef.h>
+
 #include "game/things.h"
 #include "gameapi/DynoSDK/VuVec.h"
 extern "C" {
@@ -28,14 +30,14 @@ typedef hint_s HINT;
 struct Help : Thing {
     /* 0x008 */ hint_s Hints[16];
     /* 0x088 */ HINT *CurrentHelpArea;
-    /* 0x08c */ short NumHintAreas;
-    /* 0x08e */ short CurrentHelpAreaId;
-    /* 0x090 */ short NextCheckHelpAreaId;
+    /* 0x08c */ i16 NumHintAreas;
+    /* 0x08e */ i16 CurrentHelpAreaId;
+    /* 0x090 */ i16 NextCheckHelpAreaId;
     /* 0x094 */ int GenAbilityToggle[6];
     /* 0x0ac */ int ConstractAbilityToggle;
-    /* 0x0b0 */ short IdealToa;
-    /* 0x0b2 */ short SuggestedToa;
-    /* 0x0b4 */ short SuggestedConstractToa;
+    /* 0x0b0 */ i16 IdealToa;
+    /* 0x0b2 */ i16 SuggestedToa;
+    /* 0x0b4 */ i16 SuggestedConstractToa;
     /* 0x0b8 */ GUIWindow *Prompt_ChangeToa;
     /* 0x0bc */ GUIWindow *Prompt_SuggestedToa;
     /* 0x0c0 */ GUIWindow *Prompt_SuggestedToa_Upgrade;
@@ -74,10 +76,10 @@ struct Help : Thing {
     void GenAbility(VuVec *TargetPos, int Colour, int CorrectType, int InRange);
 };
 
-typedef char check_help_hints[(int)&((Help *)0)->Hints == 0x8 ? 1 : -1];
-typedef char check_help_cur[(int)&((Help *)0)->CurrentHintText == 0x1a0 ? 1 : -1];
-typedef char check_help_gpl[(int)&((Help *)0)->GenPromptLocation == 0x1b0 ? 1 : -1];
-typedef char check_help_cpl[(int)&((Help *)0)->ConstractPromptLocation == 0x210 ? 1 : -1];
+typedef char check_help_hints[offsetof(Help, Hints) == 0x8 ? 1 : -1];
+typedef char check_help_cur[offsetof(Help, CurrentHintText) == 0x1a0 ? 1 : -1];
+typedef char check_help_gpl[offsetof(Help, GenPromptLocation) == 0x1b0 ? 1 : -1];
+typedef char check_help_cpl[offsetof(Help, ConstractPromptLocation) == 0x210 ? 1 : -1];
 
 extern Help *TheHelp;
 

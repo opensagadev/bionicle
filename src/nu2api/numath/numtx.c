@@ -591,26 +591,26 @@ void NuMtxAlignZ(NUMTX *m, NUVEC *v) {
     m->_21 = v->y * len;
     m->_22 = v->z * len;
 
-    dot = NuVecDot(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2));
+    dot = NuVecDot(((NUVEC *)&(m)->_10), ((NUVEC *)&(m)->_20));
     *(int *)&absdot = *(int *)&dot & 0x7fffffff;
     if (absdot > 0.86602540378f /* cos(30 deg) */) {
-        NuVecCross(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2), NUMTX_GET_ROW_VEC(m, 0));
+        NuVecCross(((NUVEC *)&(m)->_10), ((NUVEC *)&(m)->_20), ((NUVEC *)&(m)->_00));
         len = NuFsqrt(NuFdiv(yLenSq, m->_10 * m->_10 + m->_11 * m->_11 + m->_12 * m->_12));
         m->_10 = m->_10 * len;
         m->_11 = m->_11 * len;
         m->_12 = m->_12 * len;
-        NuVecCross(NUMTX_GET_ROW_VEC(m, 0), NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2));
+        NuVecCross(((NUVEC *)&(m)->_00), ((NUVEC *)&(m)->_10), ((NUVEC *)&(m)->_20));
         len = NuFsqrt(NuFdiv(xLenSq, m->_00 * m->_00 + m->_01 * m->_01 + m->_02 * m->_02));
         m->_00 = m->_00 * len;
         m->_01 = m->_01 * len;
         m->_02 = m->_02 * len;
     } else {
-        NuVecCross(NUMTX_GET_ROW_VEC(m, 0), NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2));
+        NuVecCross(((NUVEC *)&(m)->_00), ((NUVEC *)&(m)->_10), ((NUVEC *)&(m)->_20));
         len = NuFsqrt(NuFdiv(xLenSq, m->_00 * m->_00 + m->_01 * m->_01 + m->_02 * m->_02));
         m->_00 = m->_00 * len;
         m->_01 = m->_01 * len;
         m->_02 = m->_02 * len;
-        NuVecCross(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2), NUMTX_GET_ROW_VEC(m, 0));
+        NuVecCross(((NUVEC *)&(m)->_10), ((NUVEC *)&(m)->_20), ((NUVEC *)&(m)->_00));
         len = NuFsqrt(NuFdiv(yLenSq, m->_10 * m->_10 + m->_11 * m->_11 + m->_12 * m->_12));
         m->_10 = m->_10 * len;
         m->_11 = m->_11 * len;
@@ -656,5 +656,5 @@ void NuMtxGetPerspectiveD3D(NUMTX *mtx, float *fovy, float *aspect, float *zNear
     *zNear = -mtx->_32 / Q;
     *zFar = (*zNear * Q) / (Q - 1.0f);
     *aspect = mtx->_11 / mtx->_00;
-    *fovy = NuAtan2(1.0f / mtx->_11, 1.0f) * 360.0f / (float)3.14159265358979323846;
+    *fovy = NuAtan2(1.0f / mtx->_11, 1.0f) * 360.0f / (float)3.141592653589793;
 }

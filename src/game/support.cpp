@@ -1,4 +1,5 @@
 // from matohero src/game/support.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "game/support.h"
 
 extern "C" {
@@ -59,7 +60,7 @@ extern SplineEditor theSplineEditor;
 class GUIWindow {
   public:
     char pad[0x54];
-    unsigned short active : 1;
+    u16 active : 1;
 
     virtual void Slot0();
     virtual void Slot1();
@@ -588,8 +589,8 @@ void NewSeekHalfLife(VuVec *Val, VuVec *Target, float PowVal) {
     Val->z = D.z + Val->z;
 }
 
-void NewSeekHalfLife(short *Ang, short TargAng, float PowVal) {
-    *Ang = (short)((short)(TargAng - *Ang) * PowVal + *Ang);
+void NewSeekHalfLife(i16 *Ang, i16 TargAng, float PowVal) {
+    *Ang = (i16)((i16)(TargAng - *Ang) * PowVal + *Ang);
 }
 
 int ProcessTimer(float &Timer) {
@@ -621,25 +622,6 @@ void AlternateFlashGuiWindows(GUIWindow *WinA, GUIWindow *WinB, int &Toggle) {
     }
 }
 
-/* VuVec::Magnitude, inlined (SSE inline assembly on PC). */
-__inline float VuVecLength(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
-}
-
 /* NuVecNorm, then the Dyno vector's w back to 1. */
 __inline void VuVecNormalise(VuVec *v) {
     NuVecNorm((NUVEC *)v, (NUVEC *)v);
@@ -669,14 +651,14 @@ float VuVecDist(VuVec *A, VuVec *B) {
     D.x = B->x - A->x;
     D.y = B->y - A->y;
     D.z = B->z - A->z;
-    return VuVecLength(&D);
+    return VuVecMagnitude(&D);
 }
 
 float VuVecDist(VuVec *A, VuVec *B, VuVec *Dist) {
     Dist->x = B->x - A->x;
     Dist->y = B->y - A->y;
     Dist->z = B->z - A->z;
-    return VuVecLength(Dist);
+    return VuVecMagnitude(Dist);
 }
 
 void VuVecTween(VuVec *Dest, VuVec *A, VuVec *B, float Scale) {
@@ -763,7 +745,12 @@ __inline float FabsBits(float f) {
 void VuVecWorldSpaceExtents(VuVec *wmin, VuVec *wmax, VuMtx *wm, VuVec *Range) {
     VuVec Ext;
     VuMtx absmtx;
-    float a01, a02, a11, a12, a21, a22;
+    float a01;
+    float a02;
+    float a11;
+    float a12;
+    float a21;
+    float a22;
 
     absmtx.m[0][0] = FabsBits(wm->m[0][0]);
     a01 = FabsBits(wm->m[0][1]);
@@ -1811,14 +1798,6 @@ void DrawSpline(COLLSPLINE *Spline, float Radius, int ColA, int ColB, int DrawNo
     }
 }
 
-/* VuVec::Magnitude expanded in place (SSE inline assembly; see creature.cpp). */
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vp_ = &(vec);                                                                                                               \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
-
 float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYDist, int Linear, int Style) {
     VuVec AP;
     float KVal[100];
@@ -1887,7 +1866,7 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
             AP.x = Spline->Points[i].x - Pos->x;
             AP.y = Spline->Points[i].y - Pos->y;
             AP.z = Spline->Points[i].z - Pos->z;
-            VU_MAGNITUDE(AP, Dist);
+            Dist = VuVecMagnitude(&AP);
             if (Dist < BestDist) {
                 BestK = 0.0f;
                 BestIndx = i;
@@ -1964,7 +1943,7 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, int Linear) {
             AP.x = Spline->Points[i].x - Pos->x;
             AP.y = Spline->Points[i].y - Pos->y;
             AP.z = Spline->Points[i].z - Pos->z;
-            VU_MAGNITUDE(AP, Dist);
+            Dist = VuVecMagnitude(&AP);
             if (Dist < BestDist) {
                 BestSegmentFraction = 0.0f;
                 BestDist = Dist;

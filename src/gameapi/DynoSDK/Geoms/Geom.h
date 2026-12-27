@@ -2,6 +2,7 @@
 #ifndef DYNO_GEOM_H
 #define DYNO_GEOM_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/DynoSDK/VuVec.h"
 #include "gameapi/DynoSDK/DynoTerrain.h"
 #include "gameapi/DynoSDK/Toolkit/Memory.h"
@@ -44,7 +45,7 @@ struct Geom {
     Collider *Proxy;
     char Type;
     char Group;
-    unsigned short GroupMask;
+    u16 GroupMask;
     char Convex : 1;
     char Castable : 1;
     char Terrainable : 1;
@@ -83,30 +84,20 @@ struct Geom {
     virtual void RemoveFromScene(DynoScene *Scene);
 };
 
-#ifndef DYNO_GJKCTOR_ATTR
-#define DYNO_GJKCTOR_ATTR __declspec(noinline)
-#endif
-
 struct GjkConvex : Geom {
-    /* Both inline (the constructor into MinkowskiDiff's in Gjk/GjkConvex.cpp, which defines
-     * DYNO_GJKCTOR_ATTR empty; the shapes' constructors call it out of line). */
-    DYNO_GJKCTOR_ATTR GjkConvex();
+    GjkConvex();
     virtual float GetRadius();
-    virtual VuVec SupportPoint(VuVec &v) = 0; /* _purecall in the GjkConvex vtable */
+    virtual VuVec SupportPoint(const VuVec &v) = 0; /* _purecall in the GjkConvex vtable */
     virtual void SupportFeature(VuVec &Normal, GjkFeature &Feature);
     virtual bool RayCast(DynoRay &R, RayResult &Result, RayFlags Flags);
 
     /* Squared distance from P to the shape; v is the starting direction, then the closest
      * point's direction. */
     float SqrDistance(VuVec &P, VuVec &v);
-    bool GjkRayCast(VuVec &Origin, VuVec &Direction, float &Tofi);
+    bool GjkRayCast(const VuVec &Origin, const VuVec &Direction, float &Tofi);
     static float PenDepth(GjkConvex &A, GjkConvex &B, VuVec &Pa, VuVec &Pb, VuVec &Norm);
     static float Distance(GjkConvex &A, GjkConvex &B, VuVec &Pa, VuVec &Pb, float SqrMaxDist);
     static bool TimeOfImpact(GjkConvex &A, GjkConvex &B, VuVec &VelA, VuVec &VelB, float &Tofi);
 };
-
-inline GjkConvex::GjkConvex() {
-    Convex = 1;
-}
 
 #endif

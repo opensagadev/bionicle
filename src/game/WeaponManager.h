@@ -104,8 +104,8 @@ struct bulletdef_s {
     /* 0x148 */ float ImpulseStrength;
     /* 0x14c */ float RecoilImpulse;
     /* 0x150 */ float GroundHugTolerance;
-    /* 0x154:0 */ short GroundHugging : 1;
-    /* 0x154:1 */ short unused : 15;
+    /* 0x154:0 */ i16 GroundHugging : 1;
+    /* 0x154:1 */ i16 unused : 15;
     /* 0x158 */ int Motion;
 };
 
@@ -118,7 +118,7 @@ struct bullet_s {
     /* 0x080 */ VuMtx ReflectionMtx;
     /* 0x0c0 */ VuVec RayDir;
     /* 0x0d0 */ NUHSPECIAL *Obj;
-    /* 0x0d4 */ short Type;
+    /* 0x0d4 */ i16 Type;
     /* 0x0d6 */ char Active;
     /* 0x0d7 */ char ColourId;
     /* 0x0d8 */ float GroundHugDropDist;
@@ -126,7 +126,7 @@ struct bullet_s {
     /* 0x0e0 */ BULLETDEF *Def;
     /* 0x0e4 */ char RequiresReflection;
     /* 0x0e5 */ char JustHitGround;
-    /* 0x0e6 */ short shortPad;
+    /* 0x0e6 */ i16 shortPad;
     /* 0x0e8 */ float Radius;
     /* 0x0ec */ float Life;
     /* 0x0f0 */ float HitGroundTimer;

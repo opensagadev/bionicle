@@ -48,7 +48,14 @@ static int curr_version = 5;
 /* The values the modifier slots of a light's modifier chain scale by. */
 static float default_modifiers[1] = {1.0f};
 
+/* Names of the modifier slots (a light's modifier_id picks one). */
+static char *default_modifier_names[1] = {"default"};
+
 static float *modifiers = default_modifiers;
+
+static char **modifier_names = default_modifier_names;
+
+static int modifier_cnt = 1;
 
 /* Shadow blend speed (per second) and the amount a flickering light's shadow jitters. */
 static float rtl_shadow_blend_rate = 2.0f;
@@ -72,13 +79,6 @@ int rtltimer1;
 
 /* The light editor. */
 float edrtl_text_scale = 1.0f;
-
-/* Names of the modifier slots (a light's modifier_id picks one). */
-static char *default_modifier_names[1] = {"default"};
-
-static char **modifier_names = default_modifier_names;
-
-static int modifier_cnt = 1;
 
 static int curFogLoc = -1;
 
@@ -779,7 +779,8 @@ static void rtlApplySetScaleLoop(void *set, RTLIDATA *l, NUVEC *pos, int identit
     RTL *rtl;
     char *bucket;
     float d;
-    float dy, dz;
+    float dy;
+    float dz;
     float root_d;
     float i;
     RTLINDEX *rtlindex;
@@ -979,7 +980,7 @@ static void rtlCalcShadow(RTLIDATA *l) {
             l->old_shadow_i = l->shadow_intensity;
             l->shadow_blend = 0.999f;
         }
-        if (l->old_shadow_d.x == l->old_shadow_d.y == l->old_shadow_d.z == 0.0f) {
+        if (l->old_shadow_d.x == l->old_shadow_d.y == l->old_shadow_d.z == 0.0f) { // NOLINT(bugprone-chained-comparison)
             l->shadow_dir = l->shadow_d;
         } else {
             NuVecLerp(&l->shadow_dir, &l->old_shadow_d, &l->shadow_d, l->shadow_blend);
@@ -3469,7 +3470,8 @@ static void edrtlDrawLight(int n) {
             NuVecScale(&p[1].pnt, &curr_set->rtls[n].dir, curr_set->rtls[n].fr);
             NuVecSub(&p[1].pnt, &p[0].pnt, &p[1].pnt);
             {
-                _VUVEC p1, p2;
+                _VUVEC p1;
+                _VUVEC p2;
                 NUMTX *mtx = NULL;
                 p1.v = p[0].pnt;
                 p2.v = p[1].pnt;
@@ -3489,7 +3491,8 @@ static void edrtlDrawLight(int n) {
             NuVecMtxRotate(&p[1].pnt, &p[1].pnt, &global_camera.mtx);
             NuVecSub(&p[1].pnt, &p[0].pnt, &p[1].pnt);
             {
-                _VUVEC p1, p2;
+                _VUVEC p1;
+                _VUVEC p2;
                 NUMTX *mtx = NULL;
                 p1.v = p[0].pnt;
                 p2.v = p[1].pnt;

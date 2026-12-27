@@ -60,25 +60,6 @@ struct TERRCOLLIDER {
     VuVec Pos;
 };
 
-/* VuVec::Magnitude, inlined (SSE inline assembly on PC). */
-__inline float VuVecLength(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
-}
-
 static int NumTerrSegs;
 static int NumTerrColliders;
 static TERRCOLLIDER TerrColliders[4];
@@ -107,7 +88,7 @@ static __forceinline Geom *InlineRayCast(VuVec &Origin, VuVec &Dir, float &Tofi,
     ray.Length = Tofi;
     ray.MinTime = 0.0f;
     ray.MaxTime = ray.Length;
-    Geom *g = SceneMgr->Scene->RayCast(ray, *Result, (RayFlags)0, (unsigned short)Flags);
+    Geom *g = SceneMgr->Scene->RayCast(ray, *Result, (RayFlags)0, (u16)Flags);
     Tofi = Result->Tofi;
     return g;
 }
@@ -124,7 +105,7 @@ static __forceinline Geom *InlineRayCastNoOut(VuVec &Origin, VuVec &Dir, float T
     ray.Length = Tofi;
     ray.MinTime = 0.0f;
     ray.MaxTime = ray.Length;
-    return SceneMgr->Scene->RayCast(ray, *Result, (RayFlags)0, (unsigned short)Flags);
+    return SceneMgr->Scene->RayCast(ray, *Result, (RayFlags)0, (u16)Flags);
 }
 
 /* Draws SimpleTerrCast's debug lines (the PS2's DEBUGSIMPLETTERRCAST). */
@@ -249,7 +230,7 @@ void TerrainCharacter::Deactivate() {
     }
 }
 
-void TerrainCharacter::SetPos(VuVec &pos) {
+void TerrainCharacter::SetPos(const VuVec &pos) {
     MTXPOS(Mtx) = pos;
     OldPos = MTXPOS(Mtx);
     if (Body != NULL) {
@@ -464,7 +445,7 @@ int CollideTerrSegmentCache(VuVec *Pos, VuVec *Move, VuVec *EdgeNormals, float *
     if (NumTerrSegs == 0) {
         return 0;
     }
-    MaxEmbed = VuVecLength(Move) + 0.5f;
+    MaxEmbed = VuVecMagnitude(Move) + 0.5f;
     End.x = Pos->x + Move->x;
     End.y = Move->y + Pos->y;
     End.z = Move->z + Pos->z;
@@ -727,7 +708,7 @@ int TerrainCharacter::DebugSimpleTerrCast(VuVec *Pos, VuVec *FinalMove, VuVec *M
                     VuVecScaleAccum(&TempPos, &Result.HitNormal, 0.01f);
                     if (fDot < 0.0f) {
                         VuVecScaleAccum(&TempDir, &Result.HitNormal, -fDot);
-                        fMag = VuVecLength(&TempDir);
+                        fMag = VuVecMagnitude(&TempDir);
                         if (fMag != 0.0f) {
                             fDot = 1.0f / fMag;
                             TempDir.x = TempDir.x * fDot;
@@ -818,7 +799,7 @@ int TerrainCharacter::SimpleTerrCast(VuVec *Pos, VuVec *FinalMove, VuVec *MoveDi
                     VuVecScaleAccum(&TempPos, &Result.HitNormal, 0.01f);
                     if (fDot < 0.0f) {
                         VuVecScaleAccum(&TempDir, &Result.HitNormal, -fDot);
-                        fMag = VuVecLength(&TempDir);
+                        fMag = VuVecMagnitude(&TempDir);
                         if (fMag != 0.0f) {
                             fDot = 1.0f / fMag;
                             TempDir.x = TempDir.x * fDot;
@@ -1166,7 +1147,7 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
         Start.y = Move_.y + Start.y;
         Start.z = Move_.z + Start.z;
         VuVecAddScale(&Move_, tm, up, -UpMove);
-        Mag = VuVecLength(&Move_);
+        Mag = VuVecMagnitude(&Move_);
         if (Mag != 0.0f) {
             float s = 1.0f / Mag;
             Dir.x = Move_.x * s;
@@ -1207,7 +1188,7 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
     } else {
         Start = MTXPOS(Mtx);
         Move_ = TargetMove;
-        Mag = VuVecLength(tm);
+        Mag = VuVecMagnitude(tm);
         if (Mag == 0.0f) {
             Dir = V000;
         } else {

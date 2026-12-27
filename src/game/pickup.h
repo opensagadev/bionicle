@@ -2,6 +2,9 @@
 #ifndef PICKUP_H
 #define PICKUP_H
 
+#include "nu2api/nucore/nutypes.h"
+#include <stddef.h>
+
 #include "game/things.h"
 #include "game/shootable.h"
 #include "game/gamesys.h"
@@ -186,9 +189,9 @@ struct PickupManager : Thing {
     /* 0x460 */ VuMtx LegoStaticDrawMtx[5];
     /* 0x5a0 */ VuMtx MaskScreenMtx;
     /* 0x5e0 */ NUQUAT MaskScreenQuat;
-    /* 0x5f0 */ short NewDrawAngX[5];
-    /* 0x5fa */ short NewDrawAngY[5];
-    /* 0x604 */ short SpinningAngY;
+    /* 0x5f0 */ i16 NewDrawAngX[5];
+    /* 0x5fa */ i16 NewDrawAngY[5];
+    /* 0x604 */ i16 SpinningAngY;
     char pad_606[0x60c - 0x606];
     /* 0x60c */ float ZamorTimer;
     /* 0x610 */ float ZamorScale[32];
@@ -199,7 +202,7 @@ struct PickupManager : Thing {
     /* 0x744 */ LEGOSTATIC *StaticPickups;
     /* 0x748 */ LEGOSTATIC **MaskStaticPickups;
     /* 0x74c */ int NumStaticMasks;
-    /* 0x750 */ unsigned short *StaticRoomCounts;
+    /* 0x750 */ u16 *StaticRoomCounts;
     /* 0x754 */ int NumStatic;
     char pad_758[0x760 - 0x758];
     /* 0x760 */ DynDebris DynDebrisBits[16];
@@ -260,18 +263,18 @@ struct PickupManager : Thing {
     LEGOSTATIC *GetNextUnlockPickup(int Init);
 };
 
-typedef char chk_DynamicList[(int)&((PickupManager *)0)->DynamicList == 0xe60 ? 1 : -1];
-typedef char chk_LegoPick2d[(int)&((PickupManager *)0)->LegoPick2d == 0xe70 ? 1 : -1];
-typedef char chk_DynamicParticleId[(int)&((PickupManager *)0)->DynamicParticleId == 0x1e70 ? 1 : -1];
-typedef char chk_StaticRoomCounts[(int)&((PickupManager *)0)->StaticRoomCounts == 0x750 ? 1 : -1];
-typedef char chk_SpinningAngY[(int)&((PickupManager *)0)->SpinningAngY == 0x604 ? 1 : -1];
-typedef char chk_MaskScreenQuat[(int)&((PickupManager *)0)->MaskScreenQuat == 0x5e0 ? 1 : -1];
-typedef char chk_ZamorScale[(int)&((PickupManager *)0)->ZamorScale == 0x610 ? 1 : -1];
-typedef char chk_BossMaskSpecial[(int)&((PickupManager *)0)->BossMaskSpecial == 0x734 ? 1 : -1];
-typedef char chk_PickupBossMask[(int)&((PickupManager *)0)->PickupBossMask == 0x740 ? 1 : -1];
-typedef char chk_ZamorOffset[(int)&((PickupManager *)0)->ZamorOffset == 0x690 ? 1 : -1];
-typedef char chk_MaskStaticPickups[(int)&((PickupManager *)0)->MaskStaticPickups == 0x748 ? 1 : -1];
-typedef char chk_MaskCharInst[(int)&((PickupManager *)0)->MaskCharInst == 0x718 ? 1 : -1];
+typedef char chk_DynamicList[offsetof(PickupManager, DynamicList) == 0xe60 ? 1 : -1];
+typedef char chk_LegoPick2d[offsetof(PickupManager, LegoPick2d) == 0xe70 ? 1 : -1];
+typedef char chk_DynamicParticleId[offsetof(PickupManager, DynamicParticleId) == 0x1e70 ? 1 : -1];
+typedef char chk_StaticRoomCounts[offsetof(PickupManager, StaticRoomCounts) == 0x750 ? 1 : -1];
+typedef char chk_SpinningAngY[offsetof(PickupManager, SpinningAngY) == 0x604 ? 1 : -1];
+typedef char chk_MaskScreenQuat[offsetof(PickupManager, MaskScreenQuat) == 0x5e0 ? 1 : -1];
+typedef char chk_ZamorScale[offsetof(PickupManager, ZamorScale) == 0x610 ? 1 : -1];
+typedef char chk_BossMaskSpecial[offsetof(PickupManager, BossMaskSpecial) == 0x734 ? 1 : -1];
+typedef char chk_PickupBossMask[offsetof(PickupManager, PickupBossMask) == 0x740 ? 1 : -1];
+typedef char chk_ZamorOffset[offsetof(PickupManager, ZamorOffset) == 0x690 ? 1 : -1];
+typedef char chk_MaskStaticPickups[offsetof(PickupManager, MaskStaticPickups) == 0x748 ? 1 : -1];
+typedef char chk_MaskCharInst[offsetof(PickupManager, MaskCharInst) == 0x718 ? 1 : -1];
 
 void GetCounterTypeIndx(int Type, int &CounterType, int &Indx);
 

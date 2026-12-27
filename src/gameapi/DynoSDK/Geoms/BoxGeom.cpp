@@ -30,6 +30,13 @@ static __forceinline VuVec AddPosRadius(const VuVec &a, const VuVec &b) {
 BoxGeom::~BoxGeom() {
 }
 
+BoxGeom::BoxGeom(const VuVec &e) {
+    Type = BOX;
+    Extents.x = e.x;
+    Extents.y = e.y;
+    Extents.z = e.z;
+}
+
 bool BoxGeom::EllipseCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
     return SphereCast(R, Result, Flags);
 }
@@ -108,7 +115,7 @@ void BoxGeom::UpdateMinMax() {
     }
 }
 
-VuVec BoxGeom::SupportPoint(VuVec &v) {
+VuVec BoxGeom::SupportPoint(const VuVec &v) {
     VuMtx *T = Transform;
     VuVec V;
     NuVecInvMtxRotate((NUVEC *)&V, (NUVEC *)&v, (NUMTX *)T);
@@ -130,7 +137,7 @@ float BoxGeom::SqrDistance(VuVec &Point, VuVec &ClosestPoint, float MaxSqrDist) 
     NuVecInvMtxRotate((NUVEC *)&D, (NUVEC *)&s, (NUMTX *)T);
     VuVec *Axis = (VuVec *)Transform;
 
-    VuVec (VuVec::*Mul)(float) = &VuVec::operator*;
+    VuVec (VuVec::*Mul)(float) const = &VuVec::operator*;
     if (D.x <= -Extents.x) {
         s += Axis[0] * Extents.x;
     } else {

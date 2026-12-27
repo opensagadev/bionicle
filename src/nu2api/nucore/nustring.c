@@ -108,7 +108,7 @@ int NuStrCpyWC(char *dst, char *src, char *WCMatch) {
     return cnt;
 }
 
-void NuStrCat(char *str, char *ext) {
+void NuStrCat(char *str, const char *ext) {
     while (*str != '\0') {
         str++;
     }

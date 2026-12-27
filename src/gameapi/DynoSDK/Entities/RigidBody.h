@@ -2,6 +2,8 @@
 #ifndef DYNO_RIGIDBODY_H
 #define DYNO_RIGIDBODY_H
 
+#include "nu2api/nucore/nutypes.h"
+
 extern "C" {
 #include "nu2api/nu3d/nugscn.h"
 }
@@ -24,13 +26,13 @@ struct RigidBody : ListNode<RigidBody>, DynoMem<RigidBody> {
     RigidMass *MyRigidMass;
     SpecialObj *MySpecial;
     DynoUserData *AppData;
-    short SleepCounter;
-    short Pinned : 1;
-    short InScene : 1;
-    short Sleeping : 1;
-    short KeyFramed : 1;
-    short Hibernating : 1;
-    short OrigonalHState : 1;
+    i16 SleepCounter;
+    i16 Pinned : 1;
+    i16 InScene : 1;
+    i16 Sleeping : 1;
+    i16 KeyFramed : 1;
+    i16 Hibernating : 1;
+    i16 OrigonalHState : 1;
     VuMtx Transform;
 
     RigidBody();

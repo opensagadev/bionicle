@@ -1,5 +1,6 @@
 // from matohero src/game/creaturemgr.cpp
 extern "C" {
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/numemblk.h"
 #include "nu2api/nucore/numem.h"
@@ -84,14 +85,6 @@ extern float FRAMETIME;
 
 extern "C" void *SetAIMessage(void *sys, char *name, float val, void *message);
 
-/* VuVec::Magnitude expanded in place (the SSE code with a pointer local; see ContactPoint.h). */
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vp_ = &(vec);                                                                                                               \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
-
 #define PLAYER_IN_AREA(area) (((unsigned __int64)1 << DAT_00652cbc->ApiId) & *(unsigned __int64 *)((char *)(area) + 0x30))
 
 int DAT_00608f10 = 0x10;
@@ -168,7 +161,7 @@ void CreatureManager::ProcessNodeLOS() {
                         float fMag;
 
                         VuVec *pv = &v;
-                        VU_MAGNITUDE(*pv, fMag)
+                        fMag = VuVecMagnitude(pv);
                         float Tofi = fMag;
                         dir = *pv * (1.0f / fMag);
                         if (SceneMgr->RayCast(cr0->GetPos(), dir, Tofi, 6, NULL) != NULL) {
@@ -230,7 +223,7 @@ void CreatureManager::ProcessLocatorLOS() {
                     float fMagSqr = dv.z * dv.z + dv.y * dv.y + dv.x * dv.x;
                     if (fMagSqr < 10000.0f) {
                         float fMag;
-                        VU_MAGNITUDE(v, fMag)
+                        fMag = VuVecMagnitude(&v);
                         dir = v * (1.0f / fMag);
                         DynoRay Ray;
                         RayResult Result;
@@ -721,8 +714,8 @@ void CreatureManager::RemoveCreature(Creature *cr) {
                 other->Opponent = NULL;
                 other->ai_opponent = NULL;
             }
-            if ((other->m_KnowsAbout & ((unsigned __int64)1 << cr->m_id)) != 0) {
-                other->m_KnowsAbout &= ~((unsigned __int64)1 << cr->m_id);
+            if ((other->m_KnowsAbout & ((u64)1 << cr->m_id)) != 0) {
+                other->m_KnowsAbout &= ~((u64)1 << cr->m_id);
             }
         }
     }
@@ -955,11 +948,11 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
                         cinfo->Dead = 1;
                         cinfo->NextCheckTime = 0.0f;
                     }
-                    cinfo->NumRespawn = (short)cr->ai_n_times_spawned;
+                    cinfo->NumRespawn = (i16)cr->ai_n_times_spawned;
                     cinfo->Suspended = 0;
                 } else {
                     cinfo->Suspended = 1;
-                    cinfo->Health = (short)cr->Health;
+                    cinfo->Health = (i16)cr->Health;
                     cinfo->Dead = 0;
                     cinfo->NextCheckTime = (NuRandFloat() + 1.0f) * NextCheckHalf + Game.LevelTime;
                 }
@@ -1122,7 +1115,7 @@ removeNext:
 #define MTL_I(off) (*(unsigned int *)((char *)mtl + (off)))
 
 int CreatureManager::GotLOS(Creature *a, Creature *b) {
-    if ((m_LOSTable[a->m_id] & ((unsigned __int64)1 << b->m_id)) != 0) {
+    if ((m_LOSTable[a->m_id] & ((u64)1 << b->m_id)) != 0) {
         return 1;
     }
     return 0;
@@ -1130,9 +1123,9 @@ int CreatureManager::GotLOS(Creature *a, Creature *b) {
 
 void CreatureManager::SetLOS(Creature *cr0, Creature *cr1, int b) {
     if (b) {
-        m_LOSTable[cr0->m_id] |= (unsigned __int64)1 << cr1->m_id;
+        m_LOSTable[cr0->m_id] |= (u64)1 << cr1->m_id;
     } else {
-        m_LOSTable[cr0->m_id] &= ~((unsigned __int64)1 << cr1->m_id);
+        m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
     }
 }
 
@@ -1477,11 +1470,11 @@ void CreatureManager::ProcessCreatureLOS() {
                     cr1_inviewrange = 0;
                 }
                 if (cr0_inviewrange == 0 && cr1_inviewrange == 0) {
-                    m_LOSTable[cr0->m_id] &= ~((unsigned __int64)1 << cr1->m_id);
-                    m_LOSTable[cr1->m_id] &= ~((unsigned __int64)1 << cr0->m_id);
+                    m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
+                    m_LOSTable[cr1->m_id] &= ~((u64)1 << cr0->m_id);
                 } else {
                     float fMag;
-                    VU_MAGNITUDE(v, fMag)
+                    fMag = VuVecMagnitude(&v);
                     dir = v * (1.0f / fMag);
                     DynoRay Ray;
                     RayResult Result;
@@ -1491,8 +1484,8 @@ void CreatureManager::ProcessCreatureLOS() {
                     Ray.MinTime = 0.0f;
                     Ray.MaxTime = fMag;
                     if (SceneMgr->Scene->RayCast(Ray, Result, (RayFlags)0, 6) != NULL) {
-                        m_LOSTable[cr0->m_id] &= ~((unsigned __int64)1 << cr1->m_id);
-                        m_LOSTable[cr1->m_id] &= ~((unsigned __int64)1 << cr0->m_id);
+                        m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
+                        m_LOSTable[cr1->m_id] &= ~((u64)1 << cr0->m_id);
                     } else {
                         SetLOS(cr0, cr1, cr0_inviewrange);
                         SetLOS(cr1, cr0, cr1_inviewrange);
@@ -1677,9 +1670,9 @@ void CreatureManager::Display() {
     }
 }
 
-void CreatureSounds::AttachSounds(short *SoundIds, short NumSoundIds, VARIPTR *Mem, VARIPTR End) {
+void CreatureSounds::AttachSounds(i16 *SoundIds, i16 NumSoundIds, VARIPTR *Mem, VARIPTR End) {
     NumSounds = NumSoundIds;
-    Sounds = (short *)((Mem->intaddr + 3) & ~3);
+    Sounds = (i16 *)((Mem->intaddr + 3) & ~3);
     Mem->intaddr = (Mem->intaddr + 3) & ~3;
     Mem->intaddr += NumSounds * 4;
     NuMemMove(Sounds, SoundIds, NumSounds * 4);

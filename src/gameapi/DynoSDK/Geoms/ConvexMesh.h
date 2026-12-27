@@ -2,6 +2,7 @@
 #ifndef DYNO_CONVEXMESH_H
 #define DYNO_CONVEXMESH_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/DynoSDK/Geoms/Geom.h"
 #include "gameapi/DynoSDK/Engine/DynoSetData.h"
 
@@ -11,15 +12,15 @@
 struct ConvexMesh : GjkConvex, DynoMem<ConvexMesh> {
     VuVec Extents;
     float Radius;
-    unsigned short NumTris;
-    unsigned short NumVerts;
-    unsigned short NumPolys;
-    unsigned short NumIndecies;
+    u16 NumTris;
+    u16 NumVerts;
+    u16 NumPolys;
+    u16 NumIndecies;
     VuVec *Verts;
     VuVec *Normals;
     dynoPolygon *Polys;
-    unsigned short *Indeces;
-    unsigned short *PolyIndeces;
+    u16 *Indeces;
+    u16 *PolyIndeces;
     bool Convex;
 
     ConvexMesh(dynoConvexMesh &Mesh);
@@ -32,7 +33,7 @@ struct ConvexMesh : GjkConvex, DynoMem<ConvexMesh> {
     virtual void Render();
     virtual bool EllipseCast(DynoRay &R, RayResult &Result, RayFlags Flags);
     virtual Geom *Clone();
-    virtual VuVec SupportPoint(VuVec &v);
+    virtual VuVec SupportPoint(const VuVec &v);
     virtual void SupportFeature(VuVec &Normal, GjkFeature &Feature);
     virtual void GetPosition(VuVec &Pos);
 };

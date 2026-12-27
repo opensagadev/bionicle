@@ -114,19 +114,11 @@ void AmbSfxMgr::FindSplines(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     }
 }
 
-/* VuVec::Magnitude expanded in place (the SSE code with a pointer local). */
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vp_ = &(vec);                                                                                                               \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
-
 void AmbSfxMgr::CheckSplines() {
-    VuVec DistApart;
+    VuVec DistFromInPoint;
     int insideNumOutSplines;
     VuVec Vec;
-    VuVec DistFromInPoint;
+    VuVec DistApart;
     float KOut;
     float KIn;
     float fMag;
@@ -184,8 +176,8 @@ void AmbSfxMgr::CheckSplines() {
                         DistApart = VecSub(InSplinePos, OutSplinePos);
                         DistFromInPoint = VecSub(Vec, InSplinePos);
                         LEV->AmbArea[i].Active = 1;
-                        VU_MAGNITUDE(DistApart, MagApart)
-                        VU_MAGNITUDE(DistFromInPoint, MagFromIn)
+                        MagApart = VuVecMagnitude(&DistApart);
+                        MagFromIn = VuVecMagnitude(&DistFromInPoint);
                         fMag = MagFromIn != 0.0f && MagApart != 0.0f ? MagFromIn / MagApart : 0.0f;
                         LEV->AmbArea[i].Transition = 1.0f - fMag;
                         if (LEV->AmbArea[i].Transition > 1.0f) {

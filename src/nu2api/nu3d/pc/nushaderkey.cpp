@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nushaderkey.cpp
+#include "nu2api/nucore/nutypes.h"
 #include <string.h>
 extern "C" {
 #include "nu2api/nu3d/numtl.h"
@@ -160,7 +161,7 @@ Crc16TableInit::Crc16TableInit() {
 
 static Crc16TableInit crc16_table_init;
 
-unsigned short Crc16(const unsigned char *data, int length) {
+u16 Crc16(const unsigned char *data, int length) {
     int crc;
 
     crc = 0xffff;
@@ -172,7 +173,7 @@ unsigned short Crc16(const unsigned char *data, int length) {
     return crc;
 }
 
-short Crc16Reverse(const unsigned char *data, int length) {
+i16 Crc16Reverse(const unsigned char *data, int length) {
     int crc;
 
     data += length;

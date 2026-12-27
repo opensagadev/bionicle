@@ -1,4 +1,5 @@
 // from matohero src/gameapi/gui/guimaker/GuiMaker.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/gui/guimaker/guimaker.h"
 
 #include <new>
@@ -1682,11 +1683,11 @@ void GUIList::Initialise() {
             return;
         }
     }
-    num_visible_entries_x = (short)(owner->w / (templ->w + space) + 0.1f);
+    num_visible_entries_x = (i16)(owner->w / (templ->w + space) + 0.1f);
     if (num_visible_entries_x < 1) {
         num_visible_entries_x = 1;
     }
-    num_visible_entries_y = (short)(owner->h / (templ->h + space) + 0.1f);
+    num_visible_entries_y = (i16)(owner->h / (templ->h + space) + 0.1f);
     if (num_visible_entries_y < 1) {
         num_visible_entries_y = 1;
     }
@@ -2501,7 +2502,7 @@ void GUIButton::Update(float dt) {
     int handled;
     int i;
 
-    theGuiMaker->m_Tooltip = (unsigned short *)tooltip[owner->state];
+    theGuiMaker->m_Tooltip = (u16 *)tooltip[owner->state];
     if (theGuiMaker->input_focus[0] != NULL) {
         GUIWindow *w;
 

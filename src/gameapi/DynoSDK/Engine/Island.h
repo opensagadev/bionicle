@@ -2,6 +2,7 @@
 #ifndef DYNO_ISLAND_H
 #define DYNO_ISLAND_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/DynoSDK/Toolkit/ListNode.h"
 #include "gameapi/DynoSDK/Toolkit/Memory.h"
 #include "gameapi/DynoSDK/Joints/ContactJoint.h"
@@ -46,9 +47,9 @@ struct Joint : ListNode<Joint> {
 /* gameapi/DynoSDK/Engine/Island.cpp: a group of touching bodies that sleep and wake
  * together. Layout so far as RigidBody needs it. */
 struct Island : ListNode<Island>, DynoMem<Island> {
-    short Active : 1;
-    short Subdivide : 1;
-    short HasSweptAgents : 1;
+    i16 Active : 1;
+    i16 Subdivide : 1;
+    i16 HasSweptAgents : 1;
     LinkedList<RigidBody> BodyList;
     LinkedList<Joint> JointList;
     LinkedList<Agent> AgentList;

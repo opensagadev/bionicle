@@ -4,10 +4,6 @@
 
 #include "gameapi/DynoSDK/Geoms/Geom.h"
 
-#ifndef DYNO_CTOR_ATTR
-#define DYNO_CTOR_ATTR
-#endif
-
 /* gameapi/DynoSDK/Geoms/CapsuleGeom.cpp: a capsule along the transform's Y axis. HalfLength
  * is the distance from the centre to each end sphere's centre. PS2 names; the PC layout is
  * 0x4 shorter than the PS2's (no padding word before HalfLength). */
@@ -18,12 +14,7 @@ struct CapsuleGeom : GjkConvex, DynoMem<CapsuleGeom> {
     float radius;
     float sqrradius;
 
-    DYNO_CTOR_ATTR CapsuleGeom(float SphereRadius, float Length) {
-        Radius = SphereRadius;
-        SqrRadius = SphereRadius * SphereRadius;
-        Type = CAPSULE;
-        HalfLength = Length * 0.5f;
-    }
+    CapsuleGeom(float SphereRadius, float Length);
 
     virtual void UpdateMinMax();
     virtual void GetMinMax(VuVec &min, VuVec &max);
@@ -33,7 +24,7 @@ struct CapsuleGeom : GjkConvex, DynoMem<CapsuleGeom> {
     virtual float Volume();
     virtual void GetInertiaTensor(float Mass, VuMtx &I);
     virtual float GetRadius();
-    virtual VuVec SupportPoint(VuVec &v);
+    virtual VuVec SupportPoint(const VuVec &v);
     virtual void SupportFeature(VuVec &Normal, GjkFeature &Feature);
 };
 

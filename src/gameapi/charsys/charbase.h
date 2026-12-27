@@ -17,21 +17,21 @@ extern "C" {
  * prototype's debug info. */
 
 struct charpoidef_s {
-    short name;
-    short id;
+    i16 name;
+    i16 id;
 };
 
 typedef charpoidef_s CHARPOIDEF;
 
 struct charjointdef_s {
-    short name;
-    short id;
+    i16 name;
+    i16 id;
 };
 
 typedef charjointdef_s CHARJOINTDEF;
 
 struct charanim_s {
-    short anim_name;
+    i16 anim_name;
     unsigned char bsa : 1;
     unsigned char noload : 1;
     unsigned char Pad;
@@ -42,12 +42,12 @@ struct charanim_s {
 typedef charanim_s CHARANIM;
 
 struct charanimnext_s {
-    short group_name;
-    short entry_name;
-    short next_group_name;
-    short group;
-    short next_group;
-    short entry;
+    i16 group_name;
+    i16 entry_name;
+    i16 next_group_name;
+    i16 group;
+    i16 next_group;
+    i16 entry;
     float if_cycle_ge;
     float if_cycle_le;
     float entry_time;
@@ -123,8 +123,8 @@ struct charanimpoidatahandler_s {
 typedef charanimpoidatahandler_s CHARANIMPOIDATAHANDLER;
 
 struct charanimpoiinfo_s {
-    short handler;
-    short datatype;
+    i16 handler;
+    i16 datatype;
     void *data;
     float base_from;
     float base_to;
@@ -148,7 +148,7 @@ struct charanimsfx_s {
 typedef charanimsfx_s CHARANIMSFX;
 
 struct charanimlayerinfo_s {
-    unsigned short layer_mask[2];
+    u16 layer_mask[2];
     float from;
     float to;
 };
@@ -156,17 +156,17 @@ struct charanimlayerinfo_s {
 typedef charanimlayerinfo_s CHARANIMLAYERINFO;
 
 struct charanimentry_s {
-    short name;
-    short anim;
-    short bsa;
-    short next;
-    short sems;
-    short activepois;
-    short sfxs;
-    short layers;
-    short layers_on;
-    short layers_off;
-    short anim_flags;
+    i16 name;
+    i16 anim;
+    i16 bsa;
+    i16 next;
+    i16 sems;
+    i16 activepois;
+    i16 sfxs;
+    i16 layers;
+    i16 layers_on;
+    i16 layers_off;
+    i16 anim_flags;
     NUVEC blend_vel;
     NUVEC run_vel;
     NUVEC terr_off;
@@ -187,10 +187,10 @@ struct charanimentry_s {
     float terr_sy;
     float exit_time;
     float loop_time;
-    short ratecontrol_id;
-    short exit_frame;
-    short loop_frame;
-    unsigned short anim_attr;
+    i16 ratecontrol_id;
+    i16 exit_frame;
+    i16 loop_frame;
+    u16 anim_attr;
     unsigned char ratecontrol_x : 1;
     unsigned char ratecontrol_y : 1;
     unsigned char ratecontrol_z : 1;
@@ -215,20 +215,20 @@ struct charanimentry_s {
 typedef charanimentry_s CHARANIMENTRY;
 
 struct charanimgroup_s {
-    short name;
-    short entry_cnt;
-    short cutanimid;
-    short entries;
+    i16 name;
+    i16 entry_cnt;
+    i16 cutanimid;
+    i16 entries;
 };
 
 typedef charanimgroup_s CHARANIMGROUP;
 
 struct chardef_s {
-    short name;
-    short obj_name;
-    short data_path;
-    short refcnt;
-    short used : 1;
+    i16 name;
+    i16 obj_name;
+    i16 data_path;
+    i16 refcnt;
+    i16 used : 1;
     float friction;
     NUVEC tbrscale;
     NUHGOBJ *obj;
@@ -236,7 +236,7 @@ struct chardef_s {
     float terr_r;
     float terr_sy;
     NUVEC terr_off;
-    short global_poi_cnt;
+    i16 global_poi_cnt;
     VARIPTR start;
     VARIPTR end;
     char *text_base;
@@ -251,18 +251,18 @@ struct chardef_s {
     CHARANIMNEXT *animnext_base;
     CHARANIMSFX *animsfx_base;
     CHARANIMLAYERINFO *animlayer_base;
-    short text_size;
-    short anim_group_cnt;
-    short anim_entry_cnt;
-    short anim_cnt;
-    short poi_def_cnt;
-    short joint_def_cnt;
-    short active_poi_cnt;
-    short sem_cnt;
-    short animflag_cnt;
-    short animnext_cnt;
-    short animsfx_cnt;
-    short animlayer_cnt;
+    i16 text_size;
+    i16 anim_group_cnt;
+    i16 anim_entry_cnt;
+    i16 anim_cnt;
+    i16 poi_def_cnt;
+    i16 joint_def_cnt;
+    i16 active_poi_cnt;
+    i16 sem_cnt;
+    i16 animflag_cnt;
+    i16 animnext_cnt;
+    i16 animsfx_cnt;
+    i16 animlayer_cnt;
     VARIPTR def_start;
     VARIPTR def_end;
     chardef_s *prev;
@@ -335,8 +335,8 @@ struct tbrinfo_s {
     NUVEC min;
     NUVEC max;
     NUVEC cs;
-    short update_time;
-    short sortix;
+    i16 update_time;
+    i16 sortix;
 };
 
 typedef tbrinfo_s TBRINFO;
@@ -370,8 +370,8 @@ struct charinst_s {
     int disable_shadow : 1;
     float speedscale;
     void *sem_data;
-    unsigned short layer_on_mask;
-    unsigned short layer_off_mask;
+    u16 layer_on_mask;
+    u16 layer_off_mask;
     unsigned int anim_flags;
     unsigned int anim_flags_on;
     unsigned int anim_flags_off;
@@ -380,10 +380,10 @@ struct charinst_s {
 typedef charinst_s CHARINST;
 
 struct chariteratepoi_s {
-    short global_ix;
-    short group_ix;
-    short entry_ix;
-    short item_ix;
+    i16 global_ix;
+    i16 group_ix;
+    i16 entry_ix;
+    i16 item_ix;
 };
 
 typedef chariteratepoi_s CHARITERATOR;
@@ -436,8 +436,8 @@ void charbaseModuleFree(CHARINST *i);
 void charbaseFreeInst(CHARINST *ci);
 int charbaseUpdateInst(CHARINST *i, float time_inc);
 int charbaseSetAnim(CHARINST *i, int state, int flags);
-int charbaseRenderInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned short *layer_mask, int simple_eval);
-int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned short *layer_mask, int simple_eval);
+int charbaseRenderInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_mask, int simple_eval);
+int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_mask, int simple_eval);
 void charbaseModuleAlloc(CHARINST *i);
 CHARINST *charbaseAllocInstByCharDef(CHARDEF *cd);
 void charbaseModuleUpdate(CHARINST *i);

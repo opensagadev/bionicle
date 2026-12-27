@@ -8,7 +8,8 @@
 int TriIndex;
 
 ContactPoint2 *GetManifoldTerrainBox(Geom *terrain, Geom *box) {
-    VuVec Min, Max;
+    VuVec Min;
+    VuVec Max;
     int QuadList[500];
 
     box->GetMinMax(Min, Max);

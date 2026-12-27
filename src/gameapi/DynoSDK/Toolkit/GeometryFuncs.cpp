@@ -97,7 +97,10 @@ float RayCastTri(VuVec &A, VuVec &B, VuVec &C, VuVec &Origin, VuVec &Dir, VuVec 
 float RayCastAABB(VuVec &Min, VuVec &Max, VuVec &Origin, VuVec &Dir) {
     float tmin = 0.0f;
     float tmax = FLT_MAX;
-    float invDir, t0, t1, t;
+    float invDir;
+    float t0;
+    float t1;
+    float t;
     for (int i = 0; i < 3; i++) {
         if (AbsF((&Dir.x)[i]) < 1e-5f) {
             if ((&Origin.x)[i] < (&Min.x)[i] || (&Origin.x)[i] > (&Max.x)[i]) {

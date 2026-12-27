@@ -4,7 +4,8 @@
 #include "gameapi/DynoSDK/Geoms/KdTerrain.h"
 
 ContactPoint2 *GetManifoldTerrainEllipse(Geom *terrain, Geom *ellipse) {
-    VuVec Min, Max;
+    VuVec Min;
+    VuVec Max;
     int QuadList[50];
 
     ellipse->GetMinMax(Min, Max);

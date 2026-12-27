@@ -1,4 +1,5 @@
 // from matohero src/game/pickup.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "game/creatureboss.h"
 #include "game/pickup.h"
 #include "game/gamesys.h"
@@ -366,8 +367,8 @@ void PickupManager::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEn
             j = 4;
             do {
                 float Y = Ang[0][1] * DAT_0069a9b0 * 182.04445f;
-                NuMtxSetRotationX((NUMTX *)Mtx, (short)(Ang[0][0] * DAT_0069a9b0 * 182.04445f));
-                NuMtxRotateY((NUMTX *)Mtx, (short)Y);
+                NuMtxSetRotationX((NUMTX *)Mtx, (i16)(Ang[0][0] * DAT_0069a9b0 * 182.04445f));
+                NuMtxRotateY((NUMTX *)Mtx, (i16)Y);
                 Ang++;
                 Mtx++;
                 j--;
@@ -379,7 +380,8 @@ void PickupManager::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEn
 }
 
 void PickupManager::AddLegoCount(VuMtx *Mtx, VuVec *Vel, NUHSPECIAL *Obj, NUMTL *ForceMtl, int Type, int Unique) {
-    int CounterType, Indx;
+    int CounterType;
+    int Indx;
     LegoPickupScreen *Screen;
 
     GetCounterTypeIndx(Type, CounterType, Indx);
@@ -400,7 +402,8 @@ static __inline void SetTrans(VuMtx *m, VuVec &v) {
 }
 
 void PickupManager::PickBlock(LEGOSTATIC *LegoBlock) {
-    int CounterType, Indx;
+    int CounterType;
+    int Indx;
     VuMtx Mtx;
     VuVec Vel;
     float Speed;
@@ -455,7 +458,8 @@ void PickupManager::PickBlock(LEGOSTATIC *LegoBlock) {
 float LEGOBLOCKLIFT = 2.5f;
 
 void PickupManager::PickBlock(DynLegoBlock *LegoBlock) {
-    int CounterType, Indx;
+    int CounterType;
+    int Indx;
     VuMtx Mtx;
 
     GetCounterTypeIndx(LegoBlock->Type, CounterType, Indx);
@@ -469,14 +473,6 @@ void PickupManager::PickBlock(DynLegoBlock *LegoBlock) {
     }
     DestroyDynLegoBlock(LegoBlock);
 }
-
-/* VuVec::Magnitude expanded in place (the SSE code with a pointer local; see ContactPoint.h). */
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vp_ = &(vec);                                                                                                               \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
 
 static int MAXLAUNCHEDLEGO = 75;
 
@@ -494,7 +490,11 @@ void PickupManager::GenerateDynamicEllipse_(VuMtx *Mtx, int Quantity, VuVec *Bas
     VuVec AngVel;
     int Type;
     int MaxQuantity;
-    float fx, fy, fz, fMag, s;
+    float fx;
+    float fy;
+    float fz;
+    float fMag;
+    float s;
     int Ang;
     int DeltaAng;
     int i;
@@ -528,7 +528,7 @@ void PickupManager::GenerateDynamicEllipse_(VuMtx *Mtx, int Quantity, VuVec *Bas
                 fy = NuRandFloat() * 2.0f - 1.0f;
                 fz = NuRandFloat() * 2.0f - 1.0f;
                 Temp.Set(fz, fy, fx);
-                VU_MAGNITUDE(Temp, fMag);
+                fMag = VuVecMagnitude(&Temp);
                 if (fMag != 0.0f) {
                     s = Radius / fMag * NuRandFloat();
                     Temp.x = Temp.x * s;
@@ -898,8 +898,7 @@ void LegoPickupScreen::Process() {
     RelXY.y = Rel.y;
     RelXY.z = 0.0f;
     RelXY.w = 0.0f;
-    VU_MAGNITUDE(RelXY, fMag)
-    MagXY = fMag;
+    MagXY = VuVecMagnitude(&RelXY);
     if (MagXY == 0.0f) {
         MagXY = 0.00001f;
     }
@@ -1045,7 +1044,7 @@ Geom *SceneManager::SphereCast(VuVec &Origin, VuVec &Dir, float Radius, float &T
     Ray.MaxTime = Ray.Length;
     Ray.Radius = Radius;
     Ray.YScale = 1.0f;
-    Geom *G = Scene->SphereCast(Ray, *Result, (RayFlags)0, (unsigned short)GroupMask);
+    Geom *G = Scene->SphereCast(Ray, *Result, (RayFlags)0, (u16)GroupMask);
     Tofi = Result->Tofi;
     return G;
 }
@@ -1150,7 +1149,9 @@ static float MASKMASS = 10.0f;
 static float MASKSPIN = 4.0f;
 
 static void VuVecRotate(VuVec *Dest, VuVec *V, VuMtx *M) {
-    float x, y, z;
+    float x;
+    float y;
+    float z;
 
     x = M->m[2][0] * V->z + M->m[1][0] * V->y + V->x * M->m[0][0];
     y = M->m[2][1] * V->z + V->x * M->m[0][1];
@@ -1169,7 +1170,8 @@ void DynDebris::Init(DYNDEBRISINIT *Init) {
     VuVec Temp;
     VuVec v;
     VuMtx Mtx;
-    float SpinY, SpinZ;
+    float SpinY;
+    float SpinZ;
     Geom *G;
 
     if (Init == NULL) {
@@ -1283,10 +1285,11 @@ static int DRAWPICKUPCOLL;
 void NuEmptyFolded();
 
 void PickupManager::Render(int Flags) {
-    int i, j;
+    int i;
+    int j;
     int Flash[7];
     float Sin;
-    short AngX[1];
+    i16 AngX[1];
     DynLegoBlock *p;
     LEGOSTATIC *Static;
     VuMtx FaceMtx;
@@ -1298,17 +1301,17 @@ void PickupManager::Render(int Flags) {
     }
     if (Game.Field3c0 == 0) {
         for (i = 0; i < 5; i++) {
-            NewDrawAngY[i] += (short)(FRAMETIME * DELTALEGOANGY[i]);
+            NewDrawAngY[i] += (i16)(FRAMETIME * DELTALEGOANGY[i]);
         }
     }
-    SpinningAngY += (short)(DELTALEGOANGY2 * FRAMETIME);
+    SpinningAngY += (i16)(DELTALEGOANGY2 * FRAMETIME);
     NuMtxSetRotationX((NUMTX *)&LegoSpinningDrawMtx, 0x71c);
     NuMtxRotateY((NUMTX *)&LegoSpinningDrawMtx, SpinningAngY);
     Sin = NU_SIN_LUT((int)(Game.LevelTime * SPINXSPEED));
     NuMtxSetRotationY((NUMTX *)&LegoStaticDrawMtx[0], NewDrawAngY[0]);
     NuMtxRotateX((NUMTX *)&LegoStaticDrawMtx[0], 0x71c);
     NuMtxRotateY((NUMTX *)&LegoStaticDrawMtx[0], -NewDrawAngY[0]);
-    AngX[0] = (short)(Sin * 1820.0f);
+    AngX[0] = (i16)(Sin * 1820.0f);
     for (i = 1; i < 5; i++) {
         NewDrawAngX[i] = AngX[0];
         NuMtxSetRotationX((NUMTX *)&LegoStaticDrawMtx[i], AngX[0]);
@@ -1425,7 +1428,7 @@ void PickupManager::ProcessZamorSpheres() {
         DeltaScale = (ZamorScaleHi - ZamorScaleLo) / 32.0f;
         for (i = 0; i < 32; i++) {
             OldVal = ZamorScale[i];
-            ZamorScale[i] = ZamorAmplitude * AbsResult(NuTrigTable[(unsigned short)(int)(Scale * Temp) >> 1]);
+            ZamorScale[i] = ZamorAmplitude * AbsResult(NuTrigTable[(u16)(int)(Scale * Temp) >> 1]);
             ZamorOffset[i + 1] = (ZamorScale[i] - OldVal) * DAT_0069a9e0;
             Scale += DeltaScale;
         }
@@ -1436,7 +1439,7 @@ void PickupManager::ProcessZamorSpheres() {
         Delta = (int)(ZamorMaxScale * 2048.0f);
         for (i = 0; i < 32; i++) {
             OldVal = ZamorScale[i];
-            ZamorScale[i] = ZamorAmplitude * AbsResult(NuTrigTable[(unsigned short)(int)Temp >> 1]);
+            ZamorScale[i] = ZamorAmplitude * AbsResult(NuTrigTable[(u16)(int)Temp >> 1]);
             ZamorOffset[i + 1] = (ZamorScale[i] - OldVal) * DAT_0069a9e0;
             Temp += (float)Delta;
         }
@@ -1551,7 +1554,7 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     int NumStaticLegoSplines;
     int ObjType;
     int NumInSpline;
-    short RoomId[1000];
+    i16 RoomId[1000];
     LEGOSTATIC *LegoBlock;
     char *SubName;
     char *Terminator;
@@ -1763,7 +1766,7 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
             }
         }
     }
-    StaticRoomCounts = (unsigned short *)((Buffer->intaddr + 1) & ~1);
+    StaticRoomCounts = (u16 *)((Buffer->intaddr + 1) & ~1);
     Buffer->intaddr = (Buffer->intaddr + 1) & ~1;
     Buffer->intaddr += Game.NumPortalRooms * 2 + 2;
     for (i = 0; i < NumStatic; i++) {
@@ -1796,10 +1799,11 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
 }
 
 void PickupManager::Slot30() {
-    int i, j;
+    int i;
+    int j;
     int Flash[7];
     float Sin;
-    short AngX[1];
+    i16 AngX[1];
     DynLegoBlock *p;
     LEGOSTATIC *Static;
     VuMtx FaceMtx;
@@ -1815,7 +1819,7 @@ void PickupManager::Slot30() {
     NuMtxSetRotationY((NUMTX *)&LegoStaticDrawMtx[0], NewDrawAngY[0]);
     NuMtxRotateX((NUMTX *)&LegoStaticDrawMtx[0], 0x71c);
     NuMtxRotateY((NUMTX *)&LegoStaticDrawMtx[0], -NewDrawAngY[0]);
-    AngX[0] = (short)(Sin * 1820.0f);
+    AngX[0] = (i16)(Sin * 1820.0f);
     for (i = 1; i < 5; i++) {
         NewDrawAngX[i] = AngX[0];
         NuMtxSetRotationX((NUMTX *)&LegoStaticDrawMtx[i], AngX[0]);
@@ -2110,7 +2114,7 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                 RayDir.z = ToFi * Vel->z;
                 RayDir.y = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + RayDir.y;
                 p->NextCollisionTime = (Game.LevelTime - FRAMETIME) + ToFi;
-                VU_MAGNITUDE(RayDir, fMag);
+                fMag = VuVecMagnitude(&RayDir);
                 OrigToFi = fMag;
                 if (fMag != 0.0f) {
                     RayDir *= 1.0f / fMag;
@@ -2129,7 +2133,7 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                                 }
                                 fDot = (Vel->z * Normal->z + Vel->y * Normal->y) + Vel->x * Normal->x;
                                 if (fDot > 0.0f) {
-                                    VU_MAGNITUDE(*Vel, Mag);
+                                    Mag = VuVecMagnitude(Vel);
                                 } else {
                                     VuVecScaleAccum(&p->Velocity, Normal, -((BOUNCEDAMP[p->BounceIndx] + 1.0f) * fDot));
                                     if (p->BounceIndx > 2) {

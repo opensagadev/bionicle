@@ -35,10 +35,12 @@ NUVEC debris_view_corners[8] = {
 };
 
 /* Wraps a position into the box, so particles loop around the camera. */
-#pragma optimize("p", on)
+#pragma optimize("p", on) // NOLINT(clang-diagnostic-ignored-pragmas)
 
 void DebrisWrapPosition(NUVEC *pos) {
-    float fx, fy, fz;
+    float fx;
+    float fy;
+    float fz;
 
     pos->x = (pos->x - debris_box_origin.x) / debris_box_size.x;
     pos->y = (pos->y - debris_box_origin.y) / debris_box_size.y;
@@ -54,7 +56,7 @@ void DebrisWrapPosition(NUVEC *pos) {
     pos->z = fz * debris_box_size.z + debris_box_origin.z;
 }
 
-#pragma optimize("p", off)
+#pragma optimize("p", off) // NOLINT(clang-diagnostic-ignored-pragmas)
 
 /* Transforms a point by the batch's matrix. */
 void DebrisTransformPoint(NUVEC *out, NUVEC *in) {
@@ -144,7 +146,7 @@ static __inline float DebrisUvBits(float v) {
 /* Fills a DMA particle type's 64 quads from its effect type: for each quad, the size,
  * rotation, jitter and colour at that point of the effect's life. Takes a DMA type from
  * the pool the first time. */
-#pragma optimize("p", on)
+#pragma optimize("p", on) // NOLINT(clang-diagnostic-ignored-pragmas)
 
 void GenericDebinfoDmaTypeUpdate(debinftype *debinfo) {
     PartHeader *Header;
@@ -166,7 +168,19 @@ void GenericDebinfoDmaTypeUpdate(debinftype *debinfo) {
     float *sinv;
     float *cosv;
     float f;
-    float wq, hq, hh, ca, sb, cc, cd, se, ce, x0, y0, x1, y1;
+    float wq;
+    float hq;
+    float hh;
+    float ca;
+    float sb;
+    float cc;
+    float cd;
+    float se;
+    float ce;
+    float x0;
+    float y0;
+    float x1;
+    float y1;
 
     if (freeDmaDebType == EDPP_MAX_DMADEBTYPES) {
         return;
@@ -299,7 +313,7 @@ void GenericDebinfoDmaTypeUpdate(debinftype *debinfo) {
     }
 }
 
-#pragma optimize("p", off)
+#pragma optimize("p", off) // NOLINT(clang-diagnostic-ignored-pragmas)
 
 /* Draws a chunk of particles by walking its DMA chain: each tag's batch goes to
  * NuPartDrawBatch, the chain's end tag draws a full batch of 32 and stops. */
@@ -349,10 +363,18 @@ void NuPartSetRepeatBox(NUVEC *box) {
     NUVEC size;
     NUVEC origin;
     NUVEC pts[7];
-    float minx, miny, minz;
-    float maxx, maxy, maxz;
-    float x, y, z;
-    float sx, sy, sz;
+    float minx;
+    float miny;
+    float minz;
+    float maxx;
+    float maxy;
+    float maxz;
+    float x;
+    float y;
+    float z;
+    float sx;
+    float sy;
+    float sz;
     int i;
 
     if (debris_box_fixed == 0) {
@@ -442,7 +464,7 @@ static float debris_gravity_scale = 1.89f;
  * placed in front of the camera by the batch's matrix) and queues them, with the batch's
  * material copied to a new record unless the previous batch's matches. Returns where the
  * batch's particles end (PC; PS2: the VU1 renderer). */
-#pragma optimize("p", on)
+#pragma optimize("p", on) // NOLINT(clang-diagnostic-ignored-pragmas)
 
 uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float ltime, NUMTX *mtx, float distortx, float distorty,
                         int mode, float camcutoff) {
@@ -661,4 +683,4 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
     return deb;
 }
 
-#pragma optimize("p", off)
+#pragma optimize("p", off) // NOLINT(clang-diagnostic-ignored-pragmas)

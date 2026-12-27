@@ -1,4 +1,5 @@
 // from matohero src/game/gamesys.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "game/gamesys.h"
 
 #include "gameapi/gui/guimaker/guimaker.h"
@@ -27,7 +28,7 @@ extern "C" {
 
     void NuRndrRect2di(int x, int y, int w, int h, NUCOLOUR32 col, NUMTL *mtl);
     void PcShutdown(void);
-    __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+    __declspec(dllimport) void __stdcall Sleep(u32 ms);
     extern int saveload_autosave;
 }
 extern "C" void edmainClose(void);
@@ -334,7 +335,7 @@ void GameSystem::LoadLoadingScreen(char **FileName, NUMTL **p_Mtl, int *TexIds, 
         if (TexIds[i] != 0) {
             Mtl = NuMtlCreate(1);
             *(unsigned int *)&Mtl->attrib = (*(unsigned int *)&Mtl->attrib & 0x801eeff1) | 0x12e001;
-            Mtl->tid = (short)TexIds[i];
+            Mtl->tid = (i16)TexIds[i];
             NuMtlUpdate(Mtl);
             p_Mtl[i] = Mtl;
         } else {
@@ -615,7 +616,7 @@ struct CHARWALLCFG {
 #define CHARWALL ((CHARWALLCFG *)*(char **)((char *)DAT_0064dc44 + 0x1e08))
 
 struct WEAPNAMEINFO {
-    short NameOffset;
+    i16 NameOffset;
     char pad_002[0x42];
     int Base;
 };
@@ -1740,12 +1741,12 @@ static void cbEdMemWatch(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
         used += p->MemUsed;
     }
     if (top->Parent != NULL) {
-        sprintf(line, "%s Size %1.2fM Unnac %1.1fM", top->Parent->Name, (double)((float)used * 9.5367431640625e-07f),
-                (double)((float)(top->Parent->MemUsed - used) * 9.5367431640625e-07f));
+        sprintf(line, "%s Size %1.2fM Unnac %1.1fM", top->Parent->Name, (double)((float)used * 9.536743e-7f),
+                (double)((float)(top->Parent->MemUsed - used) * 9.536743e-7f));
     } else {
-        sprintf(line, "Size %1.2fM Free %1.2fM Unnac %1.1fM", (double)((float)DAT_0064ecc4 * 9.5367431640625e-07f),
-                (double)(freeMem * 9.5367431640625e-07f),
-                (double)((float)(int)(((DAT_0064ecd0->intaddr - DAT_0064eccc) - used) + DAT_0064ecc4) * 9.5367431640625e-07f));
+        sprintf(line, "Size %1.2fM Free %1.2fM Unnac %1.1fM", (double)((float)DAT_0064ecc4 * 9.536743e-7f),
+                (double)(freeMem * 9.536743e-7f),
+                (double)((float)(int)(((DAT_0064ecd0->intaddr - DAT_0064eccc) - used) + DAT_0064ecc4) * 9.536743e-7f));
     }
     if (DAT_0064e074 > 0) {
         NuStrCat(line, "*** Missing END! ***");
@@ -2429,8 +2430,6 @@ static int EdGameChangesProc(float frametime, NUPAD *pad) {
 EDREG EdGameChangesDesc = {
     NULL, NULL, "Game Changes", NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0x6e686367, EdGameChangesProc, EdGameChangesRender, 0};
 
-void *GameSystemVtbl[1] = {NULL};
-
 /* The pad-recording buffer and generic flags the constructor points the object at. */
 static char InitGenFlags_Buffer[200];
 
@@ -2438,7 +2437,6 @@ GameSystem::GameSystem() {
     int i;
     int j;
 
-    vptr = GameSystemVtbl;
     HardwareCheckState = 0;
     BlockXButtonTillReleased = 0;
     GenFlagCount = MaxGenFlag() + 1;
@@ -2813,7 +2811,7 @@ void GameSystem::Process(gamepad_s *GamePad, NUPAD **Pad, int Val) {
             BufferLimit = MaxLevelSize;
             if (FileHandle != 0) {
                 NuFileWriteStringV(FileHandle, "NumLevels SoFar %d\r\n", NumSoakLevels);
-                NuFileWriteStringV(FileHandle, "Max level size allowed= %1.2f\r\n", (double)((float)BufferLimit * 9.5367431640625e-07f));
+                NuFileWriteStringV(FileHandle, "Max level size allowed= %1.2f\r\n", (double)((float)BufferLimit * 9.536743e-7f));
                 if (LevelsAvailable != NULL) {
                     for (i = 0; i < LevelsAvailable->NumLevelsAvail; i++) {
                         memset(String, ' ', sizeof(String));
@@ -2831,7 +2829,7 @@ void GameSystem::Process(gamepad_s *GamePad, NUPAD **Pad, int Val) {
                         if (la->Status[i] != 0) {
                             sprintf(SubString, "Mem -- %d", la->BufferSizeUsed[i]);
                             CopyStringAt(String, SubString, 0x28);
-                            sprintf(SubString, "(%1.2fM)", (double)((float)LevelsAvailable->BufferSizeUsed[i] * 9.5367431640625e-07f));
+                            sprintf(SubString, "(%1.2fM)", (double)((float)LevelsAvailable->BufferSizeUsed[i] * 9.536743e-7f));
                             CopyStringAt(String, SubString, 0x3c);
                         }
                         for (j = 0; j < 4; j++) {

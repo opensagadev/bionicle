@@ -1,5 +1,6 @@
 // from matohero src/game/target.cpp
 extern "C" {
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
@@ -34,25 +35,6 @@ extern "C" float NuFsqrt(float f);
 static __inline float AbsCopy(float f) {
     int i = *(int *)&f & 0x7fffffff;
     return *(float *)&i;
-}
-
-/* VuVec::Magnitude, inlined (SSE inline assembly on PC). */
-__inline float VuVecLength(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
 }
 
 inline void VuMtx::NonAlignedCopy(VuMtx &mIn) {
@@ -570,7 +552,7 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
     int JustDraw;
     float HeightCheck;
     int OnlyTargetable;
-    short XLookAng;
+    i16 XLookAng;
     int SniperOnly;
     int NotSniper;
     float UseMinTargetZ;
@@ -693,7 +675,7 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
                     if (DrawLookPoints != 0) {
                         DrawDebugSphere6(&TempPosList[i], 10.0f, 0xffffff, 0, 2, 2500.0f);
                     }
-                    Time = VuVecLength(&Line);
+                    Time = VuVecMagnitude(&Line);
                     if (Time > TargetRayStartDist) {
                         Dir = ScaleBack(Line, 1.0f / Time);
                         float RayDist = Time - TargetRayStartDist;
@@ -809,7 +791,7 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
                 break;
             }
             Line = SubFwd(TempPosList[BestIdent], *(VuVec *)&Mtx.m[3][0]);
-            Time = VuVecLength(&Line);
+            Time = VuVecMagnitude(&Line);
             if (!(Time > TargetRayStartDist)) {
                 break;
             }
@@ -992,7 +974,7 @@ TargetInfo *TargetManager::HitTarget(VuVec &Start, VuVec &Dir, float &ToFi, int 
                     if (Target->RadiusYScale > 0.0f) {
                         TempDir.y = TempDir.y / Target->RadiusYScale;
                     }
-                    TempDirMag = VuVecLength(&TempDir);
+                    TempDirMag = VuVecMagnitude(&TempDir);
                     b = TempDirMag != 0.0f ? ((TempDir.z * P1P3.z + TempDir.x * P1P3.x) + TempDir.y * P1P3.y) / TempDirMag : -1.0f;
                 } else {
                     TempDirMag = 1.0f;
@@ -1197,7 +1179,7 @@ TargetInfo *TargetManager::HitTargetElectric(VuVec &Start, VuVec &Dir, float &To
             }
             fDot = AP.x * Dir.x + AP.y * Dir.y + AP.z * Dir.z;
             if (fDot > 0.0f) {
-                if (VuVecLength(&AP) < ToFi + Target->Radius) {
+                if (VuVecMagnitude(&AP) < ToFi + Target->Radius) {
                     VuVecAddScale(&PX, &Start, &Dir, fDot);
                     float d = VuVecDistSqr((VuVec *)&Target->Mtx->m[3][0], &PX);
                     if (d < fWidthSq + Target->RadiusSqr && fMagSqr > fMaxSrcOffSqr) {
@@ -1359,7 +1341,7 @@ void TargetManager::Render(int Flags) {
                 TargetDist.x = ((VuVec *)(DAT_0063a2cc + 0x140))->x - Mtx->m[3][0];
                 TargetDist.y = ((VuVec *)(DAT_0063a2cc + 0x140))->y - Mtx->m[3][1];
                 TargetDist.z = ((VuVec *)(DAT_0063a2cc + 0x140))->z - Mtx->m[3][2];
-                float Dist = VuVecLength(&TargetDist);
+                float Dist = VuVecMagnitude(&TargetDist);
                 if (TheTargetManager != NULL) {
                     TheTargetManager->GetName(TargetName, Target);
                 }

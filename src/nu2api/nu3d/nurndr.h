@@ -2,6 +2,7 @@
 #ifndef NURNDR_H
 #define NURNDR_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/numtl.h"
 
@@ -33,8 +34,8 @@ int NuSpecialDrawAtAlpha(NUHSPECIAL *Gfx, NUMTX *Mtx, float AlphaF);
 void NuRndrShadowOnOff(int flag);
 int NuRndrGScnObj(NUGOBJ *gobj, NUMTX *wm);
 int NuRndrGScnObjClipFlag(NUGOBJ *gobj, NUMTX *wm, int outcode);
-int NuHGobjRndr(NUHGOBJ *hgobj, NUMTX *wm, int nlayers, short *layers);
-int NuHGobjRndrMtxDwa(NUHGOBJ *hgobj, NUMTX *wm, int nlayers, short *layers, NUMTX *mtx_array, DEFORMERWEIGHTSARRAY **array_dwa,
+int NuHGobjRndr(NUHGOBJ *hgobj, NUMTX *wm, int nlayers, i16 *layers);
+int NuHGobjRndrMtxDwa(NUHGOBJ *hgobj, NUMTX *wm, int nlayers, i16 *layers, NUMTX *mtx_array, DEFORMERWEIGHTSARRAY **array_dwa,
                       int forceshadow);
 
 DEFORMERWEIGHTSARRAY *NuRndrCreateBlendShapeDeformerWeightsArray(int nweights);
@@ -49,8 +50,8 @@ void d3dSetRenderState(int state, int value);
 void d3dGetRenderState(int state, int *value);
 void d3dEndScene(void);
 void d3dRelease(void **obj);
-void d3dCreateVertexBuffer(unsigned int length, unsigned long usage, unsigned long fvf, unsigned long pool, void **vb);
-void d3dVBLock(unsigned int offset, unsigned int size, void **data, unsigned long flags, void *vb);
+void d3dCreateVertexBuffer(unsigned int length, u32 usage, u32 fvf, u32 pool, void **vb);
+void d3dVBLock(unsigned int offset, unsigned int size, void **data, u32 flags, void *vb);
 void d3dVBUnlock(void *vb);
 int PCBeginScene(int target);
 

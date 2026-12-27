@@ -61,6 +61,7 @@ RigidBody::RigidBody(RigidMass *Motion, Geom *Shape) {
 }
 
 RigidBody::~RigidBody() {
+    // NOLINTBEGIN(readability-delete-null-pointer): without the tests the compiler loads the pools in another order
     if (Geometry) {
         delete Geometry;
     }
@@ -70,6 +71,7 @@ RigidBody::~RigidBody() {
     if (MyRigidMass) {
         delete MyRigidMass;
     }
+    // NOLINTEND(readability-delete-null-pointer)
 }
 
 void RigidBody::SetRigidMass(RigidMass *Rm) {

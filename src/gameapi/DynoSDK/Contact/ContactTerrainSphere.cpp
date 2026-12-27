@@ -4,7 +4,8 @@
 #include "gameapi/DynoSDK/Geoms/KdTerrain.h"
 
 ContactPoint2 *GetManifoldTerrainSphere(Geom *terrain, Geom *sphere) {
-    VuVec Min, Max;
+    VuVec Min;
+    VuVec Max;
     int QuadList[500];
 
     sphere->GetMinMax(Min, Max);

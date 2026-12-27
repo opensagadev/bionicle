@@ -44,7 +44,7 @@ static int AddThingAfterCount;
 int tbThings;
 int tbThingIx;
 
-/* The sizes AddOnceOnlyThings, AddLevelExtraThing and AddLevelOnlyThings allocate. */
+/* The sizes AddOnceOnlyThings, AddLevelExtraThing and AddLevelOnlyThings get memory for. */
 typedef char check_size_SoundManager[sizeof(SoundManager) == 0x1d0 ? 1 : -1];
 typedef char check_size_DownloadManager[sizeof(DownloadManager) == 0x4100 ? 1 : -1];
 typedef char check_size_CutSceneManager[sizeof(CutSceneManager) == 0x10c0 ? 1 : -1];

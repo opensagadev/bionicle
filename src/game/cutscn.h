@@ -67,7 +67,7 @@ struct SceneInfo {
     SceneInfo *prev;
     char *name;
     char *file;
-    short NoLoad : 1;
+    i16 NoLoad : 1;
     bool Loaded; /* at 0x12 */
     VARIPTR *OverrideBuff;
     VARIPTR OverrideBuffEnd;
@@ -94,11 +94,11 @@ struct CutSceneInfo {
     char *name;
     char *file;
     float rate;
-    short lastminutefixup : 1;
-    short force_instanced : 1;
-    short Loaded : 1;
-    short CreatureType : 4;
-    short unused : 9;
+    i16 lastminutefixup : 1;
+    i16 force_instanced : 1;
+    i16 Loaded : 1;
+    i16 CreatureType : 4;
+    i16 unused : 9;
     char *search[3];
     char *replace[3];
     SceneInfo *sceneinfo;
@@ -217,11 +217,11 @@ struct CutSceneController {
 
     char pad_03c[4];
     CutCtrlMtx AIMagnetMtx[4];
-    short AIMagnetLocIx[4];
+    i16 AIMagnetLocIx[4];
     Creature *AIMagnetCreature[4];
     char pad_158[8];
     VuMtx AIQueryMtx;
-    short AIQueryLocIx;
+    i16 AIQueryLocIx;
     char pad_1a2[0x1b0 - 0x1a2];
 
     CutSceneController() {
@@ -274,10 +274,10 @@ struct cutcharproxy_s {
     Creature *c;
     NUHGOBJ *gobj;
     char *name;
-    short used : 1;
-    short warned_no_ai : 1;
-    short unused : 14;
-    short pad;
+    i16 used : 1;
+    i16 warned_no_ai : 1;
+    i16 unused : 14;
+    i16 pad;
 };
 
 typedef cutcharproxy_s CUTCHARPROXY;
@@ -342,7 +342,7 @@ struct CutSceneManager : Thing {
     /* 0x2e0 */ int ConsoleId;
     /* 0x2e4 */ int bgLoadComplete;
     /* 0x2e8 */ int draw;
-    /* 0x2ec */ short m_ShutterMode;
+    /* 0x2ec */ i16 m_ShutterMode;
     /* 0x2f0 */ int m_ShutterOnSfx;
     /* 0x2f4 */ int m_ShutterOffSfx;
     /* 0x2f8 */ int m_CamPanning;

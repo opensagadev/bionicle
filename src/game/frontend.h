@@ -272,8 +272,8 @@ struct ButtonWall {
     /* 0x348 */ creaturedata_s *CurrentCData;
     /* 0x34c */ creaturedata_s *RequestCData;
     /* 0x350 */ struct charinst_s *CharInst;
-    /* 0x354 */ short TurnAngY;
-    /* 0x356 */ short TurnStage;
+    /* 0x354 */ i16 TurnAngY;
+    /* 0x356 */ i16 TurnStage;
     /* 0x358 */ float TurnTimer;
     /* 0x35c */ int LoadingStage;
 
@@ -411,8 +411,8 @@ struct CShopRoom {
     /* 0x310 */ NUGSCN *ShopScene;
     /* 0x314 */ NUVIEWPORT2 ViewPort;
     /* 0x354 */ BaseCamera *Cam;
-    /* 0x358 */ short TurnAngY;
-    /* 0x35a */ short TurnStage;
+    /* 0x358 */ i16 TurnAngY;
+    /* 0x35a */ i16 TurnStage;
     /* 0x35c */ float TurnTimer;
     /* 0x360 */ float FixTimer;
     /* 0x364 */ int UserDir[3];

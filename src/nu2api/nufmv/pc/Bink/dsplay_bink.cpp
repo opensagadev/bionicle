@@ -220,7 +220,7 @@ int NuFmvPlayV(NUFMV_PLAYTOK tokid, ...) {
     volume = 1.0f;
     va_start(args, tokid);
     for (; tokid != NUFMV_PLAYTOK_END; tokid = va_arg(args, NUFMV_PLAYTOK)) {
-        switch (tokid) {
+        switch (tokid) { // NOLINT(clang-diagnostic-switch)
             case NUFMV_PLAYTOK_NULL:
                 continue;
             case NUFMV_PLAYTOK_FILENAME:

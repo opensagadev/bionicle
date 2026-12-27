@@ -25,21 +25,21 @@ typedef struct nurndrstate_s {
     int gs_bot;
     int gs_top;
     NUMTL *mtl;
-    unsigned short unused;
+    u16 unused;
     unsigned char *mpg;
     int tid;
     int gs_ptr;
-    unsigned short texture_slots;
-    short konst_id;
+    u16 texture_slots;
+    i16 konst_id;
     int global_id;
-    short lights_id;
-    short lights_type;
-    short lights_specular_id;
-    short lights_fx_id;
-    short camera_id;
-    short fog_id;
-    short vertexgroups_id;
-    short reflection_id;
+    i16 lights_id;
+    i16 lights_type;
+    i16 lights_specular_id;
+    i16 lights_fx_id;
+    i16 camera_id;
+    i16 fog_id;
+    i16 vertexgroups_id;
+    i16 reflection_id;
 } NURNDRSTATE;
 
 /* The render state shared by the display lists: the PS2 layout without the padding that
@@ -91,7 +91,7 @@ struct nuglobalrndrstate_s {
 typedef struct nudisplaylistitem_s {
     unsigned char type;
     unsigned char id;
-    unsigned short size;
+    u16 size;
     void *next;
     unsigned int p[2];
 } NUDISPLAYLISTITEM;
@@ -131,8 +131,8 @@ typedef struct nusortpri_s {
     int pad : 30;
     NUMTL *mtl;
     NUDISPLAYSCENE *display_scene;
-    unsigned short nmtls;
-    unsigned short mtl_first;
+    u16 nmtls;
+    u16 mtl_first;
 } NUSORTPRI;
 
 /* Clip object of a display list special: materials and items it covers. */
@@ -178,16 +178,16 @@ typedef struct nugeom_s {
 typedef struct nugeomprim_s {
     struct nugeomprim_s *next;
     int type; /* 2: a list of triangles, 3: a strip (drawn without an index buffer if unknown_08 is 0) */
-    short unknown_08;
-    short unknown_0a;
+    i16 unknown_08;
+    i16 unknown_0a;
     int unknown_0c; /* set to 1 by the loader */
     int unknown_10;
     signed char nbones; /* the matrices of a skinned geometry's part (type 9 items) */
     char unknown_15;
-    short bones[17]; /* their indices in the item's array of matrices */
-    int primtype;    /* the D3DPT: 4 or 5 */
-    int vtxcount;    /* the vertex buffer's vertices used (the stream's size is this times the vertex size) */
-    int minindex;    /* the draw call's arguments: */
+    i16 bones[17]; /* their indices in the item's array of matrices */
+    int primtype;  /* the D3DPT: 4 or 5 */
+    int vtxcount;  /* the vertex buffer's vertices used (the stream's size is this times the vertex size) */
+    int minindex;  /* the draw call's arguments: */
     int numverts;
     int startindex;
     int primcount;
@@ -243,8 +243,8 @@ typedef struct nugobj_s {
         struct {
             float dist;
             float dist2;
-            unsigned short centre_at_origin : 1;
-            unsigned short pad : 15;
+            u16 centre_at_origin : 1;
+            u16 pad : 15;
         } lod;
     } exdata;
     struct nucolourref_s *colourref;
@@ -268,8 +268,8 @@ typedef struct nuinstanim_s {
     unsigned int unused : 27;
     float fparam1;
     float prev_eval_time;
-    unsigned short anim_ix;
-    unsigned short instance_ix;
+    u16 anim_ix;
+    u16 instance_ix;
 } NUINSTANIM;
 
 typedef struct nuinstflags_s {
@@ -289,12 +289,12 @@ typedef struct nuinstflags_s {
 
 typedef struct nuinstance_s {
     NUMTX mtx;
-    short objid;
-    short drawdist;
+    i16 objid;
+    i16 drawdist;
     NUINSTFLAGS flags;
     NUINSTANIM *anim;
-    short windscale;
-    short windspeed;
+    i16 windscale;
+    i16 windspeed;
 } NUINSTANCE;
 
 typedef struct nuspecial_s {
@@ -317,8 +317,8 @@ typedef struct nuspecialobject_s {
     float *clip_range;
     int instance_ix;
     NUINSTANIM *anim;
-    short wind_speed;
-    short wind_scale;
+    i16 wind_speed;
+    i16 wind_scale;
     void *RigidBody;
 } NUSPECIALOBJECT;
 
@@ -338,8 +338,8 @@ struct nudisplayscene_s {
     int CRC;
     int nclip_objects;
     NUCLIPOBJECT *clip_objects;
-    unsigned short *nclip_items;
-    unsigned short *cliptags;
+    u16 *nclip_items;
+    u16 *cliptags;
     int *tagoffset;
     unsigned int *mtl_clip;
     float *clip_range;
@@ -377,10 +377,10 @@ struct nudisplayscene_s {
 
 /* Portals between rooms (layouts from the PS2 prototype). */
 typedef struct nuroom_s {
-    short *instances;
+    i16 *instances;
     NUVEC4 *plane_eqns;
-    short *portals;
-    short ninstances;
+    i16 *portals;
+    i16 ninstances;
     unsigned char nplanes;
     unsigned char nportals;
     unsigned int contains_room : 1;
@@ -394,9 +394,9 @@ typedef struct nuroom_s {
 typedef struct nuportal_s {
     NUVEC4 plane_eqn;
     NUVEC *points;
-    short npoints;
-    short left_room;
-    short right_room;
+    i16 npoints;
+    i16 left_room;
+    i16 right_room;
     char id;
     char pad;
     unsigned int flags;
@@ -407,8 +407,8 @@ typedef struct nufrustrum_s {
     NUVEC4 *planes;
     NUVEC min;
     NUVEC max;
-    short nplanes;
-    short roomid;
+    i16 nplanes;
+    i16 roomid;
 } NUFRUSTRUM;
 
 typedef struct nuportalinfo_s {
@@ -417,13 +417,13 @@ typedef struct nuportalinfo_s {
     int nrooms;
     NUROOM *rooms;
     int ninstances;
-    short *instances;
+    i16 *instances;
     int nplanes;
     NUVEC4 *planes;
     int npoints;
     NUVEC *points;
     int nportal_index;
-    short *portal_index;
+    i16 *portal_index;
     NUFRUSTRUM *frustra[16];
     int nfrustra;
     int camera_roomid;
@@ -447,14 +447,14 @@ typedef struct nuprelightinfo_s {
     int nfgeoms;
     int ngeoms;
     int nvtx;
-    short *geommtl;
-    short *gobjgeom;
-    short *fgeommtl;
-    short *fgobjgeom;
+    i16 *geommtl;
+    i16 *gobjgeom;
+    i16 *fgeommtl;
+    i16 *fgobjgeom;
     unsigned int *gobjvtxindex;
     void *vtx; /* NUVTX_PRELIGHT, 0x20 bytes each */
     int nface;
-    short *findex;
+    i16 *findex;
     void *face;
     struct nucolourref_s *indices;
     int nlights[4];
@@ -498,8 +498,8 @@ typedef struct nucolourref_s {
 
 /* A named path of points. */
 typedef struct nugspline_s {
-    short len;
-    short ptsize;
+    i16 len;
+    i16 ptsize;
     char *name;
     char *pts;
 } NUGSPLINE;
@@ -525,13 +525,13 @@ struct nugscn_s {
     NUINSTANIM *instanimblock;
     NUMTX *prev_eval_mtx; /* one per instance animation */
     struct nuanimdata_s **instanimdata;
-    short ninstanims; /* at 0x44 on PS2 */
-    short ninstanimdata;
+    i16 ninstanims; /* at 0x44 on PS2 */
+    i16 ninstanimdata;
     int numinstanceixs;
-    short *instanceixs;
+    i16 *instanceixs;
     char unknown_05c[0x6c - 0x5c];
-    short crossfade; /* the cross-fade fields are 0x10 past the PS2's */
-    short crossfaderate;
+    i16 crossfade; /* the cross-fade fields are 0x10 past the PS2's */
+    i16 crossfaderate;
     int crossfadegobj;
     int crossfadefirst;
     NUCOLOURREF *crossfadecref;
@@ -541,7 +541,7 @@ struct nugscn_s {
     int crossfade_darken;
     int numtexanims;
     struct nutexanim_s *texanims;
-    short *texanim_tids;
+    i16 *texanim_tids;
     int unknown_98;
     NUPORTALINFO portalinfo;
     NUPRELIGHTINFO prelight_info;

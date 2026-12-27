@@ -893,7 +893,7 @@ void DisplayListPrintItem(NUDISPLAYLISTITEM *item, int id, int nfilter, int *fil
             break;
     }
     NuStrCat(buffer2, buffer1);
-    sprintf(buffer1, "(%x)", item->next);
+    sprintf(buffer1, "(%x)", (unsigned int)item->next);
     NuStrCat(buffer2, buffer1);
     if (nfilter == 0) {
         do_write = 1;

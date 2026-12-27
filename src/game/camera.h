@@ -2,6 +2,8 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/numath.h"
@@ -89,17 +91,17 @@ struct Camera : BaseCamera {
     void WidescreenCode();
 };
 
-typedef char chk_BaseCamera_NuCam[(int)&((BaseCamera *)0)->NuCam == 0x08 ? 1 : -1];
-typedef char chk_BaseCamera_NuVp[(int)&((BaseCamera *)0)->NuVp == 0x0c ? 1 : -1];
-typedef char chk_BaseCamera_Changed[(int)&((BaseCamera *)0)->ChangedLastFrame == 0x4c ? 1 : -1];
-typedef char chk_BaseCamera_Mtx[(int)&((BaseCamera *)0)->MtxLastFrame == 0x50 ? 1 : -1];
+typedef char chk_BaseCamera_NuCam[offsetof(BaseCamera, NuCam) == 0x08 ? 1 : -1];
+typedef char chk_BaseCamera_NuVp[offsetof(BaseCamera, NuVp) == 0x0c ? 1 : -1];
+typedef char chk_BaseCamera_Changed[offsetof(BaseCamera, ChangedLastFrame) == 0x4c ? 1 : -1];
+typedef char chk_BaseCamera_Mtx[offsetof(BaseCamera, MtxLastFrame) == 0x50 ? 1 : -1];
 typedef char chk_BaseCamera_Size[sizeof(BaseCamera) == 0x90 ? 1 : -1];
-typedef char chk_Camera_Interest[(int)&((Camera *)0)->InterestMtx == 0x90 ? 1 : -1];
-typedef char chk_Camera_Draw[(int)&((Camera *)0)->CamDrawMtx == 0x110 ? 1 : -1];
-typedef char chk_Camera_Pan[(int)&((Camera *)0)->PanMtx == 0x190 ? 1 : -1];
-typedef char chk_Camera_Enabled[(int)&((Camera *)0)->Enabled == 0x1d0 ? 1 : -1];
-typedef char chk_Camera_BaseFov[(int)&((Camera *)0)->BaseFov == 0x1e0 ? 1 : -1];
-typedef char chk_Camera_IsColliding[(int)&((Camera *)0)->IsColliding == 0x1e8 ? 1 : -1];
+typedef char chk_Camera_Interest[offsetof(Camera, InterestMtx) == 0x90 ? 1 : -1];
+typedef char chk_Camera_Draw[offsetof(Camera, CamDrawMtx) == 0x110 ? 1 : -1];
+typedef char chk_Camera_Pan[offsetof(Camera, PanMtx) == 0x190 ? 1 : -1];
+typedef char chk_Camera_Enabled[offsetof(Camera, Enabled) == 0x1d0 ? 1 : -1];
+typedef char chk_Camera_BaseFov[offsetof(Camera, BaseFov) == 0x1e0 ? 1 : -1];
+typedef char chk_Camera_IsColliding[offsetof(Camera, IsColliding) == 0x1e8 ? 1 : -1];
 typedef char chk_Camera_Size[sizeof(Camera) == 0x1f0 ? 1 : -1];
 
 #endif

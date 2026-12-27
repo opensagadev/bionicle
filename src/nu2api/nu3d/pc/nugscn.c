@@ -33,7 +33,6 @@ typedef struct gsc_load_context_s {
 void PCFrameLock(void);
 void PCFrameUnlock(void);
 void d3dRelease(void **obj);
-void d3dCreateVertexBuffer(int length, int usage, int fvf, int pool, void **vb);
 void d3dCreateIndexBuffer(int length, int usage, int format, int pool, void **ib, void *unknown);
 void d3dCreateTextureFromMemory(void *data, int size, void **tex);
 void d3dCreateCubeTextureFromMemory(void *data, int size, void **tex);

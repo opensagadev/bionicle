@@ -341,10 +341,10 @@ extern SpecialObjectManager theSpecialObjectManager;
 
 /* gameapi/edlevel/edbase.cpp (name PS2's): draws the sphere that marks a special. */
 void EdDrawSphere(VuVec &pos, float radius, float f, int colour);
-void EdDrawCross(VuVec &pos, float radius, int colour);
+extern "C" void EdDrawCross(VuVec &pos, float radius, int colour);
 void EdDrawLine(VuVec &P0, VuVec &P1, int Colour);
 void EdDrawCircle(VuVec &Pos, float Radius, int Colour);
-void EdDrawCube(VuMtx &Mtx, float Radius, int Colour);
+extern "C" void EdDrawCube(VuMtx &Mtx, float Radius, int Colour);
 float EdTerrShadow(NUVEC *pos, float size, float ytol, int mask);
 void cbEdLevelDestroyOnSelect(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
 void cbEdLevelSave(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);

@@ -175,8 +175,8 @@ extern "C" PC_NV_DRIVER_INFO *PCQueryNvidiaDriver(void) {
             break;
     }
     printf("numFramesBuffered: %d Frame(s)\n", pc_nv_driver_info.frames_buffered);
-    printf("Number of GPUs: %ld.\n", pc_nv_driver_info.gpu_count);
-    printf("Number of GPUs in SLI mode: %ld.\n", pc_nv_driver_info.sli_gpu_count);
+    printf("Number of GPUs: %ld.\n", pc_nv_driver_info.gpu_count);                 // NOLINT(clang-diagnostic-format)
+    printf("Number of GPUs in SLI mode: %ld.\n", pc_nv_driver_info.sli_gpu_count); // NOLINT(clang-diagnostic-format)
     if (pc_nv_driver_info.sli_gpu_count < 2) {
         printf("SLI rendering mode: not available");
     } else if ((pc_nv_driver_info.sli_flags & 0x10000000) == 0) {

@@ -2,6 +2,8 @@
 #ifndef DYNO_DYNOSCENE_H
 #define DYNO_DYNOSCENE_H
 
+#include "nu2api/nucore/nutypes.h"
+
 extern "C" {
 #include "nu2api/nu3d/nugscn.h"
 }
@@ -104,12 +106,12 @@ struct DynoScene : DynoMem<DynoScene> {
     void SetTimeStep(float dt_seconds);
     float GetTimeStep();
     void SetSolverAccuracy(int numiterations);
-    Geom *OldRayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask);
-    Geom *OldSphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask);
-    Geom *RayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask);
-    Geom *SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask);
-    Geom *OldBionicleCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask);
-    Geom *BionicleCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask);
+    Geom *OldRayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask);
+    Geom *OldSphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask);
+    Geom *RayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask);
+    Geom *SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask);
+    Geom *OldBionicleCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask);
+    Geom *BionicleCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask);
     int GetAllBodies(int MaxBodies, RigidBody **Array);
     void SetGroupPriority(char Group, bool High);
     void EnableAllGroups();

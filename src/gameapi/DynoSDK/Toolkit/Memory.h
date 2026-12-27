@@ -82,10 +82,6 @@ struct Memory {
     }
 };
 
-#ifndef DYNO_NEW_ATTR
-#define DYNO_NEW_ATTR
-#endif
-
 struct DynoMemBase {
     /* `new (0) T`: the early-return allocation, always expanded in place. A file-wide
      * `__forceinline` would also inline the `new`s of LoadTerrainFromGscene and LoadPlatforms. */
@@ -93,16 +89,15 @@ struct DynoMemBase {
         return Memory::AllocEarly(size);
     }
 
-    DYNO_NEW_ATTR static void *operator new(size_t size) {
+    static void *operator new(size_t size) {
         return Memory::Alloc(size);
     }
 };
 
-#ifdef DYNO_EARLY_NEW
 /* A class whose `new T` the original expands in place with the early-return allocation
  * (DynoScene's CreateBox and the like): `new T`, not `new (0) T`, so the unwind code of
- * the expression calls the one-argument `operator delete`. A TU opts in with DYNO_EARLY_NEW
- * and specialises DynoEarlyNew<T>::value before including the class's header. */
+ * the expression calls the one-argument `operator delete`. A file
+ * specialises DynoEarlyNew<T>::value before including the class's header. */
 template <class T> struct DynoEarlyNew {
     enum { value = 0 };
 };
@@ -118,10 +113,8 @@ template <class T> struct DynoMemSel<T, 1> : DynoMemBase {
         return DynoMemBase::operator new(size, i);
     }
 };
+
 template <class T> struct DynoMem : DynoMemSel<T> {
-#else
-template <class T> struct DynoMem : DynoMemBase {
-#endif
     static void operator delete(void *p) {
         Memory::Free(p, sizeof(T));
     }

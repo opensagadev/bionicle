@@ -4,10 +4,6 @@
 
 #include "gameapi/DynoSDK/Geoms/Geom.h"
 
-#ifndef DYNO_CTOR_ATTR
-#define DYNO_CTOR_ATTR
-#endif
-
 /* gameapi/DynoSDK/Geoms/CompoundGeom.cpp: several shapes acting as one. PS2 names; the PC
  * layout is 4 bytes shorter than the PS2's. Each child's Transform points at its entry in
  * WorldTransforms; LocalTransforms hold the offsets from the compound's own. */
@@ -21,14 +17,7 @@ struct CompoundGeom : Geom, DynoMem<CompoundGeom> {
     CompoundGeom(int MaxChildren);
     void AddChild(Geom *Child);
 
-    /* Inline in CompoundGeom::Clone, out of line for DynoScene (DYNO_CTOR_ATTR). */
-    DYNO_CTOR_ATTR void AddChild(Geom *Child, VuMtx &Offset) {
-        AddChild(Child);
-        int Index = NumChildren - 1;
-        if (Index >= 0 && Index < NumChildren) {
-            LocalTransforms[Index] = Offset;
-        }
-    }
+    void AddChild(Geom *Child, VuMtx &Offset);
 
     virtual ~CompoundGeom();
     virtual void SetGroup(char g);

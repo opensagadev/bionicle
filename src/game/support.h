@@ -2,6 +2,9 @@
 #ifndef SUPPORT_H
 #define SUPPORT_H
 
+#include "nu2api/nucore/nutypes.h"
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuspecial.h"
@@ -118,8 +121,8 @@ struct COLLSPLINE {
     /* 0x4c */ splinetype SourceType;
 };
 
-typedef char check_COLLSPLINE_SourceType[(int)&((COLLSPLINE *)0)->SourceType == 0x4c ? 1 : -1];
-typedef char check_COLLSPLINE_EndFlags[(int)&((COLLSPLINE *)0)->EndFlags == 0x44 ? 1 : -1];
+typedef char check_COLLSPLINE_SourceType[offsetof(COLLSPLINE, SourceType) == 0x4c ? 1 : -1];
+typedef char check_COLLSPLINE_EndFlags[offsetof(COLLSPLINE, EndFlags) == 0x44 ? 1 : -1];
 void DrawSpline(COLLSPLINE *Spline, float Radius, int ColA, int ColB, int DrawNow, int DrawFlags);
 int MaxNameIdList(NAMEID *List);
 int ConvertNameToId(NAMEID *List, char *Name);
@@ -127,7 +130,7 @@ char *ConvertIdToName(NAMEID *List, int Id);
 void NewSeekLinear(float *Val, float Target, float Inc, float Dec);
 void NewSeekHalfLife(float *Val, float Target, float PowVal);
 void NewSeekHalfLife(VuVec *Val, VuVec *Target, float PowVal);
-void NewSeekHalfLife(short *Ang, short TargAng, float PowVal);
+void NewSeekHalfLife(i16 *Ang, i16 TargAng, float PowVal);
 int ProcessTimer(float &Timer);
 void CalcFrameTimes();
 void SetPalNtsc(int Pal);

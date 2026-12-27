@@ -1896,7 +1896,7 @@ void instNuGCutSceneStart(instNUGCUTSCENE *icutscene) {
     }
     if (icutscene->SoundStreamId != 0 && icutscene->chain_index == 0) {
         icutscene->waitsoundstream = 1;
-        icutscene->waitsoundtimer = 10;
+        icutscene->waitsoundtimer = 10; // NOLINT(clang-diagnostic-bitfield-constant-conversion)
     }
 }
 

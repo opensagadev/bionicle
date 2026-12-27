@@ -60,7 +60,7 @@ struct TerrainCharacter {
     void Initialise(Creature *Parent, float _Mass, float _Radius, float _ScaleY, int _TerrMode);
     void Activate();
     void Deactivate();
-    void SetPos(VuVec &pos);
+    void SetPos(const VuVec &pos);
     void SetPos(VuVec &pos, int rot);
     void SetMtx(VuMtx &mtx, int SmallMove);
     void Reset(int FullReset);

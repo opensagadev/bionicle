@@ -2,6 +2,8 @@
 #ifndef NUSHADER_H
 #define NUSHADER_H
 
+#include "nu2api/nucore/nutypes.h"
+
 /* The PC's shader object (nushaderobject_pc.cpp, names after opensagadev/saga-pc's, layouts
  * ours): a pair of Direct3D shaders and the registers of their named parameters. */
 
@@ -222,8 +224,8 @@ extern PCSHADERSEMANTIC pc_shader_semantics[98];
 void NuShaderObjectKeyGenerate3(unsigned int *key, PC_SHADER_MATERIAL_FILTER_VIEW *filter);
 void NuShaderObjectKeyGenerate4(unsigned int *key, struct nushadermtldesc_s *desc, NUSHADER_INTPTR material, unsigned int flags,
                                 int parameter);
-unsigned short Crc16(const unsigned char *data, int length);
-short Crc16Reverse(const unsigned char *data, int length);
+u16 Crc16(const unsigned char *data, int length);
+i16 Crc16Reverse(const unsigned char *data, int length);
 
 void NuShaderObjectUnInit(PCSHADEROBJECT *obj);
 void PCShaderBind(PCSHADEROBJECT *obj);

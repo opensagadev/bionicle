@@ -2,6 +2,8 @@
 #ifndef DYNOTERRAIN_H
 #define DYNOTERRAIN_H
 
+#include "nu2api/nucore/nutypes.h"
+
 /* The parts of TT's Dyno physics SDK (gameapi/DynoSDK on the PS2) that NewTerrain.cpp
  * uses; PS2 names and layouts, C++ only. This header's name is ours. */
 
@@ -38,8 +40,8 @@ struct RayResult {
     VuVec HitPoint;
     VuVec HitNormal;
     int FaceIndex;
-    short TerrainType;
-    short FilterType;
+    i16 TerrainType;
+    i16 FilterType;
     float EmbeddedDist;
     float MinDist;
     VuVec EPoint;
@@ -55,12 +57,12 @@ struct DynoTri {
     VuVec Normal;
     VuVec Verts[3];
 
-    short GetTerrainType() {
-        return *(short *)&Verts[0].w;
+    i16 GetTerrainType() {
+        return *(i16 *)&Verts[0].w;
     }
 
-    short GetTerrainFilter() {
-        return *(short *)&Verts[1].w;
+    i16 GetTerrainFilter() {
+        return *(i16 *)&Verts[1].w;
     }
 
     void CalculateNormal();
@@ -72,7 +74,7 @@ struct DynoTri {
         CalculateNormal();
     }
 
-    void Init(VuVec &A, VuVec &B, VuVec &C, short Type, short Filter);
+    void Init(VuVec &A, VuVec &B, VuVec &C, i16 Type, i16 Filter);
     float SqrDistance(VuVec &P, VuVec &ClosestPoint);
     bool RayCast(DynoRay &ray, RayResult &result, RayFlags flags);
     bool SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags);

@@ -14,7 +14,7 @@ extern "C" {
 
 /* The level editor's support classes (gameapi/edlevel/ on the PS2: edstream, edsettings,
  * edsubsys, edbase...): the streams the editors read and write their data through, the
- * memory buffers they allocate from and the editors' base class. C++ (MSVC vtables, `this`
+ * memory buffers they take memory from and the editors' base class. C++ (MSVC vtables, `this`
  * in ecx); the types and names are the PS2's, with the vtable pointer first. Only what
  * edlevel.cpp touches is here. */
 
@@ -58,7 +58,7 @@ class MemoryBuffer {
     }
 
     /* The PS2's MemAlloc proper: aligned, and cleared. The original inlines it where the
-     * serialisers allocate. */
+     * serialisers get memory for. */
     __forceinline void *MemAllocClear(unsigned int Size, int Align) {
         void *Mem = 0;
 

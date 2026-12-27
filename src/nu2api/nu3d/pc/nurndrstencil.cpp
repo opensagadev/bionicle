@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nurndrstencil.cpp
+#include "nu2api/nucore/nutypes.h"
 #include <math.h>
 #include <string.h>
 
@@ -27,7 +28,7 @@ typedef struct pcquadvtx_s {
     float u, v;
 } PCQUADVTX;
 
-extern int pc_hw_feature_8; /* pcapi.cpp */
+extern "C" int pc_hw_feature_8; /* pcapi.cpp */
 
 extern "C" {
     extern unsigned int curlightcol;
@@ -88,7 +89,9 @@ int pc_stencil_stat;
 
 #define PC_CYL_QUAD(v0, v1)                                                                                                                \
     do {                                                                                                                                   \
-        float e0, e1, e2;                                                                                                                  \
+        float e0;                                                                                                                          \
+        float e1;                                                                                                                          \
+        float e2;                                                                                                                          \
         int w = vc;                                                                                                                        \
         vc += 4;                                                                                                                           \
         vq[2].x = ext->x * 5.0f + (v0).x;                                                                                                  \
@@ -126,11 +129,22 @@ extern "C" void PCStencilCylinder(NUCYLINDER *cylinder, NUMTX *mtx, NUVEC *ext) 
     int buf[0x80];
     NUVEC4 *vq = (NUVEC4 *)buf;
     NUVEC4 c;
-    NUVEC a, b, d, n, o;
-    float m, la, k, s;
-    float t0, t1;
-    float ux, uy, uz;
-    int i, vc;
+    NUVEC a;
+    NUVEC b;
+    NUVEC d;
+    NUVEC n;
+    NUVEC o;
+    float m;
+    float la;
+    float k;
+    float s;
+    float t0;
+    float t1;
+    float ux;
+    float uy;
+    float uz;
+    int i;
+    int vc;
 
     if (*(unsigned char *)&cylinder->centre.x & 1) {
         vq[4].x = cylinder->centre.x;
@@ -187,7 +201,8 @@ extern "C" void PCStencilCylinder(NUCYLINDER *cylinder, NUMTX *mtx, NUVEC *ext) 
         vc = pc_stencil_vertex_count;
 
         for (i = 0; i < 10; i++) {
-            NUVEC &p = *(NUVEC *)&vq[0], &q = *(NUVEC *)&vq[1];
+            NUVEC &p = *(NUVEC *)&vq[0];
+            NUVEC &q = *(NUVEC *)&vq[1];
 
             pc_stencil_stat += 2;
             switch (i) {
@@ -348,7 +363,8 @@ extern "C" void PCStencilCylinder(NUCYLINDER *cylinder, NUMTX *mtx, NUVEC *ext) 
         o.z = n.z * k;
         vc = pc_stencil_vertex_count;
         for (i = 0; i < 4; i++) {
-            NUVEC &p = *(NUVEC *)&vq[0], &q = *(NUVEC *)&vq[1];
+            NUVEC &p = *(NUVEC *)&vq[0];
+            NUVEC &q = *(NUVEC *)&vq[1];
 
             switch (i) {
                 case 0:
@@ -399,11 +415,20 @@ extern "C" void PCStencilCylinder(NUCYLINDER *cylinder, NUMTX *mtx, NUVEC *ext) 
  * the transformed ellipsoid's silhouette, extruded by the vector (PS2: NuRndrShadowEllipse;
  * the PC takes one ellipsoid at a time, and ignores its last two arguments). */
 extern "C" void PCStencilEllipsoid(NUELLIPSOID *e, NUMTX *mtx, NUVEC *ext, float y, float y2) {
-    NUVEC4 c4, ax4, ay4, az4;
-    NUVEC4 c, a, b, d;
-    float la, lb, lc;
+    NUVEC4 c4;
+    NUVEC4 ax4;
+    NUVEC4 ay4;
+    NUVEC4 az4;
+    NUVEC4 c;
+    NUVEC4 a;
+    NUVEC4 b;
+    NUVEC4 d;
+    float la;
+    float lb;
+    float lc;
     unsigned int col;
-    int i, k;
+    int i;
+    int k;
     float *p;
 
     c4.x = e->centre.x;
@@ -449,8 +474,14 @@ extern "C" void PCStencilEllipsoid(NUELLIPSOID *e, NUMTX *mtx, NUVEC *ext, float
     col = curlightcol;
     p = &pc_stencil_ring[0].y;
     for (i = 1, k = 8; k != 0; k--, i++, p += 3) {
-        float pa, pb, pc, qa, qb, qc;
-        float px, py;
+        float pa;
+        float pb;
+        float pc;
+        float qa;
+        float qb;
+        float qc;
+        float px;
+        float py;
 
         NUVEC4 t[4];
         int n = i & 7;
@@ -510,7 +541,8 @@ extern "C" void PCStencilPols(NUMTX *mtx, NUVEC4 *norms, NUVEC4 *verts, NUVEC *e
     int buf[0x100];
     _VUMTX *m;
     _VUVEC *p;
-    int nfaces, nv;
+    int nfaces;
+    int nv;
     NUVEC4 *vp;
 
     p = (_VUVEC *)(((INT_PTR)buf + 15) & ~15);
@@ -631,7 +663,10 @@ extern "C" void PCStencilSetup(NUVEC *dir) {
 extern "C" void PCStencilBuild(unsigned int mask, unsigned int state) {
     NUVEC ext;
     int i;
-    float y, y2, d2, fade;
+    float y;
+    float y2;
+    float d2;
+    float fade;
     int last;
     int active;
     int type;
@@ -794,7 +829,7 @@ extern "C" void PCStencilQuadCreate(void) {
 /* Makes the volumes' vertex buffer and index buffer (4 vertices a quad, 0x1000 quads: the
  * indices of two triangles each), after releasing the old ones (name ours). */
 extern "C" void PCStencilBuffersCreate(void) {
-    unsigned short *indices;
+    u16 *indices;
     int base;
     int n;
 

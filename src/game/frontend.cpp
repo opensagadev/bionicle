@@ -1,4 +1,5 @@
 // from matohero src/game/frontend.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "game/effectsmgr.h"
 #include "game/frontend.h"
 #include "game/main.h"
@@ -33,7 +34,7 @@ int SafeCharBaseCloseCharDef(CHARDEF *CharDef);
 int charbaseSetAnim(CHARINST *i, int state, int flags);
 int charbaseInitCharDef(CHARDEF *cd, VARIPTR *ptr, VARIPTR end, char *prefix);
 int charbaseUpdateInst(CHARINST *i, float time_inc);
-int charbaseRenderInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned short *layer_mask, int simple_eval);
+int charbaseRenderInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_mask, int simple_eval);
 
 typedef char SizeCheck_MapRoom[sizeof(MapRoomStuff) == 0x16d0 ? 1 : -1];
 typedef char SizeCheck_BossRoom[sizeof(BossRoomStuff) == 0x8c0 ? 1 : -1];
@@ -1226,7 +1227,7 @@ void ButtonWall::LoadCurrentScreen(VARIPTR *Start, VARIPTR *End) {
                 CurrentScreenMtl->attrib.aref = 0;
                 CurrentScreenMtl->attrib.cull = 2;
                 CurrentScreenMtl->attrib.lighting = 2;
-                CurrentScreenMtl->tid = (short)CurrentScreenTexId;
+                CurrentScreenMtl->tid = (i16)CurrentScreenTexId;
                 NuMtlUpdate(CurrentScreenMtl);
                 return;
             }
@@ -3504,12 +3505,11 @@ void FrontEnd::ProcessEvenWhenPaused(gamepad_s *GamePad, NUPAD **Pad) {
 }
 
 /* A PS2 method of the game system that returns 0 on the PC, folded into NuZeroFolded. */
-#define GameFoldedZero() (((int(__fastcall *)(GameSystem *))NuZeroFolded)(&Game))
 
 void FrontEnd::Render(int Flags) {
     if (Flags & 0x80) {
         if (UnlockRoom.Active != 0 && UnlockRoom.MenuIndx == 2 && TheProfile.BlockingMenuInProgress() == 0 && Game.Field3c0 == 0 &&
-            GameFoldedZero() == 0) {
+            Game.ZeroFolded() == 0) {
             UnlockRoom.CharWall.RenderPipWindow();
         }
         ShopRoom.RenderPipWindow();
@@ -3715,7 +3715,7 @@ void CShopRoom::RenderPipWindow() {
     if (theGuiMaker->FindWindow("PauseMenuFrontEnd", 1) != NULL && theGuiMaker->FindWindow("PauseMenuFrontEnd", 1)->active) {
         return;
     }
-    if (TheProfile.BlockingMenuInProgress() != 0 || Game.Field3c0 != 0 || GameFoldedZero() != 0) {
+    if (TheProfile.BlockingMenuInProgress() != 0 || Game.Field3c0 != 0 || Game.ZeroFolded() != 0) {
         return;
     }
     NuRndrClear(0x200, 0, 1.0f);
@@ -4320,9 +4320,7 @@ void FrontEnd::Reset() {
 }
 
 __inline ButtonWall::~ButtonWall() {
-    if (Cam != NULL) {
-        delete Cam;
-    }
+    delete Cam;
 }
 
 UnlockRoomStuff::~UnlockRoomStuff() {
@@ -4330,9 +4328,8 @@ UnlockRoomStuff::~UnlockRoomStuff() {
 
 __inline CShopRoom::~CShopRoom() {
     if (CamerasCreated != 0) {
-        if (Cam != NULL) {
-            delete Cam;
-        }
+        delete Cam;
+
         CamerasCreated--;
         ShopCamCount--;
     }
@@ -4479,17 +4476,17 @@ static float CharWallWalkSpeedC = 9.0f;
 
 static float CharWallTurnTime = 6.0f;
 
-static unsigned short CharWallTurnAngsA[4] = {0x1000, 0xf000, 0x1000, 0xf000};
+static u16 CharWallTurnAngsA[4] = {0x1000, 0xf000, 0x1000, 0xf000};
 
-static unsigned short CharWallTurnAngsB[4] = {0x1000, 0x4800, 0xb800, 0xf000};
+static u16 CharWallTurnAngsB[4] = {0x1000, 0x4800, 0xb800, 0xf000};
 
-static unsigned short CharWallTurnAngsC[4] = {0x1000, 0x5800, 0x9800, 0xf000};
+static u16 CharWallTurnAngsC[4] = {0x1000, 0x5800, 0x9800, 0xf000};
 
-static short CharWallTiltX;
+static i16 CharWallTiltX;
 
-static short CharWallTiltZ;
+static i16 CharWallTiltZ;
 
-static short CharWallAngY;
+static i16 CharWallAngY;
 
 void ButtonWall::ProcessLinkUpWindow(float X, float Y, float Width, float Height) {
     VuMtx Mtx;
@@ -4528,7 +4525,7 @@ void ButtonWall::ProcessLinkUpWindow(float X, float Y, float Width, float Height
     NuMtxCopy((NUMTX *)&Mtx, &numtx_identity);
     switch (CurrentCData->CharWallViewType) {
         case 1:
-            TurnAngY += (short)(int)(FRAMETIME * 8192.0f);
+            TurnAngY += (i16)(int)(FRAMETIME * 8192.0f);
             NuMtxRotateY((NUMTX *)&Mtx, TurnAngY);
             break;
         case 2:
@@ -4538,7 +4535,7 @@ void ButtonWall::ProcessLinkUpWindow(float X, float Y, float Width, float Height
             WalkSpeed = CharWallWalkSpeedB;
             break;
         case 3:
-            TurnAngY += (short)(int)(FRAMETIME * 8192.0f);
+            TurnAngY += (i16)(int)(FRAMETIME * 8192.0f);
             NuMtxRotateY((NUMTX *)&Mtx, TurnAngY);
             NuMtxPreRotateX((NUMTX *)&Mtx, CharWallTiltX);
             NuMtxPreRotateZ((NUMTX *)&Mtx, CharWallTiltZ);
@@ -4670,7 +4667,7 @@ void CShopRoom::ProcessLinkUpWindow(float X, float Y, float Width, float Height)
         ThePicInPic.RequestPipWindow(&PipReq);
         NuMtxCopy((NUMTX *)&Mtx, &numtx_identity);
         if (ToaUpgradeRotate == 0) {
-            TurnAngY += (short)(int)((float)TurnStage * FRAMETIME * 8192.0f);
+            TurnAngY += (i16)(int)((float)TurnStage * FRAMETIME * 8192.0f);
             NuMtxRotateY((NUMTX *)&Mtx, TurnAngY);
             AnimList = &ShopToaAnims[CurAnim];
             if (ToaBody->cur_state.cycle_time > 0.99f) {

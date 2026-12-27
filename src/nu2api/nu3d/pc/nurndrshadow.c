@@ -170,7 +170,7 @@ static void PCShadowParamsInit(void) {
     memset(&pc_shadow_params, 0, sizeof(pc_shadow_params));
     pc_shadow_params.mode = 2;
     pc_shadow_params.f84 = 0.1f;
-    pc_shadow_params.f88 = 2.58308744430542f;
+    pc_shadow_params.f88 = 2.5830874f;
     pc_shadow_params.range = 50.0f;
     D3DXMatrixRotationX(&pc_shadow_params.mtx, 1.5707963f);
     pc_shadow_params.mtx._30 = -7.21f;

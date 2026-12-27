@@ -1,5 +1,6 @@
 // from matohero src/gameapi/DynoSDK/Geoms/MeshGeom.cpp
 extern "C" {
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvu0.h"
 }
@@ -17,7 +18,7 @@ static __inline float AbsF(float f) {
     return r;
 }
 
-MeshGeom::MeshGeom(int numVerts, VuVec *verts, int numTris, unsigned short *indeces) {
+MeshGeom::MeshGeom(int numVerts, VuVec *verts, int numTris, u16 *indeces) {
     Type = MESH;
     Extents.x = 0.0f;
     Extents.y = 0.0f;

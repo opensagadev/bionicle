@@ -2,13 +2,15 @@
 #ifndef NUMEMBLK_H
 #define NUMEMBLK_H
 
+#include "nu2api/nucore/nutypes.h"
+
 /* Fixed-size block pools carved from a caller's buffer. */
 typedef struct numemblk_s {
     void **free;
     int blksize;
     int blkcnt;
-    short flags;
-    short blkfree;
+    i16 flags;
+    i16 blkfree;
 } NUMEMBLK;
 
 NUMEMBLK *NuMemBlkCreateEx(int size, int cnt, int mask, void *buff);

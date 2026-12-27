@@ -2,6 +2,7 @@
 #ifndef DYNO_MESHGEOM_H
 #define DYNO_MESHGEOM_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/DynoSDK/Geoms/Geom.h"
 
 /* gameapi/DynoSDK/Geoms/MeshGeom.cpp: a triangle mesh in the transform's space. PS2 names;
@@ -9,12 +10,12 @@
  * are the largest absolute vertex coordinates. */
 struct MeshGeom : Geom, DynoMem<MeshGeom> {
     VuVec Extents;
-    unsigned short NumTris;
-    unsigned short NumVerts;
+    u16 NumTris;
+    u16 NumVerts;
     VuVec *Verts;
-    unsigned short *Indeces;
+    u16 *Indeces;
 
-    MeshGeom(int numVerts, VuVec *verts, int numTris, unsigned short *indeces);
+    MeshGeom(int numVerts, VuVec *verts, int numTris, u16 *indeces);
     void CalculateExtents();
     void GetWorldTri(int Index, VuVec &A, VuVec &B, VuVec &C);
     virtual void UpdateMinMax();

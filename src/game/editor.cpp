@@ -1,4 +1,5 @@
 // from matohero src/game/editor.cpp
+#include <stddef.h>
 /* aisys.h typedefs AIMESSAGE from AIMESSAGE_s: it goes before the game headers (see
  * gameaiscript.cpp). */
 extern "C" {

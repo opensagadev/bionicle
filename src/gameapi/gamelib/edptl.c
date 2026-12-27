@@ -2829,7 +2829,7 @@ void cbPtlRotMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
                 if (dt->minrot == dt->maxrot) {
                     tval = 1.0f;
                 } else {
-                    tval = (dt->rotslot[i].r * 0.0054931640625f - dt->minrot) / (dt->maxrot - dt->minrot);
+                    tval = (dt->rotslot[i].r * 0.005493164f - dt->minrot) / (dt->maxrot - dt->minrot);
                 }
                 eduiGradStageAddRGB(grad_rot_item, dt->rotslot[i].t, tval, tval, tval);
                 if (dt->rotslot[i].t == 1.0f) {
@@ -2995,33 +2995,33 @@ void cbPtlVarEmitMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
                 eduiMenuAddItem(ptlvaremitmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeX, 0.0f, (float)superscale * 5.0f,
                                                                      dt->variable_emit.x, "Rand Mag X"));
                 eduiMenuAddItem(ptlvaremitmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeY, 0.0f, 180.0f,
-                                                                     dt->variable_emit.y * 0.0054931640625f, "Rand Rot Y"));
+                                                                     dt->variable_emit.y * 0.005493164f, "Rand Rot Y"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
                 eduiMenuAddItem(ptlvaremitmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeZ, 0.0f, 180.0f,
-                                                                     dt->variable_emit.z * 0.0054931640625f, "Rand Rot Z"));
+                                                                     dt->variable_emit.z * 0.005493164f, "Rand Rot Z"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             } else if (dt->gensort == 7) {
                 eduiMenuAddItem(ptlvaremitmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeX, 0.0f, (float)superscale * 5.0f,
                                                                      dt->variable_emit.x, "Rand Mag"));
                 eduiMenuAddItem(ptlvaremitmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeY, -90.0f, 180.0f,
-                                                                     dt->variable_emit.y * 0.0054931640625f, "Step Rot Y"));
+                                                                     dt->variable_emit.y * 0.005493164f, "Step Rot Y"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
                 eduiMenuAddItem(ptlvaremitmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeZ, -90.0f, 180.0f,
-                                                                     dt->variable_emit.z * 0.0054931640625f, "Step Rot Z"));
+                                                                     dt->variable_emit.z * 0.005493164f, "Step Rot Z"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             } else if (dt->gensort == 11) {
                 eduiMenuAddItem(ptlvaremitmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeX, 0.0f, (float)superscale * 5.0f,
                                                                      dt->variable_emit.x, "Rand Mag X"));
                 eduiMenuAddItem(ptlvaremitmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeY, 0.0f, 180.0f,
-                                                                     dt->variable_emit.y * 0.0054931640625f, "Rand Rot Y"));
+                                                                     dt->variable_emit.y * 0.005493164f, "Rand Rot Y"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
                 eduiMenuAddItem(ptlvaremitmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeZ, 0.0f, 90.0f,
-                                                                     dt->variable_emit.z * 0.0054931640625f, "Rand Rot Z"));
+                                                                     dt->variable_emit.z * 0.005493164f, "Rand Rot Z"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             }
@@ -3065,22 +3065,22 @@ void cbPtlVarStartMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
                 eduiMenuAddItem(ptlvarstartmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeX, 0.0f, (float)superscale * 5.0f,
                                                                       dt->variable_start.x, "Base Mag"));
                 eduiMenuAddItem(ptlvarstartmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeY, -180.0f, 360.0f,
-                                                                      dt->variable_start.y * 0.0054931640625f, "Base Rot Y"));
+                                                                      dt->variable_start.y * 0.005493164f, "Base Rot Y"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
                 eduiMenuAddItem(ptlvarstartmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeZ, -180.0f, 180.0f,
-                                                                      dt->variable_start.z * 0.0054931640625f, "Base Rot Z"));
+                                                                      dt->variable_start.z * 0.005493164f, "Base Rot Z"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             } else if (dt->gensort == 11) {
                 eduiMenuAddItem(ptlvarstartmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeX, 0.0f, (float)superscale * 5.0f,
                                                                       dt->variable_start.x, "Base Mag"));
                 eduiMenuAddItem(ptlvarstartmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeY, -180.0f, 360.0f,
-                                                                      dt->variable_start.y * 0.0054931640625f, "Base Rot Y"));
+                                                                      dt->variable_start.y * 0.005493164f, "Base Rot Y"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
                 eduiMenuAddItem(ptlvarstartmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeZ, -90.0f, 180.0f,
-                                                                      dt->variable_start.z * 0.0054931640625f, "Base Rot Z"));
+                                                                      dt->variable_start.z * 0.005493164f, "Base Rot Z"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             }
@@ -3128,22 +3128,22 @@ void cbPtlStartVelMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
                 eduiMenuAddItem(ptlstartvelmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeX, 0.0f, (float)superscale * 5.0f,
                                                                       dt->start_velocity.x, "Mag Velocity"));
                 eduiMenuAddItem(ptlstartvelmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeY, -180.0f, 360.0f,
-                                                                      dt->start_velocity.y * 0.0054931640625f, "Rot Y Vel"));
+                                                                      dt->start_velocity.y * 0.005493164f, "Rot Y Vel"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
                 eduiMenuAddItem(ptlstartvelmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeZ, -180.0f, 180.0f,
-                                                                      dt->start_velocity.z * 0.0054931640625f, "Rot Z Vel"));
+                                                                      dt->start_velocity.z * 0.005493164f, "Rot Z Vel"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             } else if (dt->gensort == 11) {
                 eduiMenuAddItem(ptlstartvelmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeX, 0.0f, (float)superscale * 5.0f,
                                                                       dt->start_velocity.x, "Mag Velocity"));
                 eduiMenuAddItem(ptlstartvelmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeY, -180.0f, 360.0f,
-                                                                      dt->start_velocity.y * 0.0054931640625f, "Rot Y Vel"));
+                                                                      dt->start_velocity.y * 0.005493164f, "Rot Y Vel"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
                 eduiMenuAddItem(ptlstartvelmenu, eduiItemSliderCreate(0, &attr, 0, cbPtlChangeZ, -90.0f, 180.0f,
-                                                                      dt->start_velocity.z * 0.0054931640625f, "Rot Z Vel"));
+                                                                      dt->start_velocity.z * 0.005493164f, "Rot Z Vel"));
                 eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
                 eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             }

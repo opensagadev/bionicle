@@ -11,7 +11,6 @@ typedef struct nuangvec_s {
 } NUANGVEC;
 
 /* Row r of a matrix as a vector (its first three elements). */
-#define NUMTX_GET_ROW_VEC(mtx, row) ((NUVEC *)&(mtx)->_##row##0)
 
 extern NUMTX numtx_identity;
 extern NUMTX numtx_zero;

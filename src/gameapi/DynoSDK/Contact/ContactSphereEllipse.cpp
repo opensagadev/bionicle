@@ -13,7 +13,7 @@ ContactPoint2 *GetManifoldSphereEllipse(Geom *sphere, Geom *ellipse) {
     ContactPoint2 *Manifold = 0;
     Norm.y = Norm.y / ((EllipseView *)ellipse)->YScale;
     float fMag;
-    VU_MAGNITUDE(Norm, fMag)
+    fMag = VuVecMagnitude(&Norm);
     float RadSum = ((EllipseView *)ellipse)->Radius + ((SphereGeom *)sphere)->Radius;
     if (fMag < RadSum) {
         Norm *= 1.0f / fMag;

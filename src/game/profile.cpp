@@ -2146,7 +2146,7 @@ void Profile::ProcessHardware(NUPAD *Pad) {
     }
     Debug3 = 11.0f;
     Game.AddAnalogueStickToDpad(Pad, &PadBits, &PadBitsDb);
-    if (((int(__fastcall *)(GameSystem *))NuZeroFolded)(&Game) != 0) {
+    if (Game.ZeroFolded() != 0) {
         PadBitsDb = 0;
         PadBits = 0;
     }

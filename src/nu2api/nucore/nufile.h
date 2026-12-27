@@ -2,6 +2,7 @@
 #ifndef NUFILE_H
 #define NUFILE_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/nucore/folded.h"
 
 #include "nu2api/nucore/nustring.h"
@@ -78,8 +79,8 @@ typedef struct nudatinfo_s {
 } NUDATFINFO;
 
 typedef struct nudfnode_s {
-    short childix;
-    short sibix;
+    i16 childix;
+    i16 sibix;
     char *txt;
 } NUDFNODE;
 
@@ -110,8 +111,8 @@ typedef struct nudathdr_s {
     char *leafnames;
     int dfhandle;
     NUFILE fh;
-    short intalloc;
-    short openmode;
+    i16 intalloc;
+    i16 openmode;
     int start_lsn;
     char *name;
     int pos;
@@ -172,11 +173,11 @@ NUFILE NuDatFileOpen(NUDATHDR *ndh, char *fname, NUFILEMODE mode);
 int NuMemFileRead(NUFILE fh, void *data, int size);
 float NuFileReadFloat(NUFILE fh);
 int NuFileReadInt(NUFILE fh);
-short NuFileReadShort(NUFILE fh);
+i16 NuFileReadShort(NUFILE fh);
 int NuFileBeginBlkRead(NUFILE fh, int blk);
 int NuDatFileLoadBufferLSN(NUDATHDR *ndh, char *fname, void *mem, int buffsize);
 int NuDatFileLoadBuffer(NUDATHDR *ndh, char *fname, void *mem, int buffsize);
-NUDATHDR *NuDatOpenEx(char *fname, VARIPTR *buff, int *req, short openmode);
+NUDATHDR *NuDatOpenEx(char *fname, VARIPTR *buff, int *req, i16 openmode);
 NUDATHDR *NuDatOpen(char *fname, VARIPTR *buff, int *req);
 void *NuFileLoad(char *fname);
 int NuFileLoadBuffer(char *fname, void *mem, int buffsize);

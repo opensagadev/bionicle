@@ -15,7 +15,7 @@ ContactPoint2 *GetManifoldBoxSphere(Geom *Box, Geom *Sphere) {
 
     VuVec D = SubFwd(Sphere->Position(), Box->Position());
     NuVecInvMtxRotate((NUVEC *)&s, (NUVEC *)&D, (NUMTX *)Box->Transform);
-    VuVec (VuVec::*Mul)(float) = &VuVec::operator*;
+    VuVec (VuVec::*Mul)(float) const = &VuVec::operator*;
     float *M = &Box->Transform->m[0][0];
     BoxGeom *B;
     B = (BoxGeom *)Box;

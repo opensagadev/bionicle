@@ -224,6 +224,13 @@ void MenuUpdateSave(MENU *menu);
 void MenuUpdateSaveCancel(MENU *menu);
 void MenuUpdateSaveConfirm(MENU *menu);
 void MenuUpdateSaving(MENU *menu);
+/* The PC version's own menus; not written yet, and their names are ours. */
+void MenuDrawControls(MENU *menu);
+void MenuUpdateControls(MENU *menu);
+void MenuDrawVideoMode(MENU *menu);
+void MenuUpdateVideoMode(MENU *menu);
+void MenuDrawVideoConfirm(MENU *menu);
+void MenuUpdateVideoConfirm(MENU *menu);
 MENUFNINFO MenuInfo[100] = {
     {1000, MenuEnterSave, MenuDrawSave, MenuUpdateSave, MenuExitSave, -1, -1, 0},
     {1001, 0, (void (*)(MENU *))NuEmptyFolded, MenuUpdateDoNotRemoveCard, 0, -1, -1, 0},
@@ -247,9 +254,9 @@ MENUFNINFO MenuInfo[100] = {
     {1019, 0, MenuDrawFileCorrupt, MenuUpdateFileCorrupt, 0, -1, -1, 0},
     {1020, MenuEnterHeaderSave, 0, 0, 0, -1, -1, 0},
     {1021, MenuEnterStartNewGame, 0, 0, 0, -1, -1, 0},
-    {1022, (void (*)(MENU *))PcCtlReadPads, 0, 0, 0, -1, -1, 0},
-    {1023, 0, 0, 0, 0, -1, -1, 0},
-    {1024, 0, 0, 0, 0, -1, -1, 0},
+    {1022, (void (*)(MENU *))PcCtlReadPads, MenuDrawControls, MenuUpdateControls, 0, -1, -1, 0},
+    {1023, 0, MenuDrawVideoMode, MenuUpdateVideoMode, 0, -1, -1, 0},
+    {1024, 0, MenuDrawVideoConfirm, MenuUpdateVideoConfirm, 0, -1, -1, 0},
     {0, 0, 0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 0, 0, 0},

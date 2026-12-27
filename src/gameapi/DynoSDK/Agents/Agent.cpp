@@ -1,5 +1,4 @@
 // from matohero src/gameapi/DynoSDK/Agents/Agent.cpp
-#define DYNO_EARLY_NEW
 #include "gameapi/DynoSDK/Toolkit/Memory.h"
 struct ContactJoint;
 

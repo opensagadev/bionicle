@@ -2,6 +2,7 @@
 #ifndef NUHGOBJ_H
 #define NUHGOBJ_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/nu3d/nuanim.h"
 
 /* A point of interest: a locator attached to a joint (PS2 layout). */
@@ -69,7 +70,7 @@ typedef struct nulayerdata_s {
  * the Direct3D objects its geometry and textures live in (names ours). Pointer fields
  * whose types aren't decompiled yet are void *. */
 struct nuhgobj_s {
-    short *tids;
+    i16 *tids;
     int numtid;
     struct numtl_s **mtls;
     int nummtl;
@@ -95,7 +96,7 @@ struct nuhgobj_s {
     void *collision_data;
     int numtexanims;
     struct nutexanim_s *texanims;
-    short *texanim_tids;
+    i16 *texanim_tids;
     unsigned char num_joints;
     unsigned char num_joint_ixs;
     unsigned char num_layers;

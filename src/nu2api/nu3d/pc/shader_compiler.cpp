@@ -226,32 +226,94 @@ void ShaderCompilerBase::ShaderParameterDefault(NUSHADERMTLDESC *desc, int id, c
 /* What the filter view asks of the description for the plain pass (stage 0): the original's
  * inline members, each testing the stage first (the description's bit fields read through
  * inline code, so the compiler shifts and masks them). */
-#define STAGE0_FLAG(N, FIELD)                                                                                                              \
-    static __inline int Stage0Flag##N(PC_SHADER_MATERIAL_FILTER_VIEW *f) {                                                                 \
-        if (f->stage == 0) {                                                                                                               \
-            return f->desc->fb.FIELD;                                                                                                      \
-        }                                                                                                                                  \
-        return 0;                                                                                                                          \
+static __inline int Stage0Flag0(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.blend;
     }
-STAGE0_FLAG(0, blend)
-STAGE0_FLAG(1, b1)
-STAGE0_FLAG(3, b3)
-STAGE0_FLAG(4, b4)
-STAGE0_FLAG(5, b5)
-STAGE0_FLAG(9, b9)
-STAGE0_FLAG(10, b10)
-STAGE0_FLAG(14, b14)
-STAGE0_FLAG(17, b17)
-STAGE0_FLAG(18, b18)
-STAGE0_FLAG(19, extra_pass)
+    return 0;
+}
 
-#define STAGE0_FLAG_AND(N, FIELD)                                                                                                          \
-    static __inline bool Stage0Flag##N##And(PC_SHADER_MATERIAL_FILTER_VIEW *f) {                                                           \
-        return f->stage != 0 ? false : f->desc->fb.FIELD;                                                                                  \
+static __inline int Stage0Flag1(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.b1;
     }
-STAGE0_FLAG_AND(17, b17)
-STAGE0_FLAG_AND(9, b9)
-STAGE0_FLAG_AND(18, b18)
+    return 0;
+}
+
+static __inline int Stage0Flag3(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.b3;
+    }
+    return 0;
+}
+
+static __inline int Stage0Flag4(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.b4;
+    }
+    return 0;
+}
+
+static __inline int Stage0Flag5(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.b5;
+    }
+    return 0;
+}
+
+static __inline int Stage0Flag9(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.b9;
+    }
+    return 0;
+}
+
+static __inline int Stage0Flag10(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.b10;
+    }
+    return 0;
+}
+
+static __inline int Stage0Flag14(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.b14;
+    }
+    return 0;
+}
+
+static __inline int Stage0Flag17(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.b17;
+    }
+    return 0;
+}
+
+static __inline int Stage0Flag18(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.b18;
+    }
+    return 0;
+}
+
+static __inline int Stage0Flag19(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    if (f->stage == 0) {
+        return f->desc->fb.extra_pass;
+    }
+    return 0;
+}
+
+static __inline bool Stage0Flag17And(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    return f->stage != 0 ? false : f->desc->fb.b17;
+}
+
+static __inline bool Stage0Flag9And(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    return f->stage != 0 ? false : f->desc->fb.b9;
+}
+
+static __inline bool Stage0Flag18And(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    return f->stage != 0 ? false : f->desc->fb.b18;
+}
 
 static __inline int Stage0Flag16(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
     return f->stage == 0 ? *((unsigned char *)f->desc + 2) & 1 : 0;

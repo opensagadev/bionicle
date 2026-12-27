@@ -215,7 +215,7 @@ class GUINamed : public MemoryPoolAllocator, public GuiListLink {
     GUINamed() {
     }
 
-    GUINamed(GUINamed &src) {
+    GUINamed(GUINamed &src) { // NOLINT(bugprone-copy-constructor-init)
         name_gui = src.name_gui;
         type = src.type;
     }
@@ -547,7 +547,7 @@ class GUIText : public MemoryPoolAllocator {
 
     union {
         NUWCHAR *wtext;
-        unsigned short *utext;
+        u16 *utext;
     };
 
     unsigned char alignment;
@@ -566,10 +566,10 @@ class GUIButton : public MemoryPoolAllocator {
     GUIWindow *owner;
     char type;
     void *tooltip[6];
-    short slider_value;
-    short slider_stepsize;
-    short slider_min;
-    short slider_max;
+    i16 slider_value;
+    i16 slider_stepsize;
+    i16 slider_min;
+    i16 slider_max;
     int has_focus;
     GUIAction *action[3];
     GUINamed *params[3];
@@ -589,10 +589,10 @@ class GUIList : public MemoryPoolAllocator {
     GUIWindow *template_win;
     GUIWindow *uparrow;
     GUIWindow *downarrow;
-    short i_selected;
-    short num_visible_entries;
-    short num_visible_entries_x;
-    short num_visible_entries_y;
+    i16 i_selected;
+    i16 num_visible_entries;
+    i16 num_visible_entries_x;
+    i16 num_visible_entries_y;
     int current_topmost;
     int current_count;
     int constrainX : 1;
@@ -636,9 +636,9 @@ class GUIWindow : public GUINamed {
     GUIWindow *parent;
     GUIWindow *dependency;
     GUIWindow *previous;
-    unsigned short active : 1;
-    unsigned short pad_active : 15;
-    short flags;
+    u16 active : 1;
+    u16 pad_active : 15;
+    i16 flags;
     int depth;
     STATE state;
     float x;
@@ -775,8 +775,8 @@ __forceinline GUIWindow *GUIList::GetSelectedInline() {
 /* A script pak file (PS2 guipackbuffer). */
 struct GuiPackBuffer {
     char *Name;
-    short Loaded;
-    short Permanent;
+    i16 Loaded;
+    i16 Permanent;
     int Ident;
     void *PakHeader;
     VARIPTR BufferStart;
@@ -918,7 +918,7 @@ class GUIMaker : public MemoryPoolAllocator {
     int m_FMVcacheInUse;
     NUWCHAR m_TextBuffer[42][32];
     int m_TextBufferFree;
-    unsigned short *m_Tooltip;
+    u16 *m_Tooltip;
     int m_Decrypting;
     char *m_TokenData;
     char *m_TokenPtr;

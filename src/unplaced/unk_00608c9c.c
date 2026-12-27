@@ -2,8 +2,7 @@
 #include "nu2api/gamelib/debris.h"
 
 DEBGENFN gensorttab[13] = {
-    GenDebIndex,           GenDebIndex,        GenDebIndex,         GenDebIndex,
-    GenDebIndex,           GenDebIndex,        GenDebIndexRadial,   GenDebIndexRadialRotor,
-    GenDebIndexSpheroid,   GenDebIndexBounceY, GenDebIndexBounceXZ, GenDebIndexImprovedRadial,
-    GenDebIndexRadialStar,
+    GenDebIndex,         GenDebIndexSort,           GenDebIndexSort,        GenDebIndexSort,     GenDebIndexSort,
+    GenDebIndexSort,     GenDebIndexRadial,         GenDebIndexRadialRotor, GenDebIndexSpheroid, GenDebIndexBounceY,
+    GenDebIndexBounceXZ, GenDebIndexImprovedRadial, GenDebIndexRadialStar,
 };

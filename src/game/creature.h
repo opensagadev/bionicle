@@ -2,6 +2,8 @@
 #ifndef CREATURE_H
 #define CREATURE_H
 
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/nucore/numemblk.h"
@@ -193,8 +195,8 @@ struct GameProgress;
 /* One of a creature's look-at joints (PS2: LOOKJOINT; the data is a LOOKJOINTDATA of lev.h). */
 struct CREATURELOOKJOINT {
     /* 0x0 */ void *Data;
-    /* 0x4 */ short AngX; /* the angles the joint has turned to (eased towards the target) */
-    /* 0x6 */ short AngY;
+    /* 0x4 */ i16 AngX; /* the angles the joint has turned to (eased towards the target) */
+    /* 0x6 */ i16 AngY;
     /* 0x8 */ Creature *Owner;
 };
 
@@ -205,10 +207,10 @@ struct RadarBlip {
     char pad_08[8];
     VuVec pos;
     float range_sqr;
-    short type;
-    short colour : 8;
-    short critical : 1;
-    short unused : 7;
+    i16 type;
+    i16 colour : 8;
+    i16 critical : 1;
+    i16 unused : 7;
 
     RadarBlip() {
         next = NULL;
@@ -240,12 +242,12 @@ struct RadarBlipList {
 struct RadarManager : Thing {
     RadarBlipList Blips;
     GameProgress *prog;
-    short show_all : 1;
-    short suspended : 1;
-    short found_hostile : 1;
-    short hostiles_nearby : 1;
-    short unused : 12;
-    short mask_required;
+    i16 show_all : 1;
+    i16 suspended : 1;
+    i16 found_hostile : 1;
+    i16 hostiles_nearby : 1;
+    i16 unused : 12;
+    i16 mask_required;
     float m_HostileRange;
     RadarMap radarMap;
 
@@ -264,11 +266,11 @@ struct RadarManager : Thing {
     RadarBlip *AddBlipInternal(VuVec *vec, int critical);
 };
 
-typedef char RadarManagerCheck_prog[(int)&((RadarManager *)0)->prog == 0x14 ? 1 : -1];
-typedef char RadarBlipCheck_pos[(int)&((RadarBlip *)0)->pos == 0x10 ? 1 : -1];
-typedef char RadarBlipCheck_type[(int)&((RadarBlip *)0)->type == 0x24 ? 1 : -1];
-typedef char RadarManagerCheck_mask[(int)&((RadarManager *)0)->mask_required == 0x1a ? 1 : -1];
-typedef char RadarManagerCheck_map[(int)&((RadarManager *)0)->radarMap == 0x20 ? 1 : -1];
+typedef char RadarManagerCheck_prog[offsetof(RadarManager, prog) == 0x14 ? 1 : -1];
+typedef char RadarBlipCheck_pos[offsetof(RadarBlip, pos) == 0x10 ? 1 : -1];
+typedef char RadarBlipCheck_type[offsetof(RadarBlip, type) == 0x24 ? 1 : -1];
+typedef char RadarManagerCheck_mask[offsetof(RadarManager, mask_required) == 0x1a ? 1 : -1];
+typedef char RadarManagerCheck_map[offsetof(RadarManager, radarMap) == 0x20 ? 1 : -1];
 extern RadarManager *theRadar;
 
 struct CreatureList;
@@ -284,7 +286,7 @@ struct Creature {
     /* 0x00c */ int m_id;
     /* 0x010 */ int m_IsPlayer;
     char pad_014[4];
-    /* 0x018 */ unsigned __int64 m_KnowsAbout;
+    /* 0x018 */ u64 m_KnowsAbout;
     /* 0x020 */ creaturedata_s *cdata;
     char pad_024[0x30 - 0x24];
     /* 0x030 */ Creature *ApiOwner;
@@ -302,14 +304,14 @@ struct Creature {
     /* 0x080 */ float ApiHearDistance;
     /* 0x084 */ float ApiMaxViewHeight;
     /* 0x088 */ float ApiMinViewHeight;
-    /* 0x08c */ short ApiAngY; /* the APIOBJECT's facing */
+    /* 0x08c */ i16 ApiAngY; /* the APIOBJECT's facing */
     char pad_8e[0x2];
     /* 0x090 */ unsigned char ApiType;
     /* 0x091 */ char ApiGround;
-    /* 0x092 */ char ApiDead;                   /* APIOBJECT.dead */
-    /* 0x093 */ unsigned char ApiId;            /* the creature's id */
-    /* 0x094 */ unsigned short ApiPushPriority; /* APIOBJECT.push_priority */
-    /* 0x096 */ short ApiAngZ;
+    /* 0x092 */ char ApiDead;        /* APIOBJECT.dead */
+    /* 0x093 */ unsigned char ApiId; /* the creature's id */
+    /* 0x094 */ u16 ApiPushPriority; /* APIOBJECT.push_priority */
+    /* 0x096 */ i16 ApiAngZ;
     char pad_98[0x10];
     /* 0x0a8 */ void *ai_base_aiscript;             /* ai.processor.base_aiscript */
     /* 0x0ac */ char *ai_aiscript;                  /* AISCRIPT *: its scriptparams[k].name at 0x18 + 8 * k */
@@ -332,14 +334,14 @@ struct Creature {
     /* 0x174 */ void *ai_working_opponent;
     /* 0x178 */ float ai_working_opponent_rng;
     char pad_17c[4];
-    /* 0x180 */ unsigned __int64 ai_knows_about;
+    /* 0x180 */ u64 ai_knows_about;
     /* 0x188 */ NUVEC ai_goalp; /* ai.goalp */
     /* 0x194 */ float ai_goalr; /* ai.goalr */
     /* 0x198 */ NUVEC ai_movep; /* ai.movep */
     /* 0x1a4 */ float ai_mover;
-    /* 0x1a8 */ short ai_insidenodeix;
+    /* 0x1a8 */ i16 ai_insidenodeix;
     char pad_1aa[0x6];
-    /* 0x1b0 */ unsigned __int64 ai_typemask;
+    /* 0x1b0 */ u64 ai_typemask;
     /* 0x1b8 */ unsigned char AiIndex; /* into the AI system's creatures; 0xff for none */
     /* 0x1b9 */ unsigned char ai_x1b9;
     char pad_1ba[0x2];
@@ -383,7 +385,7 @@ struct Creature {
     /* 0x438 */ float LastTimeTargeted;
     /* 0x43c */ charinst_s *CharInst;
     /* 0x440 */ VuMtx *EvalMtxArray;
-    /* 0x444 */ unsigned short EvalLayerMask;
+    /* 0x444 */ u16 EvalLayerMask;
     char pad_446[0xa];
     /* 0x450 */ NUVEC AABBMin;
     char pad_45c[0x4];
@@ -429,13 +431,13 @@ struct Creature {
 
     /* 0x7f0 */ VuMtx FacingMtx;
     /* 0x830 */ float AngVelY;
-    /* 0x834 */ short Facing;
-    /* 0x836 */ short RotY;
-    /* 0x838 */ short FacingGoal;
-    /* 0x83a */ short LookAng;
+    /* 0x834 */ i16 Facing;
+    /* 0x836 */ i16 RotY;
+    /* 0x838 */ i16 FacingGoal;
+    /* 0x83a */ i16 LookAng;
     /* 0x83c */ CREATURELOOKJOINT LookJoints[4];
-    /* 0x86c */ short AnimTurn;
-    /* 0x86e */ short AnimTurnPrev;
+    /* 0x86c */ i16 AnimTurn;
+    /* 0x86e */ i16 AnimTurnPrev;
     /* 0x870 */ PushVec PushVel;
     /* 0x880 */ char Target[0x60]; /* TargetInfo */
     /* 0x8e0 */ VuMtx TargetMtx;   /* its translation is at 0x910 */
@@ -718,24 +720,24 @@ struct Creature {
 #define CREATURE_TERRCHAR(cr) ((TerrainCharacter *)(cr)->TerrCharMem)
 #define CREATURE_TERRPOS(cr) ((VuVec *)((cr)->TerrCharMem + 0xf0))
 
-typedef char CreatureCheck_EvalMtxArray[(int)&((Creature *)0)->EvalMtxArray == 0x440 ? 1 : -1];
-typedef char CreatureCheck_EvalLayerMask[(int)&((Creature *)0)->EvalLayerMask == 0x444 ? 1 : -1];
-typedef char CreatureCheck_SpecialMoveTimer[(int)&((Creature *)0)->SpecialMoveTimer == 0xea0 ? 1 : -1];
-typedef char CreatureCheck_SpecialMoveDist[(int)&((Creature *)0)->SpecialMoveDist == 0xeac ? 1 : -1];
-typedef char CreatureCheck_InvulnerableMtx[(int)&((Creature *)0)->InvulnerableMtx == 0xe50 ? 1 : -1];
-typedef char CreatureCheck_ShieldVfxHandle[(int)&((Creature *)0)->ShieldVfxHandle == 0xe90 ? 1 : -1];
-typedef char CreatureCheck_AngVelY[(int)&((Creature *)0)->AngVelY == 0x830 ? 1 : -1];
-typedef char CreatureCheck_RotY[(int)&((Creature *)0)->RotY == 0x836 ? 1 : -1];
-typedef char CreatureCheck_LookAng[(int)&((Creature *)0)->LookAng == 0x83a ? 1 : -1];
-typedef char CreatureCheck_AnimTurn[(int)&((Creature *)0)->AnimTurn == 0x86c ? 1 : -1];
-typedef char CreatureCheck_TargetMtx[(int)&((Creature *)0)->TargetMtx == 0x8e0 ? 1 : -1];
-typedef char CreatureCheck_HitTargets[(int)&((Creature *)0)->HitTargets == 0x920 ? 1 : -1];
-typedef char CreatureCheck_pathpos[(int)&((Creature *)0)->ai_pathpos == 0x204 ? 1 : -1];
-typedef char CreatureCheck_TargetFlyingHeight[(int)&((Creature *)0)->TargetFlyingHeight == 0xd94 ? 1 : -1];
-typedef char CreatureCheck_AttackPos[(int)&((Creature *)0)->AttackPos == 0xd60 ? 1 : -1];
-typedef char CreatureCheck_JumpRatio[(int)&((Creature *)0)->JumpRatio == 0xd7c ? 1 : -1];
-typedef char CreatureCheck_JumpData[(int)&((Creature *)0)->JumpData == 0xd84 ? 1 : -1];
-typedef char CreatureCheck_ContextStage[(int)&((Creature *)0)->ContextStage == 0xda0 ? 1 : -1];
+typedef char CreatureCheck_EvalMtxArray[offsetof(Creature, EvalMtxArray) == 0x440 ? 1 : -1];
+typedef char CreatureCheck_EvalLayerMask[offsetof(Creature, EvalLayerMask) == 0x444 ? 1 : -1];
+typedef char CreatureCheck_SpecialMoveTimer[offsetof(Creature, SpecialMoveTimer) == 0xea0 ? 1 : -1];
+typedef char CreatureCheck_SpecialMoveDist[offsetof(Creature, SpecialMoveDist) == 0xeac ? 1 : -1];
+typedef char CreatureCheck_InvulnerableMtx[offsetof(Creature, InvulnerableMtx) == 0xe50 ? 1 : -1];
+typedef char CreatureCheck_ShieldVfxHandle[offsetof(Creature, ShieldVfxHandle) == 0xe90 ? 1 : -1];
+typedef char CreatureCheck_AngVelY[offsetof(Creature, AngVelY) == 0x830 ? 1 : -1];
+typedef char CreatureCheck_RotY[offsetof(Creature, RotY) == 0x836 ? 1 : -1];
+typedef char CreatureCheck_LookAng[offsetof(Creature, LookAng) == 0x83a ? 1 : -1];
+typedef char CreatureCheck_AnimTurn[offsetof(Creature, AnimTurn) == 0x86c ? 1 : -1];
+typedef char CreatureCheck_TargetMtx[offsetof(Creature, TargetMtx) == 0x8e0 ? 1 : -1];
+typedef char CreatureCheck_HitTargets[offsetof(Creature, HitTargets) == 0x920 ? 1 : -1];
+typedef char CreatureCheck_pathpos[offsetof(Creature, ai_pathpos) == 0x204 ? 1 : -1];
+typedef char CreatureCheck_TargetFlyingHeight[offsetof(Creature, TargetFlyingHeight) == 0xd94 ? 1 : -1];
+typedef char CreatureCheck_AttackPos[offsetof(Creature, AttackPos) == 0xd60 ? 1 : -1];
+typedef char CreatureCheck_JumpRatio[offsetof(Creature, JumpRatio) == 0xd7c ? 1 : -1];
+typedef char CreatureCheck_JumpData[offsetof(Creature, JumpData) == 0xd84 ? 1 : -1];
+typedef char CreatureCheck_ContextStage[offsetof(Creature, ContextStage) == 0xda0 ? 1 : -1];
 
 /* The boss creature the Process members above are running (set on their first call; Reset clears it). */
 extern Creature *CurrentBoss;

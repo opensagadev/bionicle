@@ -2,6 +2,7 @@
 #ifndef SHOOTABLE_H
 #define SHOOTABLE_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "game/support.h"
 #include "gameapi/edlevel/edobject.h"
 
@@ -231,10 +232,10 @@ struct SHOOTABLE {
     /* 0x0f0 */ char *RespawnGoldPuzzleName;
     /* 0x0f4 */ PUZZLE *RespawnGoldPuzzle;
     /* 0x0f8 */ float RespawnTime;
-    /* 0x0fc */ short Hits;
-    /* 0x0fe */ short RoomId;
-    /* 0x100 */ short Active;
-    /* 0x102 */ short Triggered;
+    /* 0x0fc */ i16 Hits;
+    /* 0x0fe */ i16 RoomId;
+    /* 0x100 */ i16 Active;
+    /* 0x102 */ i16 Triggered;
     /* 0x104 */ float Timer;
     /* 0x108 */ float FlashTimer;
     /* 0x10c */ float WobbleTime;

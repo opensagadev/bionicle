@@ -20,7 +20,7 @@ struct EllipseGeom : GjkConvex, DynoMem<SphereGeom> {
     virtual void Render();
     virtual bool RayCast(DynoRay &R, RayResult &Result, RayFlags Flags);
     virtual bool SphereCast(DynoRay &R, RayResult &Result, RayFlags Flags);
-    virtual VuVec SupportPoint(VuVec &v);
+    virtual VuVec SupportPoint(const VuVec &v);
     virtual void SupportFeature(VuVec &Normal, GjkFeature &Feature);
 };
 

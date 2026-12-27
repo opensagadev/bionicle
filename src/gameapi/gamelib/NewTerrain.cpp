@@ -1,5 +1,6 @@
 // from matohero src/gameapi/gamelib/NewTerrain.cpp
 extern "C" {
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/nuvec.h"
 }
 #include "gameapi/gamelib/NewTerrain.h"
@@ -236,7 +237,7 @@ void NuShadow(KdTerrain *t, NUVEC *ppos, float ytol, float eytol, int extra_mask
     rv.extra_info = -1;
     rv.extra_roof_info = -1;
     if (t) {
-        unsigned short old_mask;
+        u16 old_mask;
 
         Origin = VuVec(ppos->x, ppos->y, ppos->z);
         if (extra_mask == 0) {

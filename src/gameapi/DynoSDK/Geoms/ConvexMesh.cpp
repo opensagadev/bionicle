@@ -1,5 +1,6 @@
 // from matohero src/gameapi/DynoSDK/Geoms/ConvexMesh.cpp
 extern "C" {
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvu0.h"
 }
@@ -26,10 +27,10 @@ ConvexMesh::ConvexMesh(dynoConvexMesh &Mesh) {
     Extents.z = 0.0f;
     int np = Mesh.NumPolys;
     int ni = Mesh.NumIndecies;
-    unsigned short *ix = Mesh.Indecies;
+    u16 *ix = Mesh.Indecies;
     dynoPolygon *po = Mesh.Polys;
     VuVec *v = Mesh.Verts;
-    unsigned short nv = Mesh.NumVerts;
+    u16 nv = Mesh.NumVerts;
     NumTris = np;
     NumPolys = np;
     NumVerts = nv;
@@ -43,7 +44,7 @@ ConvexMesh::ConvexMesh(dynoConvexMesh &Mesh) {
     ((Geom *)this)->UpdateMinMax();
 }
 
-ConvexMesh::ConvexMesh(ConvexMesh &Other) {
+ConvexMesh::ConvexMesh(ConvexMesh &Other) { // NOLINT(bugprone-copy-constructor-init)
     Type = CONVEXMESH;
     Extents.w = 1.0f;
     Extents.x = 0.0f;
@@ -51,10 +52,10 @@ ConvexMesh::ConvexMesh(ConvexMesh &Other) {
     Extents.z = 0.0f;
     int np = Other.NumPolys;
     int ni = Other.NumIndecies;
-    unsigned short *ix = Other.Indeces;
+    u16 *ix = Other.Indeces;
     dynoPolygon *po = Other.Polys;
     VuVec *v = Other.Verts;
-    unsigned short nv = Other.NumVerts;
+    u16 nv = Other.NumVerts;
     NumTris = np;
     NumPolys = np;
     NumVerts = nv;
@@ -223,7 +224,7 @@ static __forceinline VuVec InlineMtxTransform(VuVec &v, VuMtx &m) {
     return r;
 }
 
-VuVec ConvexMesh::SupportPoint(VuVec &v) {
+VuVec ConvexMesh::SupportPoint(const VuVec &v) {
     VuVec Norm;
     int Maxi;
     float MaxV;

@@ -20,7 +20,7 @@ struct TriangleGeom : GjkConvex {
     void Initialise(VuVec &A, VuVec &B, VuVec &C);
     virtual void UpdateMinMax();
     virtual void Render();
-    virtual VuVec SupportPoint(VuVec &v);
+    virtual VuVec SupportPoint(const VuVec &v);
     virtual void SupportFeature(VuVec &Normal, GjkFeature &Feature);
 };
 

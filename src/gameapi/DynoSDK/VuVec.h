@@ -54,7 +54,7 @@ struct __declspec(align(16)) VuVec {
     int operator!=(const VuVec &v) const;
 
     /* The scaled vector; w is left unset. */
-    VuVec operator*(float s);
+    VuVec operator*(float s) const;
 
     /* The sum and difference; w is left unset. */
     VuVec operator+(const VuVec &v) const;
@@ -92,7 +92,7 @@ struct __declspec(align(16)) VuVec {
         return x * v.x + y * v.y + z * v.z;
     }
 
-    float Magnitude();
+    float Magnitude() const;
 
     /* Normalise in place (NuVecNorm), w = 1; out of line, in VuVec.cpp. */
     void Normalise();
@@ -157,7 +157,7 @@ inline VuVec::VuVec(float *v) {
     w = 1.0f;
 }
 
-inline VuVec VuVec::operator*(float s) {
+inline VuVec VuVec::operator*(float s) const {
     VuVec r;
     r.x = x * s;
     r.y = y * s;
@@ -228,5 +228,7 @@ inline void VuMtx::Zero() {
 inline VuVec &VuMtx::operator[](int i) {
     return *(VuVec *)m[i];
 }
+
+#include "gameapi/DynoSDK/VuVecMagnitude.h"
 
 #endif

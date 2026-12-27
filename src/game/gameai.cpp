@@ -1,4 +1,6 @@
 // from matohero src/game/gameai.cpp
+#include "nu2api/nucore/nutypes.h"
+#include <stddef.h>
 
 extern "C" {
 #include "gameapi/ai/aisys/aisys.h"
@@ -307,7 +309,7 @@ int MidSpecialMove(AISYS_s *aisys, AIPACKET_s *ai, APIOBJECT_s *apiobj) {
             }
             if (cr->ApiGround != 0 && CREATURE_APIOBJ(cr)->platform != -1 && DAT_006c89f4 != NULL) {
                 if (NuSpecialGetInstanceix(&((AIPATHNODE *)cr->ai_x218)->platform) ==
-                    *(short *)(*(char **)(DAT_006c89f4 + 0x68) + CREATURE_APIOBJ(cr)->platform * 0x6c + 0x4a)) {
+                    *(i16 *)(*(char **)(DAT_006c89f4 + 0x68) + CREATURE_APIOBJ(cr)->platform * 0x6c + 0x4a)) {
                     valid = 0;
                 }
             }
@@ -898,7 +900,7 @@ void GameAI::CheckAIArea(AIAREA_s *area, int justplayer) {
 
 /* The big callbacks of GameAISysInit, still stubs (src/stubs). */
 struct EDCREATURE;
-void GlobalCharacterRender(NUVEC *p, short roty, int id, int highlight, EDCREATURE *edcreat);
+void GlobalCharacterRender(NUVEC *p, i16 roty, int id, int highlight, EDCREATURE *edcreat);
 int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground);
 int MidSpecialMove(AISYS_s *aisys, AIPACKET_s *ai, APIOBJECT_s *apiobj);
 extern AICONDITIONDEF game_conditions[];
@@ -1154,7 +1156,7 @@ static char *GlobalCharacterName(int id) {
     return NULL;
 }
 
-int MakeLayerList(NUHGOBJ *obj, short *layertab, unsigned int layerbits) {
+int MakeLayerList(NUHGOBJ *obj, i16 *layertab, unsigned int layerbits) {
     int count = 0;
     int i;
     unsigned int bit;
@@ -1168,7 +1170,7 @@ int MakeLayerList(NUHGOBJ *obj, short *layertab, unsigned int layerbits) {
             if ((layerbits & bit) == 0) {
                 continue;
             }
-            *layertab = (short)i;
+            *layertab = (i16)i;
             layertab++;
             count++;
         }
@@ -1190,7 +1192,7 @@ struct EDCREATURE {
     /* 0x80 */ EDLOCATOR *edlocator;
 };
 
-typedef char check_EDCREATURE_edlocator[(int)&((EDCREATURE *)0)->edlocator == 0x80 ? 1 : -1];
+typedef char check_EDCREATURE_edlocator[offsetof(EDCREATURE, edlocator) == 0x80 ? 1 : -1];
 
 int AINumLaunchSteps = 32;
 float AILaunchTime = 3.0f;
@@ -1211,10 +1213,10 @@ static __inline VuVec MakeVuVec(float x, float y, float z) {
     return r;
 }
 
-void GlobalCharacterRender(NUVEC *p, short roty, int id, int highlight, EDCREATURE *edcreat) {
+void GlobalCharacterRender(NUVEC *p, i16 roty, int id, int highlight, EDCREATURE *edcreat) {
     NUMTX m;
     int layerbits;
-    short layertab[32];
+    i16 layertab[32];
     NUHGOBJ *obj;
     creaturedata_s *cdata;
     int count;
@@ -1236,7 +1238,7 @@ void GlobalCharacterRender(NUVEC *p, short roty, int id, int highlight, EDCREATU
     }
     if (id >= 0 && (cdata = CData.m_CData[id]) != NULL && cdata->CharDef != NULL && (obj = cdata->CharDef->obj) != NULL &&
         (count = MakeLayerList(obj, layertab, layerbits = 0xffffffff >> (0x20 - obj->num_layers))) > 0) {
-        roty = (short)NuAngAdd(roty, 0x8000);
+        roty = (i16)NuAngAdd(roty, 0x8000);
         NuMtxSetTranslation(&m, p);
         NuMtxPreRotateY(&m, roty);
         NuMtxPreScaleUVU0(&m, cdata->SCALE);

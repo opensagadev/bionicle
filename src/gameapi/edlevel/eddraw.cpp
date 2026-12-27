@@ -18,7 +18,8 @@ __inline void EdDrawLine(VuVec &P0, VuVec &P1, int Colour) {
 }
 
 void EdDrawCross(VuVec &pos, float radius, int colour) {
-    VuVec p0, p1;
+    VuVec p0;
+    VuVec p1;
 
     p0.x = pos.x - radius;
     p0.y = p1.y = pos.y;
@@ -37,7 +38,10 @@ void EdDrawCross(VuVec &pos, float radius, int colour) {
 
 void EdDrawCircle(VuVec &Pos, float Radius, int Colour) {
     int i;
-    VuVec p0, p1, p2, v;
+    VuVec p0;
+    VuVec p1;
+    VuVec p2;
+    VuVec v;
 
     v.x = 0.0f;
     v.y = 0.0f;

@@ -1,4 +1,5 @@
 // from matohero src/gameapi/gui/guimaker/GuiParser.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/gui/guimaker/guimaker.h"
 
 #include <new>
@@ -1130,7 +1131,7 @@ static void fnGUIDisplay(NUFPAR *fp) {
 
 /* Creates the object a `Begin` names, adds it to its data bank's list, or for a window to
  * its parent (or, if the parent is a list with a dynamic query, as the list's template). */
-static void fnParseBegin(short type) {
+static void fnParseBegin(i16 type) {
     GUIPTR parent;
     int bank;
 
@@ -1192,7 +1193,7 @@ static void fnParseBegin(short type) {
 
 static void fnGUIBegin(NUFPAR *fp) {
     char platformCheckBuff[256];
-    short type;
+    i16 type;
 
     NuFParGetWord(fp);
     NuStrCpy(platformCheckBuff, fp->lbuff);

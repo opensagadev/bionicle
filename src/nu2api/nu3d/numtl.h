@@ -2,6 +2,7 @@
 #ifndef NUMTL_H
 #define NUMTL_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/nu3d/nugscn.h"
 
 /* PS2: nu3d/ps2/numtl.c. Materials: render state plus a texture. */
@@ -81,17 +82,17 @@ typedef struct nurndritem_s {
     int flags;
     int unknown_0c;
     int unknown_10;
-    short unknown_14; /* 1 */
-    short unknown_16;
-    short unknown_18; /* set from the material's bytes at 0x24 and 0x25 */
-    short unknown_1a;
+    i16 unknown_14; /* 1 */
+    i16 unknown_16;
+    i16 unknown_18; /* set from the material's bytes at 0x24 and 0x25 */
+    i16 unknown_1a;
     void *unknown_1c;             /* the matrix, or the array of them */
     NUGEOM *unknown_20;           /* the geometry (its mtl is the item's unless unknown_24 says otherwise) */
     NURNDRITEMMTLREF *unknown_24; /* the material, when unknown_20 is NULL */
     void *unknown_28;
-    int effect;       /* the PCEFFECT slot to draw with (0: none) */
-    short unknown_30; /* the number of matrices of an item of type 9 */
-    short unknown_32;
+    int effect;     /* the PCEFFECT slot to draw with (0: none) */
+    i16 unknown_30; /* the number of matrices of an item of type 9 */
+    i16 unknown_32;
     NURNDRITEMGEOM *unknown_34;
 } NURNDRITEM;
 
@@ -99,13 +100,13 @@ typedef struct nurndritem_s {
  * the font code passes the address 4 bytes in where it passes rs, and the field there
  * holds the material's list of render items. */
 struct numtl_s {
-    short used : 1; /* the PS2 also has sbexists before renderplane */
-    short fromblock : 1;
-    short intalloc : 1;
-    short zupd : 1;
-    short renderplane : 8;
-    short pad : 4;
-    short unknown_02;
+    i16 used : 1; /* the PS2 also has sbexists before renderplane */
+    i16 fromblock : 1;
+    i16 intalloc : 1;
+    i16 zupd : 1;
+    i16 renderplane : 8;
+    i16 pad : 4;
+    i16 unknown_02;
     NURNDRITEM *rs;           /* items drawn with the material (the font code passes this address
                                * as a RNDRSTREAM *; PS2: rs at 0x124) */
     NUMTLGEOMREF *unknown_08; /* PC geometry the material owns, released with it */
@@ -114,7 +115,7 @@ struct numtl_s {
     int unknown_14[(0x24 - 0x14) / 4];
     unsigned char unknown_24; /* copied to render items (NuMtlAddRndrItemEx) */
     unsigned char unknown_25;
-    short unknown_26;
+    i16 unknown_26;
     struct numtl_s *snext; /* the list of materials (as on PS2) */
     struct numtl_s *slast;
     struct numtl_s *next; /* the next pass of a multi-pass material */
@@ -129,9 +130,9 @@ struct numtl_s {
     float unknown_6c;
     void **anim_textures; /* Direct3D textures for an animated tid (bit 15 set; name ours) */
     float alpha;
-    short tid; /* int on PS2 */
-    short sort_pri;
-    short K; /* PS2 names */
+    i16 tid; /* int on PS2 */
+    i16 sort_pri;
+    i16 K; /* PS2 names */
     unsigned char L;
     unsigned char uanmmode; /* PS2 names; 4-bit fields there */
     unsigned char vanmmode;
@@ -169,7 +170,7 @@ struct numtl_s {
 typedef struct nushaderlayeranim_s {
     unsigned char uanmmode;
     unsigned char vanmmode;
-    short pad;
+    i16 pad;
     float du;
     float dv;
     float su;
@@ -239,7 +240,7 @@ typedef struct nushadermtldesc_s {
     int unknown_038[(0xa8 - 0x38) / 4]; /* not chars: /GS would guard the frame */
     unsigned char unknown_0a8;
     unsigned char unknown_0a9;
-    short unknown_0aa;
+    i16 unknown_0aa;
     int unknown_0ac[(0xd0 - 0xac) / 4];
     int layer_tid[4];     /* -1 for an unused layer (names ours) */
     float layer_uv[4][2]; /* each layer's UV offset, animated by NuMtlAnimate */

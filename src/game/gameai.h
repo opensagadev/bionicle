@@ -2,6 +2,8 @@
 #ifndef GAMEAI_H
 #define GAMEAI_H
 
+#include <stddef.h>
+
 #include "game/things.h"
 
 struct AISYS_s;
@@ -83,7 +85,7 @@ struct GameAI : Thing {
 };
 
 typedef char GameAISizeCheck[sizeof(GameAI) == 0x1570 ? 1 : -1];
-typedef char GameAICheck[(int)&((GameAI *)0)->aipathcnxcontrolsys == 0x1560 ? 1 : -1];
+typedef char GameAICheck[offsetof(GameAI, aipathcnxcontrolsys) == 0x1560 ? 1 : -1];
 
 struct AIPATHCNXCONTROLLER_s;
 struct AIPATH_s;

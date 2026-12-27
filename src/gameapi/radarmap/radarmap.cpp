@@ -68,14 +68,16 @@ void RadarMap::cropToCircle2(vertex2d centrePoint, float radius, RDR_SEGMENT *se
     int within_y;
     int found;
     int other_point;
-    float xx, yy;
+    float xx;
+    float yy;
 
     segment->numPoints = 0;
     NUVEC seg1;
     radar2.z = 0.0f;
     radar1.z = 0.0f;
     {
-        vertex2d mins, maxs;
+        vertex2d mins;
+        vertex2d maxs;
         mins.y = 999999.0f;
         mins.x = 999999.0f;
         maxs.x = -999999.0f;
@@ -83,7 +85,8 @@ void RadarMap::cropToCircle2(vertex2d centrePoint, float radius, RDR_SEGMENT *se
         i = 0;
         if (i < 8) {
             do {
-                float s, t;
+                float s;
+                float t;
                 vertex2d *cp;
                 cp = &circlePoints[i];
 
@@ -334,13 +337,15 @@ void RadarMap::drawSegment(RDR_SEGMENT *segment, float angle, float radius, floa
     float rndrPoints[26];
     float sin;
     float cos;
-    float px, py;
+    float px;
+    float py;
     vertex2d centrePoint;
     float cornerPointX;
     float cornerPointY;
     int triPoints[6];
     float triUV[6];
-    float uoff, voff;
+    float uoff;
+    float voff;
     int i;
 
     if (segment->numPoints > 0) {
@@ -457,13 +462,15 @@ void RadarMap::drawSegment3D(RDR_SEGMENT *segment, float angle, float radius, fl
     NUMTX mtx;
     NUVTX_TC1 vtx[6];
     int n;
-    float px, py;
+    float px;
+    float py;
     vertex2d centrePoint;
     float cornerPointX;
     float cornerPointY;
     float triPoints[6];
     float triUV[6];
-    float uoff, voff;
+    float uoff;
+    float voff;
     int i;
 
     NuMtxSetTranslation(&mtx, &pos3d);
@@ -745,7 +752,7 @@ void RadarMap::BGLoadMapSegment(int id, RADARMEMSLOT *Slot) {
     if (Slot->TexId != 0) {
         if (mode_3d != 0) {
             Slot->Mtl = NuMtlCreate(1);
-            Slot->Mtl->sort_pri = (short)radar_sort_pri;
+            Slot->Mtl->sort_pri = (i16)radar_sort_pri;
             m = Slot->Mtl;
         } else {
             Slot->Mtl = NuMtlCreate(1);
@@ -757,7 +764,7 @@ void RadarMap::BGLoadMapSegment(int id, RADARMEMSLOT *Slot) {
         Slot->Mtl->attrib.aref = 0;
         Slot->Mtl->attrib.cull = 2;
         Slot->Mtl->attrib.lighting = 2;
-        Slot->Mtl->tid = (short)Slot->TexId;
+        Slot->Mtl->tid = (i16)Slot->TexId;
         Slot->Mtl->attrib.utc = 1;
         Slot->Mtl->attrib.vtc = 1;
         NuMtlUpdate(Slot->Mtl);

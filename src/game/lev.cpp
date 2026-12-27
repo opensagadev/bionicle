@@ -2125,7 +2125,9 @@ void xShootableRebuild(NUFPAR *Fp) {
 
 void xShootableCollRadiusVec(NUFPAR *Fp) {
     VuVec temp0;
-    float x, y, z;
+    float x;
+    float y;
+    float z;
 
     x = NuFParGetFloat(Fp);
     y = NuFParGetFloat(Fp);

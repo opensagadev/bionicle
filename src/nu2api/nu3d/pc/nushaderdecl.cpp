@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nushaderdecl.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 extern "C" {
 #include "nu2api/nu3d/numtl.h"
@@ -28,7 +29,7 @@ extern "C" void *NuPCShaderLookup(unsigned int flags) {
     int index;
     void **slot;
     int n;
-    short offset;
+    i16 offset;
     int i;
     D3DVERTEXELEMENT9 *q;
     D3DVERTEXELEMENT9 *e;

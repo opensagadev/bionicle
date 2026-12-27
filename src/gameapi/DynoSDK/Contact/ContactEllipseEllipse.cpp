@@ -6,7 +6,7 @@
 ContactPoint2 *GetManifoldEllipseEllipse(Geom *EllipseA, Geom *EllipseB) {
     VuVec Normal = EllipseA->Position() - EllipseB->Position();
     float fMag;
-    VU_MAGNITUDE(Normal, fMag)
+    fMag = VuVecMagnitude(&Normal);
     if (fMag < 0.001f) {
         return 0;
     }

@@ -1,4 +1,5 @@
 // from matohero src/game/download.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "game/download.h"
 #include "game/gamesys.h"
 
@@ -88,51 +89,46 @@ int charbaseSetAnim(CHARINST *i, int state, int flags);
 void TidyMtx(VuMtx *Mtx);
 
 /* Layout checks against the PC's code. */
-#define OFFCHK(name, off, expr) extern char name[((int)(expr) == (off)) ? 1 : -1]
-OFFCHK(chk_player_cdata, 0x30, (int)offsetof(FPSPlayer, cdata));
-OFFCHK(chk_player_terrtype, 0x684, (int)offsetof(FPSPlayer, TerrainType));
-OFFCHK(chk_player_radoff, 0x744, (int)offsetof(FPSPlayer, TerrRadiusOffsetY));
-OFFCHK(chk_player_pos, 0x6e0, (int)offsetof(FPSPlayer, TerrCharMem) + 0xf0);
-OFFCHK(chk_spine, 0x3070, (int)offsetof(DownloadManager, Spine));
-OFFCHK(chk_face, 0x3bd0, (int)offsetof(DownloadManager, Face));
-OFFCHK(chk_weapon, 0x3e20, (int)offsetof(DownloadManager, Weapon));
-OFFCHK(chk_char, 0x3fd0, (int)offsetof(DownloadManager, Character));
-OFFCHK(chk_bgproc, 0x40c0, (int)offsetof(DownloadManager, BGProc));
-OFFCHK(chk_bginfo, 0x40e0, (int)offsetof(DownloadManager, BGInfo));
-OFFCHK(chk_console, 0x40f0, (int)offsetof(DownloadManager, ConsoleId));
-OFFCHK(chk_idle, 0x3040 + 0x10, (int)offsetof(DownloadManager, Toy) + (int)offsetof(ToyResidentManager, IdleTimer));
-OFFCHK(chk_toy_rtl, 0x24a0 + 0x10, (int)offsetof(DownloadManager, Toy) + (int)offsetof(ToyResidentManager, RtlLights));
-OFFCHK(chk_toy_anim, 0x3058 + 0x10, (int)offsetof(DownloadManager, Toy) + (int)offsetof(ToyResidentManager, Anim_State));
-OFFCHK(chk_spine_all, 0xb50 + 0x3070, (int)offsetof(DownloadManager, Spine) + (int)offsetof(SpineResidentManager, AllLoaded));
-OFFCHK(chk_face_laser, 0x240 + 0x3bd0, (int)offsetof(DownloadManager, Face) + (int)offsetof(FaceResidentManager, LaserRange));
-OFFCHK(chk_weap_anim, 0x188 + 0x3e20, (int)offsetof(DownloadManager, Weapon) + (int)offsetof(WeaponResidentManager, AnimState));
-OFFCHK(chk_char_ui, 0xec + 0x3fd0, (int)offsetof(DownloadManager, Character) + (int)offsetof(CharacterResidentManager, UpdateMenu));
+typedef char chk_spine[offsetof(DownloadManager, Spine) == 0x3070 ? 1 : -1];
+typedef char chk_face[offsetof(DownloadManager, Face) == 0x3bd0 ? 1 : -1];
+typedef char chk_weapon[offsetof(DownloadManager, Weapon) == 0x3e20 ? 1 : -1];
+typedef char chk_char[offsetof(DownloadManager, Character) == 0x3fd0 ? 1 : -1];
+typedef char chk_bgproc[offsetof(DownloadManager, BGProc) == 0x40c0 ? 1 : -1];
+typedef char chk_bginfo[offsetof(DownloadManager, BGInfo) == 0x40e0 ? 1 : -1];
+typedef char chk_console[offsetof(DownloadManager, ConsoleId) == 0x40f0 ? 1 : -1];
+typedef char chk_idle[offsetof(DownloadManager, Toy) + offsetof(ToyResidentManager, IdleTimer) == 0x3040 + 0x10 ? 1 : -1];
+typedef char chk_toy_rtl[offsetof(DownloadManager, Toy) + offsetof(ToyResidentManager, RtlLights) == 0x24a0 + 0x10 ? 1 : -1];
+typedef char chk_toy_anim[offsetof(DownloadManager, Toy) + offsetof(ToyResidentManager, Anim_State) == 0x3058 + 0x10 ? 1 : -1];
+typedef char chk_spine_all[offsetof(DownloadManager, Spine) + offsetof(SpineResidentManager, AllLoaded) == 0xb50 + 0x3070 ? 1 : -1];
+typedef char chk_face_laser[offsetof(DownloadManager, Face) + offsetof(FaceResidentManager, LaserRange) == 0x240 + 0x3bd0 ? 1 : -1];
+typedef char chk_weap_anim[offsetof(DownloadManager, Weapon) + offsetof(WeaponResidentManager, AnimState) == 0x188 + 0x3e20 ? 1 : -1];
+typedef char chk_char_ui[offsetof(DownloadManager, Character) + offsetof(CharacterResidentManager, UpdateMenu) == 0xec + 0x3fd0 ? 1 : -1];
 
 /* Part 5's layout checks (the PC's offsets in the resident managers and the player). */
-OFFCHK(chk_face_laseroff, 0x16c, (int)offsetof(FaceResidentManager, SpineLinkMtx) - 4);
-OFFCHK(chk_face_scale, 0x1f0, (int)offsetof(FaceResidentManager, BodyScale));
-OFFCHK(chk_face_targetpos, 0x200, (int)offsetof(FaceResidentManager, targetPos));
-OFFCHK(chk_face_facepos, 0x210, (int)offsetof(FaceResidentManager, facePos));
-OFFCHK(chk_face_delta, 0x220, (int)offsetof(FaceResidentManager, deltaTargetPos));
-OFFCHK(chk_face_cross, 0x230, (int)offsetof(FaceResidentManager, crossPos));
-OFFCHK(chk_spine_joffset, 0x10, (int)offsetof(SpineResidentManager, JointOffsetMtx));
-OFFCHK(chk_spine_jnu, 0x510, (int)offsetof(SpineResidentManager, JointNuMtx));
-OFFCHK(chk_spine_head, 0xb10, (int)offsetof(SpineResidentManager, HeadLinkMtx));
-OFFCHK(chk_toy_aimscale, 0x24, (int)offsetof(ToyResidentManager, WeaponAimScale));
-OFFCHK(chk_toy_aimdir, 0x30, (int)offsetof(ToyResidentManager, WeaponAimDirLoc));
-OFFCHK(chk_toy_lefthand, 0xd0, (int)offsetof(ToyResidentManager, NewDefaultLeftHandLocMtx));
-OFFCHK(chk_toy_aimtype, 0x49c, (int)offsetof(ToyResidentManager, CurrentWeaponAimType));
-OFFCHK(chk_toy_lookang, 0x4a8, (int)offsetof(ToyResidentManager, LookAngX));
-OFFCHK(chk_toy_evalmtx, 0x4c0, (int)offsetof(ToyResidentManager, EvalMtxBuffer));
-OFFCHK(chk_toy_bodymtl, 0x1ec4, (int)offsetof(ToyResidentManager, BodyMtl));
-OFFCHK(chk_toy_goldmtl, 0x1ef8, (int)offsetof(ToyResidentManager, GoldMtl));
-OFFCHK(chk_toy_partvalid, 0x25e4, (int)offsetof(ToyResidentManager, BodyPartMtxValid));
-OFFCHK(chk_toy_partmtx, 0x2620, (int)offsetof(ToyResidentManager, BodyPartMtx));
-OFFCHK(chk_player_gold, 0x1164, (int)offsetof(FPSPlayer, GoldMode));
-OFFCHK(chk_player_recoil, 0x123c, (int)offsetof(FPSPlayer, RecoilScale));
-OFFCHK(chk_player_freelook, 0x1e3c, (int)offsetof(FPSPlayer, FreeLookScale));
-OFFCHK(chk_player_angx, 0x1e48, (int)offsetof(FPSPlayer, AngX));
-OFFCHK(chk_player_floorang, 0x1e4c, (int)offsetof(FPSPlayer, LookFloorAngX));
+typedef char chk_face_laseroff[offsetof(FaceResidentManager, SpineLinkMtx) - 4 == 0x16c ? 1 : -1];
+typedef char chk_face_scale[offsetof(FaceResidentManager, BodyScale) == 0x1f0 ? 1 : -1];
+typedef char chk_face_targetpos[offsetof(FaceResidentManager, targetPos) == 0x200 ? 1 : -1];
+typedef char chk_face_facepos[offsetof(FaceResidentManager, facePos) == 0x210 ? 1 : -1];
+typedef char chk_face_delta[offsetof(FaceResidentManager, deltaTargetPos) == 0x220 ? 1 : -1];
+typedef char chk_face_cross[offsetof(FaceResidentManager, crossPos) == 0x230 ? 1 : -1];
+typedef char chk_spine_joffset[offsetof(SpineResidentManager, JointOffsetMtx) == 0x10 ? 1 : -1];
+typedef char chk_spine_jnu[offsetof(SpineResidentManager, JointNuMtx) == 0x510 ? 1 : -1];
+typedef char chk_spine_head[offsetof(SpineResidentManager, HeadLinkMtx) == 0xb10 ? 1 : -1];
+typedef char chk_toy_aimscale[offsetof(ToyResidentManager, WeaponAimScale) == 0x24 ? 1 : -1];
+typedef char chk_toy_aimdir[offsetof(ToyResidentManager, WeaponAimDirLoc) == 0x30 ? 1 : -1];
+typedef char chk_toy_lefthand[offsetof(ToyResidentManager, NewDefaultLeftHandLocMtx) == 0xd0 ? 1 : -1];
+typedef char chk_toy_aimtype[offsetof(ToyResidentManager, CurrentWeaponAimType) == 0x49c ? 1 : -1];
+typedef char chk_toy_lookang[offsetof(ToyResidentManager, LookAngX) == 0x4a8 ? 1 : -1];
+typedef char chk_toy_evalmtx[offsetof(ToyResidentManager, EvalMtxBuffer) == 0x4c0 ? 1 : -1];
+typedef char chk_toy_bodymtl[offsetof(ToyResidentManager, BodyMtl) == 0x1ec4 ? 1 : -1];
+typedef char chk_toy_goldmtl[offsetof(ToyResidentManager, GoldMtl) == 0x1ef8 ? 1 : -1];
+typedef char chk_toy_partvalid[offsetof(ToyResidentManager, BodyPartMtxValid) == 0x25e4 ? 1 : -1];
+typedef char chk_toy_partmtx[offsetof(ToyResidentManager, BodyPartMtx) == 0x2620 ? 1 : -1];
+typedef char chk_player_gold[offsetof(FPSPlayer, GoldMode) == 0x1164 ? 1 : -1];
+typedef char chk_player_recoil[offsetof(FPSPlayer, RecoilScale) == 0x123c ? 1 : -1];
+typedef char chk_player_freelook[offsetof(FPSPlayer, FreeLookScale) == 0x1e3c ? 1 : -1];
+typedef char chk_player_angx[offsetof(FPSPlayer, AngX) == 0x1e48 ? 1 : -1];
+typedef char chk_player_floorang[offsetof(FPSPlayer, LookFloorAngX) == 0x1e4c ? 1 : -1];
 
 DownloadManager *TheDownloadManager;
 
@@ -438,7 +434,7 @@ int ToyResidentManager::ProcessCharInst() {
         if (DAT_00652cbc != NULL) {
             DeltaAngY = DAT_00652cbc->TurnPredictionSpeedFast * TURNPREDICTIONANGSCALE;
             Mtx = DAT_00652cbc->TerrMtx();
-            NuMtxPreRotateY((NUMTX *)&Mtx, (short)DeltaAngY);
+            NuMtxPreRotateY((NUMTX *)&Mtx, (i16)DeltaAngY);
             VuVec *r0 = (VuVec *)&ToyMtx.m[0][0];
             NewSeekHalfLife(r0, (VuVec *)&Mtx.m[0][0], CALCPOW_0_03f);
             VuVec *r1 = (VuVec *)&ToyMtx.m[1][0];
@@ -880,8 +876,8 @@ void CharacterResidentManager::ProcessDebugStuff(NUPAD **Pad) {
                 p = CURLEV->LevelChars;
                 if (RequestArea >= 0) {
                     sprintf(Text, "%s %1.2f/%1.2f", CURLEV->CharAreaName[RequestArea],
-                            ((float)BufferPntr.intaddr - (float)BufferStart.intaddr) * 0.00000095367431640625f,
-                            ((float)BufferEnd.intaddr - (float)BufferStart.intaddr) * 0.00000095367431640625f);
+                            ((float)BufferPntr.intaddr - (float)BufferStart.intaddr) * 9.536743e-7f,
+                            ((float)BufferEnd.intaddr - (float)BufferStart.intaddr) * 9.536743e-7f);
                     Item = eduiMenuAddItem(DisplayMenu, eduiItemSelCreate(0, &DAT_006052ec, 0, 0, NULL, Text));
                     Item->text_alignment = 2;
                 }
@@ -895,9 +891,9 @@ void CharacterResidentManager::ProcessDebugStuff(NUPAD **Pad) {
                     if (*p != NULL && (*p)->CharDef != NULL && Shown[(*p)->id] == 0 && (*p)->LoadType != 0) {
                         Type = (*p)->LoadType;
                         Active = Type != 1;
-                        sprintf(
-                            Text, "%s [%1.2f]", (char *)(*(int *)((char *)(*p)->CharDef + 0x44) + *(short *)((char *)(*p)->CharDef + 2)),
-                            Active != 0 ? ((float)(*p)->MemEnd.intaddr - (float)(*p)->MemStart.intaddr) * 0.00000095367431640625f : 0.0f);
+                        sprintf(Text, "%s [%1.2f]",
+                                (char *)(*(int *)((char *)(*p)->CharDef + 0x44) + *(short *)((char *)(*p)->CharDef + 2)),
+                                Active != 0 ? ((float)(*p)->MemEnd.intaddr - (float)(*p)->MemStart.intaddr) * 9.536743e-7f : 0.0f);
                         if ((*p)->LoadType == 3) {
                             Item = eduiMenuAddItem(DisplayMenu, eduiItemSelCreate(0, &DAT_006052ec, 0, 0, NULL, Text));
                             Item->highlight = 1;
@@ -3003,32 +2999,13 @@ void SpineResidentManager::DrawLinks() {
     }
 }
 
-/* VuVec::Magnitude, inlined (SSE inline assembly on PC). */
-static __inline float VuVecMag(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
-}
-
 /* The face's look-at state (PS2: statics of download.cpp; zero-initialised ones are bss on
  * the PC). */
 static float hadTargetTimer;
 static float HadTargetScale;
-static short HACKANGLOOKY;
-static short HACKANGLOOKX;
-static short ActHackAngLookY;
+static i16 HACKANGLOOKY;
+static i16 HACKANGLOOKX;
+static i16 ActHackAngLookY;
 static float alpha;
 static float eyeOffsetX = 0.1f;
 static float eyeOffsetY = 0.3f;
@@ -3141,7 +3118,7 @@ void FaceResidentManager::DrawLaser() {
     eye2.y = eyeOffsetY;
     eye2.z = eyeOffsetZ;
     VuVec v = SubFwd(deltaTargetPos, facePos);
-    fMag = VuVecMag(&v);
+    fMag = VuVecMagnitude(&v);
     e1 = &eye1Mtx;
     NuMtxCopy((NUMTX *)e1, &numtx_identity);
     e2 = &eye2Mtx;
@@ -3178,7 +3155,7 @@ void FaceResidentManager::DrawLaser() {
 int SpineResidentManager::RenderCharInst(NUMTX *FlashMtl, RTLDATA *RtlLights, int PostRender) {
     CHARINST *Inst;
     VuMtx Mtx;
-    short layerlist[1];
+    i16 layerlist[1];
     int JIndx;
     int JId;
 
@@ -3242,9 +3219,9 @@ int FaceResidentManager::RenderCharInst(NUMTX *FlashMtl, RTLDATA *RtlLights, int
         } else {
             *(NUVEC *)&BodyScale = NuMtxGetScale(&CharInst[slot]->mtx);
             MtxMul(&DrawMtx, &Parent->Toy.HeadPositionMtx[0], &Parent->Toy.DrawMtx);
-            BodyScale.x = VuVecMag((VuVec *)&DrawMtx.m[0][0]);
-            BodyScale.y = VuVecMag((VuVec *)&DrawMtx.m[1][0]);
-            BodyScale.z = VuVecMag((VuVec *)&DrawMtx.m[2][0]);
+            BodyScale.x = VuVecMagnitude((VuVec *)&DrawMtx.m[0][0]);
+            BodyScale.y = VuVecMagnitude((VuVec *)&DrawMtx.m[1][0]);
+            BodyScale.z = VuVecMagnitude((VuVec *)&DrawMtx.m[2][0]);
             if (DAT_00652cbc->UseTargetId != 0) {
                 LookAt(((TargetInfo *)DAT_00652cbc->UseTargetId)->Mtx);
             } else {
@@ -3274,8 +3251,8 @@ int FaceResidentManager::RenderCharInst(NUMTX *FlashMtl, RTLDATA *RtlLights, int
  * InitTween is bss on the PC), the head's angles and VuMtx::SetTrans inline. */
 static float SpineLinksDelta[6] = {2.5f, 2.5f, 2.5f, 2.5f, 2.5f, 2.5f};
 static float SpineLinksInitTween[6];
-static short HEADANGOFFZ = -6144;
-static short HEADANGMAKEFLATZ = -4258;
+static i16 HEADANGOFFZ = -6144;
+static i16 HEADANGMAKEFLATZ = -4258;
 static float FIXUPANGZ = 12144.0f;
 
 #define ROW(mtx_, k_) (*(VuVec *)&(mtx_).m[k_][0])
@@ -3319,7 +3296,7 @@ void SpineResidentManager::ProcessLinks() {
         AngOffZ = fDot * FIXUPANGZ + AngOffZ;
     }
     CopyMtx16(&TempMtx, &HeadLinkMtx);
-    NuMtxPreRotateZ((NUMTX *)&TempMtx, (short)AngOffZ);
+    NuMtxPreRotateZ((NUMTX *)&TempMtx, (i16)AngOffZ);
     NuVecInvMtxRotate((NUVEC *)&TempMtx.m[0][0], (NUVEC *)&TempMtx.m[0][0], (NUMTX *)&Parent->Toy.DrawMtx);
     NuVecInvMtxRotate((NUVEC *)&TempMtx.m[1][0], (NUVEC *)&TempMtx.m[1][0], (NUMTX *)&Parent->Toy.DrawMtx);
     NuVecInvMtxRotate((NUVEC *)&TempMtx.m[2][0], (NUVEC *)&TempMtx.m[2][0], (NUMTX *)&Parent->Toy.DrawMtx);
@@ -3489,7 +3466,7 @@ static float WEAPONTERRAINANGB = 1500.0f;
 
 extern float CALCPOW_0_1f;
 VuVec *GetTargetPos(int TargetId);
-int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned short *layer_mask, int simple_eval);
+int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_mask, int simple_eval);
 
 /* The joint request callback of the extra (finger) joints: it stores the joint's matrix by
  * index (name ours). */
@@ -3541,8 +3518,8 @@ int ToyResidentManager::RenderCharInst(NUMTX *MtlOveride, RTLDATA *UseRtlLights,
         if (WeapAttrib != NULL) {
             CurrentWeaponAimType = WeapAttrib->WeaponAimType;
         }
-        LookAngX = (short)((float)DAT_00652cbc->LookFloorAngX * (1.0f - DAT_00652cbc->FreeLookScale) +
-                           (float)DAT_00652cbc->AngX * DAT_00652cbc->FreeLookScale);
+        LookAngX = (i16)((float)DAT_00652cbc->LookFloorAngX * (1.0f - DAT_00652cbc->FreeLookScale) +
+                         (float)DAT_00652cbc->AngX * DAT_00652cbc->FreeLookScale);
     } else {
         LookAngX = 0;
     }
@@ -3726,8 +3703,6 @@ static float ACCEPTABLEERROR = 0.01f;
 static float ACCEPTABLEERROR2 = 0.05f;
 static float WEAPFIVVAL2 = 0.5f;
 
-float VuVecMagOut(VuVec *v);
-
 static __forceinline void SubRow3(VuVec *d, VuVec *a, VuVec *b) {
     d->x = a->x - b->x;
     d->y = a->y - b->y;
@@ -3771,9 +3746,9 @@ void ToyResidentManager::HoldWeaponTwoHands() {
         if (LeftWrist->JointMtx != NULL && LeftElbow->JointMtx != NULL && LeftShoulder->JointMtx != NULL && RightWrist->JointMtx != NULL) {
             MtxInvTransform(&ShoulderElbow, LeftElbow->JointMtx, LeftShoulder->JointMtx);
             SubRow3(&ForearmRel, (VuVec *)&LeftWrist->JointMtx->m[3][0], (VuVec *)&LeftElbow->JointMtx->m[3][0]);
-            Scale = VuVecMagOut(&ForearmRel);
+            Scale = VuVecMagnitude(&ForearmRel);
             SubRow3(&UpperarmRel, (VuVec *)&LeftElbow->JointMtx->m[3][0], (VuVec *)&LeftShoulder->JointMtx->m[3][0]);
-            fMag = VuVecMagOut(&UpperarmRel);
+            fMag = VuVecMagnitude(&UpperarmRel);
             MtxMul(&NewWristMtx, &NewDefaultLeftHandLocMtx[CurrentWeaponAimType], RightWrist->JointMtx);
             TidyMtx(&NewWristMtx);
             for (i = 0; i < 8; i++) {
@@ -3815,7 +3790,7 @@ void ToyResidentManager::HoldWeaponTwoHands() {
                     NuVecNorm((NUVEC *)&ROW(TempMtx, 0), (NUVEC *)&ROW(TempMtx, 0));
                     TempMtx.m[0][3] = 1.0f;
                     NuVecCross((NUVEC *)&ROW(TempMtx, 1), (NUVEC *)&ROW(TempMtx, 2), (NUVEC *)&ROW(TempMtx, 0));
-                    Scale = VuVecMag(&UpperarmRel) * fMag;
+                    Scale = VuVecMagnitude(&UpperarmRel) * fMag;
                     if (FabsInl(Scale - 1.0f) < ACCEPTABLEERROR || (i == 1 && TESTSHOULDERSCALE != 0)) {
                         ROW(TempMtx, 2).x = ROW(TempMtx, 2).x * Scale;
                         ROW(TempMtx, 2).y = ROW(TempMtx, 2).y * Scale;

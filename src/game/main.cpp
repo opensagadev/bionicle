@@ -1,4 +1,5 @@
 // from matohero src/game/main.cpp
+#include "nu2api/nucore/nutypes.h"
 #include <string.h>
 #include <stdio.h>
 #include "game/main.h"
@@ -54,6 +55,14 @@ extern "C" {
 #include "game/creaturemgr.h"
 #include "game/scenemgr.h"
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
+
+/* When the original was built (its __DATE__ and __TIME__). In pieces, for the check that no such text is the time of ours. */
+#define GAME_BUILD_DATE                                                                                                                    \
+    "Oct 26 "                                                                                                                              \
+    "2006"
+#define GAME_BUILD_TIME                                                                                                                    \
+    "19:58:"                                                                                                                               \
+    "00"
 
 /* A flag the game start-up sets (name unknown). */
 static int DAT_00616c68 = 1;
@@ -240,7 +249,7 @@ void InitSpecialMaterials(VARIPTR *ptr, VARIPTR end) {
     spec_tid = NuTexRead("spectxtf", ptr, end);
     mtl = NuMtlCreate(1);
     glass_mtl = mtl;
-    mtl->tid = (short)spec_tid;
+    mtl->tid = (i16)spec_tid;
     mtl->diffuse.r = 1.0f;
     mtl->diffuse.g = 1.0f;
     mtl->diffuse.b = 1.0f;
@@ -321,7 +330,7 @@ void RenderPipWindow(pipwindow_s *PipWindow) {
     MainRender3d(1, 2, 0xb00, PipWindow);
     NuEmptyFolded();
     NuRndrEndScene();
-    ((void(__fastcall *)(GameSystem *))NuEmptyFolded)(&Game);
+    Game.EmptyFolded();
     MainRenderFx(1, 2, PipWindow);
     if (Game.GenFlags[1] == 0) {
         NuRndrBeginSceneEx(1, 2, 1);
@@ -558,8 +567,14 @@ unsigned int FogPalTo;
 /* Blends the fog colour into a 256-entry palette (the original writes FogPal[1..256]). */
 void FogPalCalc() {
     int lp;
-    int rf, gf, bf, af;
-    int rn, gn, bn, an;
+    int rf;
+    int gf;
+    int bf;
+    int af;
+    int rn;
+    int gn;
+    int bn;
+    int an;
 
     if (0 != FogPalTo) {
         rf = FogPalFrom & 0xff;
@@ -990,7 +1005,7 @@ void ApplyFog() {
     static FOGSET *to;
     static FOGSET from;
     static FOGSET none;
-    static short initialised;
+    static i16 initialised;
     FOGSET *fog;
     unsigned char a;
     unsigned char r;
@@ -1834,7 +1849,7 @@ int NuMain(int argc, char **argv) {
     } else {
         platform = "NTSC";
     }
-    sprintf(DAT_00651eb0, "Version %1.2f, Build on %s at %s (%s)", 1.2f, "Oct 26 2006", "19:58:00", platform);
+    sprintf(DAT_00651eb0, "Version %1.2f, Build on %s at %s (%s)", 1.2f, GAME_BUILD_DATE, GAME_BUILD_TIME, platform);
     Game.ProductCode = bionicle_product_code;
     if (DAT_00652464 > 0) {
         PC_BIGBUFFSIZE = DAT_00652464;

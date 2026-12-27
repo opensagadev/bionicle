@@ -4,10 +4,6 @@
 
 #include "gameapi/DynoSDK/Geoms/Geom.h"
 
-#ifndef DYNO_CTOR_ATTR
-#define DYNO_CTOR_ATTR
-#endif
-
 /* gameapi/DynoSDK/Gjk/GjkConvex.cpp: the Minkowski difference A - B of two convex shapes,
  * a shape in its own right (TimeOfImpact builds one on the stack). */
 struct MinkowskiDiff : GjkConvex {
@@ -19,7 +15,7 @@ struct MinkowskiDiff : GjkConvex {
         ConvexB = b;
     }
 
-    virtual VuVec SupportPoint(VuVec &v);
+    virtual VuVec SupportPoint(const VuVec &v);
 };
 
 #endif

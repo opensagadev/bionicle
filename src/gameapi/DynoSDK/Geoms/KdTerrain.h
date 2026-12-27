@@ -2,6 +2,7 @@
 #ifndef DYNO_KDTERRAIN_H
 #define DYNO_KDTERRAIN_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/DynoSDK/Geoms/Geom.h"
 
 /* gameapi/DynoSDK/Geoms/KdTerrain.cpp: the kd-tree terrain collision geometry. The PS2's
@@ -13,7 +14,7 @@
 struct KdNode {
     float Front_Plane;
     float Back_Plane;
-    unsigned short Back_Index;
+    u16 Back_Index;
     unsigned char Norm_Index;
     unsigned char PackedFlags;
 };
@@ -23,9 +24,9 @@ struct KdNode {
 struct KdQuad {
     unsigned char EdgeFlags;
     unsigned char Material;
-    unsigned short TerrainExtra;
-    unsigned short Indeces[4];
-    unsigned short MinMaxFlags;
+    u16 TerrainExtra;
+    u16 Indeces[4];
+    u16 MinMaxFlags;
 };
 
 struct KdBucket {
@@ -66,7 +67,7 @@ struct KdTerrain : Geom, DynoMem<KdTerrain> {
     void *QuadFlags;
     VuVec Min;
     VuVec Max;
-    unsigned short FilterMask;
+    u16 FilterMask;
 
     KdTerrain(KdTerrainDescriptor *Desc);
     virtual ~KdTerrain();
@@ -79,8 +80,8 @@ struct KdTerrain : Geom, DynoMem<KdTerrain> {
     virtual bool BionicleCast(DynoRay &R, RayResult &Result, RayFlags Flags);
 
     void CalcualteMinMax();
-    unsigned short GetFilterMask();
-    void SetFilterMask(unsigned short mask);
+    u16 GetFilterMask();
+    void SetFilterMask(u16 mask);
     float SqrDistanceFromPoint(VuVec &P, VuVec &ClosestPoint, float Tolerance);
     int GetTrisNearVerticalLine(VuVec &Point, DynoTri *TriList, int MaxTris);
     int GetTrisInAABB(VuVec &Min, VuVec &Max, int MaxTris, DynoTri *TriList);

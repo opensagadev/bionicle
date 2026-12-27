@@ -92,7 +92,7 @@ void Island::Sweep(DynoScene *Scene) {
         GjkConvex *GjkA = (GjkConvex *)A.GeomA;
         GjkConvex *GjkB = (GjkConvex *)A.GeomB;
         float fMag;
-        VU_MAGNITUDE(RelVel, fMag);
+        fMag = VuVecMagnitude(&RelVel);
         if (fMag > 20.0f) {
             float Tofi = 1.0f;
             if (GjkConvex::TimeOfImpact(*GjkA, *GjkB, VelA, VelB, Tofi) && Tofi > 0.0f) {

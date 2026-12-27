@@ -42,8 +42,8 @@ typedef struct nutex_s {
     int mmcnt; /* mipmap levels */
     void *bits;
     int *pal;
-    short unknown_18; /* copied into the slot (both 0xfe while nutex_unknown_348d544) */
-    short unknown_1a;
+    i16 unknown_18; /* copied into the slot (both 0xfe while nutex_unknown_348d544) */
+    i16 unknown_1a;
 } NUTEX;
 
 /* The PC's texture slot (the PS2's NUSYSTEX holds a PS2TEX instead of the Direct3D

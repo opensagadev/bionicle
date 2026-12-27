@@ -113,13 +113,13 @@ extern "C" void NuRndrFlushPrims(void) {
                 NuMtlSetRenderStates(&debris_batches[i].mtl);
                 d3dSetRenderState(0xe, 0);
                 if (shader_model == 0) {
-                    if (debris_batches[i].mtl.tid & (short)0x8000) {
+                    if (debris_batches[i].mtl.tid & (i16)0x8000) {
                         d3dSetTexture(0, (IDirect3DBaseTexture9 *)debris_batches[i].mtl.anim_textures[debris_batches[i].mtl.tid & 0x7fff]);
                     } else {
                         d3dSetTexture(0, (IDirect3DBaseTexture9 *)NuTexGetD3DTexture(debris_batches[i].mtl.tid));
                     }
                 } else {
-                    if (debris_batches[i].mtl.tid & (short)0x8000) {
+                    if (debris_batches[i].mtl.tid & (i16)0x8000) {
                         fx->SetTexture("textureDiffuse", debris_batches[i].mtl.anim_textures[debris_batches[i].mtl.tid & 0x7fff]);
                     } else {
                         fx->SetTexture("textureDiffuse", NuTexGetD3DTexture(debris_batches[i].mtl.tid));

@@ -1,6 +1,7 @@
 // from matohero src/game/gameaiscript.cpp
 
 extern "C" {
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nuvec.h"
@@ -66,51 +67,7 @@ typedef char OffsetCheck5[offsetof(AISYS, nlocators) == 0x20 ? 1 : -1];
 typedef char OffsetCheck6[offsetof(Creature, ai_locator) == 0x1dc ? 1 : -1];
 typedef char OffsetCheck4[offsetof(AIPACKET, apiobj) == 0xb0 ? 1 : -1];
 
-/* VuVec::Magnitude, inlined (SSE inline assembly on PC). */
-__inline float VuVecLength(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
-}
-
 extern float AIFloat_6009e8;
-
-/* VuVecLength written out where the compiler won't inline the helper (big functions). */
-#define VUVEC_LENGTH(result, vec)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vl_v = (vec);                                                                                                               \
-        float vl_r;                                                                                                                        \
-        __asm { mov eax, vl_v }                                                                                                               \
-        __asm {                                                                                                                            \
-            movaps xmm0, [eax]                                                                                                             \
-        }                                                                                                                                  \
-        __asm { mulps xmm0, xmm0 }                                                                                                            \
-        __asm {                                                                                                                            \
-            movaps xmm1, xmm0                                                                                                              \
-        }                                                                                                                                  \
-        __asm { shufps xmm1, xmm1, 0x55 }                                                                                                      \
-        __asm {                                                                                                                            \
-            addss xmm0, xmm1                                                                                                               \
-        }                                                                                                                                  \
-        __asm { movhlps xmm1, xmm0 }                                                                                                          \
-        __asm {                                                                                                                            \
-            addss xmm0, xmm1                                                                                                               \
-        }                                                                                                                                  \
-        __asm { sqrtss xmm0, xmm0 }                                                                                                           \
-        __asm {movss vl_r, xmm0}(result) = vl_r;                                                                                           \
-    }
 
 /* A creature's terrain character, the player's (at 0x5f0 of FPSPlayer), and a matrix row. */
 #define TERRCHAR(cr) CREATURE_TERRCHAR(cr)
@@ -327,7 +284,7 @@ static float Condition_YawToOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, A
         dp.x = ai->opponent->pos.x - ai->apiobj->pos.x;
         dp.z = ai->opponent->pos.z - ai->apiobj->pos.z;
         NuVecRotateY(&dp, &dp, 0x8000 - ai->apiobj->yrot);
-        return (float)(short)NuAtan2D(dp.x, dp.z) * 0.0054931640625f;
+        return (float)(i16)NuAtan2D(dp.x, dp.z) * 0.005493164f;
     }
     return -180.0f;
 }
@@ -356,7 +313,7 @@ static float Condition_PlayerToShootable(AISYS *aisys, AISCRIPTPROCESS *processo
         d.y = shootable->Mtx.m[3][1] - DAT_00652cbc->GetPos().y;
         d.z = shootable->Mtx.m[3][2] - DAT_00652cbc->GetPos().z;
         pd = &d;
-        return VuVecLength(pd);
+        return VuVecMagnitude(pd);
     }
     return 0.0f;
 }
@@ -646,10 +603,7 @@ static int CurrentBossHit;
 static int NumBossHits;
 static int BossHits[21];
 
-#define GAMEACT(n)                                                                                                                         \
-    static int Action_##n(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt)
-
-GAMEACT(PlaySfx) {
+static int Action_PlaySfx(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int SfxId;
     float Timer;
     int i;
@@ -682,7 +636,8 @@ GAMEACT(PlaySfx) {
     return 1;
 }
 
-GAMEACT(RequestPirCutScene) {
+static int Action_RequestPirCutScene(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     char *c;
     int i;
 
@@ -709,7 +664,7 @@ GAMEACT(RequestPirCutScene) {
     return TheFrontEnd->PlayGround.PirCutFinished(id);
 }
 
-GAMEACT(PlayMusic) {
+static int Action_PlayMusic(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float &sfx_id = processor->action_data4;
     char *c;
     int i;
@@ -727,11 +682,11 @@ GAMEACT(PlayMusic) {
             }
         }
     }
-    theSoundManager->SetMusicOverride((short)(int)sfx_id);
+    theSoundManager->SetMusicOverride((i16)(int)sfx_id);
     return 1;
 }
 
-GAMEACT(TriggerDebris) {
+static int Action_TriggerDebris(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int switch_value = (int)AIParamToFloatEx(ai, &ai->processor, params[0]);
 
     if (switch_value >= 0) {
@@ -740,7 +695,7 @@ GAMEACT(TriggerDebris) {
     return 1;
 }
 
-GAMEACT(CameraShake) {
+static int Action_CameraShake(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float shake = AIParamToFloatEx(ai, &ai->processor, params[0]);
 
     if (shake > Game.CameraShake) {
@@ -749,7 +704,7 @@ GAMEACT(CameraShake) {
     return 1;
 }
 
-GAMEACT(Shockwave) {
+static int Action_Shockwave(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     char *c;
     char *name = NULL;
@@ -770,7 +725,7 @@ GAMEACT(Shockwave) {
     return 1;
 }
 
-GAMEACT(ClearLastHitBy) {
+static int Action_ClearLastHitBy(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL && (cr = AI_CREATURE(ai)) != NULL) {
@@ -780,7 +735,7 @@ GAMEACT(ClearLastHitBy) {
     return 1;
 }
 
-GAMEACT(ClearShotsFired) {
+static int Action_ClearShotsFired(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL && (cr = AI_CREATURE(ai)) != NULL) {
@@ -789,7 +744,7 @@ GAMEACT(ClearShotsFired) {
     return 1;
 }
 
-GAMEACT(SetGravity) {
+static int Action_SetGravity(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && (cr = AI_CREATURE(ai)) != NULL && init) {
@@ -804,7 +759,7 @@ GAMEACT(SetGravity) {
     return 1;
 }
 
-GAMEACT(CapFallSpeed) {
+static int Action_CapFallSpeed(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL) {
@@ -822,7 +777,7 @@ GAMEACT(CapFallSpeed) {
     return 1;
 }
 
-GAMEACT(RequiresHeight) {
+static int Action_RequiresHeight(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL) {
@@ -842,7 +797,7 @@ GAMEACT(RequiresHeight) {
     return 1;
 }
 
-GAMEACT(CanWalkOnWalls) {
+static int Action_CanWalkOnWalls(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     TerrainCharacter *tc;
 
@@ -866,7 +821,8 @@ GAMEACT(CanWalkOnWalls) {
     return 1;
 }
 
-GAMEACT(RequiresHiddenNode) {
+static int Action_RequiresHiddenNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL) {
@@ -886,7 +842,7 @@ GAMEACT(RequiresHiddenNode) {
     return 1;
 }
 
-GAMEACT(SetCruiseHeight) {
+static int Action_SetCruiseHeight(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && (cr = AI_CREATURE(ai)) != NULL && init) {
@@ -901,7 +857,7 @@ GAMEACT(SetCruiseHeight) {
     return 1;
 }
 
-GAMEACT(SetMovementMode) {
+static int Action_SetMovementMode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *obj;
 
     if (ai != NULL) {
@@ -930,7 +886,7 @@ GAMEACT(SetMovementMode) {
     return 1;
 }
 
-GAMEACT(SetAttackStatus) {
+static int Action_SetAttackStatus(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *obj;
     Creature *opponent;
     unsigned int WantAmAttacking;
@@ -953,7 +909,7 @@ GAMEACT(SetAttackStatus) {
     return 1;
 }
 
-GAMEACT(SetInvulnerable) {
+static int Action_SetInvulnerable(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *pC;
     Creature *cr;
     float invul;
@@ -998,7 +954,7 @@ GAMEACT(SetInvulnerable) {
     return 1;
 }
 
-GAMEACT(SetTargetable) {
+static int Action_SetTargetable(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL) {
@@ -1019,7 +975,7 @@ GAMEACT(SetTargetable) {
     return 1;
 }
 
-GAMEACT(SetLockable) {
+static int Action_SetLockable(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL) {
@@ -1036,7 +992,7 @@ GAMEACT(SetLockable) {
     return 1;
 }
 
-GAMEACT(SetPushable) {
+static int Action_SetPushable(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     int i;
 
@@ -1058,7 +1014,7 @@ GAMEACT(SetPushable) {
     return 1;
 }
 
-GAMEACT(SetUndead) {
+static int Action_SetUndead(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     int i;
 
@@ -1080,7 +1036,7 @@ GAMEACT(SetUndead) {
     return 1;
 }
 
-GAMEACT(AddLocatorGroup) {
+static int Action_AddLocatorGroup(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *name = NULL;
     char *c;
     int i;
@@ -1099,7 +1055,7 @@ GAMEACT(AddLocatorGroup) {
     return 1;
 }
 
-GAMEACT(ReleaseLocator) {
+static int Action_ReleaseLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (init && ai != NULL && ai->apiobj != NULL && (cr = AI_CREATURE(ai)) != NULL) {
@@ -1109,7 +1065,7 @@ GAMEACT(ReleaseLocator) {
     return 1;
 }
 
-GAMEACT(ClearSpline) {
+static int Action_ClearSpline(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = NULL;
 
     if (init) {
@@ -1121,7 +1077,7 @@ GAMEACT(ClearSpline) {
     return 1;
 }
 
-GAMEACT(CanUseSpline) {
+static int Action_CanUseSpline(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = NULL;
 
     if (init) {
@@ -1137,7 +1093,7 @@ GAMEACT(CanUseSpline) {
     return 1;
 }
 
-GAMEACT(GoToLevelPath) {
+static int Action_GoToLevelPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     if (ai != NULL && ai->apiobj != NULL) {
         if (init && aisys != NULL && ai->pathinfo.path != NULL && ai->pathinfo.cnx != NULL &&
             ai->pathinfo.path != aisys->aipathsys->levelpath) {
@@ -1150,7 +1106,7 @@ GAMEACT(GoToLevelPath) {
     return 1;
 }
 
-GAMEACT(DestroySelf) {
+static int Action_DestroySelf(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL && (cr = AI_CREATURE(ai)) != NULL) {
@@ -1159,7 +1115,7 @@ GAMEACT(DestroySelf) {
     return 1;
 }
 
-GAMEACT(DamageSelf) {
+static int Action_DamageSelf(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int Damage;
     Creature *cr;
     int i;
@@ -1178,7 +1134,7 @@ GAMEACT(DamageSelf) {
     return 1;
 }
 
-GAMEACT(ClampTurnSpeed) {
+static int Action_ClampTurnSpeed(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL) {
@@ -1194,7 +1150,7 @@ GAMEACT(ClampTurnSpeed) {
     return 1;
 }
 
-GAMEACT(AnimSet) {
+static int Action_AnimSet(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     char *c;
     int i;
@@ -1209,7 +1165,7 @@ GAMEACT(AnimSet) {
                 } else {
                     c = params[i];
                 }
-                cr->AnimSet = (int)(AIParamToFloatEx(ai, &ai->processor, c) + 0.5f);
+                cr->AnimSet = (int)(AIParamToFloatEx(ai, &ai->processor, c) + 0.5f); // NOLINT(bugprone-incorrect-roundings)
                 if (cr->AnimSet < 0 || cr->AnimSet >= 4) {
                     cr->AnimSet = 0;
                 }
@@ -1220,7 +1176,7 @@ GAMEACT(AnimSet) {
     return 1;
 }
 
-GAMEACT(PlayDead) {
+static int Action_PlayDead(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = AI_CREATURE(ai);
 
     if (cr->DeathAnimState >= 0) {
@@ -1231,7 +1187,7 @@ GAMEACT(PlayDead) {
     return 0;
 }
 
-GAMEACT(FixCritter) {
+static int Action_FixCritter(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     APIOBJECT *opp;
 
@@ -1261,7 +1217,7 @@ GAMEACT(FixCritter) {
     return 0;
 }
 
-GAMEACT(SetMinHealth) {
+static int Action_SetMinHealth(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     int iVal;
     char *pC;
@@ -1296,7 +1252,7 @@ GAMEACT(SetMinHealth) {
     return 1;
 }
 
-GAMEACT(OverrideRunSpeed) {
+static int Action_OverrideRunSpeed(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL && (cr = AI_CREATURE(ai)) != NULL) {
@@ -1306,7 +1262,8 @@ GAMEACT(OverrideRunSpeed) {
     return 1;
 }
 
-GAMEACT(SetOnHitFrequency) {
+static int Action_SetOnHitFrequency(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                    float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL && (cr = AI_CREATURE(ai)) != NULL) {
@@ -1316,7 +1273,7 @@ GAMEACT(SetOnHitFrequency) {
     return 1;
 }
 
-GAMEACT(SetEvent) {
+static int Action_SetEvent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     char *c;
     Creature *cr;
@@ -1346,7 +1303,7 @@ GAMEACT(SetEvent) {
     return 1;
 }
 
-GAMEACT(SetVulnerability) {
+static int Action_SetVulnerability(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *c;
     int i;
     int find_shootable;
@@ -1376,7 +1333,7 @@ GAMEACT(SetVulnerability) {
     return 1;
 }
 
-GAMEACT(SetCreatureState) {
+static int Action_SetCreatureState(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     char *c;
     char *Name;
@@ -1407,7 +1364,7 @@ GAMEACT(SetCreatureState) {
     return 1;
 }
 
-GAMEACT(ResetPuzzle) {
+static int Action_ResetPuzzle(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     char *c;
     char *Name;
@@ -1430,7 +1387,8 @@ GAMEACT(ResetPuzzle) {
     return 1;
 }
 
-GAMEACT(ForcePlayerOpponent) {
+static int Action_ForcePlayerOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     int value;
 
     if (init) {
@@ -1443,7 +1401,7 @@ GAMEACT(ForcePlayerOpponent) {
     return 1;
 }
 
-GAMEACT(SetPickupLocator) {
+static int Action_SetPickupLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL && (cr = AI_CREATURE(ai)) != NULL && init && nparams >= 0) {
@@ -1453,7 +1411,7 @@ GAMEACT(SetPickupLocator) {
     return 1;
 }
 
-GAMEACT(DestroyShootable) {
+static int Action_DestroyShootable(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     char give_reward = 0;
     char *name = NULL;
@@ -1491,7 +1449,7 @@ GAMEACT(DestroyShootable) {
     return 1;
 }
 
-GAMEACT(AttachTo) {
+static int Action_AttachTo(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = AI_CREATURE(ai);
     char *name = NULL;
     char *c;
@@ -1511,7 +1469,7 @@ GAMEACT(AttachTo) {
     return 1;
 }
 
-GAMEACT(WaitForMessage) {
+static int Action_WaitForMessage(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     AIMESSAGE *message;
     float value = 0.0f;
     char *name = NULL;
@@ -1557,7 +1515,7 @@ GAMEACT(WaitForMessage) {
     return 1;
 }
 
-GAMEACT(DamageCreature) {
+static int Action_DamageCreature(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = NULL;
     int damage = 0;
     char *c;
@@ -1589,7 +1547,7 @@ GAMEACT(DamageCreature) {
     return 1;
 }
 
-GAMEACT(SetPosition) {
+static int Action_SetPosition(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     char *c;
     NUHSPECIAL sph;
@@ -1620,7 +1578,7 @@ GAMEACT(SetPosition) {
     return 1;
 }
 
-GAMEACT(ResetHitTarget) {
+static int Action_ResetHitTarget(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     int j;
     char *c;
@@ -1644,7 +1602,8 @@ GAMEACT(ResetHitTarget) {
     return 1;
 }
 
-GAMEACT(SetHitTargetHealth) {
+static int Action_SetHitTargetHealth(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     int i;
     int j;
     int health;
@@ -1701,7 +1660,8 @@ GAMEACT(SetHitTargetHealth) {
     return 1;
 }
 
-GAMEACT(SetHitTargetEnabled) {
+static int Action_SetHitTargetEnabled(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     int i;
     int j;
     char *c;
@@ -1733,7 +1693,8 @@ GAMEACT(SetHitTargetEnabled) {
     return 1;
 }
 
-GAMEACT(SetColliderEnabled) {
+static int Action_SetColliderEnabled(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     int i;
     int j;
     char *c;
@@ -1765,7 +1726,8 @@ GAMEACT(SetColliderEnabled) {
     return 1;
 }
 
-GAMEACT(SetHaloOnHitTargets) {
+static int Action_SetHaloOnHitTargets(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     int i;
 
     for (i = 0; i < nparams; i++) {
@@ -1774,7 +1736,7 @@ GAMEACT(SetHaloOnHitTargets) {
     return 1;
 }
 
-GAMEACT(SetPlayerToa) {
+static int Action_SetPlayerToa(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int toa = 0;
     int i;
 
@@ -1809,7 +1771,8 @@ GAMEACT(SetPlayerToa) {
     return 1;
 }
 
-GAMEACT(SetContextMovementEnabled) {
+static int Action_SetContextMovementEnabled(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                            float dt) {
     int i;
 
     for (i = 0; i < nparams; i++) {
@@ -1818,7 +1781,7 @@ GAMEACT(SetContextMovementEnabled) {
     return 1;
 }
 
-GAMEACT(SetGlass) {
+static int Action_SetGlass(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = AI_CREATURE(ai);
     int on = 0;
     int i;
@@ -1847,7 +1810,8 @@ GAMEACT(SetGlass) {
     return 1;
 }
 
-GAMEACT(ForceLookAtOpponent) {
+static int Action_ForceLookAtOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     Creature *cr;
     int on;
     int i;
@@ -1872,7 +1836,8 @@ GAMEACT(ForceLookAtOpponent) {
     return 1;
 }
 
-GAMEACT(ResetToCheckpoint) {
+static int Action_ResetToCheckpoint(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                    float dt) {
     char *name;
     int keepMasks = 0;
     int i;
@@ -1891,7 +1856,8 @@ GAMEACT(ResetToCheckpoint) {
     return 1;
 }
 
-GAMEACT(SetForceShieldInvisible) {
+static int Action_SetForceShieldInvisible(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                          float dt) {
     Creature *cr;
     Creature *unset;
     int invisible = 0;
@@ -1917,7 +1883,7 @@ GAMEACT(SetForceShieldInvisible) {
 }
 
 /* cr and vfx are left uninitialised as in the original (a script without creature= or vfx= reads garbage there). */
-GAMEACT(CreateVisual) {
+static int Action_CreateVisual(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     char *vfx;
     char *c;
@@ -1945,7 +1911,8 @@ GAMEACT(CreateVisual) {
     return 1;
 }
 
-GAMEACT(SetShootableActive) {
+static int Action_SetShootableActive(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     SHOOTABLE *shootable;
     char *name = NULL;
     char *c;
@@ -1971,7 +1938,8 @@ GAMEACT(SetShootableActive) {
     return 1;
 }
 
-GAMEACT(RenameShootableIfTriggered) {
+static int Action_RenameShootableIfTriggered(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                             float dt) {
     int i;
     char *c;
     char *from;
@@ -2004,7 +1972,7 @@ GAMEACT(RenameShootableIfTriggered) {
     return 1;
 }
 
-GAMEACT(SetBossCreature) {
+static int Action_SetBossCreature(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     int i;
     int is_boss;
@@ -2034,7 +2002,7 @@ GAMEACT(SetBossCreature) {
     return 1;
 }
 
-GAMEACT(SetBossHits) {
+static int Action_SetBossHits(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = NULL;
     char *c;
     int is_append;
@@ -2071,7 +2039,7 @@ GAMEACT(SetBossHits) {
     return 1;
 }
 
-GAMEACT(BossHit) {
+static int Action_BossHit(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = NULL;
     char *c;
     int i;
@@ -2098,7 +2066,7 @@ GAMEACT(BossHit) {
     return 1;
 }
 
-GAMEACT(SpecialObject) {
+static int Action_SpecialObject(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     NUHSPECIAL sph;
     char *c;
     int set_visibility = 0;
@@ -2137,7 +2105,7 @@ GAMEACT(SpecialObject) {
     return 1;
 }
 
-GAMEACT(SetCollision) {
+static int Action_SetCollision(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = NULL;
     int i;
     char *c;
@@ -2163,7 +2131,7 @@ GAMEACT(SetCollision) {
     return 1;
 }
 
-GAMEACT(SetRadarBlip) {
+static int Action_SetRadarBlip(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = NULL;
     int i;
     char *c;
@@ -2189,7 +2157,8 @@ GAMEACT(SetRadarBlip) {
     return 1;
 }
 
-GAMEACT(AllowLockedRotation) {
+static int Action_AllowLockedRotation(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     Creature *cr = NULL;
     int allow = 1;
     int i;
@@ -2210,7 +2179,8 @@ GAMEACT(AllowLockedRotation) {
     return 1;
 }
 
-GAMEACT(SetTurnWithoutAnim) {
+static int Action_SetTurnWithoutAnim(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     Creature *cr = NULL;
     int allow = 1;
     int i;
@@ -2231,7 +2201,7 @@ GAMEACT(SetTurnWithoutAnim) {
     return 1;
 }
 
-GAMEACT(SetIgnoreHitAnim) {
+static int Action_SetIgnoreHitAnim(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = NULL;
     int ignore = 1;
     int i;
@@ -2252,7 +2222,7 @@ GAMEACT(SetIgnoreHitAnim) {
     return 1;
 }
 
-GAMEACT(SetRadarFriendly) {
+static int Action_SetRadarFriendly(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int friendly;
     int i;
     Creature *cr;
@@ -2272,12 +2242,13 @@ GAMEACT(SetRadarFriendly) {
     return 1;
 }
 
-GAMEACT(CalculateDifficulty) {
+static int Action_CalculateDifficulty(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     TheProfile.CalcCreatureDifficulty();
     return 1;
 }
 
-GAMEACT(SetVezon) {
+static int Action_SetVezon(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int is_vezon;
     int i;
     Creature *cr;
@@ -2307,7 +2278,8 @@ struct VuVecData;
 extern VuVecData v010;
 #define V010 (*(VuVec *)&v010)
 
-GAMEACT(VisorakSpawnRandomNormal) {
+static int Action_VisorakSpawnRandomNormal(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                           float dt) {
     VuVec v;
     TerrainCharacter *tc;
 
@@ -2325,7 +2297,8 @@ GAMEACT(VisorakSpawnRandomNormal) {
     return 1;
 }
 
-GAMEACT(VisorakSpawnPlayerNormal) {
+static int Action_VisorakSpawnPlayerNormal(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                           float dt) {
     Creature *cr;
     VuVec v;
 
@@ -2338,7 +2311,7 @@ GAMEACT(VisorakSpawnPlayerNormal) {
     return 1;
 }
 
-GAMEACT(VisorakWallMove) {
+static int Action_VisorakWallMove(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     Creature *opponent;
 
@@ -2355,7 +2328,7 @@ GAMEACT(VisorakWallMove) {
 extern float ai_moveradius;
 extern float AIFloat_6009f4;
 
-GAMEACT(VisorakWebGlide) {
+static int Action_VisorakWebGlide(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai == NULL || ai->apiobj == NULL || (cr = AI_CREATURE(ai)) == NULL) {
@@ -2381,7 +2354,7 @@ GAMEACT(VisorakWebGlide) {
     return 1;
 }
 
-GAMEACT(GetSpline) {
+static int Action_GetSpline(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = NULL;
     char *c;
     char *name;
@@ -2417,7 +2390,7 @@ GAMEACT(GetSpline) {
     return 1;
 }
 
-GAMEACT(RestoreAnims) {
+static int Action_RestoreAnims(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = AI_CREATURE(ai);
     char *from = NULL;
     char *c;
@@ -2443,7 +2416,7 @@ GAMEACT(RestoreAnims) {
     return 1;
 }
 
-GAMEACT(ResetCutscene) {
+static int Action_ResetCutscene(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float frame = 1.0f;
     int i;
     char *c;
@@ -2483,7 +2456,7 @@ int AI_PRINT_INDEX;
 int LastDeadCount;
 static GUIWindow *printWin;
 
-GAMEACT(SidorakHide) {
+static int Action_SidorakHide(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *pC;
     float min_time;
     float max_time;
@@ -2518,7 +2491,8 @@ GAMEACT(SidorakHide) {
     return 1;
 }
 
-GAMEACT(PlayerFaceCreature) {
+static int Action_PlayerFaceCreature(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     Creature *cr = NULL;
     char *c;
     int i;
@@ -2549,7 +2523,7 @@ GAMEACT(PlayerFaceCreature) {
     return 1;
 }
 
-GAMEACT(OverrideAnim) {
+static int Action_OverrideAnim(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = AI_CREATURE(ai);
     char *animname = NULL;
     char *replacement = NULL;
@@ -2591,7 +2565,7 @@ GAMEACT(OverrideAnim) {
     return 1;
 }
 
-GAMEACT(PrintToScreen) {
+static int Action_PrintToScreen(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *c;
     int i;
 
@@ -2630,7 +2604,8 @@ GAMEACT(PrintToScreen) {
     return 1;
 }
 
-GAMEACT(NidhikiFlyingAttack) {
+static int Action_NidhikiFlyingAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     Creature *cr;
     Creature *opponent;
     int i;
@@ -2675,7 +2650,7 @@ GAMEACT(NidhikiFlyingAttack) {
     return 1;
 }
 
-GAMEACT(SetPath) {
+static int Action_SetPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *c;
     int i;
     int j;
@@ -2715,7 +2690,8 @@ GAMEACT(SetPath) {
     return 1;
 }
 
-GAMEACT(StaticSniperAttack) {
+static int Action_StaticSniperAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     APIOBJECT *opp;
     float mag;
     Creature *cr;
@@ -2803,7 +2779,7 @@ static int FindDodgeLocation(AISYS *aisys, AIPATH *aipath, Creature *cr, float r
     return can_dodge;
 }
 
-GAMEACT(Dodge) {
+static int Action_Dodge(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = AI_CREATURE(ai);
     VuVec dodge_pos;
     float distance;
@@ -2843,7 +2819,7 @@ GAMEACT(Dodge) {
     }
 }
 
-GAMEACT(SetVelocity) {
+static int Action_SetVelocity(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     int i;
     char *c;
@@ -2905,7 +2881,7 @@ GAMEACT(SetVelocity) {
     return 1;
 }
 
-GAMEACT(SetHealth) {
+static int Action_SetHealth(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     int iVal;
     int iPrevVal;
@@ -2977,7 +2953,8 @@ GAMEACT(SetHealth) {
     return 1;
 }
 
-GAMEACT(BohrokFlyingAttack) {
+static int Action_BohrokFlyingAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     Creature *opponent;
     char *c;
     int i;
@@ -3023,7 +3000,7 @@ GAMEACT(BohrokFlyingAttack) {
     return 0;
 }
 
-GAMEACT(JumpToGoalPos) {
+static int Action_JumpToGoalPos(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     cr = AI_CREATURE(ai);
     NUVEC &target_pos = processor->action_pos;
@@ -3042,7 +3019,7 @@ GAMEACT(JumpToGoalPos) {
         VuVec np;
         *(NUVEC *)&np = tonode->p;
         v = np - TC_ROW(TERRCHAR(cr), 3);
-        mag = VuVecLength(&v);
+        mag = VuVecMagnitude(&v);
         if (mag > AIFloat_6009e8) {
             float inv;
             inv = 1.0f / mag;
@@ -3074,7 +3051,7 @@ GAMEACT(JumpToGoalPos) {
     return finished;
 }
 
-GAMEACT(Defend) {
+static int Action_Defend(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = AI_CREATURE(ai);
     float MinDelay;
     float MaxDelay;
@@ -3145,7 +3122,7 @@ GAMEACT(Defend) {
     return 1;
 }
 
-GAMEACT(RequestAnim) {
+static int Action_RequestAnim(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     char *c;
     char *anim;
@@ -3236,7 +3213,7 @@ one:
     return 1;
 }
 
-GAMEACT(MsgController) {
+static int Action_MsgController(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int iMode;
     AIAREA *pArea1;
     AIAREA *pArea2;
@@ -3297,7 +3274,7 @@ GAMEACT(MsgController) {
     return 1;
 }
 
-GAMEACT(Wait) {
+static int Action_Wait(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float mintime;
     float maxtime;
     float time;
@@ -3383,7 +3360,7 @@ GAMEACT(Wait) {
     return 0;
 }
 
-GAMEACT(MoveToRandomNode) {
+static int Action_MoveToRandomNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float minrange;
     int i;
     AIPATHNODE *node;
@@ -3497,7 +3474,7 @@ GAMEACT(MoveToRandomNode) {
     return 0;
 }
 
-GAMEACT(HideFromPlayer) {
+static int Action_HideFromPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     AIPATHNODE *node;
     NUVEC dp;
@@ -3548,7 +3525,7 @@ GAMEACT(HideFromPlayer) {
 
 static float preseek_timeout;
 
-GAMEACT(PlayCutscene) {
+static int Action_PlayCutscene(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     instNUGCUTSCENE *icut;
     int stop;
     float rate;
@@ -3657,7 +3634,8 @@ GAMEACT(PlayCutscene) {
     }
 }
 
-GAMEACT(CutsceneController) {
+static int Action_CutsceneController(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     int i;
     int iSet;
     float fDelay;
@@ -3682,7 +3660,7 @@ GAMEACT(CutsceneController) {
             pC = NuStrIStr(params[i], "set=");
             if (pC != NULL) {
                 pC += NuStrLen("set=");
-                iSet = (int)(AIParamToFloatEx(ai, &ai->processor, pC) + 0.5f);
+                iSet = (int)(AIParamToFloatEx(ai, &ai->processor, pC) + 0.5f); // NOLINT(bugprone-incorrect-roundings)
             } else {
                 pC = NuStrIStr(params[i], "delay=");
                 if (pC != NULL) {
@@ -3750,7 +3728,7 @@ static int PirakaSetA = -1;
 static int PirakaSetB = -1;
 static int PirakaSetC = -1;
 
-GAMEACT(SetMessage) {
+static int Action_SetMessage(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char aa[1024];
     AIMESSAGE *message;
     int i;
@@ -3883,7 +3861,7 @@ GAMEACT(SetMessage) {
     return 1;
 }
 
-GAMEACT(ProcessBoss) {
+static int Action_ProcessBoss(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
 
     if (ai != NULL && ai->apiobj != NULL && (cr = AI_CREATURE(ai)) != NULL) {
@@ -3936,7 +3914,7 @@ GAMEACT(ProcessBoss) {
     return 1;
 }
 
-GAMEACT(FaceDirection) {
+static int Action_FaceDirection(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float mintime;
     float maxtime;
     char *c;
@@ -4027,7 +4005,8 @@ float AIFloat_6009fc = 2.0f;
 float AIFloat_600a00 = 0.1f;
 float AIFloat_600a04 = 1.0f;
 
-GAMEACT(NidhikiGroundedState) {
+static int Action_NidhikiGroundedState(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                       float dt) {
     Creature *cr;
     Creature *opponent;
     VuVec vToOpponent;
@@ -4070,7 +4049,7 @@ GAMEACT(NidhikiGroundedState) {
     return 0;
 }
 
-GAMEACT(SpinAround) {
+static int Action_SpinAround(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     int i;
     char *c;
@@ -4078,7 +4057,7 @@ GAMEACT(SpinAround) {
     float maxtime;
     float f;
     float remain;
-    short turn;
+    i16 turn;
     VuVec dir;
 
     if (ai == NULL || ai->apiobj == NULL || (cr = AI_CREATURE(ai)) == NULL) {
@@ -4140,7 +4119,7 @@ GAMEACT(SpinAround) {
         f = dt / processor->action_data5;
         processor->action_data5 = remain;
     }
-    turn = (short)(int)(f * processor->action_data4 * 182.04445f);
+    turn = (i16)(int)(f * processor->action_data4 * 182.04445f);
     processor->action_data4 -= f * processor->action_data4;
     if (!ai->clockwise) {
         turn = -turn;
@@ -4163,7 +4142,8 @@ GAMEACT(SpinAround) {
     return 1;
 }
 
-GAMEACT(GetBoomerangTarget) {
+static int Action_GetBoomerangTarget(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     Creature *cr;
     BULLETDEF *def;
     VuVec dir;
@@ -4202,7 +4182,7 @@ GAMEACT(GetBoomerangTarget) {
     return 1;
 }
 
-GAMEACT(FollowSpline3d) {
+static int Action_FollowSpline3d(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *obj;
     int i;
     VuVec vMovePos;
@@ -4251,7 +4231,7 @@ int SetLocatorInFov(AISYS *aisys, NUVEC *origin, NUVEC *dir, float minrange, flo
 #define CREATURE_LOCATOR(cr) ((AILOCATOR *)(cr)->AiLocatorMem)
 #define CREATURE_LASTSEEN(cr) ((AILOCATOR *)(cr)->OpponentLastSeenLocatorMem)
 
-GAMEACT(SetLocator) {
+static int Action_SetLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     NUVEC pathpos;
     AIPATHINFO pathinfo;
     Creature *cr;
@@ -4314,7 +4294,7 @@ GAMEACT(SetLocator) {
     return 1;
 }
 
-GAMEACT(ChargeAttack) {
+static int Action_ChargeAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = AI_CREATURE(ai);
     NUVEC &target_pos = processor->action_pos;
     float &charge_time = processor->action_data4;
@@ -4368,7 +4348,7 @@ GAMEACT(ChargeAttack) {
     return finished;
 }
 
-GAMEACT(JumpAttack) {
+static int Action_JumpAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr = AI_CREATURE(ai);
     NUVEC &target_pos = processor->action_pos;
     unsigned char &pre_jump = processor->action_data1;
@@ -4385,7 +4365,7 @@ GAMEACT(JumpAttack) {
             return 1;
         }
         dv = (opponent->m_IsPlayer ? TheDownloadManager->Face.facePos : TC_ROW(TERRCHAR(opponent), 3)) - TC_ROW(TERRCHAR(cr), 3);
-        VUVEC_LENGTH(fMag, &dv)
+        fMag = VuVecMagnitude(&dv);
         NuVecNorm((NUVEC *)&dv, (NUVEC *)&dv);
         dv.w = 1.0f;
         if (!CREATURE_AI(opponent)->pathinfo.onpath) {
@@ -4435,7 +4415,8 @@ GAMEACT(JumpAttack) {
     return finished;
 }
 
-GAMEACT(VisorakAttackLong) {
+static int Action_VisorakAttackLong(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                    float dt) {
     Creature *cr;
     Creature *opponent;
     AIPATHINFO pathinfo;
@@ -4512,7 +4493,8 @@ GAMEACT(VisorakAttackLong) {
     return 0;
 }
 
-GAMEACT(VisorakAttackShort) {
+static int Action_VisorakAttackShort(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     Creature *opponent;
     Creature *cr;
     char *c;
@@ -4616,7 +4598,7 @@ GAMEACT(VisorakAttackShort) {
     return 1;
 }
 
-GAMEACT(VisorakLaunch) {
+static int Action_VisorakLaunch(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     TerrainCharacter *tc;
     int result;
@@ -4651,7 +4633,7 @@ GAMEACT(VisorakLaunch) {
     return result;
 }
 
-GAMEACT(BohrokLaunch) {
+static int Action_BohrokLaunch(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     TerrainCharacter *tc;
     int i;
@@ -4720,7 +4702,8 @@ GAMEACT(BohrokLaunch) {
     return 0;
 }
 
-GAMEACT(GetLocatorFromGroup) {
+static int Action_GetLocatorFromGroup(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     Creature *cr = NULL;
     int i;
     int randtab_ptr = 0;
@@ -4811,7 +4794,7 @@ GAMEACT(GetLocatorFromGroup) {
     return 1;
 }
 
-GAMEACT(MoveToLocator) {
+static int Action_MoveToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float dist;
     int i;
     int personal = 0;
@@ -4958,7 +4941,7 @@ GAMEACT(MoveToLocator) {
     return 1;
 }
 
-GAMEACT(FollowSpline) {
+static int Action_FollowSpline(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     VuVec pnt;
     VuVec pos;
@@ -5145,7 +5128,8 @@ extern "C" LEVELCHARACTERTYPEID *LevelCharacterTypeIDFn;
 extern "C" GLOBALCHARACTERTYPEID *GlobalCharacterTypeIDFn;
 extern "C" LEVELCHARACTERGLOBALID *LevelCharacterGlobalIDFn;
 
-GAMEACT(CreateSplineCreatures) {
+static int Action_CreateSplineCreatures(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                        float dt) {
     int i;
     int groupsize = 1;
     int min = -1;
@@ -5258,7 +5242,7 @@ static __inline float FAbsCopy(float f) {
 /* The AI script parameters EngageOpponent and EngageShootable share (processor state:
  * action_data1 flags, action_data2 shots left, action_data6 hold time, action_data4 fire range,
  * action_data5 fire interval, action_timer the countdown to the next shot). */
-GAMEACT(EngageOpponent) {
+static int Action_EngageOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     Creature *opponent;
     NUVEC dp;
@@ -5276,7 +5260,7 @@ GAMEACT(EngageOpponent) {
     unsigned char &shots = processor->action_data2;
     float &firerange = processor->action_data4;
     float &fireinterval = processor->action_data5;
-    unsigned short &holdtime = processor->action_data6;
+    u16 &holdtime = processor->action_data6;
     VuVec LocalPos;
     float az;
     int num_attacks;
@@ -5524,7 +5508,7 @@ timer:
     return 0;
 }
 
-GAMEACT(EngageShootable) {
+static int Action_EngageShootable(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     NUVEC dp;
     float dist;
@@ -5541,7 +5525,7 @@ GAMEACT(EngageShootable) {
     unsigned char &shots = processor->action_data2;
     float &firerange = processor->action_data4;
     float &fireinterval = processor->action_data5;
-    unsigned short &holdtime = processor->action_data6;
+    u16 &holdtime = processor->action_data6;
     VuVec dir;
     VuVec LocalPos;
     VuVec crPos;
@@ -5763,7 +5747,7 @@ typedef char OffsetCheck10[offsetof(AIPACKET, movep) == 0xf0 ? 1 : -1];
 
 #define SPLINE ((BIOSPLINE *)processor->action_data3)
 
-GAMEACT(RoodakaMove) {
+static int Action_RoodakaMove(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     int i;
     char *pC;
@@ -5977,7 +5961,7 @@ static float StrafeDuration;
 static int StrafeAttackType;
 static float StrafeFirePeriod;
 
-GAMEACT(StrafeAttack) {
+static int Action_StrafeAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
     int i;
     char *c;
@@ -6083,7 +6067,8 @@ GAMEACT(StrafeAttack) {
     return 0;
 }
 
-GAMEACT(RoodakaEngageOpponent) {
+static int Action_RoodakaEngageOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                        float dt) {
     Creature *cr;
     Creature *opponent;
 
@@ -6111,7 +6096,7 @@ GAMEACT(RoodakaEngageOpponent) {
     return 0;
 }
 
-GAMEACT(StrafeAttack2) {
+static int Action_StrafeAttack2(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     Creature *cr;
     char *c;
@@ -6216,7 +6201,7 @@ GAMEACT(StrafeAttack2) {
     return finished;
 }
 
-GAMEACT(CnxController) {
+static int Action_CnxController(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *fromname;
     char *toname;
     char *objname;
@@ -6363,7 +6348,7 @@ GAMEACT(CnxController) {
     return 1;
 }
 
-GAMEACT(CreatureSet) {
+static int Action_CreatureSet(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int mode;
     CreatureSet *pSet;
     AIMESSAGE *message;
@@ -6428,7 +6413,8 @@ GAMEACT(CreatureSet) {
                     if (NuStrIStr(params[i], "on_empty") != NULL || NuStrIStr(params[i], "onempty") != NULL) {
                         c = NuStrRChr(params[i], '=');
                         if (c != NULL) {
-                            on_empty = (int)(AIParamToFloatEx(ai, (AISCRIPTPROCESS *)ai, c + 1) + 0.5f);
+                            on_empty =
+                                (int)(AIParamToFloatEx(ai, (AISCRIPTPROCESS *)ai, c + 1) + 0.5f); // NOLINT(bugprone-incorrect-roundings)
                         } else {
                             on_empty = 1;
                         }
@@ -6615,7 +6601,7 @@ GAMEACT(CreatureSet) {
     return 1;
 }
 
-GAMEACT(CreateCreatures) {
+static int Action_CreateCreatures(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     int j;
     int min = -1;

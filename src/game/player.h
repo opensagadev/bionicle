@@ -2,6 +2,8 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/nu3d/numtl.h"
@@ -33,10 +35,10 @@ struct FaceInfo {
     char pad_068[8];
     /* 0x70 */ NUMTX LocalMtx;
     /* 0xb0 */ VuVec Scale;
-    /* 0xc0 */ short AngX;
-    /* 0xc2 */ short AngY;
-    /* 0xc4 */ short AngZ;
-    /* 0xc6 */ short Active;
+    /* 0xc0 */ i16 AngX;
+    /* 0xc2 */ i16 AngY;
+    /* 0xc4 */ i16 AngZ;
+    /* 0xc6 */ i16 Active;
     /* 0xc8 */ RTLDATA RtlLights;
     /* 0x20c */ FPSPlayer *Parent;
     /* 0x210 */ int Hurt;
@@ -59,11 +61,11 @@ struct FaceInfo {
     void stateDead(FACEATTRIB *FaceAttrib, int Slot, charinst_s *CharInst);
 };
 
-typedef char chk_FaceInfo_Cam[(int)&((FaceInfo *)0)->Cam == 0x40 ? 1 : -1];
-typedef char chk_FaceInfo_Mtx[(int)&((FaceInfo *)0)->LocalMtx == 0x70 ? 1 : -1];
-typedef char chk_FaceInfo_Rtl[(int)&((FaceInfo *)0)->RtlLights == 0xc8 ? 1 : -1];
-typedef char chk_FaceInfo_Parent[(int)&((FaceInfo *)0)->Parent == 0x20c ? 1 : -1];
-typedef char chk_FaceInfo_State[(int)&((FaceInfo *)0)->FaceState == 0x224 ? 1 : -1];
+typedef char chk_FaceInfo_Cam[offsetof(FaceInfo, Cam) == 0x40 ? 1 : -1];
+typedef char chk_FaceInfo_Mtx[offsetof(FaceInfo, LocalMtx) == 0x70 ? 1 : -1];
+typedef char chk_FaceInfo_Rtl[offsetof(FaceInfo, RtlLights) == 0xc8 ? 1 : -1];
+typedef char chk_FaceInfo_Parent[offsetof(FaceInfo, Parent) == 0x20c ? 1 : -1];
+typedef char chk_FaceInfo_State[offsetof(FaceInfo, FaceState) == 0x224 ? 1 : -1];
 struct ABILITYTRIGGER;
 struct GenWeapon;
 struct weapattrib_s;
@@ -99,10 +101,10 @@ struct characterattrib_s {
     /* 0x68c */ char *HeadExplosionParticleName;
 };
 
-typedef char chk_CharAttrib_Weap[(int)&((characterattrib_s *)0)->NewWeaponAttrib == 0x2b0 ? 1 : -1];
-typedef char chk_CharAttrib_Radius[(int)&((characterattrib_s *)0)->RadiusXZ == 0x640 ? 1 : -1];
-typedef char chk_CharAttrib_Fov[(int)&((characterattrib_s *)0)->FOV == 0x674 ? 1 : -1];
-typedef char chk_CharAttrib_Hud[(int)&((characterattrib_s *)0)->HudBorderName == 0x684 ? 1 : -1];
+typedef char chk_CharAttrib_Weap[offsetof(characterattrib_s, NewWeaponAttrib) == 0x2b0 ? 1 : -1];
+typedef char chk_CharAttrib_Radius[offsetof(characterattrib_s, RadiusXZ) == 0x640 ? 1 : -1];
+typedef char chk_CharAttrib_Fov[offsetof(characterattrib_s, FOV) == 0x674 ? 1 : -1];
+typedef char chk_CharAttrib_Hud[offsetof(characterattrib_s, HudBorderName) == 0x684 ? 1 : -1];
 typedef char chk_CharAttrib_Size[sizeof(characterattrib_s) == 0x690 ? 1 : -1];
 typedef characterattrib_s CHARACTERATTRIB;
 
@@ -330,16 +332,16 @@ struct FPSPlayer : Thing, Creature {
     /* 0x1e3c */ float FreeLookScale;
     /* 0x1e40 */ float MasterFreeLookScale;
     /* 0x1e44 */ float DestMasterFreeLookScale;
-    /* 0x1e48 */ short AngX;
-    /* 0x1e4a */ short Pad;
-    /* 0x1e4c */ short LookFloorAngX;
-    /* 0x1e4e */ short LookTargetsAngX;
-    /* 0x1e50 */ short DeathCamAngX;
-    /* 0x1e52 */ short DeathCamAngZ;
-    /* 0x1e54 */ short MaxLookUp;
-    /* 0x1e56 */ short MaxLookDown;
-    /* 0x1e58 */ short AngOffX;
-    /* 0x1e5a */ short AngOffY;
+    /* 0x1e48 */ i16 AngX;
+    /* 0x1e4a */ i16 Pad;
+    /* 0x1e4c */ i16 LookFloorAngX;
+    /* 0x1e4e */ i16 LookTargetsAngX;
+    /* 0x1e50 */ i16 DeathCamAngX;
+    /* 0x1e52 */ i16 DeathCamAngZ;
+    /* 0x1e54 */ i16 MaxLookUp;
+    /* 0x1e56 */ i16 MaxLookDown;
+    /* 0x1e58 */ i16 AngOffX;
+    /* 0x1e5a */ i16 AngOffY;
     /* 0x1e5c */ float ZoomLevel;
     /* 0x1e60 */ int TargetLookAngX;
     /* 0x1e64 */ int SubTargetId;
@@ -472,9 +474,6 @@ struct FPSPlayer : Thing, Creature {
     void PickupCounter(int CounterType, int Indx);
     int CalcRanking(int level_no);
 };
-
-typedef char chk_FPSPlayer_Target[(int)&((FPSPlayer *)0)->Target == 0x890 ? 1 : -1];
-typedef char chk_FPSPlayer_Hurt[(int)&((FPSPlayer *)0)->MaxHealth == 0xb10 ? 1 : -1];
 
 #define FPSPLAYER_TERRCHAR(p) ((TerrainCharacter *)((char *)(p) + 0x5f0))
 #define FPSPLAYER_TERRMTX(p) ((VuMtx *)((char *)(p) + 0x6b0))

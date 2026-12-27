@@ -200,7 +200,7 @@ void Help::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEnd) {
         NUGSPLINE *Splines[16];
 
         ((void (*)(NUGSCN *))NuEmptyFolded)(LEV->Scene);
-        NumHintAreas = (short)NuSplineFindAllSub(LEV->Scene, "hint", Splines, 16);
+        NumHintAreas = (i16)NuSplineFindAllSub(LEV->Scene, "hint", Splines, 16);
         BossIntroMsg = NULL;
         PickedMask = -1;
         LostMask = 0;

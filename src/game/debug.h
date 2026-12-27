@@ -2,6 +2,8 @@
 #ifndef DEBUG_H
 #define DEBUG_H
 
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/nucore/nupad.h"
@@ -50,9 +52,9 @@ struct DebugSupport {
     void Draw();
 };
 
-typedef char chk_DebugSupport_Enabled[(int)&((DebugSupport *)0)->Enabled == 0x08 ? 1 : -1];
-typedef char chk_DebugSupport_Frame[(int)&((DebugSupport *)0)->Frame == 0x24 ? 1 : -1];
-typedef char chk_DebugSupport_AutoChamp[(int)&((DebugSupport *)0)->AutoChamp == 0x68 ? 1 : -1];
+typedef char chk_DebugSupport_Enabled[offsetof(DebugSupport, Enabled) == 0x08 ? 1 : -1];
+typedef char chk_DebugSupport_Frame[offsetof(DebugSupport, Frame) == 0x24 ? 1 : -1];
+typedef char chk_DebugSupport_AutoChamp[offsetof(DebugSupport, AutoChamp) == 0x68 ? 1 : -1];
 typedef char chk_DebugSupport_Size[sizeof(DebugSupport) == 0x80 ? 1 : -1];
 
 /* The debug camera driven by the pad (TT_DBUGCAM1; the PC has no vtable of its own for it,
@@ -60,9 +62,9 @@ typedef char chk_DebugSupport_Size[sizeof(DebugSupport) == 0x80 ? 1 : -1];
 struct DbugCamera : BaseCamera {
     /* 0x90 */ VuVec CamPos;
     /* 0xa0 */ VuVec CentreAbsPos;
-    /* 0xb0 */ short AngX;
-    /* 0xb2 */ short AngY;
-    /* 0xb4 */ short AngZ;
+    /* 0xb0 */ i16 AngX;
+    /* 0xb2 */ i16 AngY;
+    /* 0xb4 */ i16 AngZ;
     /* 0xb8 */ float Mag;
 
     void GrabCameraPosition();
@@ -81,9 +83,9 @@ struct DbugCamera2 : BaseCamera {
     virtual void Set(int editor_active);
 };
 
-typedef char chk_DbugCamera_CamPos[(int)&((DbugCamera *)0)->CamPos == 0x90 ? 1 : -1];
-typedef char chk_DbugCamera2_edCamPos[(int)&((DbugCamera2 *)0)->edCamPos == 0x90 ? 1 : -1];
-typedef char chk_DbugCamera2_edCamAy[(int)&((DbugCamera2 *)0)->edCamAy == 0xa0 ? 1 : -1];
+typedef char chk_DbugCamera_CamPos[offsetof(DbugCamera, CamPos) == 0x90 ? 1 : -1];
+typedef char chk_DbugCamera2_edCamPos[offsetof(DbugCamera2, edCamPos) == 0x90 ? 1 : -1];
+typedef char chk_DbugCamera2_edCamAy[offsetof(DbugCamera2, edCamAy) == 0xa0 ? 1 : -1];
 
 /* debug.cpp's globals. */
 extern DebugSupport GameDebug;

@@ -2,6 +2,8 @@
 #ifndef GAMESYS_H
 #define GAMESYS_H
 
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/nu3d/numtl.h"
@@ -73,11 +75,11 @@ struct LEVELSAVAIL {
     int InitUnlocked[50]; /* the Unlocked table a new game starts from (GameManager::ResetGame) */
 };
 
-typedef char check_LEVELSAVAIL_Unlocked[(int)&((LEVELSAVAIL *)0)->Unlocked == 0xda8 ? 1 : -1];
-typedef char check_LEVELSAVAIL_Status[(int)&((LEVELSAVAIL *)0)->Status == 0xe70 ? 1 : -1];
-typedef char check_LEVELSAVAIL_OriginalGoldCanisterMask[(int)&((LEVELSAVAIL *)0)->OriginalGoldCanisterMask == 0x330 ? 1 : -1];
-typedef char check_LEVELSAVAIL_CompletionId[(int)&((LEVELSAVAIL *)0)->CompletionId == 0x830 ? 1 : -1];
-typedef char check_LEVELSAVAIL_InitUnlocked[(int)&((LEVELSAVAIL *)0)->InitUnlocked == 0x1190 ? 1 : -1];
+typedef char check_LEVELSAVAIL_Unlocked[offsetof(LEVELSAVAIL, Unlocked) == 0xda8 ? 1 : -1];
+typedef char check_LEVELSAVAIL_Status[offsetof(LEVELSAVAIL, Status) == 0xe70 ? 1 : -1];
+typedef char check_LEVELSAVAIL_OriginalGoldCanisterMask[offsetof(LEVELSAVAIL, OriginalGoldCanisterMask) == 0x330 ? 1 : -1];
+typedef char check_LEVELSAVAIL_CompletionId[offsetof(LEVELSAVAIL, CompletionId) == 0x830 ? 1 : -1];
+typedef char check_LEVELSAVAIL_InitUnlocked[offsetof(LEVELSAVAIL, InitUnlocked) == 0x1190 ? 1 : -1];
 
 /* The game pad's state for one frame (PS2: gamepad_s, 0x40 bytes; the PC's is the same). */
 struct gamepad_s {
@@ -141,17 +143,17 @@ typedef memwatch_s MEMWATCH;
 struct LEVELFMV {
     char Name[0x40];
     int Type;
-    short Skippable;
+    i16 Skippable;
 };
 
 struct GameSystem {
-    /* 0x000 */ void *vptr;
+    /* 0x000 vptr */
     /* 0x004 */ int IsPaused;
     /* 0x008 */ int PausePending;
     /* 0x00c */ int IsOnStatusScreen;
-    /* 0x010 */ unsigned short SuppressFireButton : 1;
-    unsigned short DisabledPause : 1;
-    unsigned short unused : 14;
+    /* 0x010 */ u16 SuppressFireButton : 1;
+    u16 DisabledPause : 1;
+    u16 unused : 14;
     char pad_012[0x2];
     /* 0x014 */ void *CarsAvailable;
     /* 0x018 */ LEVELSAVAIL *LevelsAvailable;
@@ -197,7 +199,7 @@ struct GameSystem {
     /* 0x118 */ char *LevelAvailName;
     /* 0x11c */ char *FakeMemCardPath;
     /* 0x120 */ char *GenFlags;
-    /* 0x124 */ short GenFlagCount;
+    /* 0x124 */ i16 GenFlagCount;
     char pad_126[0xa];
     /* 0x130 */ int CharPermMemSize[3];
     /* 0x13c */ int WeapPermMemSize[7];
@@ -287,8 +289,8 @@ struct GameSystem {
     /* 0x43c */ int Field43c;           /* PS2 InGameEngine? the pause menu is allowed while nonzero */
     /* 0x440 */ int Unlocked;
     /* 0x444 */ unsigned int ATSSignals;
-    /* 0x448 */ unsigned short ATSMask;
-    /* 0x44a */ unsigned short ATSPauseMask;
+    /* 0x448 */ u16 ATSMask;
+    /* 0x44a */ u16 ATSPauseMask;
     /* 0x44c */ unsigned int UVMtlMask;
     /* 0x450 */ unsigned int UVMtlPauseMask;
     /* 0x454 */ int cdrom;
@@ -428,16 +430,26 @@ struct GameSystem {
     void AddOnceOnly(VARIPTR *Pntr, VARIPTR *End);
     void AddLevelOnly(VARIPTR *Pntr, VARIPTR *End);
     GameSystem();
+
+    virtual ~GameSystem() {
+    }
+
+    static void operator delete(void *mem) {
+    }
+
     void MonitorHardwareTRC(NUPAD *JPad);
     void InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs);
     void Process();
     void Process(gamepad_s *GamePad, NUPAD **Pad, int Val);
     void Reset();
+
+    /* Two functions that are empty on the PC; the linker folded each with others like it. */
+    int ZeroFolded();
+    void EmptyFolded();
 };
 
 /* Offset checks (a wrong field offset is a compile error). */
-#define GS_OFFSET(f, o) typedef char gs_check_##f[(int)&((GameSystem *)0)->f == (o) ? 1 : -1]
-GS_OFFSET(vptr, 0x0);
+#define GS_OFFSET(f, o) typedef char check_offset[offsetof(GameSystem, f) == (o) ? 1 : -1]
 GS_OFFSET(IsPaused, 0x4);
 GS_OFFSET(PausePending, 0x8);
 GS_OFFSET(IsOnStatusScreen, 0xc);

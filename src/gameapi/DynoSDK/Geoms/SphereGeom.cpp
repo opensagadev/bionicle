@@ -8,6 +8,12 @@
 
 // SphereGeom::`scalar deleting destructor'
 
+SphereGeom::SphereGeom(float SphereRadius) {
+    Radius = SphereRadius;
+    SqrRadius = SphereRadius * SphereRadius;
+    Type = SPHERE;
+}
+
 void SphereGeom::InitSphere(float SphereRadius) {
     Radius = SphereRadius;
     SqrRadius = SphereRadius * SphereRadius;
@@ -17,7 +23,7 @@ float SphereGeom::GetRadius() {
     return Radius;
 }
 
-VuVec SphereGeom::SupportPoint(VuVec &v) {
+VuVec SphereGeom::SupportPoint(const VuVec &v) {
     return Position();
 }
 

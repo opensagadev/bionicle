@@ -1,4 +1,5 @@
 // from matohero src/gameapi/charsys/charbase.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/charsys/charbase.h"
 
 extern "C" {
@@ -25,7 +26,7 @@ extern "C" {
 
 extern "C" void tbrRelease(int idx);
 int charbaseSetAnim(CHARINST *i, int state, int flags);
-int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned short *layer_mask, int simple_eval);
+int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_mask, int simple_eval);
 
 static int char_anim_buffer_pos;
 
@@ -281,17 +282,17 @@ static void charbaseFixAnimEntries(CHARDEF *cd) {
     }
 }
 
-static short AllocCharAnim(CHARDEF *cd, char *name, int bsa, int noload) {
+static i16 AllocCharAnim(CHARDEF *cd, char *name, int bsa, int noload) {
     int n;
 
     for (n = 0; n < cd->anim_cnt; n++) {
         if (NuStrICmp(name, cd->text_base + cd->anims[n].anim_name) == 0 && cd->anims[n].bsa == bsa) {
-            return (short)n;
+            return (i16)n;
         }
     }
-    short an;
+    i16 an;
 
-    an = (short)(charbaseStringAlloc(name) - cd->text_base);
+    an = (i16)(charbaseStringAlloc(name) - cd->text_base);
     cd->anims[n].anim_name = an;
     cd->anims[n].anim = NULL;
     cd->anims[n].bsa = bsa;
@@ -299,10 +300,10 @@ static short AllocCharAnim(CHARDEF *cd, char *name, int bsa, int noload) {
     cd->anims[n].animhdr = NULL;
     cd->anim_cnt++;
     char_anim_cnt++;
-    return (short)n;
+    return (i16)n;
 }
 
-static __inline short FindAnimGroup(CHARDEF *cd, short name) {
+static __inline i16 FindAnimGroup(CHARDEF *cd, i16 name) {
     CHARANIMGROUP *ag;
     char *txt;
     int n;
@@ -311,13 +312,13 @@ static __inline short FindAnimGroup(CHARDEF *cd, short name) {
     txt = cd->text_base + name;
     for (n = 0; n < cd->anim_group_cnt; ag++, n++) {
         if (NuStrICmp(cd->text_base + ag->name, txt) == 0) {
-            return (short)n;
+            return (i16)n;
         }
     }
     return -1;
 }
 
-static short FindAnimEntry(CHARDEF *cd, short group, short name) {
+static i16 FindAnimEntry(CHARDEF *cd, i16 group, i16 name) {
     CHARANIMGROUP *ag;
     CHARANIMENTRY *ce;
     char *txt;
@@ -328,20 +329,20 @@ static short FindAnimEntry(CHARDEF *cd, short group, short name) {
     txt = cd->text_base + name;
     for (n = 0; n < ag->entry_cnt; n++, ce++) {
         if (NuStrICmp(cd->text_base + ce->name, txt) == 0) {
-            return (short)(ag->entries + n);
+            return (i16)(ag->entries + n);
         }
     }
     return -1;
 }
 
-static short FindPOIDataHandler(char *name) {
+static i16 FindPOIDataHandler(char *name) {
     int n;
 
     n = char_anim_poidatahandlers_cnt;
     while (n != 0) {
         n--;
         if (NuStrICmp(char_anim_poidatahandlers[n].name, name) == 0) {
-            return (short)n;
+            return (i16)n;
         }
     }
     return -1;
@@ -421,7 +422,7 @@ static void xPath(NUFPAR *fp) {
     NuFParGetWord(fp);
     path = fp->wbuff;
     cd = cur_char_def;
-    cur_char_def->data_path = (short)(charbaseStringAlloc(path) - cd->text_base);
+    cur_char_def->data_path = (i16)(charbaseStringAlloc(path) - cd->text_base);
 }
 
 static void xObject(NUFPAR *fp) {
@@ -431,7 +432,7 @@ static void xObject(NUFPAR *fp) {
     NuFParGetWord(fp);
     NuFileExtRemove(name, fp->wbuff, 256);
     cd = cur_char_def;
-    cur_char_def->obj_name = (short)(charbaseStringAlloc(name) - cd->text_base);
+    cur_char_def->obj_name = (i16)(charbaseStringAlloc(name) - cd->text_base);
 }
 
 static void xFriction(NUFPAR *fp) {
@@ -453,7 +454,7 @@ static void xAnimEntry(NUFPAR *fp) {
     cur_char_def->anim_entry_cnt++;
     char_anim_entry_cnt++;
     NuFParGetWord(fp);
-    cur_anim_entry->name = (short)(charbaseStringAlloc(fp->wbuff) - cur_char_def->text_base);
+    cur_anim_entry->name = (i16)(charbaseStringAlloc(fp->wbuff) - cur_char_def->text_base);
     cur_anim_entry->rate = cur_character_default_rate;
     cur_anim_entry->anim = -1;
     cur_anim_entry->bsa = -1;
@@ -569,7 +570,7 @@ static void xRateControl(NUFPAR *fp) {
     if (cur_anim_entry == NULL) {
         cbError("Missing \"AnimEntry\"");
     }
-    cur_anim_entry->ratecontrol_id = (short)NuFParGetIntRDP(fp);
+    cur_anim_entry->ratecontrol_id = (i16)NuFParGetIntRDP(fp);
     if (cur_anim_entry->ratecontrol_id >= 8 || cur_anim_entry->ratecontrol_id < 0) {
         cbError("Ratecontrol ID out of range (0 - %d)", 8);
     }
@@ -731,7 +732,7 @@ static void xNextGroup(NUFPAR *fp) {
     NuFParGetWord(fp);
     name = fp->wbuff;
     cd = cur_char_def;
-    cur_anim_next->next_group_name = (short)(charbaseStringAlloc(name) - cd->text_base);
+    cur_anim_next->next_group_name = (i16)(charbaseStringAlloc(name) - cd->text_base);
 }
 
 static void xNextGroupEntry(NUFPAR *fp) {
@@ -744,7 +745,7 @@ static void xNextGroupEntry(NUFPAR *fp) {
     NuFParGetWord(fp);
     name = fp->wbuff;
     cd = cur_char_def;
-    cur_anim_next->entry_name = (short)(charbaseStringAlloc(name) - cd->text_base);
+    cur_anim_next->entry_name = (i16)(charbaseStringAlloc(name) - cd->text_base);
 }
 
 static void xNextFreeze(NUFPAR *fp) {
@@ -805,7 +806,7 @@ static void xNextAnim(NUFPAR *fp) {
     NuFParGetWord(fp);
     name = fp->wbuff;
     cd = cur_char_def;
-    cur_anim_next->group_name = (short)(charbaseStringAlloc(name) - cd->text_base);
+    cur_anim_next->group_name = (i16)(charbaseStringAlloc(name) - cd->text_base);
     cur_anim_next->blend_time = -1.0f;
     cur_anim_next->lock_before_time = -1.0f;
     cur_anim_next->next_group_name = -1;
@@ -1239,11 +1240,11 @@ static void xActiveLayersMaskOff(NUFPAR *fp) {
 }
 
 static void xExitFrame(NUFPAR *fp) {
-    cur_anim_entry->exit_frame = (short)(int)NuFParGetFloatRDP(fp);
+    cur_anim_entry->exit_frame = (i16)(int)NuFParGetFloatRDP(fp);
 }
 
 static void xLoopFrame(NUFPAR *fp) {
-    cur_anim_entry->loop_frame = (short)(int)NuFParGetFloatRDP(fp);
+    cur_anim_entry->loop_frame = (i16)(int)NuFParGetFloatRDP(fp);
 }
 
 static void xEndAnimGroup(NUFPAR *fp) {
@@ -1318,7 +1319,7 @@ static void xAnimGroup(NUFPAR *fp) {
     NuFParGetWord(fp);
     name = fp->wbuff;
     cd = cur_char_def;
-    cur_anim_group->name = (short)(charbaseStringAlloc(name) - cd->text_base);
+    cur_anim_group->name = (i16)(charbaseStringAlloc(name) - cd->text_base);
     cur_anim_group->entries = cur_char_def->anim_entry_cnt;
     char_anim_group_cnt++;
     cur_anim_group->entry_cnt = 0;
@@ -1347,8 +1348,8 @@ static void xDefinePOI(NUFPAR *fp) {
     NuFParGetWord(fp);
     cd = cur_char_def;
     pd = &cd->poidefs[cd->poi_def_cnt];
-    pd->name = (short)(charbaseStringAlloc(fp->wbuff) - cd->text_base);
-    pd->id = (short)NuFParGetIntRDP(fp);
+    pd->name = (i16)(charbaseStringAlloc(fp->wbuff) - cd->text_base);
+    pd->id = (i16)NuFParGetIntRDP(fp);
     char_poi_def_cnt++;
     cur_char_def->poi_def_cnt++;
 }
@@ -1363,8 +1364,8 @@ static void xDefineJoint(NUFPAR *fp) {
     NuFParGetWord(fp);
     cd = cur_char_def;
     jd = &cd->jointdefs[cd->joint_def_cnt];
-    jd->name = (short)(charbaseStringAlloc(fp->wbuff) - cd->text_base);
-    jd->id = (short)NuFParGetIntRDP(fp);
+    jd->name = (i16)(charbaseStringAlloc(fp->wbuff) - cd->text_base);
+    jd->id = (i16)NuFParGetIntRDP(fp);
     char_joint_def_cnt++;
     cur_char_def->joint_def_cnt++;
 }
@@ -1494,7 +1495,7 @@ CHARDEF *charbaseDefineCharacterByName(NUFPAR *fp, char *name, VARIPTR *ptr, VAR
     CHARDEF *prev;
     CHARDEF *succ;
     CHARDEF *rv;
-    short used;
+    i16 used;
 
     NuFParPushCom(fp, cfgtab_Character);
     cur_fp = fp;
@@ -1524,7 +1525,7 @@ CHARDEF *charbaseDefineCharacterByName(NUFPAR *fp, char *name, VARIPTR *ptr, VAR
     rv = cur_char_def;
 
     char *s = charbaseStringAlloc(name);
-    cur_char_def->name = (short)(s - rv->text_base);
+    cur_char_def->name = (i16)(s - rv->text_base);
     cur_char_def->friction = 0.9f;
     cur_char_def->anim_group_cnt = 0;
     cur_char_def->anim_entry_cnt = 0;
@@ -1818,14 +1819,14 @@ CHARANIMNEXT *EvalNextAnim(CHARINST *i, CHARANIMSTATE *st, CHARANIMENTRY *en, in
     int n;
     CHARDEF *cd;
     CHARANIMNEXT *nxt;
-    short ng;
+    i16 ng;
 
     cd = i->cd;
     if (st == NULL || en == NULL || en->anim < 0 || cd->anims[en->anim].anim == NULL) {
         return NULL;
     }
     cycle = st->time / NuAnimEndFrameOld((NUANIMDATA *)cd->anims[en->anim].anim);
-    ng = (short)nextstate;
+    ng = (i16)nextstate;
     nxt = &cd->animnext_base[en->next] - 1;
     for (n = 0; n < en->next_cnt; n++) {
         nxt++;
@@ -2781,7 +2782,7 @@ static void charbaseProcessGlobalPOIChannels(CHARINST *i, NUMTX *mtx_array) {
     int poiid;
     int n;
     int id;
-    short handler;
+    i16 handler;
 
     poiinfo = i->cd->activepoi_base;
     for (n = 0; n < i->cd->global_poi_cnt; n++, poiinfo++) {
@@ -2978,9 +2979,9 @@ int charbaseProcessJointList(CHARINST *i, void **joint_data, int *joints, int si
     return count;
 }
 
-static unsigned short charbaseLayerMask(CHARANIMSTATE *s, int n, CHARANIMLAYERINFO *layers, int ix) {
+static u16 charbaseLayerMask(CHARANIMSTATE *s, int n, CHARANIMLAYERINFO *layers, int ix) {
     int j;
-    unsigned short mask;
+    u16 mask;
 
     mask = 0;
     for (j = 0; j < n; j++) {
@@ -3014,7 +3015,7 @@ static void charbaseDrawCylinder(NUHGOBJ *obj, NUVEC *pos, NUCOLOUR32 col) {
     }
 }
 
-static void charbaseEvalAnimEntry(CHARINST *i, CHARANIMSTATE *cas, CHARANIMENTRY *cae, unsigned short *layer_mask) {
+static void charbaseEvalAnimEntry(CHARINST *i, CHARANIMSTATE *cas, CHARANIMENTRY *cae, u16 *layer_mask) {
     CHARDEF *cd;
 
     cd = i->cd;
@@ -3052,7 +3053,7 @@ static void charbaseAnimBuffEvalCB(NUMTX *WT, CHARJOINTREQ *req) {
     }
 }
 
-int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned short *layer_mask, int simple_eval) {
+int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_mask, int simple_eval) {
     CHARANIMSTATE *cas[2];
     CHARANIMENTRY *cae[2];
     NUANIMDATA2 *anm[2];
@@ -3061,7 +3062,7 @@ int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned shor
     float times[2];
     void *joint_data[32];
     int joints[32];
-    unsigned short layer_bits;
+    u16 layer_bits;
 
     layer_bits = 0;
     if (i->cd->refcnt == 0) {
@@ -3141,18 +3142,18 @@ int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned shor
     return 1;
 }
 
-int charbaseRenderInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned short *layer_mask, int simple_eval) {
+int charbaseRenderInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_mask, int simple_eval) {
     CHARANIMSTATE *cas[2];
     CHARANIMENTRY *cae[2];
     NUANIMDATA2 *bsa[2];
-    short layerlist[16] = {0};
+    i16 layerlist[16] = {0};
     NUMTX mtx;
     DEFORMERWEIGHTSARRAY **dwa_array;
     int layer_cnt;
     int lval;
     int rv;
     float times[2];
-    unsigned short layer_bits;
+    u16 layer_bits;
 
     layer_bits = 0;
     if (layer_mask != NULL) {
@@ -3192,7 +3193,7 @@ int charbaseRenderInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, unsigned sh
         layer_cnt = 0;
         do {
             if (layer_bits & 1) {
-                layerlist[layer_cnt] = (short)lval;
+                layerlist[layer_cnt] = (i16)lval;
                 layer_cnt++;
             }
             lval++;
@@ -3512,7 +3513,7 @@ void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
 
 static void xActivatePOI(NUFPAR *fp) {
     CHARINST dummy_inst;
-    short poidh;
+    i16 poidh;
     CHARANIMPOIINFO *poi;
     CHARANIMPOIDATAHANDLER *han;
     float fVal;
@@ -3572,7 +3573,7 @@ static void xActivatePOI(NUFPAR *fp) {
 
 static void xActivatePOIOnce(NUFPAR *fp) {
     CHARINST dummy_inst;
-    short poidh;
+    i16 poidh;
     CHARANIMPOIINFO *poi;
     CHARANIMPOIDATAHANDLER *han;
     float fVal;
@@ -3631,7 +3632,7 @@ static void xActivatePOIOnce(NUFPAR *fp) {
 
 static void xActivateGlobalPOI(NUFPAR *fp) {
     CHARINST dummy_inst;
-    short poidh;
+    i16 poidh;
     CHARANIMPOIINFO *poi;
     CHARANIMPOIDATAHANDLER *han;
 
@@ -3729,7 +3730,7 @@ static void xEndCharacter(NUFPAR *fp) {
             }
         }
     }
-    cur_char_def->text_size = (short)(charbaseStringAlloc("!") - cur_char_def->text_base);
+    cur_char_def->text_size = (i16)(charbaseStringAlloc("!") - cur_char_def->text_base);
     if (cur_char_buffer_ptr != NULL) {
         charbaseRelocateCharDef(cur_char_def, cur_char_buffer_ptr, cur_char_buffer_end);
         char_def_cnt = 0;

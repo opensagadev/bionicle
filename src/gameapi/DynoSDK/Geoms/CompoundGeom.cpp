@@ -58,6 +58,14 @@ CompoundGeom::~CompoundGeom() {
     }
 }
 
+void CompoundGeom::AddChild(Geom *Child, VuMtx &Offset) {
+    AddChild(Child);
+    int Index = NumChildren - 1;
+    if (Index >= 0 && Index < NumChildren) {
+        LocalTransforms[Index] = Offset;
+    }
+}
+
 void CompoundGeom::UpdateMinMax() {
     for (int i = 0; i < NumChildren; i++) {
         MtxMul4(&LocalTransforms[i], Transform, &WorldTransforms[i]);

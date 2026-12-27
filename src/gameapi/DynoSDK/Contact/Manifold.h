@@ -2,7 +2,7 @@
 #ifndef DYNO_MANIFOLD_H
 #define DYNO_MANIFOLD_H
 
-/* gameapi/DynoSDK/Contact/*.cpp: the manifold builders DynoScene::InitManifoldTable puts in
+/* The files of gameapi/DynoSDK/Contact: the manifold builders DynoScene::InitManifoldTable puts in
  * its table, one per pair of shapes. Parameters not worked out yet. */
 struct ContactPoint2;
 struct Geom;

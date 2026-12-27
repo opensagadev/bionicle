@@ -19,7 +19,7 @@ struct AICREATURE {
     /* 0x48 */ int flags;
     /* 0x4c */ unsigned char set;
     char pad_4d;
-    /* 0x4e */ short aitype;
+    /* 0x4e */ i16 aitype;
     char pad_50[0x5c - 0x50];
     /* 0x5c */ float xspacing;
     /* 0x60 */ float zspacing;
@@ -80,12 +80,12 @@ struct AIPATHINFO_s {
     /* 0x04 */ AIPATHCNX_s *cnx;
     /* 0x08 */ unsigned char dir;
     char pad_09;
-    /* 0x0a */ unsigned short gameflags;
-    /* 0x0c */ unsigned short nextcheck;
-    /* 0x0e */ unsigned short onpath : 1;
-    unsigned short onpathlast : 1;
-    unsigned short checkedroute : 1;
-    unsigned short narrow_path : 1;
+    /* 0x0a */ u16 gameflags;
+    /* 0x0c */ u16 nextcheck;
+    /* 0x0e */ u16 onpath : 1;
+    u16 onpathlast : 1;
+    u16 checkedroute : 1;
+    u16 narrow_path : 1;
     /* 0x10 */ float dist;
     /* 0x14 */ float width;
 };
@@ -112,7 +112,7 @@ struct AIACTION_s {
 
 struct AIGROUP_s {
     /* 0x00 */ void *leader; /* APIOBJECT * */
-    /* 0x04 */ short rotspeed;
+    /* 0x04 */ i16 rotspeed;
     /* 0x06 */ unsigned char nrows;
     /* 0x07 */ unsigned char nmembers;
     /* 0x08 */ unsigned char nacross;
@@ -136,7 +136,7 @@ struct AISYS_s {
     /* 0x010 */ int ncreatures;
     /* 0x014 */ AICREATURE *creatures;
     char pad_018[0x137a - 0x18];
-    /* 0x137a */ unsigned short done_reset : 1;
+    /* 0x137a */ u16 done_reset : 1;
 };
 
 /* A named value the scripts and the game pass to each other (aisys.h's AIMESSAGE_s). */

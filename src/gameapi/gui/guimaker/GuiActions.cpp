@@ -1,4 +1,5 @@
 // from matohero src/gameapi/gui/guimaker/GuiActions.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/gui/guimaker/guimaker.h"
 
 extern "C" {
@@ -263,7 +264,7 @@ void GUI_GetKeyEditString(GUIWindow *caller, void *destination, int param) {
 }
 
 void GUI_GetTooltipString(GUIWindow *caller, void *destination, int param) {
-    *(unsigned short **)destination = theGuiMaker->m_Tooltip;
+    *(u16 **)destination = theGuiMaker->m_Tooltip;
 }
 
 void GUI_GetParentState(GUIWindow *caller, void *destination, int param) {

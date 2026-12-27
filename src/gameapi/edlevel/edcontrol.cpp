@@ -371,7 +371,7 @@ void EdStringControl::AddMenuItem(EDUIMENU *menu, EdRef *Ref, void *Object) {
     }
     eduiMenuAddItem(menu, eduiItemTextPickCreate((unsigned int)this, &EdLevelAttr, cbSetTextStringControl, Ref->Name));
     NuStrCpy(((EDUIITEM_TEXTPICK *)edui_last_item)->buff, text);
-    ((EDUIITEM_TEXTPICK *)edui_last_item)->maxlen = (short)Ref->Size;
+    ((EDUIITEM_TEXTPICK *)edui_last_item)->maxlen = (i16)Ref->Size;
     edui_last_item->text_alignment = 0;
 }
 

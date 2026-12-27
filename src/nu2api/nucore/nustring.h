@@ -26,7 +26,7 @@ typedef struct nustringbank_s {
 int NuStrICmpWC(char *a, char *b, char *WCMatch);
 int NuSPrintfW(NUWCHAR *dst, NUWCHAR *src, ...);
 int NuStrCpyWC(char *dst, char *src, char *WCMatch);
-void NuStrCat(char *str, char *ext);
+void NuStrCat(char *str, const char *ext);
 int NuStrCpy(char *dst, char *src);
 int NuStrNCpy(char *dst, char *src, int n);
 char *NuStrChr(char *src, char c);

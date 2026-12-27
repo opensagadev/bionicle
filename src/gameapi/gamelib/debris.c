@@ -626,6 +626,11 @@ uv1deb *GenDebIndexRadialStar(debkeydatatype *current_deb_key, debinftype *debin
     return deb;
 }
 
+/* The generator of the sort modes 1 to 5; its real name is not known. */
+uv1deb *GenDebIndexSort(debkeydatatype *current_deb_key, debinftype *debinfo, float emittime) {
+    return GenDebIndex(current_deb_key, debinfo, emittime);
+}
+
 /* The particle generation codes (debinftype.gencode, through gencodetab): each sets a new
  * particle's velocity from its start position (names ours; static on the PS2 too). */
 

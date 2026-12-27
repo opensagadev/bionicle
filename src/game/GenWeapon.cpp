@@ -508,24 +508,6 @@ void GenWeapon::Render() {
     }
 }
 
-static float VuVecMagOut(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
-}
-
 /* The lego cost multiplier by the target's lego class, and ProcessFire's other tuning values. */
 float FireGravityAim = 0.6f;
 float FireGravityLead = -10.0f;
@@ -596,7 +578,7 @@ void GenWeapon::ProcessFire() {
                 Rel.x = TPos->x - TargetMtx->m[3][0];
                 Rel.y = TPos->y - TargetMtx->m[3][1];
                 Rel.z = TPos->z - TargetMtx->m[3][2];
-                Dist = VuVecMagOut(&Rel);
+                Dist = VuVecMagnitude(&Rel);
                 if (Dist != 0.0f) {
                     float Inv = 1.0f / Dist;
                     RelUnit.x = Rel.x * Inv;
@@ -650,14 +632,14 @@ void GenWeapon::ProcessFire() {
             NuVecNorm((NUVEC *)&BaseRayDir, (NUVEC *)&BaseRayDir);
             BaseRayDir.w = 1.0f;
             if (WeapAttrib->NumMuzzleObj != 0) {
-                DrawMuzzleIndx = (short)MuzzleIndx;
+                DrawMuzzleIndx = (i16)MuzzleIndx;
                 MuzzleIndx++;
                 if (MuzzleIndx >= WeapAttrib->NumMuzzleObj) {
                     MuzzleIndx = 0;
                 }
                 MuzzleAlpha = 1.0f;
                 MuzzleAngZ +=
-                    (short)(int)((NuRandFloatSeeded(&Game.EssentialRandSeed) - WeapAttrib->MuzzleAngOffset) * WeapAttrib->MuzzleAngDelta);
+                    (i16)(int)((NuRandFloatSeeded(&Game.EssentialRandSeed) - WeapAttrib->MuzzleAngOffset) * WeapAttrib->MuzzleAngDelta);
             }
             if (FirePositionActive != 0 || CharInst == NULL) {
                 if (Slot == 3 && DAT_00652cbc->ZoomState != 0) {

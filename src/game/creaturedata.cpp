@@ -1,4 +1,31 @@
 // from matohero src/game/creaturedata.cpp
+/* The function pointer types, formed while Creature is incomplete, which makes them 16 bytes. */
+struct CREATUREATTACKDATA;
+struct Creature;
+struct ATTACKINFO;
+typedef void (Creature::*AttackFn)(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags);
+typedef void (Creature::*MovmentFn)();
+typedef int (Creature::*MovmentAnimationFn)();
+
+/* A config keyword's callbacks, with the function the creature gets (the PS2's
+ * ATTACKFUNCNAMETOFUNC, MOVEFUNCNAMETOFUNC, MOVEANIMFUNCNAMETOFUNC). */
+struct ATTACKFUNCNAMETOFUNC {
+    char *name;
+    AttackFn func;
+};
+
+struct MOVEFUNCNAMETOFUNC {
+    char *name;
+    MovmentFn func;
+};
+
+struct MOVEANIMFUNCNAMETOFUNC {
+    char *name;
+    MovmentAnimationFn func;
+};
+
+#include "nu2api/nucore/nutypes.h"
+#include <stddef.h>
 #include "game/lev.h"
 
 extern "C" {
@@ -22,31 +49,6 @@ extern "C" {
 #include "game/WeaponManager.h"
 
 extern "C" int sprintf(char *buffer, const char *format, ...);
-
-/* player.h (through lev.h) now makes Creature complete first; keep the 16-byte form. */
-#pragma pointers_to_members(full_generality, virtual_inheritance)
-struct Creature;
-struct ATTACKINFO;
-typedef void (Creature::*AttackFn)(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags);
-typedef void (Creature::*MovmentFn)();
-typedef int (Creature::*MovmentAnimationFn)();
-
-/* A config keyword's callbacks, with the function the creature gets (the PS2's
- * ATTACKFUNCNAMETOFUNC, MOVEFUNCNAMETOFUNC, MOVEANIMFUNCNAMETOFUNC). */
-struct ATTACKFUNCNAMETOFUNC {
-    char *name;
-    AttackFn func;
-};
-
-struct MOVEFUNCNAMETOFUNC {
-    char *name;
-    MovmentFn func;
-};
-
-struct MOVEANIMFUNCNAMETOFUNC {
-    char *name;
-    MovmentAnimationFn func;
-};
 
 #include "game/creature.h"
 
@@ -79,19 +81,19 @@ typedef char SizeCheck_subtarget[sizeof(SUBTARGET) == 0x48 ? 1 : -1];
 typedef char SizeCheck_collider[sizeof(COLLIDERDATA) == 0x20 ? 1 : -1];
 typedef char SizeCheck_funcnametofunc[sizeof(ATTACKFUNCNAMETOFUNC) == 0x18 ? 1 : -1];
 typedef char SizeCheck_creaturedatatab[sizeof(CreatureData) == 0x190 ? 1 : -1];
-typedef char check_Walk[(int)&((creaturedata_s *)0)->WALKSPEED == 0x18 ? 1 : -1];
-typedef char check_Flags[(int)&((creaturedata_s *)0)->IsBoss == 0x2a8 ? 1 : -1];
-typedef char check_Friendly[(int)&((creaturedata_s *)0)->IsFriendly == 0x2b0 ? 1 : -1];
-typedef char check_Rigid[(int)&((creaturedata_s *)0)->RigidExplosionName == 0x2b8 ? 1 : -1];
-typedef char check_Shield[(int)&((creaturedata_s *)0)->ShieldVFX == 0x2d0 ? 1 : -1];
-typedef char check_Anims[(int)&((creaturedata_s *)0)->Anims == 0x30c ? 1 : -1];
-typedef char check_Jumps[(int)&((creaturedata_s *)0)->Jumps == 0x474 ? 1 : -1];
-typedef char check_Attacks[(int)&((creaturedata_s *)0)->Attacks == 0x570 ? 1 : -1];
-typedef char check_Charge[(int)&((creaturedata_s *)0)->ChargeAttack == 0x730 ? 1 : -1];
-typedef char check_Glass[(int)&((creaturedata_s *)0)->GlassFadeTime == 0x750 ? 1 : -1];
-typedef char check_MoveFn[(int)&((creaturedata_s *)0)->MoveFn == 0x760 ? 1 : -1];
-typedef char check_Remap[(int)&((creaturedata_s *)0)->DiffRemapIndxA == 0x788 ? 1 : -1];
-typedef char check_BossContact[(int)&((creaturedata_s *)0)->BossContactDamage == 0x798 ? 1 : -1];
+typedef char check_Walk[offsetof(creaturedata_s, WALKSPEED) == 0x18 ? 1 : -1];
+typedef char check_Flags[offsetof(creaturedata_s, IsBoss) == 0x2a8 ? 1 : -1];
+typedef char check_Friendly[offsetof(creaturedata_s, IsFriendly) == 0x2b0 ? 1 : -1];
+typedef char check_Rigid[offsetof(creaturedata_s, RigidExplosionName) == 0x2b8 ? 1 : -1];
+typedef char check_Shield[offsetof(creaturedata_s, ShieldVFX) == 0x2d0 ? 1 : -1];
+typedef char check_Anims[offsetof(creaturedata_s, Anims) == 0x30c ? 1 : -1];
+typedef char check_Jumps[offsetof(creaturedata_s, Jumps) == 0x474 ? 1 : -1];
+typedef char check_Attacks[offsetof(creaturedata_s, Attacks) == 0x570 ? 1 : -1];
+typedef char check_Charge[offsetof(creaturedata_s, ChargeAttack) == 0x730 ? 1 : -1];
+typedef char check_Glass[offsetof(creaturedata_s, GlassFadeTime) == 0x750 ? 1 : -1];
+typedef char check_MoveFn[offsetof(creaturedata_s, MoveFn) == 0x760 ? 1 : -1];
+typedef char check_Remap[offsetof(creaturedata_s, DiffRemapIndxA) == 0x788 ? 1 : -1];
+typedef char check_BossContact[offsetof(creaturedata_s, BossContactDamage) == 0x798 ? 1 : -1];
 
 int CreatureConsoleId = -1;
 
@@ -249,7 +251,7 @@ static void xAttachSound(NUFPAR *Fp, void *ctx);
  * the section being read is filling in. */
 static int parCDataCS;
 
-static short CreatureSFX[32];
+static i16 CreatureSFX[32];
 
 CreatureData *CreatureData::m_ParThis;
 
@@ -1210,7 +1212,7 @@ static void xPoiTarget(NUFPAR *Fp, CHARANIMPOIINFO *poiinfo) {
 }
 
 static void xPoiTurn(NUFPAR *Fp, CHARANIMPOIINFO *poiinfo) {
-    poiinfo->datatype = (short)(int)(NuFParGetFloat(Fp) * 182.04445f);
+    poiinfo->datatype = (i16)(int)(NuFParGetFloat(Fp) * 182.04445f);
 }
 
 void CreatureData::ReadPoiAttackList(NUFPAR *Fp, CHARANIMPOIINFO *poiinfo, int slot) {
@@ -1894,8 +1896,7 @@ void *CreatureData::AppDataAlloc() {
 }
 
 static void xEndAppData(NUFPAR *Fp, void *ctx) {
-    ((CREATUREAPPDATA *)((CHARDEF *)ctx)->appdata)
-        ->m_sounds.AttachSounds(CreatureSFX, (short)NumCreatureSFX, ParseBufferPtr, ParseBufferEnd);
+    ((CREATUREAPPDATA *)((CHARDEF *)ctx)->appdata)->m_sounds.AttachSounds(CreatureSFX, (i16)NumCreatureSFX, ParseBufferPtr, ParseBufferEnd);
     CreatureData::ms_iQuitParser = 1;
 }
 

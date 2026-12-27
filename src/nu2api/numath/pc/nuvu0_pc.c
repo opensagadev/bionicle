@@ -13,7 +13,7 @@ float NuFsqrt(float f) {
     if (f < 0.0f) {
         return 0.0f;
     }
-    return (float)sqrt(f);
+    return (float)sqrt(f); // NOLINT(performance-type-promotion-in-math-fn)
 }
 
 void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *a) {

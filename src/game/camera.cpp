@@ -1,5 +1,6 @@
 // from matohero src/game/camera.cpp
 extern "C" {
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuquat.h"
@@ -54,7 +55,7 @@ BaseCamera *DAT_0063a2d0;
 static int gameVPSet;
 static NUVIEWPORT2 gameViewPort;
 
-static short SHOULDERCAMANGX = 0x300;
+static i16 SHOULDERCAMANGX = 0x300;
 static float SHOULDERCAMRADIUS = 0.5f;
 float CAMTESTTWEEN[3] = {0.0f, 0.5f, 1.0f};
 static float ZOOMFOV = 0.2f;
@@ -74,7 +75,7 @@ static VuVecData SHOULDERCAMOFFB2_D = {0.5f, 1.0f, -3.5f, 1.0f};
 #define SHOULDERCAMOFFA2 (*(VuVec *)&SHOULDERCAMOFFA2_D)
 #define SHOULDERCAMOFFB2 (*(VuVec *)&SHOULDERCAMOFFB2_D)
 
-static short InfoScreenAngY;
+static i16 InfoScreenAngY;
 static float IdleCamTween;
 
 #include "game/scenemgr_spherecast.h"
@@ -153,10 +154,6 @@ void BaseCamera::Process(gamepad_s *GPad, NUPAD **Pad) {
     MtxLastFrame = NuCam->mtx;
 }
 
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {__asm mov eax,         vec __asm movaps xmm0,   [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1,  xmm1,        \
-     0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0,  xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0}
-
 void Camera::CalcPlayerCamera(VuMtx &Mtx, float TweenVal, VuVec &Start, VuVec &TempDir, float &CamDist, float ZoomExtraScale,
                               float CamDistScale, VuVec *BaseShoulderPos) {
     VuVec TempA;
@@ -201,7 +198,7 @@ void Camera::CalcPlayerCamera(VuMtx &Mtx, float TweenVal, VuVec &Start, VuVec &T
     TempDir.x = TempB.x - rx;
     TempDir.y = TempB.y - ry;
     TempDir.z = TempB.z - TempA.z;
-    VU_MAGNITUDE(TempDir, fMag)
+    fMag = VuVecMagnitude(&TempDir);
     CamDist = fMag;
     float s = 1.0f / fMag;
     TempDir.x = s * TempDir.x;
@@ -366,11 +363,11 @@ void Camera::Reset() {
 }
 
 void Camera::ProcessOnlyWhenPaused(gamepad_s *GamePad, NUPAD **Pad) {
-    short DeltaAngY;
+    i16 DeltaAngY;
 
     if (Game.DemoPan != 0) {
         NuMtxCopy((NUMTX *)&OldCamDrawMtx, (NUMTX *)&CamDrawMtx);
-        DeltaAngY = (short)(PANSPEED * FRAMETIME);
+        DeltaAngY = (i16)(PANSPEED * FRAMETIME);
         InfoScreenAngY += DeltaAngY;
         NuMtxCopy((NUMTX *)&CamDrawMtx, (NUMTX *)&PanMtx);
         NuMtxPreRotateY((NUMTX *)&CamDrawMtx, InfoScreenAngY);

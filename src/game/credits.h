@@ -2,6 +2,8 @@
 #ifndef CREDITS_H
 #define CREDITS_H
 
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/numath.h"
@@ -43,11 +45,11 @@ struct Credits : Thing {
     virtual void Reset();
 };
 
-typedef char chk_Credits_Fading[(int)&((Credits *)0)->m_FadingOut == 0x20 ? 1 : -1];
-typedef char chk_Credits_Cursor[(int)&((Credits *)0)->CursorPosition == 0x30 ? 1 : -1];
-typedef char chk_Credits_Mtx[(int)&((Credits *)0)->CameraMtx == 0x40 ? 1 : -1];
-typedef char chk_Credits_Rot[(int)&((Credits *)0)->CamRotate == 0x80 ? 1 : -1];
-typedef char chk_Credits_Count[(int)&((Credits *)0)->m_CreditCount == 0x8c ? 1 : -1];
+typedef char chk_Credits_Fading[offsetof(Credits, m_FadingOut) == 0x20 ? 1 : -1];
+typedef char chk_Credits_Cursor[offsetof(Credits, CursorPosition) == 0x30 ? 1 : -1];
+typedef char chk_Credits_Mtx[offsetof(Credits, CameraMtx) == 0x40 ? 1 : -1];
+typedef char chk_Credits_Rot[offsetof(Credits, CamRotate) == 0x80 ? 1 : -1];
+typedef char chk_Credits_Count[offsetof(Credits, m_CreditCount) == 0x8c ? 1 : -1];
 typedef char chk_Credits_Size[sizeof(Credits) == 0x90 ? 1 : -1];
 
 #endif

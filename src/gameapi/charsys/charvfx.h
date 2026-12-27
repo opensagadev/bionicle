@@ -2,6 +2,7 @@
 #ifndef CHARVFX_H
 #define CHARVFX_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/charsys/charbase.h"
 
 /* gameapi/charsys/charvfx.cpp (PS2: charvfx.cpp): effects a character's animations spawn at
@@ -21,7 +22,7 @@ typedef charvfxpoi_s CHARVFXPOI;
 struct charvfxhndl_s {
     NUMTX mtx;
     int key;
-    short vfx_id;
+    i16 vfx_id;
     unsigned char poi_id;
     unsigned char used : 1;
     unsigned char active : 1;

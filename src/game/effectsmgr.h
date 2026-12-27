@@ -2,6 +2,8 @@
 #ifndef EFFECTSMGR_H
 #define EFFECTSMGR_H
 
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/numath.h"
@@ -215,18 +217,18 @@ struct EffectsManager : Thing {
     static void AddtoWeaponVFXLoadList(char *name, char type, char slot, VARIPTR *ptr, VARIPTR *end);
 };
 
-typedef char check_EffectsManager_AchievementObj[(int)&((EffectsManager *)0)->AchievementObj == 0x8 ? 1 : -1];
-typedef char check_EffectsManager_LegoObj[(int)&((EffectsManager *)0)->LegoObj == 0x44 ? 1 : -1];
-typedef char check_EffectsManager_ShieldObj[(int)&((EffectsManager *)0)->ShieldObj == 0x1e8 ? 1 : -1];
-typedef char check_EffectsManager_EffectMtl[(int)&((EffectsManager *)0)->EffectMtl == 0x1f4 ? 1 : -1];
-typedef char check_EffectsManager_GeneralScene[(int)&((EffectsManager *)0)->GeneralScene == 0x21c ? 1 : -1];
-typedef char check_EffectsManager_PartId[(int)&((EffectsManager *)0)->PartId == 0x228 ? 1 : -1];
-typedef char check_EffectsManager_LaserEyeObj[(int)&((EffectsManager *)0)->LaserEyeObj == 0x238 ? 1 : -1];
-typedef char check_EffectsManager_PlasMgr[(int)&((EffectsManager *)0)->PlasMgr == 0x244 ? 1 : -1];
-typedef char check_EffectsManager_SquigMgr[(int)&((EffectsManager *)0)->SquigMgr == 0x1960 ? 1 : -1];
-typedef char check_EffectsManager_ParticlePage[(int)&((EffectsManager *)0)->ParticlePage == 0x1ce0 ? 1 : -1];
-typedef char check_PlasmaMgr_Plasma[(int)&((PlasmaMgr *)0)->Plasma_instances == 0x40 ? 1 : -1];
-typedef char check_PlasmaMgr_Ripple[(int)&((PlasmaMgr *)0)->m_Ripple == 0x16e8 ? 1 : -1];
+typedef char check_EffectsManager_AchievementObj[offsetof(EffectsManager, AchievementObj) == 0x8 ? 1 : -1];
+typedef char check_EffectsManager_LegoObj[offsetof(EffectsManager, LegoObj) == 0x44 ? 1 : -1];
+typedef char check_EffectsManager_ShieldObj[offsetof(EffectsManager, ShieldObj) == 0x1e8 ? 1 : -1];
+typedef char check_EffectsManager_EffectMtl[offsetof(EffectsManager, EffectMtl) == 0x1f4 ? 1 : -1];
+typedef char check_EffectsManager_GeneralScene[offsetof(EffectsManager, GeneralScene) == 0x21c ? 1 : -1];
+typedef char check_EffectsManager_PartId[offsetof(EffectsManager, PartId) == 0x228 ? 1 : -1];
+typedef char check_EffectsManager_LaserEyeObj[offsetof(EffectsManager, LaserEyeObj) == 0x238 ? 1 : -1];
+typedef char check_EffectsManager_PlasMgr[offsetof(EffectsManager, PlasMgr) == 0x244 ? 1 : -1];
+typedef char check_EffectsManager_SquigMgr[offsetof(EffectsManager, SquigMgr) == 0x1960 ? 1 : -1];
+typedef char check_EffectsManager_ParticlePage[offsetof(EffectsManager, ParticlePage) == 0x1ce0 ? 1 : -1];
+typedef char check_PlasmaMgr_Plasma[offsetof(PlasmaMgr, Plasma_instances) == 0x40 ? 1 : -1];
+typedef char check_PlasmaMgr_Ripple[offsetof(PlasmaMgr, m_Ripple) == 0x16e8 ? 1 : -1];
 typedef char check_Plasma_size[sizeof(Plasma) == 0x2d4 ? 1 : -1];
 typedef char check_Squiggle_size[sizeof(Squiggle) == 0x70 ? 1 : -1];
 

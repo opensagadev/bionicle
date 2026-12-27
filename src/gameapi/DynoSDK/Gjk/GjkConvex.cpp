@@ -1,11 +1,10 @@
 // from matohero src/gameapi/DynoSDK/Gjk/GjkConvex.cpp
 #include <math.h>
-#define DYNO_GJKCTOR_ATTR
 #include "gameapi/DynoSDK/Gjk/GjkSimplex.h"
 #include "gameapi/DynoSDK/Gjk/GjkConvex.h"
 
-#define FLT_MAX_ 3.402823466e+38f
-#define EPS_ 1.1920929e-7f
+#define FLOAT_MAX 3.402823466e+38f
+#define EPS 1.1920929e-7f
 
 // GjkConvex::`scalar deleting destructor'
 
@@ -14,6 +13,10 @@
 // GjkConvex::~GjkConvex
 
 GjkSimplex Simplex;
+
+GjkConvex::GjkConvex() {
+    Convex = 1;
+}
 
 void GjkSimplex::AddVertex(VuVec &v) {
     LastPointIndex = 0;
@@ -223,7 +226,7 @@ bool GjkSimplex::GetClosestPoint(VuVec &v) {
     return false;
 }
 
-VuVec MinkowskiDiff::SupportPoint(VuVec &v) {
+VuVec MinkowskiDiff::SupportPoint(const VuVec &v) {
     return ConvexA->SupportPoint(v) - ConvexB->SupportPoint(-v);
 }
 
@@ -233,12 +236,12 @@ float GjkConvex::SqrDistance(VuVec &P, VuVec &v) {
 
     Simplex.SimplexMap = 0;
     Simplex.PointMap = 0;
-    SqrDistance = FLT_MAX_;
+    SqrDistance = FLOAT_MAX;
     do {
         VuVec w = P - SupportPoint(v);
         fDot = w.Dot(v);
-        if (fDot > 0.0f && fDot * fDot > SqrDistance * FLT_MAX_) {
-            return FLT_MAX_;
+        if (fDot > 0.0f && fDot * fDot > SqrDistance * FLOAT_MAX) {
+            return FLOAT_MAX;
         }
         if (Simplex.ContainsPoint(w) || SqrDistance - fDot <= SqrDistance * 1.0000001e-6f) {
             break;
@@ -248,7 +251,7 @@ float GjkConvex::SqrDistance(VuVec &P, VuVec &v) {
             break;
         }
         SqrDistance = v.Dot(v);
-    } while (Simplex.SimplexMap != 0xf && Simplex.MaxLengthSqr * EPS_ < SqrDistance);
+    } while (Simplex.SimplexMap != 0xf && Simplex.MaxLengthSqr * EPS < SqrDistance);
     return SqrDistance;
 }
 
@@ -273,14 +276,14 @@ float GjkConvex::Distance(GjkConvex &A, GjkConvex &B, VuVec &Pa, VuVec &Pb, floa
     float fDot;
 
     v.Set(1.0f, 0.0f, 0.0f);
-    SqrDist = FLT_MAX_;
+    SqrDist = FLOAT_MAX;
     do {
         VuVec p = A.SupportPoint(-v);
         VuVec q = B.SupportPoint(v);
         VuVec w = p - q;
         fDot = w.x * v.x + v.y * w.y + v.z * w.z;
         if (fDot > 0.0f && fDot * fDot > SqrDist * SqrMaxDist) {
-            return FLT_MAX_;
+            return FLOAT_MAX;
         }
         if (Simplex.ContainsPoint(w) || SqrDist - fDot <= SqrDist * 1.0000001e-6f) {
             break;
@@ -292,7 +295,7 @@ float GjkConvex::Distance(GjkConvex &A, GjkConvex &B, VuVec &Pa, VuVec &Pb, floa
             break;
         }
         SqrDist = (v.z * v.z + v.y * v.y) + v.x * v.x;
-    } while (Simplex.SimplexMap != 0xf && Simplex.MaxLengthSqr * EPS_ < SqrDist);
+    } while (Simplex.SimplexMap != 0xf && Simplex.MaxLengthSqr * EPS < SqrDist);
     if (SqrDist <= SqrMaxDist) {
         Simplex.GetClosestPoints(Pa, Pb);
     }
@@ -306,8 +309,8 @@ float GjkConvex::PenDepth(GjkConvex &A, GjkConvex &B, VuVec &Pa, VuVec &Pb, VuVe
 
     Simplex.SimplexMap = 0;
     Simplex.PointMap = 0;
-    SqrDist = Distance(A, B, Pa, Pb, FLT_MAX_);
-    if (SqrDist != FLT_MAX_) {
+    SqrDist = Distance(A, B, Pa, Pb, FLOAT_MAX);
+    if (SqrDist != FLOAT_MAX) {
         if (SqrDist > 0.001f) {
             Norm = Pb - Pa;
             Norm *= 1.0f / (float)sqrt(SqrDist);
@@ -316,17 +319,17 @@ float GjkConvex::PenDepth(GjkConvex &A, GjkConvex &B, VuVec &Pa, VuVec &Pb, VuVe
         if (Simplex.penDepth(A, B, Norm, Pa, Pb)) {
             mag = Norm.x * Norm.x + Norm.y * Norm.y + Norm.z * Norm.z;
             if (mag == 0.0f) {
-                return -FLT_MAX_;
+                return -FLOAT_MAX;
             }
             mag = (float)sqrt(mag);
             Norm *= 1.0f / mag;
             return mag + rsum;
         }
     }
-    return -FLT_MAX_;
+    return -FLOAT_MAX;
 }
 
-bool GjkConvex::GjkRayCast(VuVec &Origin, VuVec &Direction, float &Tofi) {
+bool GjkConvex::GjkRayCast(const VuVec &Origin, const VuVec &Direction, float &Tofi) {
     float vd;
     VuVec a;
     VuVec w;

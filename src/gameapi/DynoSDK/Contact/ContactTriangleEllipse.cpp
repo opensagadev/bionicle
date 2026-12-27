@@ -11,7 +11,9 @@ extern "C" {
 float ClosestPointOnTriangle(VuVec *P, VuVec *Out, VuVec *A, VuVec *B, VuVec *C);
 
 void GetManifoldTriangleEllipse(ContactPoint2 *&Manifold, VuVec &A, VuVec &B, VuVec &C, Geom *Ellipse, int Index, int Terrain) {
-    VuVec A2, B2, C2;
+    VuVec A2;
+    VuVec B2;
+    VuVec C2;
     VuVec ToCentre = SubFwd(Ellipse->Position(), A);
     VuVec AB = SubFwd(B, A);
     VuVec ABc;

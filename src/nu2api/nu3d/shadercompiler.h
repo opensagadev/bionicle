@@ -39,7 +39,7 @@ struct ShaderLexicalReader {
 };
 
 /* Placement new over the builder's arena. */
-static __inline void *operator new(size_t size, VirtualStackAllocator &arena) {
+__inline void *operator new(size_t size, VirtualStackAllocator &arena) {
     char *p = arena.top;
 
     arena.top = p + size;

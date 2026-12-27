@@ -2,6 +2,7 @@
 #ifndef DYNO_DYNOSETDATA_H
 #define DYNO_DYNOSETDATA_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/DynoSDK/VuVec.h"
 
 /* The physics data the level file carries (NUGSCN's DynoBlock2; PS2 names and layouts,
@@ -12,7 +13,7 @@ struct dynoRigidBody {
     char *Name;
     char passive;
     char Hibernating;
-    short specialIndex;
+    i16 specialIndex;
     float LocalCom[3];
 };
 
@@ -25,33 +26,33 @@ struct dynoConstraint {
 
 struct dynoGeom {
     char Type;
-    short specialIndex;
-    short TransformIndex;
+    i16 specialIndex;
+    i16 TransformIndex;
     float Extents[3];
 };
 
 struct dynoPlatform {
     VuVec *Verts;
-    unsigned short *Indecies;
-    unsigned short NumVerts;
-    unsigned short NumTris;
-    short specialIndex;
+    u16 *Indecies;
+    u16 NumVerts;
+    u16 NumTris;
+    i16 specialIndex;
 };
 
 struct dynoPolygon {
-    unsigned short NumPoints;
-    unsigned short IndeciesIndex;
+    u16 NumPoints;
+    u16 IndeciesIndex;
 };
 
 struct dynoConvexMesh {
-    short specialIndex;
-    short TransformIndex;
+    i16 specialIndex;
+    i16 TransformIndex;
     VuVec *Verts;
     dynoPolygon *Polys;
-    unsigned short *Indecies;
-    unsigned short NumPolys;
-    unsigned short NumVerts;
-    unsigned short NumIndecies;
+    u16 *Indecies;
+    u16 NumPolys;
+    u16 NumVerts;
+    u16 NumIndecies;
 };
 
 struct DynoSetData {

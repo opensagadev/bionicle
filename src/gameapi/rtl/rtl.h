@@ -2,6 +2,7 @@
 #ifndef RTL_H
 #define RTL_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/numath.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nu3d/nurndr.h"
@@ -95,13 +96,13 @@ typedef struct rtl_s {
     unsigned char disable_flag : 1;
     unsigned char cast_shadow : 1;
     unsigned char has_specular : 1;
-    short ax;
-    short ay;
-    unsigned short assoc_id;
-    unsigned short exclude_id;
+    i16 ax;
+    i16 ay;
+    u16 assoc_id;
+    u16 exclude_id;
     float targtime;
-    unsigned short user_id;
-    unsigned short uid;
+    u16 user_id;
+    u16 uid;
     float multiplier;
     float flicker_rate;
     float flicker_val;
@@ -127,8 +128,8 @@ typedef struct rtlidata_s {
     NUVEC old_shadow_d;
     float old_shadow_i;
     float shadow_blend;
-    unsigned short shadow_uid;
-    unsigned short pad;
+    u16 shadow_uid;
+    u16 pad;
     NUCOLOUR3 cols[3];
     NUVEC dirs[3];
     NUCOLOUR3 amb;
@@ -157,8 +158,8 @@ typedef struct rtldata_s {
     NUVEC old_shadow_d;
     float old_shadow_i;
     float shadow_blend;
-    unsigned short shadow_uid;
-    unsigned short pad;
+    u16 shadow_uid;
+    u16 pad;
     NUCOLOUR3 cols[3];
     NUVEC dirs[3];
     NUCOLOUR3 amb;

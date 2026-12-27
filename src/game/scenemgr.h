@@ -2,6 +2,8 @@
 #ifndef SCENEMGR_H
 #define SCENEMGR_H
 
+#include <stddef.h>
+
 #include "gameapi/DynoSDK/VuVec.h"
 #include "game/things.h"
 #include "gameapi/DynoSDK/Engine/Material.h"
@@ -53,7 +55,7 @@ struct ShockWave {
 };
 
 typedef char check_ShockWave_size[sizeof(ShockWave) == 0x40 ? 1 : -1];
-typedef char check_ShockWave_Owner[(int)&((ShockWave *)0)->Owner == 0x2c ? 1 : -1];
+typedef char check_ShockWave_Owner[offsetof(ShockWave, Owner) == 0x2c ? 1 : -1];
 
 /* PS2: ShockWaveList (a CSListHeader<ShockWave>). */
 struct ShockWaveList {

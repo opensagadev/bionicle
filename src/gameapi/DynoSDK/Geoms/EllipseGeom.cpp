@@ -94,7 +94,7 @@ bool EllipseGeom::SphereCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
     return true;
 }
 
-VuVec EllipseGeom::SupportPoint(VuVec &v) {
+VuVec EllipseGeom::SupportPoint(const VuVec &v) {
     float f = Radius / v.Magnitude();
     VuVec Pos;
     Pos = v * f;

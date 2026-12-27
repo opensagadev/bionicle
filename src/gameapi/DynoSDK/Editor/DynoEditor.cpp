@@ -1,5 +1,4 @@
 // from matohero src/gameapi/DynoSDK/Editor/DynoEditor.cpp
-#define DYNO_EARLY_NEW
 #include "gameapi/DynoSDK/Toolkit/Memory.h"
 struct Rigid;
 
@@ -192,9 +191,7 @@ Rigid::Rigid() {
 }
 
 Rigid::~Rigid() {
-    if (Body) {
-        delete Body;
-    }
+    delete Body;
 }
 
 // DynoMem<Rigid>::operator delete

@@ -1,7 +1,7 @@
 // from matohero src/game/creature.cpp
-/* The attack function pointer type, formed while Creature is incomplete (16 bytes, as in
- * creaturedata.cpp's tables). */
-#pragma pointers_to_members(full_generality, multiple_inheritance)
+#include "nu2api/nucore/nutypes.h"
+#include <stddef.h>
+/* Pointers to Creature's functions, formed while it is incomplete. */
 struct Creature;
 struct ATTACKINFO;
 struct CREATUREATTACKDATA;
@@ -385,7 +385,7 @@ void Creature::MagnetiseToPoint(VuMtx *Mtx) {
     if (m_IsPlayer != 0 && WasMagnetised != 0) {
         int a = NuAtan2D(DAT_00652cbc->WasMagnetisedMtx.m[2][0], DAT_00652cbc->WasMagnetisedMtx.m[2][2]);
         int b = NuAtan2D(Mtx->m[2][0], Mtx->m[2][2]);
-        NuMtxPreRotateY((NUMTX *)&TERRCHAR(this).Mtx, (short)(b - a));
+        NuMtxPreRotateY((NUMTX *)&TERRCHAR(this).Mtx, (i16)(b - a));
     }
     NuMtxSetIdentity((NUMTX *)&MagnetisedMtx);
     NuVecMtxTransform((NUVEC *)&MagnetisedMtx.m[3][0], (NUVEC *)&TERRCHAR(this).RadiusOffset, (NUMTX *)Mtx);
@@ -1008,14 +1008,6 @@ float PredictionAmount = 1.0f;
 
 float FFSCALE = 1.0f;
 
-/* VuVec::Magnitude expanded in place (SSE inline assembly on PC; see creaturemgr.cpp). */
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vp_ = &(vec);                                                                                                               \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
-
 void Creature::GetPredictedTargetPos(VuVec &FirePos, int BulletType, VuVec &TargetPos, int PredictedPos) {
     VuVec TargetVel;
     BULLETDEF *BulletDef;
@@ -1034,8 +1026,7 @@ void Creature::GetPredictedTargetPos(VuVec &FirePos, int BulletType, VuVec &Targ
         BulletDef = TheWeaponManager->GetBulletDef(BulletType);
         if (BulletDef != NULL && BulletDef->Speed > 0.0f) {
             VuVec dv = TargetPos - FirePos;
-            VU_MAGNITUDE(dv, fMag);
-            dt = fMag / BulletDef->Speed;
+            dt = VuVecMagnitude(&dv) / BulletDef->Speed;
             AddVec3(TargetPos, TargetVel * dt);
         }
     }
@@ -1606,7 +1597,7 @@ void Creature::PoiTurn(NUMTX *lmtx, CHARANIMPOIINFO *poi) {
     if (poi->state_id == CharInst->next_state.state) {
         time = CharInst->next_state.cycle_time;
     }
-    AnimTurn = (short)(int)((float)poi->datatype * time);
+    AnimTurn = (i16)(int)((float)poi->datatype * time);
 }
 
 void Creature::SetInvulnerability(CHARANIMPOIINFO *poi, NUMTX *lmtx) {
@@ -1940,25 +1931,6 @@ void Creature::FootstepPoiCB(CHARINST *i, NUMTX *lmtx, void *Data, CHARANIMPOIIN
     }
 }
 
-/* VuVec::Magnitude, inlined (SSE inline assembly on PC). */
-__inline float VuVecLength(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
-}
-
 int Creature::DefaultMoveAnim() {
     int anim = 1;
     VuVec vel;
@@ -1969,7 +1941,7 @@ int Creature::DefaultMoveAnim() {
     vel.z = TERRCHAR(this).Velocity.z;
     vel.w = TERRCHAR(this).Velocity.w;
     vel.y = 0.0f;
-    fMag = VuVecLength(&vel);
+    fMag = VuVecMagnitude(&vel);
     MoveDirection = GetMoveDirection2D(vel, fMag);
     switch (MoveDirection) {
         case 1:
@@ -2175,7 +2147,7 @@ void Creature::ResetDynamicCreature(VuVec &pos, int yrot, char *scriptname, AIPA
     ApiMaxViewHeight = cdata->MAX_VIEWHEIGHT;
     ApiMinViewHeight = cdata->MIN_VIEWHEIGHT;
     ApiPos = *(NUVEC *)&pos;
-    ApiAngY = (short)yrot;
+    ApiAngY = (i16)yrot;
     ai_working_nearest_opponent_range = 3.4028235e38f;
     ai_working_opponent_rng = 3.4028235e38f;
     ai_n_times_spawned++;
@@ -2209,7 +2181,7 @@ void Creature::ResetDynamicCreature(VuVec &pos, int yrot, char *scriptname, AIPA
         if (ai_formx == 0) {
             row->p = ApiPos;
             *(DYNPATHINFO *)row->pathinfo = *(DYNPATHINFO *)ai_pathinfo;
-            row->roty = (unsigned short)ApiAngY;
+            row->roty = (u16)ApiAngY;
             row->turning = 0;
             row->nextcnx = NULL;
         }
@@ -2218,7 +2190,7 @@ void Creature::ResetDynamicCreature(VuVec &pos, int yrot, char *scriptname, AIPA
     VuVec NewPos = pos + TERRCHAR(this).RadiusOffset;
     TERRCHAR(this).SetPos(NewPos, yrot);
     field_424 = 0;
-    room_id = (short)NuPortalWhichRoom(*(NUGSCN **)(DAT_006509e8 + 0xc), &ApiPos);
+    room_id = (i16)NuPortalWhichRoom(*(NUGSCN **)(DAT_006509e8 + 0xc), &ApiPos);
     on_screen = 1;
     RootMove.Set(0.0f, 0.0f, 0.0f);
     RootOldPos[0].Set(0.0f, 0.0f, 0.0f);
@@ -2230,7 +2202,7 @@ void Creature::ResetDynamicCreature(VuVec &pos, int yrot, char *scriptname, AIPA
     RootAnimTime[1] = 0.0f;
     AnimSet = 0;
     TERRCHAR(this).Velocity.Set(0.0f, 0.0f, 0.0f);
-    Facing = (short)yrot;
+    Facing = (i16)yrot;
     LastHitFlag = 0;
     DeathAnimState = -1;
     Health = MaxHealth;
@@ -2475,7 +2447,7 @@ void Creature::CheckFeetInWater(NUMTX *poiMtx) {
     NUMTX WorldPos;
     float tofi;
     KdTerrain *scene;
-    unsigned short lastMask;
+    u16 lastMask;
     DynoRay Ray;
     RayResult Result;
 
@@ -2569,8 +2541,8 @@ VuMtx Creature::EvalMtxBuffer[512];
 
 extern int DAT_0063fd10; /* Creature::EvalMtxCount */
 
-typedef char CharInstCheck_terr_r[(int)&((CHARINST *)0)->terr_r == 0x150 ? 1 : -1];
-typedef char CharInstCheck_terr_sy[(int)&((CHARINST *)0)->terr_sy == 0x154 ? 1 : -1];
+typedef char CharInstCheck_terr_r[offsetof(CHARINST, terr_r) == 0x150 ? 1 : -1];
+typedef char CharInstCheck_terr_sy[offsetof(CHARINST, terr_sy) == 0x154 ? 1 : -1];
 
 /* PS2: statics of creature.cpp (DRAWJOINTS and the JointBase pair are in .bss on the PC). */
 int LOOKJOINTS = 1;
@@ -2587,8 +2559,8 @@ void Creature::JointLookAt(CHARINST *i, NUMTX *WT, CREATURELOOKJOINT *lookjoint)
     VuVec LookPos;
     VuVec Axis;
     VuVec Origin;
-    short AngY;
-    short AngX;
+    i16 AngY;
+    i16 AngX;
     float fMag;
 
     mWT = *(VuMtx *)WT;
@@ -2623,7 +2595,7 @@ void Creature::JointLookAt(CHARINST *i, NUMTX *WT, CREATURELOOKJOINT *lookjoint)
     }
     if (ai_facepos != NULL && LOOKJOINTS != 0) {
         if (LJD->Ang > LookAng) {
-            LookAng = (short)LJD->Ang;
+            LookAng = (i16)LJD->Ang;
         }
         *(NUVEC *)&LookPos = *ai_facepos;
         if (DRAWJOINTS != 0) {
@@ -2631,7 +2603,7 @@ void Creature::JointLookAt(CHARINST *i, NUMTX *WT, CREATURELOOKJOINT *lookjoint)
         }
         NuVecInvMtxTransform((NUVEC *)&LookPos, (NUVEC *)&LookPos, (NUMTX *)&TERRCHAR(this).Mtx);
         NuVecInvMtxTransform((NUVEC *)&LookPos, (NUVEC *)&LookPos, (NUMTX *)&mWT);
-        VU_MAGNITUDE(LookPos, fMag);
+        fMag = VuVecMagnitude(&LookPos);
         if (DRAWJOINTS != 0) {
             Origin.x = LookPos.x;
             Origin.y = LookPos.y;
@@ -2642,21 +2614,21 @@ void Creature::JointLookAt(CHARINST *i, NUMTX *WT, CREATURELOOKJOINT *lookjoint)
             DrawDebugSphere3(&Origin, 1.0f, NuRandInt(), 1, 2, 2500.0f);
         }
         if (LJD->Type == 0) {
-            AngY = (short)(int)((float)NuAtan2D(-LookPos.x, -LookPos.z) * LJD->InitialLookY);
-            AngX = (short)(int)((float)NuAtan2D(LookPos.y, fMag) * LJD->InitialLookX);
-            AngY += (unsigned short)((short)LJD->BaseAngY - (short)(int)(JointBaseY * -182.04445f));
-            AngX += (unsigned short)((short)LJD->BaseAngX - (short)(int)(JointBaseX * -182.04445f));
+            AngY = (i16)(int)((float)NuAtan2D(-LookPos.x, -LookPos.z) * LJD->InitialLookY);
+            AngX = (i16)(int)((float)NuAtan2D(LookPos.y, fMag) * LJD->InitialLookX);
+            AngY += (u16)((i16)LJD->BaseAngY - (i16)(int)(JointBaseY * -182.04445f));
+            AngX += (u16)((i16)LJD->BaseAngX - (i16)(int)(JointBaseX * -182.04445f));
             if (AngY > LJD->Ang) {
-                AngY = (short)LJD->Ang;
+                AngY = (i16)LJD->Ang;
             }
             if (AngY < -LJD->Ang) {
-                AngY = -(short)LJD->Ang;
+                AngY = -(i16)LJD->Ang;
             }
             if (AngX > LJD->Ang) {
-                AngX = (short)LJD->Ang;
+                AngX = (i16)LJD->Ang;
             }
             if (AngX < -LJD->Ang) {
-                AngX = -(short)LJD->Ang;
+                AngX = -(i16)LJD->Ang;
             }
             NewSeekHalfLife(&lookjoint->AngY, AngY, *LJD->InitialSeekY);
             NewSeekHalfLife(&lookjoint->AngX, AngX, *LJD->InitialSeekX);
@@ -2666,10 +2638,10 @@ void Creature::JointLookAt(CHARINST *i, NUMTX *WT, CREATURELOOKJOINT *lookjoint)
             NuMtxMul(WT, &mRotX, WT);
         }
         if (LJD->Type == 1) {
-            AngY = (short)(int)((float)NuAtan2D(LookPos.z, LookPos.y) * LJD->InitialLookY);
-            AngX = (short)(int)((float)NuAtan2D(-LookPos.x, fMag) * LJD->InitialLookX);
-            AngX += (unsigned short)((short)LJD->BaseAngX - (short)(int)(JointBaseX * -182.04445f));
-            AngY += (unsigned short)((short)LJD->BaseAngY - (short)(int)(JointBaseY * -182.04445f));
+            AngY = (i16)(int)((float)NuAtan2D(LookPos.z, LookPos.y) * LJD->InitialLookY);
+            AngX = (i16)(int)((float)NuAtan2D(-LookPos.x, fMag) * LJD->InitialLookX);
+            AngX += (u16)((i16)LJD->BaseAngX - (i16)(int)(JointBaseX * -182.04445f));
+            AngY += (u16)((i16)LJD->BaseAngY - (i16)(int)(JointBaseY * -182.04445f));
             NewSeekHalfLife(&lookjoint->AngY, AngY, *LJD->InitialSeekY);
             NewSeekHalfLife(&lookjoint->AngX, AngX, *LJD->InitialSeekX);
             NuMtxSetRotationX(&mRotY, lookjoint->AngY);
@@ -2716,7 +2688,7 @@ void Creature::JointLookAtCallback(CHARINST *i, NUMTX *mtx, void *Data) {
     ((CREATURELOOKJOINT *)Data)->Owner->JointLookAt(i, mtx, (CREATURELOOKJOINT *)Data);
 }
 
-short MINROTY = 0xe39;
+i16 MINROTY = 0xe39;
 
 float FRICTION_FLYING_SCALE = 0.01f;
 
@@ -3220,7 +3192,7 @@ static __inline float FabsCopy(float f) {
 
 void Creature::NewDefaultMove() {
     float vy;
-    short ang;
+    i16 ang;
     float rate;
     float vz;
     int AnimLocked;
@@ -3234,7 +3206,7 @@ void Creature::NewDefaultMove() {
     float Speed;
     float FrictionX;
     float x;
-    short DeltaY;
+    i16 DeltaY;
     float dh;
     VuVec *grav;
     float vx;
@@ -3274,7 +3246,7 @@ void Creature::NewDefaultMove() {
     int LocalAng;
     LocalAng = NuAtan2D(-LocalFaceDir.x, -LocalFaceDir.z);
     if ((AnimLocked == 0 || 0 != Flying || AllowedToTurnWhilstAnimLocked != 0) && (CPad.speed > 0.0f || ai_facepos != NULL)) {
-        ang = (short)LocalAng;
+        ang = (i16)LocalAng;
         if (ai_facepos != NULL && (float)LookAng > FabsCopy((float)ang) && ai_x1b9 == 0) {
             FacingGoal = ang;
         } else {
@@ -3296,7 +3268,7 @@ void Creature::NewDefaultMove() {
             Turn = cdata->TURNSPEED;
         }
         NewSeekHalfLife(&AngVelY, Turn, CALCPOW_0_1f);
-        DeltaY = (short)(int)(FRAMETIME * AngVelY);
+        DeltaY = (i16)(int)(FRAMETIME * AngVelY);
         if ((RotY < 0 && DeltaY < RotY) || (RotY > 0 && DeltaY > RotY)) {
             AngVelY = 0.0f;
             DeltaY = RotY;
@@ -3309,7 +3281,7 @@ void Creature::NewDefaultMove() {
     ang = AnimTurn;
     if (ang != 0) {
         DeltaY = AnimTurnPrev - ang;
-        if ((ang < 0 && (short)LocalAng < 0) || (ang > 0 && (short)LocalAng > 0)) {
+        if ((ang < 0 && (i16)LocalAng < 0) || (ang > 0 && (i16)LocalAng > 0)) {
             DeltaY = 0;
             RotY = 0;
         } else if (DeltaY != 0) {
@@ -3694,9 +3666,9 @@ struct PATHINFO24 {
 };
 
 void Creature::ChooseOpponent() {
-    unsigned __int64 known;
+    u64 known;
     Creature *other;
-    unsigned __int64 bit;
+    u64 bit;
     VuVec dv;
     Creature *nearest = NULL;
     Creature *others[32];
@@ -3720,7 +3692,7 @@ void Creature::ChooseOpponent() {
         if (cdata != LastHitBy->cdata && NuRandFloat() < cdata->VENGEANCE) {
             Opponent = LastHitBy;
             OpponentLockTime = Game.LevelTime + 30.0f;
-            m_KnowsAbout |= (unsigned __int64)1 << LastHitBy->m_id;
+            m_KnowsAbout |= (u64)1 << LastHitBy->m_id;
         }
         LastHitFlag = 0;
     }
@@ -3730,7 +3702,7 @@ void Creature::ChooseOpponent() {
             (TeamId != others[ix]->TeamId || SeekingVengeance != 0 ||
              (cdata->AbilityTarget != 0 && others[ix]->cdata->AbilityTarget != 0 && others[ix]->Constracting != 0))) {
             dist = VuVecDist((VuVec *)&TERRCHAR(this).Mtx.m[3][0], (VuVec *)&TERRCHAR(others[ix]).Mtx.m[3][0], &dv);
-            bit = (unsigned __int64)1 << others[ix]->m_id;
+            bit = (u64)1 << others[ix]->m_id;
             known = m_KnowsAbout;
             if ((m_KnowsAbout & bit) != 0) {
                 if (dist >= cdata->VIEWDISTANCE) {
@@ -3747,7 +3719,7 @@ void Creature::ChooseOpponent() {
                 m_KnowsAbout = known | bit;
                 OpponentLOSTime = Game.LevelTime;
             }
-            if ((m_KnowsAbout & ((unsigned __int64)1 << others[ix]->m_id)) != 0) {
+            if ((m_KnowsAbout & ((u64)1 << others[ix]->m_id)) != 0) {
                 if ((ai_opponent == (char *)others[ix] + 0x28 ? dist - opponent_stick_bonus : dist) < nearest_dist) {
                     nearest_dist = dist;
                     nearest = others[ix];
@@ -3767,7 +3739,7 @@ void Creature::ChooseOpponent() {
         ai_opponent_rng = nearest_dist;
         ai_flags |= 0x800;
         Opponent = nearest;
-        if ((theCreatureManager->m_LOSTable[m_id] & ((unsigned __int64)1 << nearest->m_id)) != 0) {
+        if ((theCreatureManager->m_LOSTable[m_id] & ((u64)1 << nearest->m_id)) != 0) {
             AimTime = FRAMETIME + AimTime;
         } else {
             AimTime = 0.0f;
@@ -4113,7 +4085,7 @@ Creature::Creature(int id, int isplayer) {
     ApiType = 0xff;
 
     ApiRadius = cdata->RADIUS;
-    ApiPushPriority = (short)cdata->PUSHPRIORITY * 64 + (short)m_id;
+    ApiPushPriority = (i16)cdata->PUSHPRIORITY * 64 + (i16)m_id;
     ApiAngZ = 0;
     ai_apiobj = (char *)this + 0x28;
     ai_mover = 1.0f;
@@ -4123,9 +4095,9 @@ Creature::Creature(int id, int isplayer) {
 
         if (mask != 0xff) {
             if (mask < 0x40) {
-                ai_typemask = (unsigned __int64)1 << mask;
+                ai_typemask = (u64)1 << mask;
             } else {
-                ai_typemask = (unsigned __int64)-1;
+                ai_typemask = (u64)-1;
             }
         }
     }

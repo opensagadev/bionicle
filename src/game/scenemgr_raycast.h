@@ -18,7 +18,7 @@ inline Geom *SceneManager::RayCast(VuVec &Origin, VuVec &Dir, float &Tofi, int F
     ray.Length = Tofi;
     ray.MinTime = 0.0f;
     ray.MaxTime = ray.Length;
-    Geom *g = Scene->RayCast(ray, *Result, (RayFlags)0, (unsigned short)Flags);
+    Geom *g = Scene->RayCast(ray, *Result, (RayFlags)0, (u16)Flags);
     Tofi = Result->Tofi;
     return g;
 }

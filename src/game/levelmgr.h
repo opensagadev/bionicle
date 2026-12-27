@@ -2,6 +2,8 @@
 #ifndef LEVELMGR_H
 #define LEVELMGR_H
 
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/numath.h"
@@ -58,7 +60,7 @@ struct DayNightStuff {
 
 /* The ambient sounds (PS2: AmbSfxMgr). */
 struct AmbSfxMgr {
-    short m_NumSoundsUsed;
+    i16 m_NumSoundsUsed;
     int m_iSounds[10];
     int Disable;
 
@@ -154,10 +156,10 @@ struct LEVACTION {
 
 struct POINTOFINTEREST {
     VuVec Pos;
-    unsigned short Active : 1;
-    unsigned short Visible : 1;
-    unsigned short NoRayCast : 1;
-    unsigned short IgnoreHeightExtraCheck : 1;
+    u16 Active : 1;
+    u16 Visible : 1;
+    u16 NoRayCast : 1;
+    u16 IgnoreHeightExtraCheck : 1;
     char RoomId;
     char Pad;
     char *Name;
@@ -167,7 +169,7 @@ struct POINTOFINTEREST {
 
 struct FACEON3D {
     NUHSPECIAL Gfx;
-    short Data;
+    i16 Data;
     char Type;
     char RoomId;
 };
@@ -204,8 +206,8 @@ struct GameProgress {
     GameProgress *next;
     GameProgress *prev;
     void *Task;
-    short Type;
-    short Order;
+    i16 Type;
+    i16 Order;
 };
 
 struct GameProgressList {
@@ -335,10 +337,10 @@ struct LevelManager : Thing {
     POINTOFINTEREST *PointOfInterest;
     int NumPointsOfInterest;
     int NextPointOfInterestVisCheck;
-    unsigned short *RoomPoiCounts;
+    u16 *RoomPoiCounts;
     FACEON3D *FaceOns3D;
     int NumFaceOns3D;
-    unsigned short *RoomFaceOn3dCounts;
+    u16 *RoomFaceOn3dCounts;
     SHOOTABLE *ShootableData;
     int NumShootable;
     int ShootableCount;
@@ -349,10 +351,10 @@ struct LevelManager : Thing {
     float ConstractionCollisionRadius2D;
     VuVec *ConstractionCollisionPos;
     BIOSPLINE *ConstractionCollisionSpline;
-    short CutsceneTriggerCount;
+    i16 CutsceneTriggerCount;
     BIOSPLINE *CutsceneTriggerBounds[32];
     char *CutsceneTriggerNames[32];
-    short CutsceneTriggerFlag[32];
+    i16 CutsceneTriggerFlag[32];
     NUHSPECIAL *ReflectionBoxes;
     VuVec *ReflectionAAMin;
     VuVec *ReflectionAAMax;
@@ -377,12 +379,12 @@ struct LevelManager : Thing {
     float CurrentCriticalProgressHaloTransition;
     int CurrentCriticalProgressSuppressed;
     int CurrentCriticalProgressSet;
-    short CurrentGameCriticalProgress;
+    i16 CurrentGameCriticalProgress;
     int ConsoleId;
     int GoldPuzzleActive;
     float MagnetFadeVal;
     int MagnetFadeMode;
-    short FadeOutLevelNow;
+    i16 FadeOutLevelNow;
     int sniper_particle;
     int CollCannisters;
     int CollBonCannisters;
@@ -537,33 +539,32 @@ struct LevelManager : Thing {
 };
 
 /* PC offsets (checked against the exe). */
-typedef char levelmgr_check_skyObj[(int)&((LevelManager *)0)->skyObj == 0x19c ? 1 : -1];
-typedef char levelmgr_check_numSkyObj[(int)&((LevelManager *)0)->numSkyObj == 0x304 ? 1 : -1];
-typedef char levelmgr_check_numSkyEd[(int)&((LevelManager *)0)->numSkyEd == 0x308 ? 1 : -1];
-typedef char levelmgr_check_numSkyScale[(int)&((LevelManager *)0)->numSkyScale == 0x30c ? 1 : -1];
-typedef char levelmgr_check_DayNight[(int)&((LevelManager *)0)->DayNight == 0x310 ? 1 : -1];
-typedef char levelmgr_check_AmbSfx[(int)&((LevelManager *)0)->AmbSfx == 0x3c8 ? 1 : -1];
-typedef char levelmgr_check_pickup_rotation[(int)&((LevelManager *)0)->pickup_rotation == 0x414 ? 1 : -1];
-typedef char levelmgr_check_pickup_bob[(int)&((LevelManager *)0)->pickup_bob == 0x424 ? 1 : -1];
-typedef char levelmgr_check_m_NewHaloAlpha[(int)&((LevelManager *)0)->m_NewHaloAlpha == 0x480 ? 1 : -1];
-typedef char levelmgr_check_m_NewHaloMtx[(int)&((LevelManager *)0)->m_NewHaloMtx == 0x610 ? 1 : -1];
-typedef char levelmgr_check_NumAbilityTriggers[(int)&((LevelManager *)0)->NumAbilityTriggers == 0x8ec ? 1 : -1];
-typedef char levelmgr_check_AbilityTrigger[(int)&((LevelManager *)0)->AbilityTrigger == 0x8f0 ? 1 : -1];
-typedef char levelmgr_check_NumContextMove[(int)&((LevelManager *)0)->NumContextMove == 0x92c ? 1 : -1];
-typedef char levelmgr_check_ContextMoveData[(int)&((LevelManager *)0)->ContextMoveData == 0x930 ? 1 : -1];
-typedef char levelmgr_check_DebugEdgeCollisionSplineTimer[(int)&((LevelManager *)0)->DebugEdgeCollisionSplineTimer == 0x964 ? 1 : -1];
-typedef char levelmgr_check_ShootableData[(int)&((LevelManager *)0)->ShootableData == 0xb04 ? 1 : -1];
-typedef char levelmgr_check_NumShootable[(int)&((LevelManager *)0)->NumShootable == 0xb08 ? 1 : -1];
-typedef char levelmgr_check_ConstractionCollisionActive[(int)&((LevelManager *)0)->ConstractionCollisionActive == 0xcc0 ? 1 : -1];
-typedef char levelmgr_check_GoldPuzzleActive[(int)&((LevelManager *)0)->GoldPuzzleActive == 0x21d4 ? 1 : -1];
-typedef char levelmgr_check_FadeOutLevelNow[(int)&((LevelManager *)0)->FadeOutLevelNow == 0x21e0 ? 1 : -1];
-typedef char levelmgr_check_WaitIntroCutscene[(int)&((LevelManager *)0)->WaitIntroCutscene == 0x21f8 ? 1 : -1];
+typedef char levelmgr_check_skyObj[offsetof(LevelManager, skyObj) == 0x19c ? 1 : -1];
+typedef char levelmgr_check_numSkyObj[offsetof(LevelManager, numSkyObj) == 0x304 ? 1 : -1];
+typedef char levelmgr_check_numSkyEd[offsetof(LevelManager, numSkyEd) == 0x308 ? 1 : -1];
+typedef char levelmgr_check_numSkyScale[offsetof(LevelManager, numSkyScale) == 0x30c ? 1 : -1];
+typedef char levelmgr_check_DayNight[offsetof(LevelManager, DayNight) == 0x310 ? 1 : -1];
+typedef char levelmgr_check_AmbSfx[offsetof(LevelManager, AmbSfx) == 0x3c8 ? 1 : -1];
+typedef char levelmgr_check_pickup_rotation[offsetof(LevelManager, pickup_rotation) == 0x414 ? 1 : -1];
+typedef char levelmgr_check_pickup_bob[offsetof(LevelManager, pickup_bob) == 0x424 ? 1 : -1];
+typedef char levelmgr_check_m_NewHaloAlpha[offsetof(LevelManager, m_NewHaloAlpha) == 0x480 ? 1 : -1];
+typedef char levelmgr_check_m_NewHaloMtx[offsetof(LevelManager, m_NewHaloMtx) == 0x610 ? 1 : -1];
+typedef char levelmgr_check_NumAbilityTriggers[offsetof(LevelManager, NumAbilityTriggers) == 0x8ec ? 1 : -1];
+typedef char levelmgr_check_AbilityTrigger[offsetof(LevelManager, AbilityTrigger) == 0x8f0 ? 1 : -1];
+typedef char levelmgr_check_NumContextMove[offsetof(LevelManager, NumContextMove) == 0x92c ? 1 : -1];
+typedef char levelmgr_check_ContextMoveData[offsetof(LevelManager, ContextMoveData) == 0x930 ? 1 : -1];
+typedef char levelmgr_check_DebugEdgeCollisionSplineTimer[offsetof(LevelManager, DebugEdgeCollisionSplineTimer) == 0x964 ? 1 : -1];
+typedef char levelmgr_check_ShootableData[offsetof(LevelManager, ShootableData) == 0xb04 ? 1 : -1];
+typedef char levelmgr_check_NumShootable[offsetof(LevelManager, NumShootable) == 0xb08 ? 1 : -1];
+typedef char levelmgr_check_ConstractionCollisionActive[offsetof(LevelManager, ConstractionCollisionActive) == 0xcc0 ? 1 : -1];
+typedef char levelmgr_check_GoldPuzzleActive[offsetof(LevelManager, GoldPuzzleActive) == 0x21d4 ? 1 : -1];
+typedef char levelmgr_check_FadeOutLevelNow[offsetof(LevelManager, FadeOutLevelNow) == 0x21e0 ? 1 : -1];
+typedef char levelmgr_check_WaitIntroCutscene[offsetof(LevelManager, WaitIntroCutscene) == 0x21f8 ? 1 : -1];
 
 int GetCheckpointDefaultMask(int Indx);
 int GetCheckpointInitialMasks(int Indx);
-void FindSpecialRooms(NUGSCN *Scene, NUHSPECIAL *Special, short *RoomInfo, int Num);
-void SortRoomInfo(void *ObjListVoid, int ObjSize, short *RoomInfo, int NumObj, unsigned short *RoomIndexList, VARIPTR TempBuffer,
-                  VARIPTR *BufferEnd);
+void FindSpecialRooms(NUGSCN *Scene, NUHSPECIAL *Special, i16 *RoomInfo, int Num);
+void SortRoomInfo(void *ObjListVoid, int ObjSize, i16 *RoomInfo, int NumObj, u16 *RoomIndexList, VARIPTR TempBuffer, VARIPTR *BufferEnd);
 void SetLights(NUCOLOUR3 *vCOL0, NUVEC *vDIR0, NUCOLOUR3 *vCOL1, NUVEC *vDIR1, NUCOLOUR3 *vCOL2, NUVEC *vDIR2, NUVEC *vAMB, NUVEC *vSPEC,
                float SpecIntensity);
 /* Called from the C code (gameapi/rtl). */

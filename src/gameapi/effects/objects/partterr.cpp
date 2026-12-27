@@ -39,7 +39,7 @@ extern "C" int PartRayCast(VuVec *vpos, VuVec *vvel, float size, int camignore) 
     DynoRay Ray(o, v);
 
     Ray.Radius = size;
-    if (!partterrscene->RayCast(Ray, *res, RAY_DEFAULT, (unsigned short)partterrgroups)) {
+    if (!partterrscene->RayCast(Ray, *res, RAY_DEFAULT, (u16)partterrgroups)) {
         return 0;
     }
     part_ray_normal = *(NUVEC *)&res->HitNormal;

@@ -7,13 +7,6 @@
 
 struct Material;
 
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vp_ = &(vec);                                                                                                               \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
-
 /* A contact point, a node in a manifold's list (PS2: gameapi/DynoSDK/Engine; the PC has no
  * vtable, so Next is at 0). */
 struct ContactPoint2 : DynoMem<ContactPoint2> {

@@ -183,8 +183,12 @@ WarningsAsErrors: "*"
 
 CheckOptions:
   # members are not checked: their names are the game's own, in whatever case it has them
+  # a macro in CamelCase has the name of what it stands for: one of the game's empty functions, which the linker folded
+  # into one, or an object that src/ only knows under a placeholder
   - key: readability-identifier-naming.MacroDefinitionCase
     value: UPPER_CASE
+  - key: readability-identifier-naming.MacroDefinitionIgnoredRegexp
+    value: "[A-Z]+[a-z][A-Za-z0-9_]*"
 
   - key: google-runtime-int.UnsignedTypePrefix
     value: "u"

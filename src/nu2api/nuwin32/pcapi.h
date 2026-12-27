@@ -19,32 +19,32 @@ struct HINSTANCE__;
 /* A DirectInput device: dinput.h's IDirectInputDevice8 COM interface, through Poll (the
  * methods this file calls are typed). */
 struct NuKeyboardDevice {
-    virtual long __stdcall QueryInterface(const void *iid, void **out) = 0; /* +0x00 */
-    virtual unsigned long __stdcall AddRef() = 0;
-    virtual unsigned long __stdcall Release() = 0;
-    virtual long __stdcall GetCapabilities(void *caps) = 0;
-    virtual long __stdcall EnumObjects(void *callback, void *ref, unsigned long flags) = 0;
-    virtual long __stdcall GetProperty(const void *prop, void *header) = 0;
-    virtual long __stdcall SetProperty(const void *prop, const void *header) = 0;
-    virtual long __stdcall Acquire() = 0; /* +0x1c */
-    virtual long __stdcall Unacquire() = 0;
-    virtual long __stdcall GetDeviceState(unsigned long size, void *data) = 0; /* +0x24 */
-    virtual long __stdcall GetDeviceData(unsigned long size, void *data, unsigned long *count, unsigned long flags) = 0;
-    virtual long __stdcall SetDataFormat(const void *format) = 0;
-    virtual long __stdcall SetEventNotification(void *event) = 0;
-    virtual long __stdcall SetCooperativeLevel(void *hwnd, unsigned long flags) = 0;
-    virtual long __stdcall GetObjectInfo(void *info, unsigned long obj, unsigned long how) = 0;
-    virtual long __stdcall GetDeviceInfo(void *info) = 0;
-    virtual long __stdcall RunControlPanel(void *hwnd, unsigned long flags) = 0;
-    virtual long __stdcall Initialize(void *instance, unsigned long version, const void *guid) = 0;
-    virtual long __stdcall CreateEffect(const void *guid, const void *effect, void **out, void *outer) = 0;
-    virtual long __stdcall EnumEffects(void *callback, void *ref, unsigned long type) = 0;
-    virtual long __stdcall GetEffectInfo(void *info, const void *guid) = 0;
-    virtual long __stdcall GetForceFeedbackState(unsigned long *state) = 0;
-    virtual long __stdcall SendForceFeedbackCommand(unsigned long flags) = 0;
-    virtual long __stdcall EnumCreatedEffectObjects(void *callback, void *ref, unsigned long flags) = 0;
-    virtual long __stdcall Escape(void *escape) = 0;
-    virtual long __stdcall Poll() = 0; /* +0x64 */
+    virtual i32 __stdcall QueryInterface(const void *iid, void **out) = 0; /* +0x00 */
+    virtual u32 __stdcall AddRef() = 0;
+    virtual u32 __stdcall Release() = 0;
+    virtual i32 __stdcall GetCapabilities(void *caps) = 0;
+    virtual i32 __stdcall EnumObjects(void *callback, void *ref, u32 flags) = 0;
+    virtual i32 __stdcall GetProperty(const void *prop, void *header) = 0;
+    virtual i32 __stdcall SetProperty(const void *prop, const void *header) = 0;
+    virtual i32 __stdcall Acquire() = 0; /* +0x1c */
+    virtual i32 __stdcall Unacquire() = 0;
+    virtual i32 __stdcall GetDeviceState(u32 size, void *data) = 0; /* +0x24 */
+    virtual i32 __stdcall GetDeviceData(u32 size, void *data, u32 *count, u32 flags) = 0;
+    virtual i32 __stdcall SetDataFormat(const void *format) = 0;
+    virtual i32 __stdcall SetEventNotification(void *event) = 0;
+    virtual i32 __stdcall SetCooperativeLevel(void *hwnd, u32 flags) = 0;
+    virtual i32 __stdcall GetObjectInfo(void *info, u32 obj, u32 how) = 0;
+    virtual i32 __stdcall GetDeviceInfo(void *info) = 0;
+    virtual i32 __stdcall RunControlPanel(void *hwnd, u32 flags) = 0;
+    virtual i32 __stdcall Initialize(void *instance, u32 version, const void *guid) = 0;
+    virtual i32 __stdcall CreateEffect(const void *guid, const void *effect, void **out, void *outer) = 0;
+    virtual i32 __stdcall EnumEffects(void *callback, void *ref, u32 type) = 0;
+    virtual i32 __stdcall GetEffectInfo(void *info, const void *guid) = 0;
+    virtual i32 __stdcall GetForceFeedbackState(u32 *state) = 0;
+    virtual i32 __stdcall SendForceFeedbackCommand(u32 flags) = 0;
+    virtual i32 __stdcall EnumCreatedEffectObjects(void *callback, void *ref, u32 flags) = 0;
+    virtual i32 __stdcall Escape(void *escape) = 0;
+    virtual i32 __stdcall Poll() = 0; /* +0x64 */
 };
 
 /* DIMOUSESTATE as NuKeyboardOwner::PollMouse returns it (axes widened to ints). */
@@ -62,33 +62,33 @@ struct PC_DI_JOYSTICK_STATE {
 };
 
 /* DIPROPRANGE: a DIPROPHEADER, then the range (DIPROP_RANGE). */
-struct PC_DI_PROPRANGE {       /* size 0x18 */
-    unsigned long size;        /* 0x00 */
-    unsigned long header_size; /* 0x04 */
-    unsigned long object;      /* 0x08: the axis' offset in the data format (DIPH_BYOFFSET) */
-    unsigned long how;         /* 0x0c */
-    long min;                  /* 0x10 */
-    long max;                  /* 0x14 */
+struct PC_DI_PROPRANGE { /* size 0x18 */
+    u32 size;            /* 0x00 */
+    u32 header_size;     /* 0x04 */
+    u32 object;          /* 0x08: the axis' offset in the data format (DIPH_BYOFFSET) */
+    u32 how;             /* 0x0c */
+    i32 min;             /* 0x10 */
+    i32 max;             /* 0x14 */
 };
 
 /* DIPROPDWORD: a DIPROPHEADER, then the value. */
-struct PC_DI_PROPDWORD {       /* size 0x14 */
-    unsigned long size;        /* 0x00 */
-    unsigned long header_size; /* 0x04 */
-    unsigned long object;      /* 0x08 */
-    unsigned long how;         /* 0x0c */
-    unsigned long data;        /* 0x10 */
+struct PC_DI_PROPDWORD { /* size 0x14 */
+    u32 size;            /* 0x00 */
+    u32 header_size;     /* 0x04 */
+    u32 object;          /* 0x08 */
+    u32 how;             /* 0x0c */
+    u32 data;            /* 0x10 */
 };
 
 /* XInput (xinput.h) structures, as the thunks take them. */
 struct PC_XINPUT_GAMEPAD {
-    unsigned short buttons;
+    u16 buttons;
     unsigned char left_trigger;
     unsigned char right_trigger;
-    short thumb_lx;
-    short thumb_ly;
-    short thumb_rx;
-    short thumb_ry;
+    i16 thumb_lx;
+    i16 thumb_ly;
+    i16 thumb_rx;
+    i16 thumb_ry;
 };
 
 struct PC_XINPUT_STATE { /* size 0x10 */
@@ -99,19 +99,19 @@ struct PC_XINPUT_STATE { /* size 0x10 */
 struct PC_XINPUT_CAPABILITIES { /* size 0x14 */
     unsigned char type;
     unsigned char subtype;
-    unsigned short flags;
+    u16 flags;
     PC_XINPUT_GAMEPAD gamepad;
-    unsigned short motor_left;
-    unsigned short motor_right;
+    u16 motor_left;
+    u16 motor_right;
 };
 
 /* The DirectInput object: dinput.h's IDirectInput8 COM interface, through EnumDevices. */
 struct NuDirectInput {
-    virtual long __stdcall QueryInterface(const void *iid, void **out) = 0; /* +0x00 */
-    virtual unsigned long __stdcall AddRef() = 0;
-    virtual unsigned long __stdcall Release() = 0;
-    virtual long __stdcall CreateDevice(const void *guid, NuKeyboardDevice **device, void *outer) = 0;          /* +0x0c */
-    virtual long __stdcall EnumDevices(unsigned long type, void *callback, void *ref, unsigned long flags) = 0; /* +0x10 */
+    virtual i32 __stdcall QueryInterface(const void *iid, void **out) = 0; /* +0x00 */
+    virtual u32 __stdcall AddRef() = 0;
+    virtual u32 __stdcall Release() = 0;
+    virtual i32 __stdcall CreateDevice(const void *guid, NuKeyboardDevice **device, void *outer) = 0; /* +0x0c */
+    virtual i32 __stdcall EnumDevices(u32 type, void *callback, void *ref, u32 flags) = 0;            /* +0x10 */
 };
 
 /* DirectInput's device enumeration callback (InputEnumDevices). */
@@ -155,10 +155,10 @@ struct PC_INPUT_CONFIG {
     unsigned int guid_data2;      /* 0x84 */
     unsigned int guid_data3;      /* 0x88 */
     unsigned char guid_data4[8];  /* 0x8c */
-    short button_count;           /* 0x94 */
-    short pov_count;              /* 0x96 */
-    short axis_count;             /* 0x98 */
-    short unknown_9a[5];          /* 0x9a */
+    i16 button_count;             /* 0x94 */
+    i16 pov_count;                /* 0x96 */
+    i16 axis_count;               /* 0x98 */
+    i16 unknown_9a[5];            /* 0x9a */
     unsigned char axes[8][3];     /* 0xa4: binding kind, axis, second axis (both directions) */
     unsigned char buttons[16][2]; /* 0xbc: binding kind, index */
 };
@@ -178,7 +178,7 @@ struct PC_INPUT_CONFIG {
 struct PC_INPUT_BINDING { /* size 0x4 */
     unsigned char kind;   /* 0x0 */
     unsigned char unknown_01;
-    short value; /* 0x2 */
+    i16 value; /* 0x2 */
 };
 
 /* PC_INPUT_DEVICE.kind: InitKeyboardProfiles sets the two keyboard ports 10 and 11; a pad
@@ -213,10 +213,10 @@ struct PC_INPUT_DEVICE {            /* size 0x1ac: one input port (0-3 XInput, 4
     int kind;                       /* 0x000 */
     NuKeyboardDevice *device;       /* 0x004 */
     unsigned int product_id;        /* 0x008: the product GUID */
-    unsigned short guid_data2;      /* 0x00c */
-    unsigned short guid_data3;      /* 0x00e */
+    u16 guid_data2;                 /* 0x00c */
+    u16 guid_data3;                 /* 0x00e */
     unsigned char guid_data4[8];    /* 0x010 */
-    short button_count;             /* 0x018 */
+    i16 button_count;               /* 0x018 */
     signed char axis_count;         /* 0x01a */
     signed char pov_count;          /* 0x01b */
     unsigned char config_dirty;     /* 0x01c */
@@ -227,8 +227,8 @@ struct PC_INPUT_DEVICE {            /* size 0x1ac: one input port (0-3 XInput, 4
     PC_INPUT_BINDING bindings[32];  /* 0x0a0 */
 
     struct {
-        short first; /* the held axis value */
-        short second;
+        i16 first; /* the held axis value */
+        i16 second;
     } axis_values[32]; /* 0x120 */
 
     PC_INPUT_SAMPLE sample; /* 0x1a0 */
@@ -240,26 +240,26 @@ struct PC_INPUT_COMMAND { /* size 0x6 */
     signed char axis;     /* 0x1: the PS2 axis it feeds, or -1 */
     signed char button;   /* 0x2: the PS2 button bit it feeds, or -1 */
     unsigned char unknown_03;
-    unsigned short unknown_04;
+    u16 unknown_04;
 };
 
 struct PC_INPUT_RAW_SAMPLE { /* size 0xc4: one port's raw state */
-    short axes[32];
+    i16 axes[32];
     unsigned char buttons[132]; /* 0-127 buttons, 128-131 the hat as four buttons */
 };
 
 struct PC_INPUT_MOUSE {           /* size 0x30 */
-    short current[3];             /* 0x00 */
-    short previous[3];            /* 0x06 */
-    short delta[3];               /* 0x0c */
+    i16 current[3];               /* 0x00 */
+    i16 previous[3];              /* 0x06 */
+    i16 delta[3];                 /* 0x0c */
     unsigned char unknown_12[14]; /* 0x12 */
     unsigned char buttons[8];     /* 0x20 */
     unsigned char buttons_old[8]; /* 0x28 */
 };
 
 struct PC_INPUT_UI_KEY { /* a key and the PS2 button it presses in the menus */
-    unsigned short key;
-    unsigned short buttons;
+    u16 key;
+    u16 buttons;
 };
 
 struct PC_INPUT_RUNTIME {          /* size 0x3294 */
@@ -282,9 +282,9 @@ struct PC_INPUT_RUNTIME {          /* size 0x3294 */
     int motion_threshold;                 /* 0x3064 */
     float ramp_seconds;                   /* 0x3068 */
     unsigned int pending_mask;            /* 0x306c */
-    short committed_mouse[3];             /* 0x3070 */
+    i16 committed_mouse[3];               /* 0x3070 */
     PC_INPUT_UI_KEY ui_keys[32];          /* 0x3076 */
-    short ui_key_count;                   /* 0x30f6 */
+    i16 ui_key_count;                     /* 0x30f6 */
     char first_mouse;                     /* 0x30f8 */
     char field_30f9;                      /* 0x30f9 */
     PC_INPUT_RAW_SAMPLE raw_sample;       /* 0x30fa */

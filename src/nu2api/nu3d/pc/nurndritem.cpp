@@ -664,11 +664,20 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
     int n;
     NUFACEON *sprite;
     NUVEC t;
-    float p0x, p0y, p0z;
-    float p1x, p1y, p1z;
-    float rx, ry, rz;
-    float uvx, uy, uz;
-    float ux, vx;
+    float p0x;
+    float p0y;
+    float p0z;
+    float p1x;
+    float p1y;
+    float p1z;
+    float rx;
+    float ry;
+    float rz;
+    float uvx;
+    float uy;
+    float uz;
+    float ux;
+    float vx;
 
     fgeom = (NUFACEONGEOM *)item->unknown_24;
     mtl = fgeom->mtl;

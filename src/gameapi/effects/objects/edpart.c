@@ -1837,35 +1837,35 @@ void edpartInstanceOrientMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int butto
         if (edpart_instorient_menu != NULL) {
             eduiMenuAddItem(edpart_instorient_menu,
                             eduiItemSliderCreate(0, &edblack, 0, edpartApplyInstanceRot, edpart_superscale * -180.0f,
-                                                 edpart_superscale * 360.0f, edpart_nearest_type->instancerotx * 0.0054931640625f,
+                                                 edpart_superscale * 360.0f, edpart_nearest_type->instancerotx * 0.005493164f,
                                                  "Base Rotation X"));
             eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
             eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             eduiMenuAddItem(edpart_instorient_menu,
                             eduiItemSliderCreate(1, &edblack, 0, edpartApplyInstanceRot, edpart_superscale * -180.0f,
-                                                 edpart_superscale * 360.0f, edpart_nearest_type->instanceroty * 0.0054931640625f,
+                                                 edpart_superscale * 360.0f, edpart_nearest_type->instanceroty * 0.005493164f,
                                                  "Base Rotation Y"));
             eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
             eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             eduiMenuAddItem(edpart_instorient_menu,
                             eduiItemSliderCreate(2, &edblack, 0, edpartApplyInstanceRot, edpart_superscale * -180.0f,
-                                                 edpart_superscale * 360.0f, edpart_nearest_type->instancerotz * 0.0054931640625f,
+                                                 edpart_superscale * 360.0f, edpart_nearest_type->instancerotz * 0.005493164f,
                                                  "Base Rotation Z"));
             eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
             eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             eduiMenuAddItem(edpart_instorient_menu,
                             eduiItemSliderCreate(0, &edblack, 0, edpartApplyInstanceVarRot, 0.0f, edpart_superscale * 180.0f,
-                                                 edpart_nearest_type->instancevarrotx * 0.0054931640625f, "Rotation Variation X"));
+                                                 edpart_nearest_type->instancevarrotx * 0.005493164f, "Rotation Variation X"));
             eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
             eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             eduiMenuAddItem(edpart_instorient_menu,
                             eduiItemSliderCreate(1, &edblack, 0, edpartApplyInstanceVarRot, 0.0f, edpart_superscale * 180.0f,
-                                                 edpart_nearest_type->instancevarroty * 0.0054931640625f, "Rotation Variation Y"));
+                                                 edpart_nearest_type->instancevarroty * 0.005493164f, "Rotation Variation Y"));
             eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
             eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             eduiMenuAddItem(edpart_instorient_menu,
                             eduiItemSliderCreate(2, &edblack, 0, edpartApplyInstanceVarRot, 0.0f, edpart_superscale * 180.0f,
-                                                 edpart_nearest_type->instancevarrotz * 0.0054931640625f, "Rotation Variation Z"));
+                                                 edpart_nearest_type->instancevarrotz * 0.005493164f, "Rotation Variation Z"));
             eduiItemSliderSetFmt(edui_last_item, "(%1.01f)");
             eduiItemSliderSetGranularity(edui_last_item, 0.1f);
             eduiMenuAttach(menu, edpart_instorient_menu);

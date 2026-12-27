@@ -99,18 +99,18 @@ struct AMB_AREA {
 
 /* levelmusic_s: a music stream and the seek points the level can start it from. */
 struct LEVELMUSIC {
-    short Track;
-    short NumSeek;
+    i16 Track;
+    i16 NumSeek;
     float Seek[5];
-    short SeekCurrent;
+    i16 SeekCurrent;
 };
 
 typedef char check_LEVELMUSIC_size[sizeof(LEVELMUSIC) == 0x1c ? 1 : -1];
 
 struct NUANGVECS {
-    short x;
-    short y;
-    short z;
+    i16 x;
+    i16 y;
+    i16 z;
 };
 
 /* A hit reaction in the creature's data (PS2: HITANIM, 0x10 bytes). */
@@ -169,8 +169,8 @@ struct LOOKJOINTDATA {
 /* A jump's animations (PS2: JUMPDATA, 0x10 bytes). */
 struct JUMPDATA {
     /* 0x0 */ int Anim[3];
-    /* 0xc */ short Set;
-    /* 0xe */ short Flags;
+    /* 0xc */ i16 Set;
+    /* 0xe */ i16 Flags;
 };
 
 /* A charge attack (PS2: CHARGEATTACKDATA, 0x1c bytes). */
@@ -329,8 +329,8 @@ struct creaturedata_s {
 /* A creature's attached sounds (PS2: CreatureSounds). */
 struct CreatureSounds {
     /* 0x0 */ int NumSounds;
-    /* 0x4 */ short *Sounds;
-    void AttachSounds(short *SoundIds, short NumSoundIds, VARIPTR *Mem, VARIPTR End);
+    /* 0x4 */ i16 *Sounds;
+    void AttachSounds(i16 *SoundIds, i16 NumSoundIds, VARIPTR *Mem, VARIPTR End);
     void LoadSounds();
 };
 
@@ -407,8 +407,8 @@ struct ABILITYINIT {
     char *Name;
     char *HiddenByShootableName;
     ABILITYINITDATA *Data;
-    short GameCriticalProgress;
-    short ClimbStrafeMode;
+    i16 GameCriticalProgress;
+    i16 ClimbStrafeMode;
     float ClimbStrafeSplineLookAhead;
     char *ClimbStrafeSplineName[2];
 };
@@ -507,10 +507,10 @@ struct PUZZLE {
     /* 0x34 */ int HiddenByUnlockCutX;
     /* 0x38 */ int HiddenByUnlockCutY;
     /* 0x3c */ SHOOTABLE *BecomeShootable;
-    /* 0x40 */ short NumSegments;
-    /* 0x42 */ short Progress;
-    /* 0x44 */ short GameCriticalProgress;
-    /* 0x46 */ short RoomId;
+    /* 0x40 */ i16 NumSegments;
+    /* 0x42 */ i16 Progress;
+    /* 0x44 */ i16 GameCriticalProgress;
+    /* 0x46 */ i16 RoomId;
     /* 0x48 */ int LevelAccessId;
     /* 0x4c */ char Colour;
     /* 0x4d */ char RadarVisible : 1;
@@ -606,32 +606,32 @@ struct PUZZLESEGMENT {
     /* 0x1d3 */ char BossMaskLocIx;
     /* 0x1d4 */ char Repeat;
     /* 0x1d5 */ char SegColour;
-    /* 0x1d6 */ short GoldAmountRequired[4];
+    /* 0x1d6 */ i16 GoldAmountRequired[4];
     /* 0x1de */ char GoldAmountsStored;
-    /* 0x1e0 */ short Completed : 1;
-    short Automatic : 1;
-    short ResetFirst : 1;
-    short HideHotSpot : 1;
-    short HideEntireCutscene : 1;
-    short NoHoldButton : 1;
-    short NoMagnet : 1;
-    short CritterSpawned : 1;
-    short NoJiggy : 1;
-    short NoPressButton : 1;
-    short NoLockCamera : 1;
-    short SfxRequested : 1;
-    short MagnetShake : 1;
-    short HoldComplete : 1;
-    short bPickupDelay : 1;
-    short bPickupDelayComp : 1;
-    short bJiggying : 1;
-    short RefPuzzleLink : 5;
-    short NoGoldShockwave : 1;
-    short ResetToStage : 1;
-    short ResetToStageNumber : 4;
-    short SegColourUpgrade : 1;
-    short NoLoopSfx : 1;
-    short LockCamera : 1;
+    /* 0x1e0 */ i16 Completed : 1;
+    i16 Automatic : 1;
+    i16 ResetFirst : 1;
+    i16 HideHotSpot : 1;
+    i16 HideEntireCutscene : 1;
+    i16 NoHoldButton : 1;
+    i16 NoMagnet : 1;
+    i16 CritterSpawned : 1;
+    i16 NoJiggy : 1;
+    i16 NoPressButton : 1;
+    i16 NoLockCamera : 1;
+    i16 SfxRequested : 1;
+    i16 MagnetShake : 1;
+    i16 HoldComplete : 1;
+    i16 bPickupDelay : 1;
+    i16 bPickupDelayComp : 1;
+    i16 bJiggying : 1;
+    i16 RefPuzzleLink : 5;
+    i16 NoGoldShockwave : 1;
+    i16 ResetToStage : 1;
+    i16 ResetToStageNumber : 4;
+    i16 SegColourUpgrade : 1;
+    i16 NoLoopSfx : 1;
+    i16 LockCamera : 1;
 
     void DebugDraw();
 };
@@ -643,7 +643,7 @@ struct leveldata_s {
     /* 0x008 */ char *SceneName;
     /* 0x00c */ NUGSCN *Scene;
     /* 0x010 */ int WaitIntroCutscene;
-    /* 0x014 */ short *RndrTab;
+    /* 0x014 */ i16 *RndrTab;
     /* 0x018 */ int RndrCnt;
     /* 0x01c */ int CanIgnoreCreatureRemaps;
     /* 0x020 */ char *CharAreaName[9];
@@ -662,7 +662,7 @@ struct leveldata_s {
     /* 0x170 */ char *LevelExtraThingNames[4];
     /* 0x180 */ int LevelExtraThingParams[4];
     /* 0x190 */ int NumLevelExtraThings;
-    /* 0x194 */ short DefaultGoldAmount;
+    /* 0x194 */ i16 DefaultGoldAmount;
     /* 0x1a0 */ VuMtx StartMtx;
     /* 0x1e0 */ NUVEC StartPos;
     /* 0x1ec */ NUANGVECS StartAng;
@@ -671,9 +671,9 @@ struct leveldata_s {
     /* 0x468 */ int EnvBright;
     /* 0x46c */ int IntEnvBright;
     /* 0x470 */ char BitDepth;
-    /* 0x472 */ short SkydomeIndex[2];
+    /* 0x472 */ i16 SkydomeIndex[2];
     /* 0x478 */ NUGSCN *Skydome;
-    /* 0x47c */ short DirtType;
+    /* 0x47c */ i16 DirtType;
     /* 0x480 */ float FarPlane;
     /* 0x484 */ float NearPlane;
     /* 0x488 */ float BurnoutIntensity;
@@ -689,7 +689,7 @@ struct leveldata_s {
     /* 0xaf0 */ AMB_SFX AmbSfx[10];
     /* 0xc58 */ float DayTransitions[8];
     /* 0xc78 */ CutInfo *LevelCutscenes;
-    /* 0xc7c */ short LevelMusicCount;
+    /* 0xc7c */ i16 LevelMusicCount;
     /* 0xc80 */ LEVELMUSIC LevelMusic[2];
     /* 0xcb8 */ char *SfxPakName;
     /* 0xcbc */ int DesiredZamors;

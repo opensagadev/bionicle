@@ -1,5 +1,6 @@
 // from matohero src/gameapi/DynoSDK/Geoms/KdTerrain.cpp
 extern "C" {
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nurand.h"
 #include "nu2api/nu3d/nucamera.h"
@@ -58,17 +59,17 @@ void DynoTri::CalculateNormal() {
     Normal.w = 1.0f;
 }
 
-void DynoTri::Init(VuVec &A, VuVec &B, VuVec &C, short Type, short Filter) {
+void DynoTri::Init(VuVec &A, VuVec &B, VuVec &C, i16 Type, i16 Filter) {
     Init(A, B, C);
-    *(short *)&Verts[0].w = Type;
-    *(short *)&Verts[1].w = Filter;
+    *(i16 *)&Verts[0].w = Type;
+    *(i16 *)&Verts[1].w = Filter;
 }
 
-void KdTerrain::SetFilterMask(unsigned short mask) {
+void KdTerrain::SetFilterMask(u16 mask) {
     FilterMask = mask;
 }
 
-unsigned short KdTerrain::GetFilterMask() {
+u16 KdTerrain::GetFilterMask() {
     return FilterMask;
 }
 
@@ -87,7 +88,8 @@ void KdTerrain::CalcualteMinMax() {
     Min.Set(FLT_MAX, FLT_MAX, FLT_MAX);
     Max.Set(-FLT_MAX, -FLT_MAX, -FLT_MAX);
     for (int i = 0; i < NumBuckets; i++) {
-        VuVec bmin, bmax;
+        VuVec bmin;
+        VuVec bmax;
         bmin = Buckets[i].Min;
         bmax = Buckets[i].Max;
         Min[0] = bmin[0] > Min[0] ? Min[0] : bmin[0];
@@ -131,7 +133,7 @@ KdTerrain::KdTerrain(KdTerrainDescriptor *Desc) {
 #define CORNER(q, shift) (&Verts[(q)->Indeces[((q)->MinMaxFlags >> (shift)) & 3]])
 
 int KdTerrain::GetTrisNearVerticalLine(VuVec &Point, DynoTri *TriList, int MaxTris) {
-    KdStack<short> NodeStack;
+    KdStack<i16> NodeStack;
     int NumTris = 0;
 
     NodeStack.Push(0);
@@ -148,7 +150,7 @@ int KdTerrain::GetTrisNearVerticalLine(VuVec &Point, DynoTri *TriList, int MaxTr
         } else {
             KdBucket *b = &Buckets[n->Back_Index];
             if (Point.x >= b->Min.x && Point.x <= b->Max.x && Point.z >= b->Min.z && Point.z <= b->Max.z) {
-                for (unsigned short i = 0; i < b->NumTris(); i++) {
+                for (u16 i = 0; i < b->NumTris(); i++) {
                     KdQuad *q = &Quads[b->TriIndex() + i];
                     if (q->TerrainExtra == 0 || (FilterMask & q->TerrainExtra) == 0) {
                         if (Point.x >= CORNER(q, 0)->x && Point.z >= CORNER(q, 4)->z && Point.x <= CORNER(q, 6)->x &&
@@ -172,7 +174,7 @@ int KdTerrain::GetTrisNearVerticalLine(VuVec &Point, DynoTri *TriList, int MaxTr
 }
 
 int KdTerrain::GetTrisInAABB(VuVec &Min, VuVec &Max, int MaxTris, DynoTri *TriList) {
-    KdStack<short> NodeStack;
+    KdStack<i16> NodeStack;
     int NumTris;
     NumTris = 0;
 
@@ -191,7 +193,7 @@ int KdTerrain::GetTrisInAABB(VuVec &Min, VuVec &Max, int MaxTris, DynoTri *TriLi
             KdBucket *b = &Buckets[n->Back_Index];
             if (b->Min.x <= Max.x && b->Max.x >= Min.x && b->Min.y <= Max.y && b->Max.y >= Min.y && b->Min.z <= Max.z &&
                 b->Max.z >= Min.z) {
-                for (unsigned short i = 0; i < b->NumTris(); i++) {
+                for (u16 i = 0; i < b->NumTris(); i++) {
                     KdQuad *q = &Quads[b->TriIndex() + i];
                     if (q->TerrainExtra == 0 || (FilterMask & q->TerrainExtra) == 0) {
                         if (CORNER(q, 0)->x <= Max.x && CORNER(q, 2)->y <= Max.y && CORNER(q, 4)->z <= Max.z && CORNER(q, 6)->x >= Min.x &&
@@ -215,7 +217,7 @@ int KdTerrain::GetTrisInAABB(VuVec &Min, VuVec &Max, int MaxTris, DynoTri *TriLi
 }
 
 int KdTerrain::GetQuadsInAABB(VuVec &Min, VuVec &Max, int MaxQuads, int *QuadList) {
-    KdStack<short> NodeStack;
+    KdStack<i16> NodeStack;
     int NumQuads = 0;
 
     NodeStack.Push(0);
@@ -233,7 +235,7 @@ int KdTerrain::GetQuadsInAABB(VuVec &Min, VuVec &Max, int MaxQuads, int *QuadLis
             KdBucket *b = &Buckets[n->Back_Index];
             if (b->Min.x <= Max.x && b->Max.x >= Min.x && b->Min.y <= Max.y && b->Max.y >= Min.y && b->Min.z <= Max.z &&
                 b->Max.z >= Min.z) {
-                for (unsigned short i = 0; i < b->NumTris(); i++) {
+                for (u16 i = 0; i < b->NumTris(); i++) {
                     int QuadIndex = b->TriIndex() + i;
                     KdQuad *q = &Quads[QuadIndex];
                     if (q->TerrainExtra == 0 || (FilterMask & q->TerrainExtra) == 0) {
@@ -260,9 +262,9 @@ float KdTerrain::SqrDistanceFromPoint(VuVec &P, VuVec &ClosestPoint, float Toler
     int NumQuads = GetQuadsInAABB(Min, Max, 500, QuadList);
     for (int i = 0; i < NumQuads; i++) {
         KdQuad *q = &Quads[QuadList[i]];
-        unsigned short bi = q->Indeces[1];
-        unsigned short ci = q->Indeces[2];
-        unsigned short di = q->Indeces[3];
+        u16 bi = q->Indeces[1];
+        u16 ci = q->Indeces[2];
+        u16 di = q->Indeces[3];
         DynoTri Tri;
         VuVec Closest;
         Tri.Init(Verts[ci], Verts[bi], Verts[q->Indeces[0]]);
@@ -285,8 +287,8 @@ float KdTerrain::SqrDistanceFromPoint(VuVec &P, VuVec &ClosestPoint, float Toler
 }
 
 bool KdTerrain::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
-    KdStack<short> NearStack;
-    KdStack<short> FarStack;
+    KdStack<i16> NearStack;
+    KdStack<i16> FarStack;
     KdStack<float> NearMinStack;
     KdStack<float> FarMinStack;
 
@@ -347,7 +349,8 @@ bool KdTerrain::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
                     for (unsigned int i = 0; i < b->NumTris(); i++) {
                         KdQuad *q = &Quads[b->TriIndex() + i];
                         if (q->TerrainExtra == 0 || (FilterMask & q->TerrainExtra) == 0) {
-                            VuVec QMax, QMin;
+                            VuVec QMax;
+                            VuVec QMin;
                             QMin.x = CORNER(q, 0)->x;
                             QMin.y = CORNER(q, 2)->y;
                             QMin.z = CORNER(q, 4)->z;
@@ -458,7 +461,7 @@ bool KdTerrain::EllipseCast(DynoRay &ray, RayResult &Result, int NumTris, DynoTr
     float InvScale = 1.0f / ray.YScale;
 
     Result.Tofi = ray.Length;
-    memcpy(&EllipseRay, &ray, sizeof(DynoRay));
+    memcpy(&EllipseRay, &ray, sizeof(DynoRay)); // NOLINT(cert-oop57-cpp)
     EllipseRay.Origin.y = EllipseRay.Origin.y * InvScale;
     EllipseRay.Normal.y = EllipseRay.Normal.y * InvScale;
     for (int i = 0; i < NumTris; i++) {
@@ -503,7 +506,7 @@ bool KdTerrain::BionicleCast(DynoRay &ray, RayResult &Result, int NumTris, DynoT
     float InvScale = 1.0f / ray.YScale;
 
     Result.Tofi = ray.Length;
-    memcpy(&EllipseRay, &ray, sizeof(DynoRay));
+    memcpy(&EllipseRay, &ray, sizeof(DynoRay)); // NOLINT(cert-oop57-cpp)
     bool PenDepth = (Flags & RAY_PENDEPTH) != 0;
     EllipseRay.Origin.y = EllipseRay.Origin.y * InvScale;
     EllipseRay.Normal.y = EllipseRay.Normal.y * InvScale;

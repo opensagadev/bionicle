@@ -2,6 +2,8 @@
 #ifndef GENWEAPON_H
 #define GENWEAPON_H
 
+#include <stddef.h>
+
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/numath.h"
@@ -90,11 +92,11 @@ struct POI_TRACKING_EFFECT {
     /* 0x0 */ int poi_id;
     /* 0x4 */ int fx_id;
     /* 0x8 */ int handle;
-    /* 0xc:0 */ short type : 4;
-    /* 0xc:4 */ short first_frame : 1;
-    /* 0xc:5 */ short looping : 1;
-    /* 0xc:6 */ short duration : 8;
-    /* 0xd:6 */ short unused : 2;
+    /* 0xc:0 */ i16 type : 4;
+    /* 0xc:4 */ i16 first_frame : 1;
+    /* 0xc:5 */ i16 looping : 1;
+    /* 0xc:6 */ i16 duration : 8;
+    /* 0xd:6 */ i16 unused : 2;
 };
 
 /* The effect a DOEFFECT point of interest carries (PS2: WEAPONFX, 0x10; allocated from the
@@ -102,11 +104,11 @@ struct POI_TRACKING_EFFECT {
 struct WEAPONFX {
     /* 0x0 */ char *name;
     /* 0x4 */ int id;
-    /* 0x8:0 */ short type : 4;
-    /* 0x8:4 */ short triggered : 1;
-    /* 0x8:5 */ short disconnect : 1;
-    /* 0x8:6 */ short looping : 1;
-    /* 0x8:7 */ short pad : 9;
+    /* 0x8:0 */ i16 type : 4;
+    /* 0x8:4 */ i16 triggered : 1;
+    /* 0x8:5 */ i16 disconnect : 1;
+    /* 0x8:6 */ i16 looping : 1;
+    /* 0x8:7 */ i16 pad : 9;
     /* 0xc */ int triggered_id;
 };
 
@@ -121,8 +123,8 @@ struct GenWeapon {
     /* 0x044 */ float m_NextFireTime;
     /* 0x048 */ int MuzzleIndx;
     /* 0x04c */ float MuzzleAlpha;
-    /* 0x050 */ short MuzzleAngZ;
-    /* 0x052 */ short DrawMuzzleIndx;
+    /* 0x050 */ i16 MuzzleAngZ;
+    /* 0x052 */ i16 DrawMuzzleIndx;
     /* 0x054 */ int MuzzlePOI;
     /* 0x058 */ int OutOfLegoSfx;
     /* 0x060 */ VuMtx WeaponBarrelLocatorRight;
@@ -224,7 +226,7 @@ struct GenWeapon {
 void InitCharBaseWeapons();
 
 typedef char check_genweapon_size[sizeof(GenWeapon) == 0x8e0 ? 1 : -1];
-#define GW_OFFSET(m, off) typedef char check_gw_##m[(int)&((GenWeapon *)0)->m == (off) ? 1 : -1]
+#define GW_OFFSET(m, off) typedef char check_offset[offsetof(GenWeapon, m) == (off) ? 1 : -1]
 GW_OFFSET(MuzzlePOI, 0x54);
 GW_OFFSET(poiTrackingFx, 0xf4);
 GW_OFFSET(poiMtx, 0x200);

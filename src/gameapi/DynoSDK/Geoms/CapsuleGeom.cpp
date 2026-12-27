@@ -4,7 +4,6 @@ extern "C" {
 }
 #include <math.h>
 /* Clone calls the pool's `operator new` out of line. */
-#define DYNO_NEW_ATTR __declspec(noinline)
 #include "gameapi/DynoSDK/Geoms/CapsuleGeom.h"
 #include "gameapi/DynoSDK/Engine/Collider.h"
 #include "gameapi/DynoSDK/Toolkit/DynoDraw.h"
@@ -24,11 +23,18 @@ static __inline float AbsF(float f) {
 
 // CapsuleGeom::`scalar deleting destructor'
 
+CapsuleGeom::CapsuleGeom(float SphereRadius, float Length) {
+    Radius = SphereRadius;
+    SqrRadius = SphereRadius * SphereRadius;
+    Type = CAPSULE;
+    HalfLength = Length * 0.5f;
+}
+
 float CapsuleGeom::GetRadius() {
     return Radius;
 }
 
-VuVec CapsuleGeom::SupportPoint(VuVec &v) {
+VuVec CapsuleGeom::SupportPoint(const VuVec &v) {
     VuVec Norm;
     NuVecNorm((NUVEC *)&Norm, (NUVEC *)&v);
     Norm.w = 1.0f;
@@ -88,7 +94,7 @@ bool CapsuleGeom::RayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
     OminusC1 = Ray.Origin - C1;
     VuVec Diff = C1 - C0;
     float D;
-    VU_MAGNITUDE(Diff, D);
+    D = VuVecMagnitude(&Diff);
     float a = Ray.Length * Ray.Length;
     a = a + a;
     VuVec Sum;

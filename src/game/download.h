@@ -217,10 +217,10 @@ struct WeaponResidentManager {
 /* The Toa and Piraka bodies (the player's and the front end's). */
 /* One joint of the weapon-holding arms (PS2: WEAPONJOINTSTUFF, 0xc0; same on the PC). */
 struct WEAPONJOINTSTUFF {
-    /* 0x00 */ short JointId;
-    /* 0x02 */ short BaseAngX;
-    /* 0x04 */ short BaseAngY;
-    /* 0x06 */ short BaseAngZ;
+    /* 0x00 */ i16 JointId;
+    /* 0x02 */ i16 BaseAngX;
+    /* 0x04 */ i16 BaseAngY;
+    /* 0x06 */ i16 BaseAngZ;
     /* 0x08 */ float SeekSpeedRatio;
     /* 0x0c */ VuMtx *JointMtx;
     /* 0x10 */ VuVec RatioVec;
@@ -262,14 +262,14 @@ struct ToyResidentManager {
     /* 0x049c */ int CurrentWeaponAimType;
     /* 0x04a0 */ float WeaponAimQuickSeekVal;
     /* 0x04a4 */ float WeaponAimQuickSeekValDest;
-    /* 0x04a8 */ short LookAngX;
+    /* 0x04a8 */ i16 LookAngX;
     /* 0x04ac */ int CurrentSelectedAnimState;
     /* 0x04b0 */ int CurrentSelectedAnimBody;
     /* 0x04b4 */ NUGSCN *ToaScene;
     /* 0x04b8 */ NUGSCN *PirakaGoldScene;
     /* 0x04bc */ NUGSCN *PirakaScene;
     /* 0x04c0 */ VuMtx EvalMtxBuffer[104];
-    /* 0x1ec0 */ unsigned short EvalLayerMask;
+    /* 0x1ec0 */ u16 EvalLayerMask;
     /* 0x1ec4 */ NUMTL *BodyMtl[13];
     /* 0x1ef8 */ NUMTL *GoldMtl[2];
     /* 0x1f00 */ NUMTL *GoldGeneralMtl;

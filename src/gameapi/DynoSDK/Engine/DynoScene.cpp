@@ -1,5 +1,6 @@
 // from matohero src/gameapi/DynoSDK/Engine/DynoScene.cpp
 extern "C" {
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nu3d/nuspecial.h"
@@ -8,10 +9,6 @@ extern "C" {
 }
 #include <string.h>
 #include <math.h>
-/* CreateBox and CreateSphere call the geoms' constructors out of line. */
-#define DYNO_CTOR_ATTR __declspec(noinline)
-#define DYNO_INLINE_NEW
-#define DYNO_EARLY_NEW
 #include "gameapi/DynoSDK/Toolkit/Memory.h"
 struct BoxGeom;
 struct SphereGeom;
@@ -54,7 +51,8 @@ template <> struct DynoEarlyNew<CompoundGeom> {
 #include "gameapi/DynoSDK/Joints/Constraint.h"
 
 bool Geom::OverlapsAABB(VuVec &Min, VuVec &Max) {
-    VuVec gmin, gmax;
+    VuVec gmin;
+    VuVec gmax;
     GetMinMax(gmin, gmax);
     return gmin.x < Max.x && gmax.x > Min.x && gmin.y < Max.y && gmax.y > Min.y && gmin.z < Max.z && gmax.z > Min.z;
 }
@@ -129,7 +127,8 @@ void DynoScene::RenderGeoms() {
         for (RigidBody *B = I->BodyList.Head; B; B = B->Next) {
             Geom *G = B->Geometry;
             if (G) {
-                VuVec Min, Max;
+                VuVec Min;
+                VuVec Max;
                 float MinZ;
                 G->GetMinMax(Min, Max);
                 if (NuCameraClipTestExtentsGeneric((NUVEC *)&Min, (NUVEC *)&Max, 0, 200.0f, 0, &MinZ)) {
@@ -293,13 +292,13 @@ void DynoScene::RemoveBody(RigidBody *B) {
     }
 }
 
-Geom *DynoScene::OldRayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask) {
+Geom *DynoScene::OldRayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask) {
     DynoRay TempRay;
     RayResult TempResult;
     Geom *Closest;
 
     TempResult.Tofi = Result.Tofi = Ray.Length;
-    memcpy(&TempRay, &Ray, sizeof(DynoRay));
+    memcpy(&TempRay, &Ray, sizeof(DynoRay)); // NOLINT(cert-oop57-cpp)
     Closest = 0;
     VuVec Min = Ray.Origin;
     VuVec Max = Ray.Origin;
@@ -348,7 +347,7 @@ done:
     return Ret;
 }
 
-Geom *DynoScene::RayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask) {
+Geom *DynoScene::RayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask) {
     DynoRay TempRay;
     RayResult TempResult;
     Collider *List[500];
@@ -361,7 +360,7 @@ Geom *DynoScene::RayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsign
     Result.Tofi = Ray.Length;
 
     ClosestBody = 0;
-    memcpy(&TempRay, &Ray, sizeof(DynoRay));
+    memcpy(&TempRay, &Ray, sizeof(DynoRay)); // NOLINT(cert-oop57-cpp)
     VuVec Extents(0.0f, 0.0f, 0.0f);
     int NumColliders = BPhase->AABBCastColliders2D(Ray, Extents, List, 500);
     int i = 0;
@@ -394,7 +393,7 @@ done:
     return Ret;
 }
 
-Geom *DynoScene::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask) {
+Geom *DynoScene::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask) {
     Collider *List[500];
     Geom *ClosestBody;
 
@@ -641,7 +640,8 @@ bool DynoScene::AddShape(Geom *Shape) {
     if (Shape) {
         Shape->Proxy = new Collider(Shape);
         Shape->UpdateMinMax();
-        VuVec Min, Max;
+        VuVec Min;
+        VuVec Max;
         Shape->GetMinMax(Min, Max);
         if (!BPhase->AddCollider(Shape->Proxy, Min, Max)) {
             delete Shape->Proxy;
@@ -861,7 +861,7 @@ void DynoScene::ProcessEncounters() {
         if (E.Type == 0) {
             Geom *GeomB = E.C1->Shape;
             Geom *GeomA = E.C0->Shape;
-            if ((GroupTable[(unsigned short)GeomA->Group] & (1 << GeomB->Group)) > 0) {
+            if ((GroupTable[(u16)GeomA->Group] & (1 << GeomB->Group)) > 0) {
                 Pair P;
                 if (GeomA < GeomB) {
                     P.G0 = GeomA;
@@ -953,7 +953,8 @@ void DynoScene::LoadFromSpecialObjects(NUGSCN *Gscene) {
             char *Name = NuSpecialGetName(&Specials[i]);
             VuMtx VMtx;
             CopyMtx(VMtx, NuSpecialGetDrawMtx(&Specials[i]));
-            VuVec Min, Max;
+            VuVec Min;
+            VuVec Max;
             NuSpecialGetBounds(&Specials[i], (NUVEC *)&Min, (NUVEC *)&Max);
             VuVec Extents = Max - Min;
             VuVec Half = Extents * 0.5f;
@@ -992,7 +993,7 @@ void DynoScene::LoadFromSpecialObjects(NUGSCN *Gscene) {
     }
 }
 
-Geom *DynoScene::OldSphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask) {
+Geom *DynoScene::OldSphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask) {
     Result.Embedded = false;
     Result.EmbeddedDist = 0.0f;
     Result.Errored = false;
@@ -1060,7 +1061,7 @@ static __forceinline VuVec NegOf(const VuVec &a) {
     return r;
 }
 
-Geom *DynoScene::OldBionicleCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask) {
+Geom *DynoScene::OldBionicleCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask) {
     Result.Errored = false;
     Result.Embedded = false;
     Result.EmbeddedDist = 0.0f;
@@ -1139,7 +1140,7 @@ Geom *DynoScene::OldBionicleCast(DynoRay &Ray, RayResult &Result, RayFlags Flags
     return Closest;
 }
 
-Geom *DynoScene::BionicleCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, unsigned short GroupMask) {
+Geom *DynoScene::BionicleCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, u16 GroupMask) {
     Collider *List[500];
 
     if (!useFancyCast) {

@@ -93,7 +93,7 @@ void ShaderLexicalClassesInit(void) {
         SHADER_CLASS('-') = 4;
         SHADER_CLASS('+') = 4;
 
-        SHADER_CLASS(-128) = 4;
+        SHADER_CLASS(-128) = 4; // NOLINT(clang-diagnostic-array-bounds)
         SHADER_CLASS('\t') = 8;
         SHADER_CLASS(' ') = 8;
         SHADER_CLASS('\n') = 0x10;

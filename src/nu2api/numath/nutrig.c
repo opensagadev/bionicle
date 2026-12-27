@@ -62,7 +62,7 @@ void NuTrigInit(void) {
     int i;
 
     for (i = 0; i < 32768; i++) {
-        NuTrigTable[i] = (float)sin(i * 1.9174760e-4f);
+        NuTrigTable[i] = (float)sin(i * 1.9174760e-4f); // NOLINT(performance-type-promotion-in-math-fn)
     }
 }
 
@@ -163,7 +163,7 @@ float NuPow(float x, float y) {
             return pow_rv[n];
         }
     }
-    pow_r = (float)exp(log(x) * y);
+    pow_r = (float)exp(log(x) * y); // NOLINT(performance-type-promotion-in-math-fn)
     pow_x[pow_cache_free] = x;
     pow_y[pow_cache_free] = y;
     pow_rv[pow_cache_free] = pow_r;
@@ -186,7 +186,7 @@ float NuLog10(float x) {
             return 0.0f;
         }
         for (fx = 1000.0f; fx <= 9999.0f; fx += 1.0f) {
-            logtable[(int)fx - 1000] = (float)log10(fx * 0.001f);
+            logtable[(int)fx - 1000] = (float)log10(fx * 0.001f); // NOLINT(performance-type-promotion-in-math-fn)
         }
         first_time = 0;
     }

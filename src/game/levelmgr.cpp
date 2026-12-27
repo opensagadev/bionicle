@@ -1,4 +1,6 @@
 // from matohero src/game/levelmgr.cpp
+#include "nu2api/nucore/nutypes.h"
+#include <stddef.h>
 #include "game/levelmgr.h"
 #include "game/aicreat.h"
 #include "game/edshootable.h"
@@ -111,15 +113,7 @@ struct CsmVtable {
     virtual void Slot6(int a, int b);
 };
 
-#define CSM_Slot6(mgr, a, b) ((CsmVtable *)(mgr))->Slot6(a, b)
-/* VuVec::Magnitude expanded in place (the SSE code with a pointer local; see ContactPoint.h). */
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vp_ = &(vec);                                                                                                               \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
-
+#define CSM_SLOT6(mgr, a, b) ((CsmVtable *)(mgr))->Slot6(a, b)
 /* The original copies a VuMtx word by word (the PS2's VuMtx has a member-wise operator=). */
 #define MTX_COPY(d, s)                                                                                                                     \
     do {                                                                                                                                   \
@@ -263,16 +257,15 @@ inline int VuVec::operator!=(const VuVec &v) const {
     return 1;
 }
 
-void FindSpecialRooms(NUGSCN *Scene, NUHSPECIAL *Special, short *RoomInfo, int Num) {
+void FindSpecialRooms(NUGSCN *Scene, NUHSPECIAL *Special, i16 *RoomInfo, int Num) {
     for (; Num > 0; Num--, Special++, RoomInfo++) {
         *RoomInfo = NuPortalWhichRoom(Scene, NuSpecialGetPos(Special));
     }
 }
 
-void SortRoomInfo(void *ObjListVoid, int ObjSize, short *RoomInfo, int NumObj, unsigned short *RoomIndexList, VARIPTR TempBuffer,
-                  VARIPTR *BufferEnd) {
-    short *RoomList[61];
-    short *BackupRoomInfo;
+void SortRoomInfo(void *ObjListVoid, int ObjSize, i16 *RoomInfo, int NumObj, u16 *RoomIndexList, VARIPTR TempBuffer, VARIPTR *BufferEnd) {
+    i16 *RoomList[61];
+    i16 *BackupRoomInfo;
     int NumInRoom[60];
     int Indx;
     int Count;
@@ -285,12 +278,12 @@ void SortRoomInfo(void *ObjListVoid, int ObjSize, short *RoomInfo, int NumObj, u
     BackupObjListVoid = (char *)((TempBuffer.intaddr + 15) & ~15);
     TempBuffer.intaddr = (TempBuffer.intaddr + 15) & ~15;
     TempBuffer.intaddr += MemSize;
-    BackupRoomInfo = (short *)((TempBuffer.intaddr + 3) & ~3);
+    BackupRoomInfo = (i16 *)((TempBuffer.intaddr + 3) & ~3);
     TempBuffer.intaddr = (TempBuffer.intaddr + 3) & ~3;
     TempBuffer.intaddr += NumObj * 2;
     NuMemMove(BackupObjListVoid, ObjListVoid, MemSize);
     for (i = 0; i < 61; i++) {
-        RoomList[i] = (short *)((TempBuffer.intaddr + 3) & ~3);
+        RoomList[i] = (i16 *)((TempBuffer.intaddr + 3) & ~3);
         TempBuffer.intaddr = (TempBuffer.intaddr + 3) & ~3;
         TempBuffer.intaddr += 2000;
     }
@@ -300,7 +293,7 @@ void SortRoomInfo(void *ObjListVoid, int ObjSize, short *RoomInfo, int NumObj, u
     }
     for (i = 0; i < NumObj; i++) {
         Indx = RoomInfo[i] + 1;
-        RoomList[Indx][NumInRoom[Indx]] = (short)i;
+        RoomList[Indx][NumInRoom[Indx]] = (i16)i;
         NumInRoom[Indx]++;
     }
     Count = 0;
@@ -310,7 +303,7 @@ void SortRoomInfo(void *ObjListVoid, int ObjSize, short *RoomInfo, int NumObj, u
             NuMemMove(Dst, BackupObjListVoid + RoomList[i][Indx] * ObjSize, ObjSize);
             RoomInfo[Count] = BackupRoomInfo[RoomList[i][Indx]];
         }
-        RoomIndexList[i] = (unsigned short)Count;
+        RoomIndexList[i] = (u16)Count;
     }
 }
 
@@ -624,7 +617,7 @@ void LevelManager::ProcessNoRadarSplines() {
         if (NoRadarWindow->active) {
             NoRadarWindow->Activate(0);
         }
-    } else if (NoRadarSplinesWasInside && (unsigned short)((unsigned short)NoRadarSplinesPrevState ^ NoRadarWindow->active)) {
+    } else if (NoRadarSplinesWasInside && (u16)((u16)NoRadarSplinesPrevState ^ NoRadarWindow->active)) {
         NoRadarWindow->Activate(NoRadarSplinesPrevState);
     }
 }
@@ -1409,11 +1402,11 @@ void LevelManager::FindFaceOns3D(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     NUHSPECIAL TempFaceOn3D[1000];
     NUHSPECIAL *Obj;
     FACEON3D *Face;
-    short RoomInfo[1000];
+    i16 RoomInfo[1000];
     int i;
 
     Obj = TempFaceOn3D;
-    RoomFaceOn3dCounts = (unsigned short *)((Buffer->intaddr + 1) & ~1);
+    RoomFaceOn3dCounts = (u16 *)((Buffer->intaddr + 1) & ~1);
     Buffer->intaddr = (Buffer->intaddr + 1) & ~1;
     Buffer->intaddr += 2 + Game.NumPortalRooms * 2;
     NumFaceOns3D = NuSpecialFindMulti(LEV->Scene, Obj, "FaceOn", 1000, 0);
@@ -1439,8 +1432,8 @@ void LevelManager::FindFaceOns3D(VARIPTR *Buffer, VARIPTR *BufferEnd) {
 }
 
 void LevelManager::ProcessFaceOn3D(FACEON3D *FaceOn) {
-    short DeltaAngZ;
-    short Temp;
+    i16 DeltaAngZ;
+    i16 Temp;
     VuMtx Mtx;
     VuVec Rel;
     VuMtx cutcam;
@@ -1726,10 +1719,10 @@ struct __declspec(align(16)) PoiVecHolder {
 
 struct PoiHolder {
     PoiVecHolder Pos;
-    unsigned short Active : 1;
-    unsigned short Visible : 1;
-    unsigned short NoRayCast : 1;
-    unsigned short IgnoreHeightExtraCheck : 1;
+    u16 Active : 1;
+    u16 Visible : 1;
+    u16 NoRayCast : 1;
+    u16 IgnoreHeightExtraCheck : 1;
     char RoomId;
     char Pad;
     char *Name;
@@ -1796,7 +1789,7 @@ POINTOFINTEREST *LevelManager::GetPointOfInterest(int First, VuMtx *Mtx) {
 
 void LevelManager::FindPointsOfInterest(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     NUHSPECIAL Obj[1000];
-    short RoomInfo[1000];
+    i16 RoomInfo[1000];
     SPLINEHOLDER Spline;
     POINTOFINTEREST *Poi;
     NUHSPECIAL *Spec;
@@ -1804,7 +1797,7 @@ void LevelManager::FindPointsOfInterest(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     int i;
 
     Spec = Obj;
-    RoomPoiCounts = (unsigned short *)((Buffer->intaddr + 1) & ~1);
+    RoomPoiCounts = (u16 *)((Buffer->intaddr + 1) & ~1);
     Buffer->intaddr = (Buffer->intaddr + 1) & ~1;
     Buffer->intaddr += 2 + Game.NumPortalRooms * 2;
     NumPointsOfInterest = NuSpecialFindMulti(LEV->Scene, Obj, "CamPoi", 1000, 0);
@@ -2191,8 +2184,8 @@ void DayNightStuff::CheckSplines() {
                 DistApart = VecSub(InSplinePos, OutSplinePos);
                 DistFromInPoint = VecSub(Vec, InSplinePos);
                 LEV->TintSplines[i].Active = 1;
-                VU_MAGNITUDE(DistApart, MagApart)
-                VU_MAGNITUDE(DistFromInPoint, MagFromIn)
+                MagApart = VuVecMagnitude(&DistApart);
+                MagFromIn = VuVecMagnitude(&DistFromInPoint);
                 if (MagFromIn != 0.0f && MagApart != 0.0f) {
                     fMag = MagFromIn / MagApart;
                 } else {
@@ -2860,7 +2853,7 @@ void LevelManager::ResetPuzzles() {
         ResetPuzzle(Puzzle, -1);
     }
     if (theCutSceneManager != NULL) {
-        CSM_Slot6(theCutSceneManager, 0, 0);
+        CSM_SLOT6(theCutSceneManager, 0, 0);
     }
 }
 
@@ -3017,16 +3010,16 @@ void LevelManager::ShootableDamage(SHOOTABLE *Shootable, int DamageAmount, int D
                 Shootable->WobbleTime = ShootableWobbleMax + Game.LevelTime;
             }
             if (DAT_006517c8 == 0) {
-                Shootable->Hits -= (short)DamageAmount;
+                Shootable->Hits -= (i16)DamageAmount;
             }
         } else {
-            Shootable->Hits -= (short)DamageAmount;
+            Shootable->Hits -= (i16)DamageAmount;
         }
         if (Shootable->Hits <= 0) {
             if (Shootable->ReadyToGrow) {
                 Shootable->ReadyToGrow = 0;
                 Shootable->Growing = 1;
-                Shootable->Hits = (short)Shootable->Init->InitialHits;
+                Shootable->Hits = (i16)Shootable->Init->InitialHits;
                 Shootable->Timer = 0.0f;
             } else {
                 Shootable->Init->CutTriggerCount++;
@@ -3092,7 +3085,7 @@ void LevelManager::AddProgressTask(SHOOTABLEINIT *task) {
         mem->prev = NULL;
         mem->Task = task;
         mem->Type = 0;
-        mem->Order = (short)(task->GameCriticalProgress & 0xff);
+        mem->Order = (i16)(task->GameCriticalProgress & 0xff);
         mem->next = NULL;
         mem->prev = CriticalProgressList.tail;
         if (CriticalProgressList.tail != NULL) {
@@ -3375,7 +3368,7 @@ void LevelManager::ProcessAnimRotate() {
     }
     Vel = *(VuVec *)DAT_00652cbc->CameraMtx.m[2];
     DAT_00651824 = DAT_00651828;
-    DAT_00651828 = (float)NuAtan2D(Vel.x, Vel.z) * 0.0054931640625f;
+    DAT_00651828 = (float)NuAtan2D(Vel.x, Vel.z) * 0.005493164f;
     anim_rotate = (FRAMETIME * 180.0f - (DAT_00651828 - DAT_00651824)) + anim_rotate;
     if (anim_rotate > 360.0f) {
         anim_rotate -= 360.0f;
@@ -4185,7 +4178,7 @@ void LevelManager::ResetShootable(SHOOTABLE *Data) {
         Data->Flash = 0;
         Data->Target.DebugDraw();
         Data->RespawnTime = 0.0f;
-        Data->Hits = (short)Data->Init->InitialHits;
+        Data->Hits = (i16)Data->Init->InitialHits;
         Data->Active = Data->Init->InitialActive;
         Data->Timer = 0.0f;
         Data->ReadyToGrow = Data->Init->Grow;
@@ -4371,7 +4364,7 @@ void LevelManager::ResetPuzzle(PUZZLE *puzz, int stage) {
         puzz->SuppressLego = 0;
     } else {
         puzz->SuppressLego = 1;
-        puzz->Progress = (short)stage;
+        puzz->Progress = (i16)stage;
     }
     puzz->RepeatCount = puzz->RepeatCountInit;
     puzz->RepeatTimer = 0.0f;
@@ -4648,7 +4641,7 @@ void LevelManager::ProcessMagnet() {
     {
         static float InvRange = 1.0f / MagnetRange;
 
-        VU_MAGNITUDE(Diff, Dist)
+        Dist = VuVecMagnitude(&Diff);
         if (Dist < MagnetNear) {
             CurrentCriticalProgressHaloAlpha = 0.0f;
         } else if (Dist > MagnetNear + MagnetRange) {
@@ -5157,7 +5150,7 @@ void LevelManager::ResetPuzzleSegmentLocators(PUZZLESEGMENT *seg) {
                         cutScnControl = theCutSceneManager->FindController(seg->ICut);
                         if (cutScnControl != NULL) {
                             VuMtxSetNuMtx(&cutScnControl->AIQueryMtx, locs->locators[j].mtx);
-                            cutScnControl->AIQueryLocIx = (short)j;
+                            cutScnControl->AIQueryLocIx = (i16)j;
                         }
                     } else {
                         if (NuStrIStr(locs->locator_types[locs->locators[j].locator_type].name, "playerLock") != NULL) {
@@ -5203,7 +5196,7 @@ void LevelManager::ResetPuzzleSegmentLocators(PUZZLESEGMENT *seg) {
     }
 }
 
-typedef char chk_rate[(int)&((instNUGCUTSCENE_s *)0)->rate == 0x98 ? 1 : -1];
+typedef char chk_rate[offsetof(instNUGCUTSCENE_s, rate) == 0x98 ? 1 : -1];
 
 void LevelManager::FindPuzzleCutscenes(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     PUZZLE *puzz;
@@ -6931,7 +6924,7 @@ static __forceinline Geom *InlineRayCastNoOut(SceneManager *sm, VuVec &Origin, V
     ray.Length = Tofi;
     ray.MinTime = 0.0f;
     ray.MaxTime = ray.Length;
-    return sm->Scene->RayCast(ray, *Result, (RayFlags)0, (unsigned short)Flags);
+    return sm->Scene->RayCast(ray, *Result, (RayFlags)0, (u16)Flags);
 }
 
 ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoints) {
@@ -7045,7 +7038,7 @@ ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoin
             Dir[0] = BestPoints[BestIdx]->x - DAT_00652cbc->UseCamMtx.m[3][0];
             Dir[1] = BestPoints[BestIdx]->y - DAT_00652cbc->UseCamMtx.m[3][1];
             Dir[2] = BestPoints[BestIdx]->z - DAT_00652cbc->UseCamMtx.m[3][2];
-            VU_MAGNITUDE(Dir, Dist);
+            Dist = VuVecMagnitude(&Dir);
             if (Dist > 1.0f) {
                 float Inv = 1.0f / Dist;
                 Dir.x *= Inv;

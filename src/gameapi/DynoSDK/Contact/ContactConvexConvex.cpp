@@ -1,5 +1,4 @@
 // from matohero src/gameapi/DynoSDK/Contact/ContactConvexConvex.cpp
-#define DYNO_INLINE_NEW
 #include <string.h>
 #include <new>
 extern "C" {

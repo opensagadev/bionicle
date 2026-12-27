@@ -27,7 +27,6 @@ void d3dBeginScene(void);
 void d3dClear(unsigned long count, const void *rects, unsigned long flags, unsigned long colour, float z, unsigned long stencil);
 void d3dSetRenderTarget(unsigned long index, void *surface);
 void *PCGetBackBuffer(void);
-void d3dSetRenderState(unsigned long state, unsigned long value);
 void PCFrameLock(void);
 void PCFrameUnlock(void);
 void PCCopyBackBuffer(void *surface);
@@ -577,7 +576,8 @@ int NuRndrGScnObjClipFlag(NUGOBJ *gobj, NUMTX *wm, int outcode) {
     NURNDRITEM *item;
     NURNDR_STREAMREC *rec;
     NUMTX *mtx;
-    int slot, value;
+    int slot;
+    int value;
     int clip;
     int rv;
     int idx;
@@ -860,7 +860,7 @@ int pc_shadstore_id;
 
 NUMTX nurndr_mtx_pool[1];
 
-extern int pc_hw_feature_8; /* pcapi.cpp (C++ name) */
+extern int pc_hw_feature_8; /* pcapi.cpp */
 
 int NuRndrQueueGobj(NUGOBJ *gobj, int njoints, NUMTX *wm, void *mtxarg, int flag);
 int NuRndrQueueGobjEx(NUGOBJ *gobj, int njoints, NUMTX *wm, void *arg28, void *mtxarg, int flag);

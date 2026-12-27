@@ -133,7 +133,7 @@ void Panrahk_AttackOpponent(int shots_requested) {
     to_opp.x = CurrentBoss->GetPos().x - op->x;
     to_opp.y = CurrentBoss->GetPos().y - op->y;
     to_opp.z = CurrentBoss->GetPos().z - op->z;
-    VU_MAGNITUDE(to_opp, fMag)
+    fMag = VuVecMagnitude(&to_opp);
     NuVecNorm((NUVEC *)&facing, (NUVEC *)&facing);
     facing.w = 1.0f;
     NuVecNorm((NUVEC *)&to_opp, (NUVEC *)&to_opp);
@@ -350,7 +350,7 @@ int Creature::PanrahkProcess(AISYS_s *ai_system, AIPACKET_s *ai_packet) {
         return 0;
     }
     if (CutsceneHold != 0) {
-        if (BossVecMagnitude(&SavedPos) > 0.0f) {
+        if (VuVecMagnitude(&SavedPos) > 0.0f) {
             GetPos() = SavedPos;
             CutsceneHold = 0;
         }

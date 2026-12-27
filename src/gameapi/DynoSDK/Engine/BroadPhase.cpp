@@ -6,9 +6,9 @@
 BroadPhase::BroadPhase(int _MaxColliders, int _MaxEncounters) {
     NumColliders = 0;
     MaxColliders = _MaxColliders;
-    PointList[0].Alloc(0, (short)MaxColliders << 1);
-    PointList[1].Alloc(1, (short)MaxColliders << 1);
-    PointList[2].Alloc(2, (short)MaxColliders << 1);
+    PointList[0].Alloc(0, (i16)MaxColliders << 1);
+    PointList[1].Alloc(1, (i16)MaxColliders << 1);
+    PointList[2].Alloc(2, (i16)MaxColliders << 1);
     NumEncounters = 0;
     MaxEncounters = 400;
     EncounterList = (Encounter *)Memory::AllocLarge(400 * sizeof(Encounter));
@@ -16,8 +16,8 @@ BroadPhase::BroadPhase(int _MaxColliders, int _MaxEncounters) {
 
 void BroadPhase::RenderColliders() {
     for (int i = 0; i < PointList[0].NumPoints; i++) {
-        if (PointList[0].Points[(short)i].Type == 0) {
-            PointList[0].Points[(short)i].Owner->Render();
+        if (PointList[0].Points[(i16)i].Type == 0) {
+            PointList[0].Points[(i16)i].Owner->Render();
         }
     }
 }

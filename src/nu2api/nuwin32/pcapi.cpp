@@ -1,9 +1,10 @@
 // from matohero src/nu2api/nuwin32/pcapi.cpp
-#define _WIN32_WINNT 0x0501
-#define _WIN32_IE 0x0600
+#define _WIN32_WINNT 0x0501 // NOLINT(readability-identifier-naming)
+#define _WIN32_IE 0x0600    // NOLINT(readability-identifier-naming)
 /* The game's newer Platform SDK declares VerSetConditionMask NTSYSAPI (dllimport); ours
  * doesn't, so its declaration is moved aside and the import declared here. */
 #define VerSetConditionMask VerSetConditionMask_PlatformSDK
+#include "nu2api/nucore/nutypes.h"
 #include <windows.h>
 #undef VerSetConditionMask
 extern "C" __declspec(dllimport) ULONGLONG WINAPI VerSetConditionMask(ULONGLONG condition, DWORD type, BYTE operation);
@@ -399,7 +400,7 @@ signed char PcInputPovBits[8] = {1, 3, 2, 6, 4, 12, 8, 9};
 
 /* The pad's stick directions as menu buttons: axis, the command's drive (1 = negative
  * direction), PS2 button bit. */
-unsigned short PcInputStickButtons[12] = {1, 1, 0x1000, 0, 2, 0x2000, 1, 2, 0x4000, 0, 1, 0x8000};
+u16 PcInputStickButtons[12] = {1, 1, 0x1000, 0, 2, 0x2000, 1, 2, 0x4000, 0, 1, 0x8000};
 
 /* The label (an index into TEXT_INPUT_LABELS) for each analogue slot's two directions,
  * and for each of the pad's buttons. */
@@ -1080,7 +1081,7 @@ void PC_INPUT_RUNTIME::InitXInputCaps(const PC_XINPUT_CAPABILITIES *caps, PC_INP
 }
 
 int PC_INPUT_RUNTIME::SampleDevice(int port, PC_INPUT_RAW_SAMPLE *sample) {
-    unsigned short bit;
+    u16 bit;
     PC_XINPUT_CAPABILITIES caps;
     PC_XINPUT_STATE xstate;
     DWORD xresult;
@@ -1291,7 +1292,7 @@ int PC_INPUT_RUNTIME::UpdateMouse() {
 int PC_INPUT_RUNTIME::TranslateBindings(int port, PC_INPUT_SAMPLE *out, int valid, PC_INPUT_RAW_SAMPLE *raw, PC_INPUT_MOUSE *motion,
                                         char **keys) {
     char *key_state;
-    short sums[8];
+    i16 sums[8];
     char unused_b;
     int in;
     int value1;
@@ -2211,7 +2212,8 @@ extern "C" BOOL IsXInputDevice(const GUID *pGuidProductFromDirectInput) {
                 // This information can not be found from DirectInput
                 if (wcsstr(var.bstrVal, L"IG_")) {
                     // If it does, then get the VID/PID from var.bstrVal
-                    DWORD dwPid = 0, dwVid = 0;
+                    DWORD dwPid = 0;
+                    DWORD dwVid = 0;
                     WCHAR *strVid = wcsstr(var.bstrVal, L"VID_");
                     if (strVid && swscanf(strVid, L"VID_%4X", &dwVid) != 1) {
                         dwVid = 0;
@@ -4046,7 +4048,7 @@ extern "C" VARIPTR vpDmaTag_End(VARIPTR ptr) {
     if (qwc > 0xffff) {
         NuPCEmptyFolded("Warning - dma packet exceeds 1MB");
     }
-    *(unsigned short *)pc_dmatag_start = qwc;
+    *(u16 *)pc_dmatag_start = qwc;
     pc_dmatag_start = 0;
     return ptr;
 }
@@ -4115,7 +4117,9 @@ int pc_hw_feature_7;
 
 int pc_hw_feature_7_supported;
 
-int pc_hw_feature_8;
+extern "C" {
+    int pc_hw_feature_8;
+}
 
 int pc_hw_feature_8_supported;
 
@@ -4835,7 +4839,7 @@ extern "C" int PCInitGraphicsCaps(void) {
     HRESULT hr;
     D3DADAPTER_IDENTIFIER9 adapter;
 
-    memset(&pc_hw_feature_5, 0, 0x98);
+    memset(&pc_hw_feature_5, 0, 0x98); // NOLINT(clang-diagnostic-fortify-source)
     pc_unknown_3513db0 = 1;
     pc_display.InitializeFactory();
     PCDetectGpuVendor();
@@ -5031,7 +5035,7 @@ extern "C" {
     void NuAnimInit(int max_joints, VARIPTR *buff, VARIPTR buffend);
     void NuGScnSetPCParams(float a, float b, int c);
     int NuSoundInitV(VARIPTR *buff, VARIPTR buffend, int StreamChannels, int tokid, ...);
-    void NuSoundSetRequestTable(short *tab, int shortcount);
+    void NuSoundSetRequestTable(i16 *tab, int shortcount);
     void NuSoundUpdate(void);
     void NuVpInit(void);
     void NuRndrQueueInit(VARIPTR *buff, VARIPTR buffend);
@@ -5085,7 +5089,7 @@ extern "C" int NuInitHardware(VARIPTR *ptr, VARIPTR *end, int heap_size, ...) {
     int unknown_34d7618;
     int created_set;
     NUDATHDR *dfs;
-    short *soundtable;
+    i16 *soundtable;
     VARIPTR *mpb_base;
     int maxtexid;
     int filtermode;

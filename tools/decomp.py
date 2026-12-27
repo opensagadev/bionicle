@@ -30,9 +30,20 @@ class ThisGame(game.Game):
     link_imports = settings.IMPORTS
     link_subsystem = settings.SUBSYSTEM
 
+    def analysis_include(self):
+        """A folder with a copy of the 2003 library's <xstring> that clang accepts: it lacks a `typename`."""
+        folder = match.BUILD / "analysis"
+        fixed = folder / "xstring"
+        if not fixed.is_file():
+            text = (match.VC8 / "include/xstring").read_text(encoding="latin-1")
+            folder.mkdir(parents=True, exist_ok=True)
+            fixed.write_text(text.replace("(basic_string<_Elem, _Traits, _Alloc>::size_type)",
+                                          "(typename basic_string<_Elem, _Traits, _Alloc>::size_type)"), encoding="latin-1")
+        return folder
+
     def analysis_flags(self):
         """How clang reads src/ the way the original's compiler sees it. It is stricter, so some warnings about code that matches are off."""
-        kits = (match.VC8 / "include", match.DXSDK / "Include", match.WINSDK6 / "Include")
+        kits = (self.analysis_include(), match.VC8 / "include", match.DXSDK / "Include", match.WINSDK6 / "Include")
         return ["--driver-mode=cl", "--target=i686-pc-windows-msvc", "-fms-compatibility-version=14.00", "-fms-extensions",
                 "/X", "-nobuiltininc", *(flag for folder in kits for flag in ("-imsvc", str(folder))), f"/I{match.SRC}",
                 "/D_WIN32", "/D_M_IX86=600", "/DWIN32", "/D_Complex=_Complex_",

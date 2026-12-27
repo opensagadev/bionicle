@@ -137,8 +137,8 @@ struct CREATUREINFO {
     unsigned char Suspended : 1;
     unsigned char Group : 1;
     /* 0x1 */ char RoomId;
-    /* 0x2 */ short NumRespawn;
-    /* 0x4 */ short Health;
+    /* 0x2 */ i16 NumRespawn;
+    /* 0x4 */ i16 Health;
     /* 0x8 */ float NextCheckTime;
     /* 0xc */ Creature *cr;
 };
@@ -157,7 +157,7 @@ struct CreatureManager : Thing {
     /* 0x0008 */ CreatureList m_Creatures;
     /* 0x0014 */ CreatureSet m_CreatureSets[33];
     /* 0x0cf8 */ CreatureMsgCont m_MsgCont[8];
-    /* 0x0df8 */ unsigned __int64 m_LOSTable[48];
+    /* 0x0df8 */ u64 m_LOSTable[48];
     /* 0x0f78 */ Creature *m_LOSCreatures[2];
     /* 0x0f80 */ int KamikazeeActive;
     /* 0x0f84 */ float KamikazeeTime;

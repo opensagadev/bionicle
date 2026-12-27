@@ -35,22 +35,6 @@ struct Pt4 {
     float w;
 };
 
-/* VuVec::Magnitude expanded in place (MSVC 7.1 never inlines a function holding __asm); w is
- * not summed. */
-#define VU_MAGNITUDE_OF(expr, result)                                                                                                      \
-    {                                                                                                                                      \
-        const VuVec &r_ = (expr);                                                                                                          \
-        VuVec *vp_ = (VuVec *)&r_;                                                                                                         \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vp_ = &(vec);                                                                                                               \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
-
 /* The spline editor (gameapi/edlevel/edspline.cpp on the PS2): the editor for the
  * level's splines, each a chain of knots with two handles (a Bezier spline) or just the
  * knots (step under 0.1: a polyline), and the points generated along them. */
@@ -124,7 +108,7 @@ float SplineEditor::BezierLineLength(VuVec *p1, VuVec *c1, VuVec *p2, VuVec *c2)
     pnts[3] = (pnts[1] + pnts[0]) * 0.5f;
     pnts[4] = (pnts[2] + pnts[0]) * 0.5f;
     pnts[5] = (pnts[4] + pnts[3]) * 0.5f;
-    VU_MAGNITUDE_OF((*p1 + *p2) * 0.5f - pnts[5], d);
+    d = VuVecMagnitude(&((*p1 + *p2) * 0.5f - pnts[5]));
     if (!(d < Tolerance) && BezierLengthDepth < 2) {
         BezierLengthDepth++;
         len = BezierLineLength(p1, &pnts[1], &pnts[5], &pnts[3]);
@@ -132,7 +116,7 @@ float SplineEditor::BezierLineLength(VuVec *p1, VuVec *c1, VuVec *p2, VuVec *c2)
         BezierLengthDepth--;
         return len;
     }
-    VU_MAGNITUDE_OF(*p1 - *p2, len);
+    len = VuVecMagnitude(&(*p1 - *p2));
     return len;
 }
 

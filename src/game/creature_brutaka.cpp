@@ -113,7 +113,7 @@ void Brutaka_AttackOpponent(int shots_requested) {
     to_opp.x = CurrentBoss->GetPos().x - op->x;
     to_opp.y = CurrentBoss->GetPos().y - op->y;
     to_opp.z = CurrentBoss->GetPos().z - op->z;
-    VU_MAGNITUDE(to_opp, fMag)
+    fMag = VuVecMagnitude(&to_opp);
     NuVecNorm((NUVEC *)&facing, (NUVEC *)&facing);
     facing.w = 1.0f;
     NuVecNorm((NUVEC *)&to_opp, (NUVEC *)&to_opp);

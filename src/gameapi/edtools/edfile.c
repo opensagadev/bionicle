@@ -90,7 +90,7 @@ int EdFileOpen(char *name, NUFILEMODE mode) {
         case 0:
             return 0;
         case 1:
-            switch (mode) {
+            switch (mode) { // NOLINT(clang-diagnostic-switch)
                 case NUFILE_READ:
                     if (edfile_pakfile != NULL) {
                         hndl = NuFilePakGetItem(edfile_pakfile, name);

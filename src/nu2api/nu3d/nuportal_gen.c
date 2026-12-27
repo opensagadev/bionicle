@@ -877,7 +877,7 @@ int NuPortalVisibility(NUGSCN *gsc) {
     p.z = local_inv_view_mtx._22 * nearclip + world_campos.z;
     near_clip_plane.w = -(local_inv_view_mtx._20 * p.x + local_inv_view_mtx._21 * p.y + local_inv_view_mtx._22 * p.z);
     cam_plane.w =
-        -(local_inv_view_mtx._20 * world_campos.x + local_inv_view_mtx._21 * world_campos.y + local_inv_view_mtx._22 * world_campos.z);
+        -(world_campos.x * local_inv_view_mtx._20 + world_campos.y * local_inv_view_mtx._21 + world_campos.z * local_inv_view_mtx._22);
     view_frustrum = buildFrustrum(&nuvec_minus_one, &nuvec_one, -2);
     drawViewFrustrum();
     for (i = 0; i < gsc->portalinfo.nrooms; i++) {

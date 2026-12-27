@@ -7,7 +7,8 @@
 void GetManifoldConvex(ContactPoint2 *&Manifold, GjkConvex &A, GjkConvex &B);
 
 ContactPoint2 *GetManifoldTerrainConvex(Geom *terrain, Geom *convex) {
-    VuVec Min, Max;
+    VuVec Min;
+    VuVec Max;
     int QuadList[500];
 
     convex->GetMinMax(Min, Max);

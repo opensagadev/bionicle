@@ -327,8 +327,8 @@ void PlaySfxByIdEx(int id, NUVEC *pos, float volume_override, float pitch_overri
                     NuSoundPlay(sfx, lvol, rvol, pitch, buzzTimer, rumbleStr, rumbleSustain, rumbleRelease);
                 }
             } else {
-                pos = *NUMTX_GET_ROW_VEC(&global_camera.mtx, 3);
-                NuVecAdd(&pos, &pos, NUMTX_GET_ROW_VEC(&global_camera.mtx, 2));
+                pos = *((NUVEC *)&(&global_camera.mtx)->_30);
+                NuVecAdd(&pos, &pos, ((NUVEC *)&(&global_camera.mtx)->_20));
                 NuSoundPlay3dLoopSfx(&pos, sfx, lvol, rvol, pitch, buzzTimer, rumbleStr, rumbleSustain, rumbleRelease);
             }
         }

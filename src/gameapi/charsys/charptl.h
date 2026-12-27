@@ -2,6 +2,7 @@
 #ifndef CHARPTL_H
 #define CHARPTL_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/charsys/charbase.h"
 
 /* gameapi/charsys/charptl.cpp (PS2: charptl.cpp): particle effects a character's animations
@@ -10,7 +11,7 @@
 /* A tracking particle effect a character has running (8 bytes; the PS2's CHARPLTHNDL). */
 struct charptlhndl_s {
     int key;
-    short ptl_id;
+    i16 ptl_id;
     char poi_id;
     unsigned char used : 1;
     unsigned char active : 1;
@@ -25,7 +26,7 @@ typedef charptlhndl_s CHARPTLHNDL; /* the PS2 spells it CHARPLTHNDL too */
 
 struct charptlpoi_s {
     /* 0x0 */ char *name;
-    /* 0x4 */ short id;
+    /* 0x4 */ i16 id;
     /* 0x6:0 */ unsigned char attached : 1;
     /* 0x6:1 */ unsigned char finite : 1;
     /* 0x6:2 */ unsigned char once : 1;

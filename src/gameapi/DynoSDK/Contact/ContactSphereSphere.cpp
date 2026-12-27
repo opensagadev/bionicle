@@ -6,7 +6,7 @@
 ContactPoint2 *GetManifoldSphereSphere(Geom *SphereA, Geom *SphereB) {
     VuVec Normal = SphereA->Position() - SphereB->Position();
     float fMag;
-    VU_MAGNITUDE(Normal, fMag)
+    fMag = VuVecMagnitude(&Normal);
     float SumRad = ((SphereGeom *)SphereB)->Radius + ((SphereGeom *)SphereA)->Radius;
     if (fMag > 0.0f && fMag <= SumRad) {
         Normal *= 1.0f / fMag;

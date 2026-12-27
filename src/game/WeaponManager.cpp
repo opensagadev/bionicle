@@ -191,9 +191,8 @@ WeaponManager::WeaponManager(VARIPTR *Buffer, VARIPTR *BufferEnd) {
 
 WeaponManager::~WeaponManager() {
     TheWeaponManager = 0;
-    if (mpElecWpnArc != 0) {
-        delete mpElecWpnArc;
-    }
+
+    delete mpElecWpnArc;
 }
 
 void WeaponManager::ExitLevel(leveldata_s *Lev, int Completed) {
@@ -332,25 +331,6 @@ void WeaponManager::RenderBullets() {
     }
 }
 
-/* VuVec::Magnitude, inlined (SSE inline assembly on PC; support.cpp has the same). */
-__inline float VuVecLength(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
-}
-
 /* Trail particle spacing along a beam: the step grows by StepMulScale * EffectStepSizeIncScale. */
 float global_step_scale = 10.0f;
 float global_step_mul_scale = 1.0f;
@@ -370,7 +350,7 @@ void WeaponManager::DrawWeaponEffect(BULLETDEF *BulletDef, VuVec *source_pos, Vu
             float l;
             float t;
 
-            l = VuVecLength(&step);
+            l = VuVecMagnitude(&step);
             stepmultiplier = global_step_mul_scale * BulletDef->EffectStepSizeIncScale;
             if (l > 0.0f) {
                 stepsize = BulletDef->EffectStepSize / l * global_step_scale;
@@ -588,7 +568,10 @@ static void xBulletLightRadius(NUFPAR *Fp) {
 }
 
 static void xBulletLightColour(NUFPAR *Fp) {
-    int a, b, c, d;
+    int a;
+    int b;
+    int c;
+    int d;
 
     a = NuFParGetInt(Fp);
     b = NuFParGetInt(Fp);
@@ -665,7 +648,10 @@ static void xBulletElectricStreamVfx(NUFPAR *Fp) {
 }
 
 static void xBulletElectricFlicker(NUFPAR *Fp) {
-    float OnMin, OnMax, OffMin, OffMax;
+    float OnMin;
+    float OnMax;
+    float OffMin;
+    float OffMax;
 
     OnMin = NuFParGetFloat(Fp);
     OnMax = NuFParGetFloat(Fp);
@@ -734,7 +720,7 @@ Geom *WeaponManager::BulletComplexMove(BULLET *Bullet, float &ToFi, RayResult &R
             NewSeekHalfLife(&Temp.x, 0.0f, CALCPOW_0_2f);
             NewSeekHalfLife(&Temp.z, 0.0f, CALCPOW_0_2f);
         }
-        float fMag = VuVecLength(&Temp);
+        float fMag = VuVecMagnitude(&Temp);
         Bullet->Speed = fMag;
         if (fMag != 0.0f) {
             s = 1.0f / fMag;
@@ -774,7 +760,7 @@ Geom *WeaponManager::BulletComplexMove(BULLET *Bullet, float &ToFi, RayResult &R
                 float fDot = Dir->Dot(Result.HitNormal);
                 if (fDot < 0.0f) {
                     VuVecScaleAccum(Dir, &Result.HitNormal, BulletBounceBoost - fDot);
-                    float fMag = VuVecLength(Dir);
+                    float fMag = VuVecMagnitude(Dir);
                     if (fMag != 0.0f) {
                         s = 1.0f / fMag;
                         Dir->x = s * Dir->x;
@@ -927,7 +913,7 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
                 Bullet->RayDir = RayDir;
                 Bullet->Owner = Owner;
                 Bullet->Target = Target;
-                Bullet->Type = (short)BulletType;
+                Bullet->Type = (i16)BulletType;
                 Bullet->Flags = Flags;
                 Bullet->GroundY = 9999.9f;
                 Bullet->GroundHugDropDist = 0.0f;
@@ -951,9 +937,9 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
                 } else {
                     Bullet->Radius = 0.1f;
                 }
-                Ang = (short)NuAtan2D(RayDir.x, RayDir.z);
+                Ang = (i16)NuAtan2D(RayDir.x, RayDir.z);
                 NuVecRotateY(&cntr, (NUVEC *)&RayDir, -Ang);
-                NuMtxSetRotationX((NUMTX *)&Bullet->Mtx, (short)NuAtan2D(cntr.y, -cntr.z));
+                NuMtxSetRotationX((NUMTX *)&Bullet->Mtx, (i16)NuAtan2D(cntr.y, -cntr.z));
                 NuMtxRotateY((NUMTX *)&Bullet->Mtx, Ang);
                 *(NUVEC *)&Bullet->Mtx.m[3][0] = *(NUVEC *)&StartPos;
                 if (Bullet->Def->AttachedParticle != -1) {
@@ -964,7 +950,7 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
 
                         VuVec &(VuVec::*Assign)(const VuVec &) = &VuVec::operator=;
                         VuVec (VuVec::*Neg)() const = &VuVec::operator-;
-                        VuVec (VuVec::*Mul)(float) = &VuVec::operator*;
+                        VuVec (VuVec::*Mul)(float) const = &VuVec::operator*;
                         VuVec &(VuVec::*Add)(const VuVec &) = &VuVec::operator+=;
                         (((VuVec *)&fxMtx.m[0][0])->*Assign)(*(VuVec *)&Bullet->Mtx.m[0][0]);
                         (((VuVec *)&fxMtx.m[1][0])->*Assign)(*(VuVec *)&Bullet->Mtx.m[2][0]);
@@ -1226,7 +1212,7 @@ void WeaponManager::ProcessBullets() {
                 }
                 TPos = VuVec(f * Bullet->Def->ErraticDist, 0.0f, -ErraticBackDist, 1.0f);
                 NuVecMtxTransform((NUVEC *)&TPos, (NUVEC *)&TPos, (NUMTX *)&Bullet->ErraticMtx);
-                NuMtxPreRotateZ((NUMTX *)&Bullet->ErraticMtx, (short)(int)(FRAMETIME * Bullet->Def->ErraticSpinSpeed));
+                NuMtxPreRotateZ((NUMTX *)&Bullet->ErraticMtx, (i16)(int)(FRAMETIME * Bullet->Def->ErraticSpinSpeed));
                 if (DAT_006a7138 != 0) {
                     DrawDebugSphere2(&TPos, 0.5f, 0xff00, 0, 2, 2500.0f);
                     DrawDebugSphere2((VuVec *)Bullet, 0.5f, 0xff, 0, 2, 2500.0f);
@@ -1384,7 +1370,7 @@ void WeaponManager::ProcessBullets() {
                     fDot = Normal.x * Dir->x + (Normal.y * Dir->y + Normal.z * Dir->z);
                     if (fDot < 0.0f) {
                         VuVecScaleAccum(Dir, &Normal, -((BulletBounceBoost + 1.0f) * fDot));
-                        fMag = VuVecLength(&Bullet->RayDir);
+                        fMag = VuVecMagnitude(&Bullet->RayDir);
                         if (fMag != 0.0f) {
                             float s = 1.0f / fMag;
                             Dir->x = s * Dir->x;
@@ -1408,7 +1394,7 @@ void WeaponManager::ProcessBullets() {
                 Temp.x = s * Dir->x;
                 Temp.z = s * Dir->z;
                 Temp.y = s * Dir->y - FRAMETIME * 9.8f;
-                fMag = VuVecLength(&Temp);
+                fMag = VuVecMagnitude(&Temp);
                 Bullet->Speed = fMag;
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;

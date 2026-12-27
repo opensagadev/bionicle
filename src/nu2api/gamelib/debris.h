@@ -75,8 +75,8 @@ typedef struct {
     char pageid;
     char csdisable;
     char disposallock;
-    short debnum;
-    short partspersec;
+    i16 debnum;
+    i16 partspersec;
     float ival_offset;
     float ival_on;
     float ival_on_ran;
@@ -102,7 +102,7 @@ typedef struct {
     float ovx, ovy, ovz;
     float grav;
     float etime;
-    short uw;
+    i16 uw;
     char frames;
     char rate;
     float uvanim;
@@ -142,10 +142,10 @@ typedef struct {
     DEBRIS_COLLISION_TORUS_SLOT torusradius1slot[8];
     DEBRIS_COLLISION_TORUS_SLOT torusradius2slot[8];
     DEBRIS_COLLISION_TORUS_SLOT torusradius3slot[8];
-    short variable_key[8];
+    i16 variable_key[8];
     DEBRIS_SOUND sounds[4];
-    short numghosts;
-    short starpoints;
+    i16 numghosts;
+    i16 starpoints;
     float ghosttime;
     float ramptime;
     float starratio;
@@ -225,15 +225,15 @@ typedef struct debkeydatatype_s {
         int *pointer;
     } chunk[32];
 
-    short count; /* chunks */
-    short type;
+    i16 count; /* chunks */
+    i16 type;
     char active;
     char disposallock;
-    short debcount;
-    short disposed;
-    short pointer; /* the next particle to emit */
-    short reqcount;
-    short reqdebcount;
+    i16 debcount;
+    i16 disposed;
+    i16 pointer; /* the next particle to emit */
+    i16 reqcount;
+    i16 reqdebcount;
     float x;
     float y;
     float z;
@@ -250,28 +250,28 @@ typedef struct debkeydatatype_s {
     void (*gencode)(struct debkeydatatype_s *current_deb_key, debinftype *debinfo, uv1deb *deb);
     struct debkeydatatype_s *next;
     struct debkeydatatype_s *prev;
-    short rotory;
-    short rotorz;
+    i16 rotory;
+    i16 rotorz;
     int instances;
-    short delay;
+    i16 delay;
     char detail_levels;
     float prev_ontime;
     float ontime;
     float offtime;
     debrissphere spheres[8];
-    short sphere_next;
-    short sphere_offset;
+    i16 sphere_next;
+    i16 sphere_offset;
     float sphere_next_emit;
     int trigger_type;
     int trigger_id;
     float trigger_var;
-    short refrotz;
-    short refroty;
+    i16 refrotz;
+    i16 refroty;
     float refoff;
     float refbounce;
-    short sound_next[4];
-    short group_id;
-    short room_id;
+    i16 sound_next[4];
+    i16 group_id;
+    i16 room_id;
     char status;
     char sounds;
     char renderflag;
@@ -285,8 +285,8 @@ typedef struct debkeydatatype_s {
     float camdist;
     float birth;
     float lastpart;
-    unsigned short priority;
-    short index;
+    u16 priority;
+    i16 index;
     VARIPTR user_data;
 } debkeydatatype;
 
@@ -306,7 +306,7 @@ typedef struct particlechunkrendertype_s {
     float z;
     struct particlechunkrendertype_s *prev;
     struct particlechunkrendertype_s *next;
-    unsigned short priority;
+    u16 priority;
 } particlechunkrendertype;
 
 enum {
@@ -336,9 +336,9 @@ typedef struct debris_chunk_control_s {
     struct debris_chunk_control_s *next;
     int ivariable;
     float fvariable;
-    short type;
-    short refrotz;
-    short refroty;
+    i16 type;
+    i16 refrotz;
+    i16 refroty;
     float refoff;
     float refbounce;
 } DEBRIS_CHUNK_CONTROL;
@@ -438,8 +438,8 @@ void DebrisSetup(VARIPTR *buffer, VARIPTR buffer_end, char *texturename, int num
 void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trashbuffer, VARIPTR trashend, char *texturename, int numchunks,
                   int numkeys, int numtypes);
 void DebFreeAllCreatedEffects(void);
-void DebrisOrientation(int key, short rotz, short roty);
-void DebrisEmitterOrientation(int key, short emitrotz, short emitroty, short emitrotx);
+void DebrisOrientation(int key, i16 rotz, i16 roty);
+void DebrisEmitterOrientation(int key, i16 emitrotz, i16 emitroty, i16 emitrotx);
 void DebrisProcessTriggers(void);
 void DebrisProcessGeneration(void);
 void DebrisProcessControlChunks(int index);
@@ -448,29 +448,29 @@ void Debris(int pause);
 void AddFiniteShotDebrisEffect(int *key, int type, NUVEC *pos, int repeats);
 void AddDebrisEffect(int *keyptr, int type, float x, float y, float z);
 void DebrisPopulateInstance(int key, float time);
-void AddVariableShotDebrisEffectTimed1(int type, NUVEC *pos, int partspersec, float timeincrement, short emitrotz, short emitroty,
+void AddVariableShotDebrisEffectTimed1(int type, NUVEC *pos, int partspersec, float timeincrement, i16 emitrotz, i16 emitroty,
                                        NUMTX *rotmtx);
-void AddVariableShotDebrisEffect(int type, NUVEC *pos, int numdeb, short emitrotz, short emitroty);
+void AddVariableShotDebrisEffect(int type, NUVEC *pos, int numdeb, i16 emitrotz, i16 emitroty);
 void AddVariableShotDebrisEffectTimed3(int type, NUVEC *pos, NUVEC *mom, int partspersec, float timeincrement, NUMTX *emitrotmtx,
                                        NUMTX *rotmtx);
 void DebrisOrientationMtx(int key, NUMTX *rotmtx);
 void DebrisPosOrientationMtx(int key, NUMTX *posrotmtx);
 void DebrisEmitterOrientationMtx(int key, NUMTX *emitrotmtx);
 void DebrisEmitterPos(int key, float x, float y, float z);
-void DebrisReflectionOrientation(int key, short refrotz, short refroty, float refoff, float refbounce);
+void DebrisReflectionOrientation(int key, i16 refrotz, i16 refroty, float refoff, float refbounce);
 int DebrisGetParticleCount(int key);
 void DebrisStartOffsetEx(debkeydatatype *dkey, float offset);
 void DebrisStartOffset(int key, float offset);
 void DebrisSetTrigger(int key, int trigger_type, int trigger_id, float trigger_var);
-void DebrisSetGroupID(int key, short group_id);
-void DebrisSetPriority(int key, unsigned short priority, char dynamic_priority);
-unsigned short DebrisQueryPriority(int type);
+void DebrisSetGroupID(int key, i16 group_id);
+void DebrisSetPriority(int key, u16 priority, char dynamic_priority);
+u16 DebrisQueryPriority(int type);
 void DebrisSetRoomID(int key, NUGSCN *scene);
 void DebrisSetDetailLevels(int key, int levels);
 void RemoveDebrisEffectFromStack(debkeydatatype *effect);
 void AddVariableShotDebrisEffectMtx3(int type, NUVEC *pos, NUVEC *mom, int numdeb, NUMTX *emitrotmtx, NUMTX *rotmtx);
 void AddVariableShotDebrisEffectTimed5(int type, NUVEC *pos, NUVEC *mom, NUVEC *emitmom, int partspersec, float timeincrement,
-                                       NUMTX *emitrotmtx, NUMTX *rotmtx, unsigned short priority, int dynamic_priority);
+                                       NUMTX *emitrotmtx, NUMTX *rotmtx, u16 priority, int dynamic_priority);
 void DebrisDrawCalculateClipBoxes(debinftype *dt, debkeydatatype *dk);
 void DebrisSetTimeIncrement(float ti);
 void DebrisTimeSlip(int whichtimer);
@@ -488,6 +488,7 @@ void DebrisSetSeed(unsigned int seed);
 void DebrisSetThinningLevel(float level);
 void DebrisSetForcedThinning(int forced);
 uv1deb *GenDebIndex(debkeydatatype *current_deb_key, debinftype *debinfo, float emittime);
+uv1deb *GenDebIndexSort(debkeydatatype *current_deb_key, debinftype *debinfo, float emittime);
 uv1deb *GenDebIndexRadial(debkeydatatype *current_deb_key, debinftype *debinfo, float emittime);
 uv1deb *GenDebIndexRadialRotor(debkeydatatype *current_deb_key, debinftype *debinfo, float emittime);
 uv1deb *GenDebIndexImprovedRadial(debkeydatatype *current_deb_key, debinftype *debinfo, float emittime);

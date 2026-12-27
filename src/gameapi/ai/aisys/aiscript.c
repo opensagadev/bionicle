@@ -91,116 +91,122 @@ static NUFPCOMJMP cfgtab_Script[] = {
     {NULL, NULL},
 };
 
-#define COND(n) static float Condition_##n(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg)
-#define CONDINIT(n) static void *Condition_##n(AISYS *aisys, char *arg)
-#define ACT(n) static int Action_##n(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt)
-
-COND(Timer);
-COND(Random);
-CONDINIT(AlwaysTrueInit);
-COND(AlwaysTrue);
-CONDINIT(LocatorInit);
-COND(LocatorRange);
-COND(LocatorRangeXZ);
-COND(LocatorRangeY);
-COND(GotLocator);
-COND(OnPath);
-COND(PlayerOnPath);
-COND(OpponentOnPath);
-COND(TimeOffPath);
-COND(CurrentLocatorIs);
+static float Condition_Timer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_Random(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static void *Condition_AlwaysTrueInit(AISYS *aisys, char *arg);
+static float Condition_AlwaysTrue(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static void *Condition_LocatorInit(AISYS *aisys, char *arg);
+static float Condition_LocatorRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_LocatorRangeXZ(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_LocatorRangeY(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_GotLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OnPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_PlayerOnPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentOnPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_TimeOffPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_CurrentLocatorIs(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
 void *Condition_TriggerAreaInit(AISYS *aisys, char *arg);
-COND(InTriggerArea);
-COND(PlayerRange);
-COND(NearestPlayerRange);
-COND(NearestPlayerXZRange);
-CONDINIT(InLevelNodeInit);
-COND(InLevelNode);
-COND(PlayerInLevelNode);
-COND(EitherPlayerInLevelNode);
-COND(NodeRange);
-COND(GotTriggerArea);
-COND(PlayerInTriggerArea);
-COND(Player2InTriggerArea);
-COND(EitherPlayerInTriggerArea);
-COND(BaddyInTriggerArea);
-COND(GoodyInTriggerArea);
-COND(OpponentInTriggerArea);
-COND(GotOpponent);
-COND(OpponentIsAThreat);
-COND(OpponentOnSamePath);
-COND(OpponentRange);
-COND(NearestOpponentRange);
-COND(YawToOpponent);
-COND(OpponentBelow);
-COND(OriginRange);
-COND(OpponentToOrigin);
-COND(PlayerToOrigin);
-COND(OpponentToLocator);
-COND(OpponentToLocatorXZ);
-COND(OpponentToLocatorY);
-COND(PlayerToLocator);
-COND(NearestPlayerToLocator);
-COND(PathBlocked);
-COND(InterruptID);
-CONDINIT(IAmInit);
-COND(IAm);
-COND(StuckTime);
-COND(Param);
+static float Condition_InTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_PlayerRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_NearestPlayerRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_NearestPlayerXZRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static void *Condition_InLevelNodeInit(AISYS *aisys, char *arg);
+static float Condition_InLevelNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_PlayerInLevelNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_EitherPlayerInLevelNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_NodeRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_GotTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_PlayerInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_Player2InTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_EitherPlayerInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_BaddyInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_GoodyInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_GotOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentIsAThreat(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentOnSamePath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_NearestOpponentRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_YawToOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentBelow(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OriginRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentToOrigin(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_PlayerToOrigin(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentToLocatorXZ(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_OpponentToLocatorY(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_PlayerToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_NearestPlayerToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_PathBlocked(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_InterruptID(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static void *Condition_IAmInit(AISYS *aisys, char *arg);
+static float Condition_IAm(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_StuckTime(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
+static float Condition_Param(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg);
 
-ACT(Idle);
-ACT(SetState);
-ACT(ResetTimer);
-ACT(RetreatFromNearestOpponent);
-ACT(RetreatFromOpponent);
-ACT(MoveAwayFromPlayer);
-ACT(MoveAwayFromPlayer2);
-ACT(SetCircleDirection);
-ACT(Circle);
-ACT(CircleOpponent);
-ACT(CirclePlayer);
-ACT(FollowPlayer);
-ACT(MoveAwayFromOpponent);
-ACT(FollowOpponent);
-ACT(FacePlayer);
-ACT(FaceOpponent);
-ACT(FaceLocator);
-ACT(IgnoreWallSplines);
-ACT(CheckWallSplines);
-ACT(NoTerrain);
-ACT(FlatTerrain);
-ACT(ShadowTerrain);
-ACT(DontUseShadowTerrain);
-ACT(DontPush);
-ACT(CanSeeBehind);
-ACT(RequiresLOS);
-ACT(SetFullPathSearch);
-ACT(SetViewDistance);
-ACT(SetMaxViewHeight);
-ACT(SetMinViewHeight);
-ACT(SetHearDistance);
-ACT(SetMoveRadius);
-ACT(GoToNode);
-ACT(GoToNodeRandom);
-ACT(GoToOrigin);
-ACT(GoToLocator);
-ACT(SetLocator);
-ACT(SetRespawnLocator);
-ACT(FollowPath);
-ACT(MoveAwayFromNode);
-ACT(BlockPath);
-ACT(PathConnectionObstacle);
-ACT(PathConnectionMaxLength);
-ACT(NoLosCheck);
-ACT(ResetToOrigin);
-ACT(SetInterrupt);
-ACT(ClearInterrupt);
-ACT(SetIgnoreAntinodes);
-ACT(NoShadows);
-ACT(SetParam);
-ACT(SetReturnToState);
-ACT(ReturnToState);
-ACT(NotifyStateChange);
+static int Action_Idle(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetState(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_ResetTimer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_RetreatFromNearestOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                             float dt);
+static int Action_RetreatFromOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt);
+static int Action_MoveAwayFromPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt);
+static int Action_MoveAwayFromPlayer2(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt);
+static int Action_SetCircleDirection(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt);
+static int Action_Circle(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_CircleOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_CirclePlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_FollowPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_MoveAwayFromOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                       float dt);
+static int Action_FollowOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_FacePlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_FaceOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_FaceLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_IgnoreWallSplines(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_CheckWallSplines(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_NoTerrain(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_FlatTerrain(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_ShadowTerrain(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_DontUseShadowTerrain(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                       float dt);
+static int Action_DontPush(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_CanSeeBehind(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_RequiresLOS(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetFullPathSearch(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetViewDistance(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetMaxViewHeight(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetMinViewHeight(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetHearDistance(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetMoveRadius(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_GoToNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_GoToNodeRandom(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_GoToOrigin(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_GoToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetRespawnLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_FollowPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_MoveAwayFromNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_BlockPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_PathConnectionObstacle(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                         float dt);
+static int Action_PathConnectionMaxLength(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                          float dt);
+static int Action_NoLosCheck(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_ResetToOrigin(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetInterrupt(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_ClearInterrupt(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetIgnoreAntinodes(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt);
+static int Action_NoShadows(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetParam(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_SetReturnToState(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_ReturnToState(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+static int Action_NotifyStateChange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
 /* Bionicle.ps2/gameaiscript.cpp: the game's own action. */
 int Action_OverrideAnimation(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
 
@@ -1025,17 +1031,17 @@ typedef union uAlwaysTrue_u {
 /* True when the area (a bit per object id in its checks mask) contains the object. */
 #define AREA_HAS(area, obj) ((((u64)1 << (obj)->objid) & (area)->checks) != 0)
 
-COND(Timer) {
+static float Condition_Timer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     return processor->script_timer;
 }
 
-COND(Random) {
+static float Condition_Random(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     float result = NuRandFloat();
 
     return result;
 }
 
-CONDINIT(AlwaysTrueInit) {
+static void *Condition_AlwaysTrueInit(AISYS *aisys, char *arg) {
     uAlwaysTrue res;
 
     res.f = 1.0f;
@@ -1045,14 +1051,14 @@ CONDINIT(AlwaysTrueInit) {
     return res.v;
 }
 
-COND(AlwaysTrue) {
+static float Condition_AlwaysTrue(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     uAlwaysTrue res;
 
     res.v = varg;
     return res.f;
 }
 
-COND(LocatorRange) {
+static float Condition_LocatorRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
     AILOCATOR *locator;
 
@@ -1065,7 +1071,7 @@ COND(LocatorRange) {
     return FLT_MAX;
 }
 
-COND(LocatorRangeXZ) {
+static float Condition_LocatorRangeXZ(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
     AILOCATOR *locator;
 
@@ -1078,7 +1084,7 @@ COND(LocatorRangeXZ) {
     return FLT_MAX;
 }
 
-COND(LocatorRangeY) {
+static float Condition_LocatorRangeY(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     AILOCATOR *locator;
 
     if (ai != NULL && ai->apiobj != NULL) {
@@ -1090,49 +1096,49 @@ COND(LocatorRangeY) {
     return 0.0f;
 }
 
-COND(GotLocator) {
+static float Condition_GotLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->locator != NULL) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-COND(OnPath) {
+static float Condition_OnPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->pathinfo.onpath) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-COND(PlayerOnPath) {
+static float Condition_PlayerOnPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (aisys->player != NULL && aisys->player->ai->pathinfo.onpath) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-COND(OpponentOnPath) {
+static float Condition_OpponentOnPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->opponent != NULL && ai->opponent->ai->pathinfo.onpath) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-COND(TimeOffPath) {
+static float Condition_TimeOffPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL) {
         return ai->time_off_path;
     }
     return 0.0f;
 }
 
-COND(CurrentLocatorIs) {
+static float Condition_CurrentLocatorIs(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (varg != NULL && ai != NULL && ai->locator == varg) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-COND(InTriggerArea) {
+static float Condition_InTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     AIAREA *area;
 
     if (ai != NULL && ai->apiobj != NULL) {
@@ -1146,7 +1152,7 @@ COND(InTriggerArea) {
     return 0.0f;
 }
 
-COND(PlayerRange) {
+static float Condition_PlayerRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
 
     if (ai != NULL && ai->apiobj != NULL && aisys != NULL && aisys->player != NULL) {
@@ -1155,7 +1161,7 @@ COND(PlayerRange) {
     return FLT_MAX;
 }
 
-COND(NearestPlayerRange) {
+static float Condition_NearestPlayerRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     float range = FLT_MAX;
     NUVEC dp;
 
@@ -1178,7 +1184,7 @@ COND(NearestPlayerRange) {
     return range;
 }
 
-COND(NearestPlayerXZRange) {
+static float Condition_NearestPlayerXZRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     float range = FLT_MAX;
     NUVEC dp;
 
@@ -1201,14 +1207,14 @@ COND(NearestPlayerXZRange) {
     return range;
 }
 
-CONDINIT(InLevelNodeInit) {
+static void *Condition_InLevelNodeInit(AISYS *aisys, char *arg) {
     if (aisys != NULL && aisys->aipathsys != NULL && aisys->aipathsys->npaths != 0) {
         return AIPathFindNode(aisys, aisys->aipathsys->levelpath, arg);
     }
     return NULL;
 }
 
-COND(InLevelNode) {
+static float Condition_InLevelNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && varg != NULL && aisys != NULL) {
         if (ai->insidenodeix == ((AIPATHNODE *)varg - aisys->aipathsys->levelpath->nodes)) {
             return 1.0f;
@@ -1217,7 +1223,7 @@ COND(InLevelNode) {
     return 0.0f;
 }
 
-COND(PlayerInLevelNode) {
+static float Condition_PlayerInLevelNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (aisys != NULL && aisys->player != NULL && varg != NULL) {
         if (aisys->player->ai->insidenodeix == ((AIPATHNODE *)varg - aisys->aipathsys->levelpath->nodes)) {
             return 1.0f;
@@ -1226,7 +1232,7 @@ COND(PlayerInLevelNode) {
     return 0.0f;
 }
 
-COND(EitherPlayerInLevelNode) {
+static float Condition_EitherPlayerInLevelNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (aisys != NULL && varg != NULL) {
         if ((aisys->player != NULL && aisys->player->ai->insidenodeix == ((AIPATHNODE *)varg - aisys->aipathsys->levelpath->nodes)) ||
             (aisys->player2 != NULL && aisys->player2->ai->insidenodeix == ((AIPATHNODE *)varg - aisys->aipathsys->levelpath->nodes))) {
@@ -1236,7 +1242,7 @@ COND(EitherPlayerInLevelNode) {
     return 0.0f;
 }
 
-COND(NodeRange) {
+static float Condition_NodeRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
 
     if (ai != NULL && ai->apiobj != NULL && varg != NULL) {
@@ -1245,7 +1251,7 @@ COND(NodeRange) {
     return FLT_MAX;
 }
 
-COND(GotTriggerArea) {
+static float Condition_GotTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->area != NULL) {
         return 1.0f;
     }
@@ -1259,7 +1265,7 @@ void *Condition_TriggerAreaInit(AISYS *aisys, char *arg) {
     return NULL;
 }
 
-COND(PlayerInTriggerArea) {
+static float Condition_PlayerInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     AIAREA *area;
 
     if (aisys != NULL && aisys->player != NULL) {
@@ -1273,7 +1279,7 @@ COND(PlayerInTriggerArea) {
     return 0.0f;
 }
 
-COND(Player2InTriggerArea) {
+static float Condition_Player2InTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     AIAREA *area;
 
     if (aisys != NULL && aisys->player2 != NULL) {
@@ -1287,7 +1293,7 @@ COND(Player2InTriggerArea) {
     return 0.0f;
 }
 
-COND(EitherPlayerInTriggerArea) {
+static float Condition_EitherPlayerInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     AIAREA *area;
 
     if (aisys != NULL) {
@@ -1301,7 +1307,7 @@ COND(EitherPlayerInTriggerArea) {
     return 0.0f;
 }
 
-COND(BaddyInTriggerArea) {
+static float Condition_BaddyInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     AIAREA *area = (AIAREA *)varg;
 
     if (area != NULL || (ai != NULL && (area = ai->area) != NULL)) {
@@ -1312,7 +1318,7 @@ COND(BaddyInTriggerArea) {
     return 0.0f;
 }
 
-COND(GoodyInTriggerArea) {
+static float Condition_GoodyInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     AIAREA *area = (AIAREA *)varg;
 
     if (area != NULL || (ai != NULL && (area = ai->area) != NULL)) {
@@ -1323,7 +1329,7 @@ COND(GoodyInTriggerArea) {
     return 0.0f;
 }
 
-COND(OpponentInTriggerArea) {
+static float Condition_OpponentInTriggerArea(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     AIAREA *area;
 
     if (ai != NULL && ai->opponent != NULL && ai->apiobj != NULL) {
@@ -1337,21 +1343,21 @@ COND(OpponentInTriggerArea) {
     return 0.0f;
 }
 
-COND(GotOpponent) {
+static float Condition_GotOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->opponent != NULL) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-COND(OpponentIsAThreat) {
+static float Condition_OpponentIsAThreat(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->opponent != NULL && ai->opponent_is_threat) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-COND(OpponentOnSamePath) {
+static float Condition_OpponentOnSamePath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->opponent != NULL && ai->pathinfo.path != NULL && ai->opponent->ai != NULL &&
         ai->pathinfo.path == ai->opponent->ai->pathinfo.path) {
         return 1.0f;
@@ -1359,21 +1365,21 @@ COND(OpponentOnSamePath) {
     return 0.0f;
 }
 
-COND(OpponentRange) {
+static float Condition_OpponentRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->opponent != NULL) {
         return ai->opponent_rng;
     }
     return FLT_MAX;
 }
 
-COND(NearestOpponentRange) {
+static float Condition_NearestOpponentRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->nearest_opponent != NULL) {
         return ai->nearest_opponent_range;
     }
     return FLT_MAX;
 }
 
-COND(YawToOpponent) {
+static float Condition_YawToOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
 
     if (ai != NULL && ai->opponent != NULL) {
@@ -1385,14 +1391,14 @@ COND(YawToOpponent) {
     return -180.0f;
 }
 
-COND(OpponentBelow) {
+static float Condition_OpponentBelow(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->opponent != NULL && ai->apiobj->pos.y - 0.1f > ai->opponent->pos.y) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-COND(OriginRange) {
+static float Condition_OriginRange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
     AICREATURE *aicreat;
 
@@ -1403,7 +1409,7 @@ COND(OriginRange) {
     return 0.0f;
 }
 
-COND(OpponentToOrigin) {
+static float Condition_OpponentToOrigin(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
     AICREATURE *aicreat;
 
@@ -1414,7 +1420,7 @@ COND(OpponentToOrigin) {
     return FLT_MAX;
 }
 
-COND(PlayerToOrigin) {
+static float Condition_PlayerToOrigin(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
     AICREATURE *aicreat;
 
@@ -1425,14 +1431,14 @@ COND(PlayerToOrigin) {
     return FLT_MAX;
 }
 
-CONDINIT(LocatorInit) {
+static void *Condition_LocatorInit(AISYS *aisys, char *arg) {
     if (arg != NULL) {
         return AIPathFindLocator(aisys, arg);
     }
     return NULL;
 }
 
-COND(OpponentToLocator) {
+static float Condition_OpponentToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
     AILOCATOR *locator;
 
@@ -1445,7 +1451,7 @@ COND(OpponentToLocator) {
     return FLT_MAX;
 }
 
-COND(OpponentToLocatorXZ) {
+static float Condition_OpponentToLocatorXZ(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
     AILOCATOR *locator;
 
@@ -1458,7 +1464,7 @@ COND(OpponentToLocatorXZ) {
     return FLT_MAX;
 }
 
-COND(OpponentToLocatorY) {
+static float Condition_OpponentToLocatorY(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     AILOCATOR *locator;
 
     if (ai != NULL && ai->opponent != NULL) {
@@ -1470,7 +1476,7 @@ COND(OpponentToLocatorY) {
     return FLT_MAX;
 }
 
-COND(PlayerToLocator) {
+static float Condition_PlayerToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     NUVEC dp;
     AILOCATOR *locator;
 
@@ -1483,7 +1489,7 @@ COND(PlayerToLocator) {
     return FLT_MAX;
 }
 
-COND(NearestPlayerToLocator) {
+static float Condition_NearestPlayerToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     float nearest = FLT_MAX;
     NUVEC dp;
     AILOCATOR *locator;
@@ -1508,28 +1514,28 @@ COND(NearestPlayerToLocator) {
     return nearest;
 }
 
-COND(PathBlocked) {
+static float Condition_PathBlocked(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->stuck_path_cnx_blocked) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-COND(InterruptID) {
+static float Condition_InterruptID(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (processor != NULL) {
         return (float)processor->interrupt_id;
     }
     return -1.0f;
 }
 
-CONDINIT(IAmInit) {
+static void *Condition_IAmInit(AISYS *aisys, char *arg) {
     if (arg != NULL && GetNamedAPIObjectFn != NULL) {
         return GetNamedAPIObjectFn(aisys, arg);
     }
     return NULL;
 }
 
-COND(IAm) {
+static float Condition_IAm(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     APIOBJECT *apiobj;
 
     if (ai != NULL && (apiobj = ai->apiobj) != NULL) {
@@ -1540,18 +1546,18 @@ COND(IAm) {
     return 0.0f;
 }
 
-COND(StuckTime) {
+static float Condition_StuckTime(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     if (ai != NULL && ai->apiobj != NULL) {
         return ai->apiobj->stuck_time;
     }
     return 0.0f;
 }
 
-COND(Param) {
+static float Condition_Param(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
     return AIParamToFloatEx(ai, processor, arg);
 }
 
-ACT(SetState) {
+static int Action_SetState(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     if (init) {
         if (nparams != 0) {
             processor->new_aistate = AIStateFind(params[0], processor->aiscript);
@@ -1560,7 +1566,7 @@ ACT(SetState) {
     return 0;
 }
 
-ACT(ResetTimer) {
+static int Action_ResetTimer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float mintime = 0.0f;
     float maxtime = 0.0f;
     float time = 0.0f;
@@ -1586,7 +1592,7 @@ ACT(ResetTimer) {
     return 1;
 }
 
-ACT(Idle) {
+static int Action_Idle(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     int frames = 0;
     float mintime = 0.0f;
@@ -1664,7 +1670,7 @@ void FollowAPIObject(APIOBJECT *apiobj, APIOBJECT *tgtobj, unsigned char flags, 
     AIMoveInstruction(apiobj->ai, p, (flags & 2) ? 0.0f : tai->mover, &tai->pathinfo, mode, goalrange);
 }
 
-ACT(FollowOpponent) {
+static int Action_FollowOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     APIOBJECT *opp;
 
@@ -1691,7 +1697,7 @@ ACT(FollowOpponent) {
     return 0;
 }
 
-ACT(FollowPlayer) {
+static int Action_FollowPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     APIOBJECT *player;
 
@@ -1718,7 +1724,8 @@ ACT(FollowPlayer) {
     return 0;
 }
 
-ACT(SetCircleDirection) {
+static int Action_SetCircleDirection(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     int i;
 
     if (ai != NULL && ai->apiobj != NULL && init && nparams != 0) {
@@ -1742,7 +1749,7 @@ ACT(SetCircleDirection) {
     return 1;
 }
 
-ACT(Circle) {
+static int Action_Circle(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     char *c;
     NUVEC dp;
@@ -1815,7 +1822,7 @@ ACT(Circle) {
     return 1;
 }
 
-ACT(CirclePlayer) {
+static int Action_CirclePlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     NUVEC dp;
     NUVEC *p;
@@ -1861,7 +1868,7 @@ ACT(CirclePlayer) {
     return 1;
 }
 
-ACT(CircleOpponent) {
+static int Action_CircleOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     NUVEC dp;
     NUVEC *p;
@@ -1913,7 +1920,8 @@ ACT(CircleOpponent) {
     return 0;
 }
 
-ACT(MoveAwayFromOpponent) {
+static int Action_MoveAwayFromOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                       float dt) {
     int i;
 
     if (ai == NULL) {
@@ -1940,7 +1948,8 @@ ACT(MoveAwayFromOpponent) {
     return 0;
 }
 
-ACT(MoveAwayFromPlayer) {
+static int Action_MoveAwayFromPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     int i;
 
     if (ai == NULL) {
@@ -1964,7 +1973,8 @@ ACT(MoveAwayFromPlayer) {
     return 0;
 }
 
-ACT(MoveAwayFromPlayer2) {
+static int Action_MoveAwayFromPlayer2(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     int i;
 
     if (ai == NULL) {
@@ -1988,7 +1998,8 @@ ACT(MoveAwayFromPlayer2) {
     return 0;
 }
 
-ACT(RetreatFromOpponent) {
+static int Action_RetreatFromOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                      float dt) {
     int i;
 
     if (ai == NULL) {
@@ -2013,7 +2024,8 @@ ACT(RetreatFromOpponent) {
     return 0;
 }
 
-ACT(RetreatFromNearestOpponent) {
+static int Action_RetreatFromNearestOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                             float dt) {
     int i;
     AIPACKET *oai;
 
@@ -2039,7 +2051,7 @@ ACT(RetreatFromNearestOpponent) {
     return 0;
 }
 
-ACT(FacePlayer) {
+static int Action_FacePlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float mintime = 0.0f;
     float maxtime = 0.0f;
     char *c;
@@ -2078,7 +2090,7 @@ ACT(FacePlayer) {
     return 0;
 }
 
-ACT(FaceOpponent) {
+static int Action_FaceOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float mintime = 0.0f;
     float maxtime = 0.0f;
     NUVEC dp;
@@ -2135,7 +2147,7 @@ ACT(FaceOpponent) {
     return 0;
 }
 
-ACT(FaceLocator) {
+static int Action_FaceLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     char *c;
 
@@ -2166,7 +2178,8 @@ ACT(FaceLocator) {
     return 1;
 }
 
-ACT(IgnoreWallSplines) {
+static int Action_IgnoreWallSplines(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                    float dt) {
     int i;
 
     if (ai == NULL || !init) {
@@ -2185,7 +2198,7 @@ ACT(IgnoreWallSplines) {
     return 1;
 }
 
-ACT(CheckWallSplines) {
+static int Action_CheckWallSplines(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
 
     if (ai == NULL || !init) {
@@ -2207,7 +2220,7 @@ ACT(CheckWallSplines) {
     return 1;
 }
 
-ACT(NoTerrain) {
+static int Action_NoTerrain(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
 
     if (ai == NULL || ai->apiobj == NULL || !init) {
@@ -2226,7 +2239,7 @@ ACT(NoTerrain) {
     return 1;
 }
 
-ACT(NoLosCheck) {
+static int Action_NoLosCheck(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
 
     if (ai == NULL || ai->apiobj == NULL || !init) {
@@ -2245,7 +2258,7 @@ ACT(NoLosCheck) {
     return 1;
 }
 
-ACT(FlatTerrain) {
+static int Action_FlatTerrain(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
 
     if (ai == NULL || ai->apiobj == NULL || !init) {
@@ -2264,7 +2277,7 @@ ACT(FlatTerrain) {
     return 1;
 }
 
-ACT(ShadowTerrain) {
+static int Action_ShadowTerrain(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
 
     if (ai == NULL || ai->apiobj == NULL || !init) {
@@ -2283,7 +2296,8 @@ ACT(ShadowTerrain) {
     return 1;
 }
 
-ACT(DontUseShadowTerrain) {
+static int Action_DontUseShadowTerrain(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                       float dt) {
     int i;
 
     if (ai == NULL || ai->apiobj == NULL || !init) {
@@ -2302,7 +2316,7 @@ ACT(DontUseShadowTerrain) {
     return 1;
 }
 
-ACT(DontPush) {
+static int Action_DontPush(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
 
     if (ai == NULL || ai->apiobj == NULL || !init) {
@@ -2321,7 +2335,7 @@ ACT(DontPush) {
     return 1;
 }
 
-ACT(CanSeeBehind) {
+static int Action_CanSeeBehind(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
 
     if (ai == NULL || ai->apiobj == NULL || !init) {
@@ -2340,7 +2354,7 @@ ACT(CanSeeBehind) {
     return 1;
 }
 
-ACT(RequiresLOS) {
+static int Action_RequiresLOS(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
 
     if (ai == NULL || !init) {
@@ -2359,7 +2373,8 @@ ACT(RequiresLOS) {
     return 1;
 }
 
-ACT(SetFullPathSearch) {
+static int Action_SetFullPathSearch(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                    float dt) {
     int i;
 
     if (ai == NULL || ai->apiobj == NULL || !init) {
@@ -2378,7 +2393,7 @@ ACT(SetFullPathSearch) {
     return 1;
 }
 
-ACT(SetViewDistance) {
+static int Action_SetViewDistance(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     APIOBJECT *apiobj;
 
     if (ai == NULL || (apiobj = ai->apiobj) == NULL || !init) {
@@ -2397,7 +2412,7 @@ ACT(SetViewDistance) {
     return 1;
 }
 
-ACT(SetMinViewHeight) {
+static int Action_SetMinViewHeight(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     APIOBJECT *apiobj;
 
     if (ai == NULL || (apiobj = ai->apiobj) == NULL || !init) {
@@ -2416,7 +2431,7 @@ ACT(SetMinViewHeight) {
     return 1;
 }
 
-ACT(SetMaxViewHeight) {
+static int Action_SetMaxViewHeight(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     APIOBJECT *apiobj;
 
     if (ai == NULL || (apiobj = ai->apiobj) == NULL || !init) {
@@ -2435,7 +2450,7 @@ ACT(SetMaxViewHeight) {
     return 1;
 }
 
-ACT(SetHearDistance) {
+static int Action_SetHearDistance(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     APIOBJECT *apiobj;
 
     if (ai == NULL || (apiobj = ai->apiobj) == NULL || !init) {
@@ -2454,7 +2469,7 @@ ACT(SetHearDistance) {
     return 1;
 }
 
-ACT(SetMoveRadius) {
+static int Action_SetMoveRadius(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     if (ai == NULL || ai->apiobj == NULL || !init) {
         return 1;
     }
@@ -2465,7 +2480,7 @@ ACT(SetMoveRadius) {
     return 1;
 }
 
-ACT(GoToNode) {
+static int Action_GoToNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     AIPATHNODE *node;
     AIPATH *path;
     AIPATHCNX *cnx;
@@ -2518,7 +2533,7 @@ ACT(GoToNode) {
     return 1;
 }
 
-ACT(GoToNodeRandom) {
+static int Action_GoToNodeRandom(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     AIPATHNODE *node;
     AIPATH *path;
     AIPATHCNX *cnx;
@@ -2570,7 +2585,7 @@ ACT(GoToNodeRandom) {
     return 1;
 }
 
-ACT(GoToOrigin) {
+static int Action_GoToOrigin(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     AICREATURE *aicreat;
     int i;
     float mintime = 0.0f;
@@ -2648,7 +2663,7 @@ ACT(GoToOrigin) {
     return 0;
 }
 
-ACT(SetLocator) {
+static int Action_SetLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *c;
     signed char id;
     char buf[64];
@@ -2691,7 +2706,8 @@ ACT(SetLocator) {
     return 1;
 }
 
-ACT(SetRespawnLocator) {
+static int Action_SetRespawnLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                    float dt) {
     AILOCATOR *locators[32];
     int n;
     int i;
@@ -2715,7 +2731,7 @@ ACT(SetRespawnLocator) {
     return 1;
 }
 
-ACT(GoToLocator) {
+static int Action_GoToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char buf[64];
     int personal = 0;
     int indexed = 0;
@@ -2859,7 +2875,7 @@ ACT(GoToLocator) {
     return 0;
 }
 
-ACT(FollowPath) {
+static int Action_FollowPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     float mintime = 0.0f;
     float maxtime = 0.0f;
     int i = 0;
@@ -2898,7 +2914,7 @@ ACT(FollowPath) {
     return 1;
 }
 
-ACT(MoveAwayFromNode) {
+static int Action_MoveAwayFromNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     AIPATHNODE *node;
     NUVEC dp;
     float dist;
@@ -2987,7 +3003,7 @@ void AIPathBlockConnection(AIPATH *path, char *from, char *to, int block) {
     }
 }
 
-ACT(BlockPath) {
+static int Action_BlockPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *from = NULL;
     char *to = NULL;
     int i = 0;
@@ -3018,7 +3034,8 @@ ACT(BlockPath) {
     return 1;
 }
 
-ACT(PathConnectionMaxLength) {
+static int Action_PathConnectionMaxLength(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                          float dt) {
     int i = 0;
     char *from = NULL;
     char *to = NULL;
@@ -3056,7 +3073,8 @@ ACT(PathConnectionMaxLength) {
     return 1;
 }
 
-ACT(PathConnectionObstacle) {
+static int Action_PathConnectionObstacle(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                         float dt) {
     int i = 0;
     int open = 0;
     int dir = 0;
@@ -3084,7 +3102,7 @@ ACT(PathConnectionObstacle) {
     return 1;
 }
 
-ACT(ResetToOrigin) {
+static int Action_ResetToOrigin(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     APIOBJECT *apiobj = ai->apiobj;
 
     if ((apiobj->flags & 0x400) != 0 && ai->creatdataix != 0xff) {
@@ -3093,7 +3111,7 @@ ACT(ResetToOrigin) {
     return 1;
 }
 
-ACT(SetInterrupt) {
+static int Action_SetInterrupt(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i = 0;
     unsigned char priority = 0;
     unsigned char id = 0;
@@ -3121,7 +3139,7 @@ ACT(SetInterrupt) {
     return 1;
 }
 
-ACT(ClearInterrupt) {
+static int Action_ClearInterrupt(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     char *statename = NULL;
     char *c;
     int i;
@@ -3139,7 +3157,8 @@ ACT(ClearInterrupt) {
     return 1;
 }
 
-ACT(SetIgnoreAntinodes) {
+static int Action_SetIgnoreAntinodes(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                     float dt) {
     APIOBJECT *apiobj = NULL;
     int value = 1;
     int i;
@@ -3165,7 +3184,7 @@ ACT(SetIgnoreAntinodes) {
     return 1;
 }
 
-ACT(NoShadows) {
+static int Action_NoShadows(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
 
     if (ai == NULL || !init || ai->apiobj == NULL) {
@@ -3184,7 +3203,7 @@ ACT(NoShadows) {
     return 1;
 }
 
-ACT(SetParam) {
+static int Action_SetParam(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     AICREATURE *aicreat;
     char *c;
     int i;
@@ -3224,7 +3243,7 @@ ACT(SetParam) {
     return 1;
 }
 
-ACT(SetReturnToState) {
+static int Action_SetReturnToState(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     AISTATE *state = NULL;
     char *c;
     int i;
@@ -3244,7 +3263,7 @@ ACT(SetReturnToState) {
     return 1;
 }
 
-ACT(ReturnToState) {
+static int Action_ReturnToState(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     if (processor != NULL && processor->returnToState != NULL) {
         processor->new_aistate = processor->returnToState;
         processor->returnToState = NULL;
@@ -3252,7 +3271,8 @@ ACT(ReturnToState) {
     return 1;
 }
 
-ACT(NotifyStateChange) {
+static int Action_NotifyStateChange(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
+                                    float dt) {
     int i = 0;
     int notify = 1;
 

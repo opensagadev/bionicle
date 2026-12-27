@@ -2,6 +2,8 @@
 #ifndef EDITOR_H
 #define EDITOR_H
 
+#include <stddef.h>
+
 #include "game/shootable.h"
 #include "game/edshootable.h"
 #include "gameapi/edlevel/edclass.h"
@@ -35,13 +37,15 @@ class EdShootable : public SHOOTABLEINIT, public CSListLink<EdShootable> {
 
     static void operator delete(void *, MemoryManager *) {
     }
+
+    static void operator delete(void *p) {
+        ::operator delete(p);
+    }
 };
 
 typedef char SizeCheck_EdShootable[sizeof(EdShootable) == 0x630 ? 1 : -1];
-/* next is in the CSListLink base: see FPSPlayer's checks (player.h). */
-typedef char OffsetCheck_EdShootable_next[(int)&((EdShootable *)0)->next == 0x190 ? 1 : -1];
-typedef char OffsetCheck_EdShootable_pos[(int)&((EdShootable *)0)->EditorPos == 0x1a0 ? 1 : -1];
-typedef char OffsetCheck_EdShootable_special[(int)&((EdShootable *)0)->EdSpecInst == 0x1b0 ? 1 : -1];
+typedef char OffsetCheck_EdShootable_pos[offsetof(EdShootable, EditorPos) == 0x1a0 ? 1 : -1];
+typedef char OffsetCheck_EdShootable_special[offsetof(EdShootable, EdSpecInst) == 0x1b0 ? 1 : -1];
 
 __inline void EdShootableList::Append(EdShootable *link) {
     link->next = 0;

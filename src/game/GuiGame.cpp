@@ -1,4 +1,6 @@
 // from matohero src/game/GuiGame.cpp
+#include "nu2api/nucore/nutypes.h"
+#include <stddef.h>
 #include "game/GuiGame.h"
 #include "game/help.h"
 #include "game/gamesys.h"
@@ -33,9 +35,7 @@ extern "C" {
 #include <math.h>
 #include "nu2api/nucore/pcdisplay.h"
 
-#ifdef FindWindow
 #undef FindWindow /* windows.h: the member is GUIMaker::FindWindow */
-#endif
 
 extern "C" void MenuCallSystemOptions(int a);
 
@@ -67,8 +67,8 @@ struct NAMEIDLIST {
 extern NAMEIDLIST GenFlagLists[];
 #define TheLevelManager DAT_006517c0
 
-typedef char LevelManagerCheck_CollCannisters[(int)&((LevelManager *)0)->CollCannisters == 0x21e8 ? 1 : -1];
-typedef char LevelManagerCheck_NumCheckpoints[(int)&((LevelManager *)0)->NumCheckpoints == 0xaa4 ? 1 : -1];
+typedef char LevelManagerCheck_CollCannisters[offsetof(LevelManager, CollCannisters) == 0x21e8 ? 1 : -1];
+typedef char LevelManagerCheck_NumCheckpoints[offsetof(LevelManager, NumCheckpoints) == 0xaa4 ? 1 : -1];
 
 extern "C" char *PcInput_GetCtrlInputString(int port, int index, int shared);
 extern "C" void PcInput_CopyBindings(int port, int to_shared);
@@ -80,6 +80,9 @@ extern int pc_intel_extreme_graphics;
 int PcControlMethod = 2;
 
 /* The spinner's speed (degrees per second) and the range the vertical fade covers. */
+/* The file has a 0.5f constant of its own, which the compiler takes for every later 0.5f too. Its name is ours. */
+static const float GuiHalf = 0.5f;
+
 float GuiSpinSpeed = 360.0f;
 
 float GuiVerticalFadeRange = 100.0f;
@@ -608,7 +611,7 @@ void GUI_GetTotalLegoCount(GUIWindow *caller, void *destination, int param) {
             NewSeekHalfLife(&LegoSeekA, 11.0f, CALCPOW_0_75f);
             NewSeekHalfLife(&LegoSeekB, 11.0f, CALCPOW_0_75f);
             DAT_0065069c = 1;
-        } else if (LegoLastScore + 0.5f < (float)score) {
+        } else if (LegoLastScore + GuiHalf < (float)score) {
             LegoCountVal = (int)LegoLastScore;
             caller->style[0] = caller->style[3];
             NewSeekHalfLife(&LegoSeekA, 11.0f, CALCPOW_0_75f);
@@ -1996,7 +1999,7 @@ void GUI_GetCurHiRes(GUIWindow *caller, GUINamed *param) {
 
 void GUI_SetShader(GUIWindow *caller, GUINamed *param) {
     GUIWindow *w;
-    short s;
+    i16 s;
     int value;
 
     w = theGuiMaker->FindWindowIncChildren("Shader");
@@ -2030,7 +2033,7 @@ void GUI_GetCurBright(GUIWindow *caller, GUINamed *param) {
     BrightCurrent = (float)PCGetConfigValue(0x16);
     button = caller->bolt_on_button;
     if (button != NULL) {
-        button->slider_value = (short)(int)BrightCurrent;
+        button->slider_value = (i16)(int)BrightCurrent;
     }
 }
 
@@ -2040,7 +2043,7 @@ void GUI_GetCurGamma(GUIWindow *caller, GUINamed *param) {
     GammaCurrent = (float)PCGetConfigValue(0x17);
     button = caller->bolt_on_button;
     if (button != NULL) {
-        button->slider_value = (short)(int)GammaCurrent;
+        button->slider_value = (i16)(int)GammaCurrent;
     }
 }
 
@@ -2115,7 +2118,7 @@ void GUI_GetCurAA(GUIWindow *caller, GUINamed *param) {
 
 void GUI_SetAA(GUIWindow *caller, GUINamed *param) {
     GUIWindow *w;
-    short value;
+    i16 value;
     GUIButton *dead;
 
     if (theGuiMaker != NULL && caller != NULL) {
@@ -2503,10 +2506,10 @@ void GUI_SaveVidOptions(GUIWindow *caller, GUINamed *param) {
     GUI_AdjustRes(caller, param);
     GUI_SetHiDef(caller, param);
     GUI_SetAA(caller, param);
-    if (GammaSlider != GammaCurrent) {
+    if (GammaCurrent != GammaSlider) {
         PCSetConfigValue(0x17, (int)GammaSlider);
     }
-    if (BrightSlider != BrightCurrent) {
+    if (BrightCurrent != BrightSlider) {
         PCSetConfigValue(0x16, (int)BrightSlider);
     }
     if (w != NULL && (button = w->bolt_on_button) != NULL) {
@@ -2661,7 +2664,7 @@ void GUI_GetNewAchievementAlpha(GUIWindow *caller, void *destination, int param)
     }
     AchPrev = NewStatus_NewAchievementAlpha;
     if (AchTimer > 0.0f) {
-        AchTimer = AchTimer - AchRate * FRAMETIME;
+        AchTimer = AchTimer - FRAMETIME * AchRate;
         AchScale = AchTimer / AchTimerInit;
         AchOut = AchAmp * NU_SIN_LUT((int)(AchTimer * 32768.0f)) * AchScale + 1.0f;
     } else {
@@ -2696,7 +2699,7 @@ void GUI_GetNewCanisterAlpha(GUIWindow *caller, void *destination, int param) {
     }
     CanPrev = NewStatus_NewCanisterAlpha;
     if (CanTimer > 0.0f) {
-        CanTimer = CanTimer - CanRate * FRAMETIME;
+        CanTimer = CanTimer - FRAMETIME * CanRate;
         CanScale = CanTimer / CanTimerInit;
         CanOut = CanAmp * NU_SIN_LUT((int)(CanTimer * 32768.0f)) * CanScale + 1.0f;
     } else {
@@ -2731,7 +2734,7 @@ void GUI_GetNewGoldCanisterAlpha(GUIWindow *caller, void *destination, int param
     }
     GoldCanPrev = NewStatus_NewGoldCanisterAlpha;
     if (GoldCanTimer > 0.0f) {
-        GoldCanTimer = GoldCanTimer - GoldCanRate * FRAMETIME;
+        GoldCanTimer = GoldCanTimer - FRAMETIME * GoldCanRate;
         GoldCanScale = GoldCanTimer / GoldCanTimerInit;
         GoldCanOut = GoldCanAmp * NU_SIN_LUT((int)(GoldCanTimer * 32768.0f)) * GoldCanScale + 1.0f;
     } else {
@@ -4485,21 +4488,21 @@ void GUI_GetCurrentMusicVol(GUIWindow *caller, GUINamed *param) {
 
 /* (the PS2's motion blur slider is the mouse sensitivity on the PC) */
 void GUI_GetCurrentMotionBlur(GUIWindow *caller, GUINamed *param) {
-    caller->bolt_on_button->slider_value = (short)(int)TheProfile.Preferences.MouseSens;
+    caller->bolt_on_button->slider_value = (i16)(int)TheProfile.Preferences.MouseSens;
 }
 
 void GUI_GetCurrentAdof(GUIWindow *caller, GUINamed *param) {
-    caller->bolt_on_button->slider_value = (short)TheProfile.Preferences.InvertedLookup;
+    caller->bolt_on_button->slider_value = (i16)TheProfile.Preferences.InvertedLookup;
 }
 
 void GUI_GetCurrentScreenPosX(GUIWindow *caller, GUINamed *param) {
-    caller->bolt_on_button->slider_value = (short)TheProfile.Preferences.ScreenOffset[0];
-    ScreenX = (short)TheProfile.Preferences.ScreenOffset[0];
+    caller->bolt_on_button->slider_value = (i16)TheProfile.Preferences.ScreenOffset[0];
+    ScreenX = (i16)TheProfile.Preferences.ScreenOffset[0];
 }
 
 void GUI_GetCurrentScreenPosY(GUIWindow *caller, GUINamed *param) {
-    caller->bolt_on_button->slider_value = (short)TheProfile.Preferences.ScreenOffset[1];
-    ScreenY = (short)TheProfile.Preferences.ScreenOffset[1];
+    caller->bolt_on_button->slider_value = (i16)TheProfile.Preferences.ScreenOffset[1];
+    ScreenY = (i16)TheProfile.Preferences.ScreenOffset[1];
 }
 
 void GUI_MusicVolProcess(GUIWindow *caller, GUINamed *param) {
@@ -4516,7 +4519,7 @@ void GUI_MusicVolProcess(GUIWindow *caller, GUINamed *param) {
     }
 }
 
-#pragma optimize("p", on)
+#pragma optimize("p", on) // NOLINT(clang-diagnostic-ignored-pragmas)
 
 void GUI_MotionBlurProcess(GUIWindow *caller, GUINamed *param) {
     float sens;
@@ -4530,7 +4533,7 @@ void GUI_MotionBlurProcess(GUIWindow *caller, GUINamed *param) {
     }
 }
 
-#pragma optimize("p", off)
+#pragma optimize("p", off) // NOLINT(clang-diagnostic-ignored-pragmas)
 
 void GUI_AdofProcess(GUIWindow *caller, GUINamed *param) {
     float v;
@@ -6587,8 +6590,6 @@ static float MinDistance = 10.0f;
 
 extern float CALCPOW_0_02f;
 
-float VuVecMagOut(VuVec *v);
-
 /* VuVec::operator-, inlined here by the original. */
 static __forceinline VuVec VuVecSub(const VuVec &a, const VuVec &b) {
     VuVec r;
@@ -6631,7 +6632,7 @@ void GUI_DrawHealthBar(GUIWindow *caller, GUINamed *param) {
                     pos = *(VuVec *)Target->Mtx->m[3];
                     Distance = pos;
                     Distance -= DAT_00652cbc->GetPos();
-                    ScaleDistance = VuVecMagOut(&Distance);
+                    ScaleDistance = VuVecMagnitude(&Distance);
                     if (ScaleDistance < MinDistance) {
                         ScaleDistance = 1.0f;
                     } else if (ScaleDistance >= MinDistance && ScaleDistance <= MaxDistance) {
@@ -7346,7 +7347,7 @@ void GUI_DrawTempNeedle(GUIWindow *caller, GUINamed *param) {
     float W;
     int rndrPoints[8];
     float rndrUvs[8];
-    short ang;
+    i16 ang;
     float sin;
     float cos;
     float x[4];
@@ -7369,11 +7370,11 @@ void GUI_DrawTempNeedle(GUIWindow *caller, GUINamed *param) {
         rndrUvs[5] = caller->icon->h + caller->icon->v;
         rndrUvs[6] = caller->icon->u + caller->icon->w;
         rndrUvs[7] = caller->icon->h + caller->icon->v;
-        ang = (short)(int)(temp * 16384.0f);
+        ang = (i16)(int)(temp * 16384.0f);
         if (ang > 0x471c) {
             ang = 0x471c;
         }
-        sin = NuTrigTable[(unsigned short)ang >> 1];
+        sin = NuTrigTable[(u16)ang >> 1];
         cos = NU_SIN_LUT(ang + 0x4000);
         x[0] = 0.0f;
         y[0] = 0.0f;

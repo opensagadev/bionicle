@@ -1,6 +1,7 @@
 // from matohero src/nu2api/nusound3/pc/nusound.cpp
 #define NU_FILE ".\\pc\\nusound.cpp"
 
+#include "nu2api/nucore/nutypes.h"
 #include <windows.h>
 #include <dsound.h>
 #include <mmsystem.h>
@@ -256,9 +257,9 @@ static NUSOUND_FILENAME_INFO *PCSoundSampleTable;
 CRITICAL_SECTION SoundVoiceCriticalSection;
 static int SoundSampleCount;
 /* The request bits the game fills (one per sample) and their copy the loader thread reads. */
-short *PCSoundMixSource;
+i16 *PCSoundMixSource;
 int PCSoundMixSampleCount;
-unsigned short *PCSoundMixDestination;
+u16 *PCSoundMixDestination;
 int PCSoundSampleLimit;
 SoundQueue *NuSound3StereoStreams[2];
 int PCSoundStartedOneShotCount;
@@ -700,7 +701,7 @@ static DWORD WINAPI PCSoundSampleWorker(void *unused) {
                     break;
                 }
                 bool loaded = SoundVoiceManager.samples[i].valid_byte;
-                unsigned short bits = PCSoundMixDestination[i / 16] & (1 << (i & 15));
+                u16 bits = PCSoundMixDestination[i / 16] & (1 << (i & 15));
                 bool requested = bits != 0;
                 if (requested != loaded) {
                     if (requested) {
@@ -920,9 +921,9 @@ extern "C" void NuSoundPlayStereoPS(NUSOUNDPLAYSTEREOINFO *i) {
 }
 
 /* Sets the request table: one bit per sample, shortcount shorts. */
-extern "C" void NuSoundSetRequestTable(short *tab, int shortcount) {
+extern "C" void NuSoundSetRequestTable(i16 *tab, int shortcount) {
     if (PCSoundMixSampleCount != shortcount) {
-        PCSoundMixDestination = (unsigned short *)NuMemAllocAt(shortcount * 2, 0x73b);
+        PCSoundMixDestination = (u16 *)NuMemAllocAt(shortcount * 2, 0x73b);
         memset(PCSoundMixDestination, 0, shortcount * 2);
     }
     PCSoundMixSampleCount = shortcount;
@@ -1187,7 +1188,7 @@ extern "C" void NuSoundPlayStereoV(NUSOUNDPLAYTOK tok, ...) {
         i.foffset = 0.0f;
         va_start(args, tok);
         while (NUSOUNDPLAYTOK_END != tok) {
-            switch (tok) {
+            switch (tok) { // NOLINT(clang-diagnostic-switch)
                 case NUSOUNDPLAYTOK_NULL:
                 case NUSOUNDPLAYTOK_END:
                     goto next;
@@ -1833,9 +1834,9 @@ SoundQueue::~SoundQueue() {
             Sleep(10);
         }
     }
-    if (reader != NULL) {
-        delete reader;
-    }
+
+    delete reader;
+
     reader = NULL;
     DeleteCriticalSection(&name_lock);
     DeleteCriticalSection(&state_lock);

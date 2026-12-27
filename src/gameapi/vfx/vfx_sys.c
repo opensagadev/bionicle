@@ -555,7 +555,7 @@ static void fnVFXEnd(NUFPAR *fp) {
 /* Sets one of the editor's or the game's hooks. */
 void VFX_RegisterCallback(VFX_CALLBACK_TYPE type, void *func) {
     if (vfx_data != NULL) {
-        switch (type) {
+        switch (type) { // NOLINT(clang-diagnostic-switch)
             case VFX_CB_GETNUMCUTSCENES:
                 vfx_data->GetNumCutScenes = func;
                 break;
@@ -981,7 +981,7 @@ void VFX_OffsetPos(int id, NUVEC *pos) {
 
     if (vfx_data != NULL && vfx_data->ActiveVFX[id].handle >= 0) {
         vIn.v = *pos;
-        v1 = NUMTX_GET_ROW_VEC(&vfx_data->ActiveVFX[id].mtx, 3);
+        v1 = ((NUVEC *)&(&vfx_data->ActiveVFX[id].mtx)->_30);
         v1->x += vIn.v.x;
         v1->y += vIn.v.y;
         v1->z += vIn.v.z;

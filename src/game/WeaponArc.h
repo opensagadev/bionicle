@@ -79,8 +79,8 @@ struct WaterArc {
     /* 0x368 */ float m_FrontEdge;
     /* 0x36c */ float m_Speed;
     /* 0x370 */ float m_Spacing;
-    /* 0x374 */ short m_Locked;
-    /* 0x376 */ short m_Decaying;
+    /* 0x374 */ i16 m_Locked;
+    /* 0x376 */ i16 m_Decaying;
     /* 0x378 */ bulletdef_s *m_Bullet;
     /* 0x37c */ TargetInfo *m_Owner;
     /* 0x380 */ WaterWeaponArc *m_Parent;

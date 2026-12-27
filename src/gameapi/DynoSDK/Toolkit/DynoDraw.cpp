@@ -40,7 +40,7 @@ void RenderBox(VuMtx &T, VuVec &Extents, int Colour) {
 }
 
 void RenderSphere(VuMtx &T, float Radius, int Colour) {
-    if (&T) {
+    if (&T) { // NOLINT(clang-diagnostic-undefined-bool-conversion)
         NUMTX M = *(NUMTX *)&T;
         M._00 = M._00 * Radius;
         M._01 = M._01 * Radius;

@@ -1,4 +1,5 @@
 // from matohero src/game/cutscn.cpp
+#include "nu2api/nucore/nutypes.h"
 #include <new>
 #include "game/cutscn.h"
 
@@ -109,6 +110,8 @@ static char DirBuf[256];
 extern int DAT_0337a3b0;
 
 // CutSceneManager::`scalar deleting destructor'
+
+template <> void CSListHdr<CutSfx>::FreeAll();
 
 CutSceneManager::~CutSceneManager() {
     theCutSceneManager = NULL;
@@ -1589,7 +1592,7 @@ static void MulMtx(VuMtx *a, VuMtx *b, VuMtx *dst) {
 
 /* Cutscene character data (cutscn.o's .data and .bss before CutLocatorFns). */
 static float DAT_005fa3d8 = 0.75f;
-static short DAT_005fa3dc = 1;
+static i16 DAT_005fa3dc = 1;
 static int DAT_005fa3e0 = 2;
 static int DAT_005fa3e4 = 3;
 static VuMtx CutMtxArray[256];
@@ -1612,7 +1615,7 @@ VuMtx *CalcPoiMtx(NUHGOBJ *GObj, VuMtx *MtxArray, int Id) {
 
 void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNUGCUTCHAR *icutchar, NUGCUTCHAR *cutchar,
                        float current_frame, int paused) {
-    short layerlist[32];
+    i16 layerlist[32];
     VuMtx WeaponMtx;
     VuMtx HeadMtx;
     VuMtx mtx;
@@ -1631,8 +1634,8 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     int numlayers;
     CUTCHARPROXY *p;
     NUMTX *xmtx;
-    short xid[16];
-    short xcnt;
+    i16 xid[16];
+    i16 xcnt;
     int seg;
     int Slot;
     VuMtx *PoiWeaponMtx;
@@ -1770,7 +1773,7 @@ void CUT_SFXUpdate(NUGCUTLOCATORSYS *locatorsys, instNUGCUTLOCATOR *ilocator, NU
                    int lpaused) {
     NUGCUTLOCATORTYPE *loctypes;
     NUANIMTIME atime;
-    unsigned short sfx_type;
+    u16 sfx_type;
     instNUGCUTSFX *icutsfx;
     NUMTX mtx;
 

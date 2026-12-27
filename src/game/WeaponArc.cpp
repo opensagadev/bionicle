@@ -1,4 +1,5 @@
 // from matohero src/game/WeaponArc.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "game/WeaponArc.h"
 #include "game/WeaponManager.h"
 #include "game/gamesys.h"
@@ -32,25 +33,6 @@ extern VuVecData v010;
 
 #define DrawDebugLine ((void (*)(VuVec *, VuVec *, int, int, int, float))NuEmptyFolded)
 #define DrawDebugSphere ((void (*)(VuVec *, float, int, int, int, float))NuEmptyFolded)
-
-/* VuVec::Magnitude, inlined (SSE inline assembly on PC; support.cpp has the same). */
-__inline float VuVecLength(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
-}
 
 /* The arc targets' block allocator (created in the constructor), and the arcs' debug mode. */
 NUMEMBLK *ArcTarget::memblk;
@@ -132,7 +114,7 @@ void WaterArc::Init(VuVec &src, VuVec &trg) {
     m_Spacing = m_Bullet->BeamSpacing;
     m_Locked = 0;
     VuVec ray = trg - src;
-    fMag = VuVecLength(&ray);
+    fMag = VuVecMagnitude(&ray);
     if (fMag > 0.0f) {
         float f = 1.0f / fMag;
         m_VisibleCount = 0;
@@ -226,7 +208,7 @@ void WaterArc::Render() {
                     return;
                 }
                 seg = m_VisiblePoints[segment] - m_VisiblePoints[segment - 1];
-                seg_length = VuVecLength(&seg);
+                seg_length = VuVecMagnitude(&seg);
                 if (seg_length == 0.0f) {
                     seg_length = 0.01f;
                 }
@@ -300,11 +282,11 @@ int WaterArc::Process() {
         }
     }
     if (water_arc_insert) {
-        short tempcount;
+        i16 tempcount;
         float length;
-        short to_insert;
-        short n;
-        short max_insert;
+        i16 to_insert;
+        i16 n;
+        i16 max_insert;
 
         tempcount = 0;
         max_insert = 25 - m_ReferenceCount;
@@ -313,12 +295,12 @@ int WaterArc::Process() {
 
             tempvec[tempcount++] = m_ReferencePoints[i];
             ray = m_ReferencePoints[i + 1] - m_ReferencePoints[i];
-            length = VuVecLength(&ray);
+            length = VuVecMagnitude(&ray);
             if (length == 0.0f) {
                 length = 0.01f;
             }
             ray *= 1.0f / length;
-            to_insert = (short)(length / m_PointSpacing);
+            to_insert = (i16)(length / m_PointSpacing);
             if (tempcount + to_insert > max_insert) {
                 to_insert = max_insert - tempcount;
             }
@@ -341,7 +323,7 @@ int WaterArc::Process() {
     m_VisiblePoints[0] = m_ReferencePoints[0];
     m_VisibleCount = m_ReferenceCount;
     VuVec look = m_VisiblePoints[m_VisibleCount - 1] - m_VisiblePoints[0];
-    ray_length = VuVecLength(&look);
+    ray_length = VuVecMagnitude(&look);
     if (ray_length == 0.0f) {
         ray_length = 0.01f;
     }
@@ -410,7 +392,7 @@ int WaterArc::FindTargets() {
     if (m_Locked) {
         VuVec (VuVec::*pSub)(const VuVec &) const = &VuVec::operator-;
         RayDir = (m_Target.*pSub)(m_Source);
-        VuVecLength(&RayDir);
+        VuVecMagnitude(&RayDir);
         NuVecNorm((NUVEC *)&RayDir, (NUVEC *)&RayDir);
         RayDir.w = 1.0f;
     }

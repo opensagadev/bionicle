@@ -2,6 +2,7 @@
 #ifndef CHARSFX_H
 #define CHARSFX_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/charsys/charbase.h"
 
 /* gameapi/charsys/charsfx.cpp (PS2: charsfx.cpp): sounds a character's animations play at
@@ -10,7 +11,7 @@
 /* A looping sound a character has running (0x10 bytes; the PS2's CHARSFXHNDL). */
 struct charsfxhndl_s {
     NUVEC pos;
-    short sfx_id;
+    i16 sfx_id;
     unsigned char poi_id;
     unsigned char used : 1;
     unsigned char active : 1;

@@ -13,7 +13,7 @@ extern "C" {
 /* gameapi/DynoSDK/Gjk/GjkSimplex.cpp: the expanding-polytope (EPA) penetration depth, with
  * its facet heap and pool (PS2 names; PC addresses). */
 
-#define FLT_MAX_ 3.402823466e+38f
+#define FLOAT_MAX 3.402823466e+38f
 
 static GjkFacet *facetHeap[20];
 
@@ -35,7 +35,7 @@ static VuVec qBuf[10];
 
 int SmallestFace = -1;
 
-float MinSqrDist = FLT_MAX_;
+float MinSqrDist = FLOAT_MAX;
 
 /* Copies the simplex's support points, compacted, out of the simplex. */
 char GjkSimplex::GetSimplex(VuVec *p, VuVec *q, VuVec *y) {
@@ -90,7 +90,7 @@ GjkFacet *PopFacet() {
     }
     F = facetHeap[SmallestFace];
     facetHeap[SmallestFace] = facetHeap[--num_facets];
-    MinSqrDist = FLT_MAX_;
+    MinSqrDist = FLOAT_MAX;
     for (i = 0; i < num_facets; i++) {
         if (facetHeap[i]->m_dist2 < MinSqrDist) {
             MinSqrDist = facetHeap[i]->m_dist2;
@@ -239,7 +239,7 @@ bool GjkSimplex::penDepth(GjkConvex &a, GjkConvex &b, VuVec &v, VuVec &pa, VuVec
     GjkFacet *f3;
     float upper_bound2;
 
-    MinSqrDist = FLT_MAX_;
+    MinSqrDist = FLOAT_MAX;
     SmallestFace = -1;
     num_verts = GetSimplex(pBuf, qBuf, yBuf);
     switch (num_verts) {
@@ -336,10 +336,10 @@ bool GjkSimplex::penDepth(GjkConvex &a, GjkConvex &b, VuVec &v, VuVec &pa, VuVec
         num_facets = 0;
         freeFacet = 0;
         SmallestFace = -1;
-        f0 = AddFacet(0, 1, 2, 0.0f, FLT_MAX_);
-        f1 = AddFacet(0, 3, 1, 0.0f, FLT_MAX_);
-        f2 = AddFacet(0, 2, 3, 0.0f, FLT_MAX_);
-        f3 = AddFacet(1, 3, 2, 0.0f, FLT_MAX_);
+        f0 = AddFacet(0, 1, 2, 0.0f, FLOAT_MAX);
+        f1 = AddFacet(0, 3, 1, 0.0f, FLOAT_MAX);
+        f2 = AddFacet(0, 2, 3, 0.0f, FLOAT_MAX);
+        f3 = AddFacet(1, 3, 2, 0.0f, FLOAT_MAX);
         if (f0 && !(f0->m_dist2 <= 9.9999997e-05f) && f1 && !(f1->m_dist2 <= 9.9999997e-05f) && f2 && !(f2->m_dist2 <= 9.9999997e-05f) &&
             f3 && !(f3->m_dist2 <= 9.9999997e-05f)) {
             f0->link(0, f1, 2);
@@ -350,7 +350,7 @@ bool GjkSimplex::penDepth(GjkConvex &a, GjkConvex &b, VuVec &v, VuVec &pa, VuVec
             f2->link(1, f3, 1);
             if (num_facets != 0) {
                 NumEdges = 0;
-                upper_bound2 = FLT_MAX_;
+                upper_bound2 = FLOAT_MAX;
                 do {
                     facet = PopFacet();
                     if (!facet->m_obsolete) {

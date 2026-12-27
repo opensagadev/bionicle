@@ -2,6 +2,7 @@
 #ifndef NUQFNT_H
 #define NUQFNT_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nucore/nustring.h"
 
@@ -40,12 +41,12 @@ typedef struct nufnt_s {
     struct nufnt_s *next;
     struct nufnt_s *last;
     float h;
-    short hi;
+    i16 hi;
     char version;
     char nualloced;
     float b;
-    short bi;
-    short icgap;
+    i16 bi;
+    i16 icgap;
     NUMTL *mtl;
     int nchars;
     unsigned char chrix[256];
@@ -59,8 +60,8 @@ typedef struct vucharidx_s {
 
 typedef struct vufnt_s {
     int version;
-    short type;
-    short flags;
+    i16 type;
+    i16 flags;
     int size;
     int numchars;
     int unicodetablesize;

@@ -132,7 +132,7 @@ ContactPoint2 *GetManifoldCapsuleCapsule(Geom *CapsuleA, Geom *CapsuleB) {
             Manifold = Cp;
         }
         if (NumPoints == 2) {
-            VuVec (VuVec::*Mul)(float) = &VuVec::operator*;
+            VuVec (VuVec::*Mul)(float) const = &VuVec::operator*;
             VuVec Point2 = P0 + (Pn.*Mul)(Alpha2);
             Cp = new ContactPoint2(Point2, Normal, Depth, 0, CapsuleA->MyMaterial, CapsuleB->MyMaterial, 0);
             if (Cp) {

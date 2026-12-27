@@ -1,4 +1,5 @@
 // from matohero src/game/player.cpp
+#include "nu2api/nucore/nutypes.h"
 #include <math.h>
 #include "game/gamesys.h"
 #include "game/help.h"
@@ -67,7 +68,7 @@ extern float DAT_00605970;
 void NewSeekHalfLife(float *Val, float Target, float PowVal);
 void NewSeekHalfLife(VuVec *Val, VuVec *Target, float PowVal);
 extern float CALCPOW_0_5f;
-void NewSeekHalfLife(short *Ang, short TargAng, float PowVal);
+void NewSeekHalfLife(i16 *Ang, i16 TargAng, float PowVal);
 
 extern float CALCPOW_0_05f;
 extern float CALCPOW_0_1f;
@@ -456,7 +457,7 @@ float FPSPlayer::GetGoldPrice() {
         }
         if (GoldPrice == 0.0f) {
             if (DAT_006509e8 != 0) {
-                GoldPrice = (float)*(short *)(DAT_006509e8 + 0x194);
+                GoldPrice = (float)*(i16 *)(DAT_006509e8 + 0x194);
             } else {
                 GoldPrice = 650.0f;
             }
@@ -502,11 +503,11 @@ void FPSPlayer::ProcessRecoil() {
         Master = &MasterRecoilScale;
         if (MasterRecoilType == 1.0f) {
             SINERECOILANG += FRAMETIME * RecoilThreshHold * 65536.0f;
-            NewSeekHalfLife(&RecoilScale, (NuTrigTable[(unsigned short)(int)SINERECOILANG >> 1] + 1.0f) * *Master, CALCPOW_0_05f);
+            NewSeekHalfLife(&RecoilScale, (NuTrigTable[(u16)(int)SINERECOILANG >> 1] + 1.0f) * *Master, CALCPOW_0_05f);
             NewSeekHalfLife(Master, 0.0f, CALCPOW_0_25f);
         } else if (MasterRecoilType == 2.0f) {
             SINERECOILANG += FRAMETIME * RecoilThreshHold * 65536.0f;
-            NewSeekHalfLife(&RecoilScale, (NuTrigTable[(unsigned short)(int)SINERECOILANG >> 1] + 1.0f) * *Master, CALCPOW_0_05f);
+            NewSeekHalfLife(&RecoilScale, (NuTrigTable[(u16)(int)SINERECOILANG >> 1] + 1.0f) * *Master, CALCPOW_0_05f);
             NewSeekHalfLife(Master, 0.0f, CALCPOW_0_25f);
         } else {
             NewSeekHalfLife(Master, 0.0f, *RecoilSpeed);
@@ -916,7 +917,7 @@ void FPSPlayer::ResetToMtx(numtx_s *Mtx) {
     Copy = *(VuMtx *)Mtx;
     Initialise(2, 0, 0);
     TerrChar()->SetMtx(Copy, 0);
-    AngX = (short)NuAtan2D(-TerrMtx().m[2][1], NuFsqrt(TerrMtx().m[2][2] * TerrMtx().m[2][2] + TerrMtx().m[2][0] * TerrMtx().m[2][0]));
+    AngX = (i16)NuAtan2D(-TerrMtx().m[2][1], NuFsqrt(TerrMtx().m[2][2] * TerrMtx().m[2][2] + TerrMtx().m[2][0] * TerrMtx().m[2][0]));
     LookFloorAngX = AngX;
 }
 
@@ -971,13 +972,12 @@ void FPSPlayer::ProcessBossKill() {
     }
 }
 
-#include <stddef.h>
-char (*chk_a)[(int)offsetof(FPSPlayer, OnDeathFlag) == 0x1ed8 ? 1 : -1];
-char (*chk_b)[(int)offsetof(FPSPlayer, TheMasks) == 0x1eec ? 1 : -1];
-char (*chk_c)[(int)offsetof(FPSPlayer, Weapon) == 0x17f0 ? 1 : -1];
-char (*chk_d)[(int)offsetof(FPSPlayer, PredictionStep) == 0x1e10 ? 1 : -1];
-char (*chk_e)[(int)offsetof(FPSPlayer, AngX) == 0x1e48 ? 1 : -1];
-char (*chk_f)[(int)offsetof(FPSPlayer, ClrAnmMasks) == 0x1f08 ? 1 : -1];
+typedef char chk_a[offsetof(FPSPlayer, OnDeathFlag) == 0x1ed8 ? 1 : -1];
+typedef char chk_b[offsetof(FPSPlayer, TheMasks) == 0x1eec ? 1 : -1];
+typedef char chk_c[offsetof(FPSPlayer, Weapon) == 0x17f0 ? 1 : -1];
+typedef char chk_d[offsetof(FPSPlayer, PredictionStep) == 0x1e10 ? 1 : -1];
+typedef char chk_e[offsetof(FPSPlayer, AngX) == 0x1e48 ? 1 : -1];
+typedef char chk_f[offsetof(FPSPlayer, ClrAnmMasks) == 0x1f08 ? 1 : -1];
 
 void FPSPlayer::VortexJump(VuVec *JumpTo) {
     VuVec start;
@@ -1033,7 +1033,7 @@ void FPSPlayer::ProcessRadiusChange(gamepad_s *GPad) {
 }
 
 /* ProcessMegaJump's tunables. */
-static short MegaJumpLookAng = 0x1000;
+static i16 MegaJumpLookAng = 0x1000;
 static float MegaJumpMinVelY = -40.0f;
 
 void FPSPlayer::ProcessMegaJump(gamepad_s *GPad) {
@@ -1195,17 +1195,17 @@ void FPSPlayer::ProcessFreeLook(gamepad_s *GPad) {
         }
         Temp = FreeLookSpeedX * ZoomLookScale;
         NewSeekHalfLife(&AngOffMomX, Temp * LookUpDown, CALCPOW_0_1f);
-        AngOffX += (short)(FRAMETIME * AngOffMomX);
+        AngOffX += (i16)(FRAMETIME * AngOffMomX);
         Temp = FreeLookSpeedY * ZoomLookScale;
         NewSeekHalfLife(&AngOffMomY, Temp * LookLeftRight, CALCPOW_0_1f);
-        AngOffY += (short)(FRAMETIME * AngOffMomY + 0.5f);
+        AngOffY += (i16)(FRAMETIME * AngOffMomY + 0.5f); // NOLINT(bugprone-incorrect-roundings)
         AngOffMagSqr = (float)AngOffX * (float)AngOffX + (float)AngOffY * (float)AngOffY;
         MaxLookAng = MaxLookAngle * ZoomLookScale;
         MaxLookAngSqr = MaxLookAng * MaxLookAng;
         if (AngOffMagSqr > MaxLookAngSqr) {
             Scale = MaxLookAng / NuFsqrt(AngOffMagSqr);
-            AngOffX = (short)((float)AngOffX * Scale);
-            AngOffY = (short)((float)AngOffY * Scale);
+            AngOffX = (i16)((float)AngOffX * Scale);
+            AngOffY = (i16)((float)AngOffY * Scale);
         }
         if (AngX + AngOffX < MaxLookUp) {
             AngOffX = MaxLookUp - AngX;
@@ -1237,8 +1237,8 @@ void FPSPlayer::ProcessLookLimits(gamepad_s *GPad) {
     float s;
 
     s = NuFsqrt(ZoomMagnification);
-    MaxLookUp = (short)(MaxLookUpScale * s);
-    MaxLookDown = (short)(MaxLookDownScale * s);
+    MaxLookUp = (i16)(MaxLookUpScale * s);
+    MaxLookDown = (i16)(MaxLookDownScale * s);
 }
 
 /* Crouch aim (inline in ProcessMove on the PS2; our name). */
@@ -1318,9 +1318,8 @@ void FPSPlayer::FreeWeaponsAndFace() {
             Weapon[i] = 0;
         }
         if (Face != 0) {
-            if (Face->Cam != 0) {
-                delete Face->Cam;
-            }
+            delete Face->Cam;
+
             Face = 0;
         }
     }
@@ -1396,7 +1395,7 @@ void FPSPlayer::CalcCameraMtx() {
 }
 
 /* GetPredictedPosition has VuVec's operator* and operator+ expanded in place (the other callers call them). */
-static __forceinline VuVec VuVecScaleInl(VuVec &v, float s) {
+static __forceinline VuVec VuVecScaleInl(const VuVec &v, float s) {
     VuVec r;
     r.x = v.x * s;
     r.y = v.y * s;
@@ -1739,14 +1738,6 @@ void FPSPlayer::ProcessMasks(gamepad_s *GamePad) {
     }
 }
 
-/* VuVec::Magnitude expanded in place (SSE inline assembly; see creature.cpp). */
-#define VU_MAGNITUDE(vec, result)                                                                                                          \
-    {                                                                                                                                      \
-        VuVec *vp_ = &(vec);                                                                                                               \
-        __asm mov eax, vp_ __asm movaps xmm0, [eax] __asm mulps xmm0, xmm0 __asm movaps xmm1, xmm0 __asm shufps xmm1, xmm1,                \
-            0x55 __asm addss xmm0, xmm1 __asm movhlps xmm1, xmm0 __asm addss xmm0, xmm1 __asm sqrtss xmm0, xmm0 __asm movss result, xmm0   \
-    }
-
 void FPSPlayer::ProcessHitZone() {
     NUVEC endPoint;
     GUIWindow *hitWin;
@@ -1766,17 +1757,17 @@ void FPSPlayer::ProcessHitZone() {
         VuVec hitVec = LastHitVec;
         {
             float fMag;
-            VU_MAGNITUDE(hitVec, fMag)
+            fMag = VuVecMagnitude(&hitVec);
             hitVec.x = hitVec.x / fMag;
         }
         {
             float fMag;
-            VU_MAGNITUDE(hitVec, fMag)
+            fMag = VuVecMagnitude(&hitVec);
             hitVec.y = hitVec.y / fMag;
         }
         {
             float fMag;
-            VU_MAGNITUDE(hitVec, fMag)
+            fMag = VuVecMagnitude(&hitVec);
             hitVec.z = hitVec.z / fMag;
         }
         {
@@ -1904,24 +1895,6 @@ void FPSPlayer::PostFxRender(int Flags) {
 /* ProcessHealthPulse: how long the health border pulses for, in seconds. */
 static float HealthPulseTime = 1.2f;
 
-float VuVecMagOut(VuVec *v) {
-    float result;
-
-    __asm {
-        mov eax, v
-        movaps xmm0, [eax]
-        mulps xmm0, xmm0
-        movaps xmm1, xmm0
-        shufps xmm1, xmm1, 0x55
-        addss xmm0, xmm1
-        movhlps xmm1, xmm0
-        addss xmm0, xmm1
-        sqrtss xmm0, xmm0
-        movss result, xmm0
-    }
-    return result;
-}
-
 #include "nu2api/numath/nufloat.h"
 
 /* ProcessContextMovement: how long the input counts as an error after walking into the wrong way. */
@@ -1983,7 +1956,7 @@ void FPSPlayer::ProcessContextMovement(gamepad_s *GPad) {
             if (DAT_006517c0->CurrentContextMoveArea != 0 && 2 == DAT_006517c0->CurrentContextMoveArea->Type) {
                 FabsDot = NuFabs(Dot);
                 VuVec *V = &TerrChar()->Velocity;
-                Dist = VuVecMagOut(V);
+                Dist = VuVecMagnitude(V);
                 if (Dist > 0.1f) {
                     Dist = 1.0f / Dist;
                     Dir.x = Dist * V->x;
@@ -2455,9 +2428,8 @@ FPSPlayer::~FPSPlayer() {
     }
     if (Face != 0) {
         BaseCamera *Cam = Face->Cam;
-        if (Cam != 0) {
-            delete Cam;
-        }
+
+        delete Cam;
     }
 }
 
@@ -2838,8 +2810,8 @@ void FPSPlayer::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEnd) {
     Attack = 0;
     DizzyTimer = 0.0f;
     DizzyNowTimer = 0.0f;
-    MaxLookUp = (short)MaxLookUpScale;
-    MaxLookDown = (short)MaxLookDownScale;
+    MaxLookUp = (i16)MaxLookUpScale;
+    MaxLookDown = (i16)MaxLookDownScale;
     ZoomDriftTimer = 0.0f;
     ZoomDriftTargetX = 0.0f;
     ZoomDriftCurrentX = 0.0f;
@@ -2927,7 +2899,7 @@ void FPSPlayer::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEnd) {
             TerrChar()->SetMtx(Level->StartMtx, 0);
         }
     SetAng:
-        AngX = (short)NuAtan2D(-TerrMtx().m[2][1], NuFsqrt(TerrMtx().m[2][2] * TerrMtx().m[2][2] + TerrMtx().m[2][0] * TerrMtx().m[2][0]));
+        AngX = (i16)NuAtan2D(-TerrMtx().m[2][1], NuFsqrt(TerrMtx().m[2][2] * TerrMtx().m[2][2] + TerrMtx().m[2][0] * TerrMtx().m[2][0]));
         LookFloorAngX = AngX;
     }
     TerrChar()->Initialise((Creature *)((char *)this + 0x10), 40.0f, 0.8f, 1.0f, 0);
@@ -3204,7 +3176,7 @@ void FaceInfo::Process(gamepad_s *GPad) {
     CHARACTERATTRIB *Char;
     CHARINST *CharInst;
     FACEATTRIB *FaceAttrib;
-    short Ang;
+    i16 Ang;
     VuVec Tr;
 
     Slot = Parent->CurrentCharacterSlot;
@@ -3360,7 +3332,7 @@ void FPSPlayer::ProcessGoldMode(gamepad_s *GamePad) {
 /* ProcessDeath: where the death camera drifts to (height scale, pitch), and the time a lost
  * character stays dead. */
 static float DeathCamHeightScaleDest = 1.0f;
-static short DeathCamAngXDest = 0x71c;
+static i16 DeathCamAngXDest = 0x71c;
 static float CharacterDeathTimeFull = 20.0f;
 
 void FPSPlayer::ProcessDeath(gamepad_s *GPad) {
@@ -3476,7 +3448,7 @@ void FPSPlayer::ProcessZoom(gamepad_s *GPad) {
     int PossZoomOn;
     int ZoomAlready;
     VuVec LocalDir;
-    short DeltaAngY;
+    i16 DeltaAngY;
     int ang2;
     VuVec *TPos;
     VuVec *Dir;
@@ -3762,7 +3734,7 @@ static float AutoLookRange = 150.0f;
 static int AutoLookStopOnMiss = 1;
 /* Debug: draw the auto-look casts; force the floor look angle. */
 static int DrawAutoLook;
-static short DebugLookAngX;
+static i16 DebugLookAngX;
 
 static inline float ALDot(VuVec *a, VuVec *b) {
     float result;
@@ -3785,7 +3757,7 @@ void FPSPlayer::ProcessAutoLook(gamepad_s *GPad) {
     VuVec TempStart;
     VuVec ReferencePoints[3];
     int i;
-    short Dest;
+    i16 Dest;
 
     TargetPriority = 0.0f;
     DestAngX = 0;
@@ -3795,7 +3767,7 @@ void FPSPlayer::ProcessAutoLook(gamepad_s *GPad) {
             goto NoFloor;
         }
         int Hit = (int)TheTargetManager->FindBestTarget(TerrMtx(), UseCamMtx, 0, 2, 0.6f, AutoLookRange, &TargetPriority);
-        LookTargetsAngX = (short)Hit;
+        LookTargetsAngX = (i16)Hit;
         TargetLookAngX = Hit & 0x10000;
     }
     if (Game.NoAutoLook == 0 && FreeLookMode == 0 && StrafeOn == 0) {
@@ -3853,7 +3825,9 @@ void FPSPlayer::ProcessAutoLook(gamepad_s *GPad) {
                         AngAccumF = 0.0f;
                         if (NumValidPoints > 0) {
                             for (i = 0; i < NumValidPoints; i++) {
-                                float Right, Up, Fwd;
+                                float Right;
+                                float Up;
+                                float Fwd;
 
                                 Temp.x = ReferencePoints[i].x - Base.x;
                                 Temp.z = ReferencePoints[i].z - Base.z;
@@ -3871,7 +3845,7 @@ void FPSPlayer::ProcessAutoLook(gamepad_s *GPad) {
                             DestAngX = CountF != 0.0f ? (int)(AngAccumF / CountF) : 0;
                         }
                     }
-                    NewSeekHalfLife(&LookFloorAngX, (short)DestAngX, CALCPOW_0_1f);
+                    NewSeekHalfLife(&LookFloorAngX, (i16)DestAngX, CALCPOW_0_1f);
                 }
             }
             goto Limits;
@@ -3884,7 +3858,7 @@ Limits:
         LookFloorAngX = DebugLookAngX;
     }
     if (FreeLookMode == 0 && CurrentTargetId == 0 && MegaJump == 0) {
-        Dest = (short)((float)LookFloorAngX * (1.0f - TargetPriority) + (float)LookTargetsAngX * TargetPriority);
+        Dest = (i16)((float)LookFloorAngX * (1.0f - TargetPriority) + (float)LookTargetsAngX * TargetPriority);
         if (Dest < MaxLookUp) {
             Dest = MaxLookUp;
         } else if (Dest > MaxLookDown) {
@@ -4272,7 +4246,7 @@ void FPSPlayer::ProcessTarget(gamepad_s *GPad) {
         NuMtxCopy((NUMTX *)&TargetMtxLego, (NUMTX *)&TargetMtx2);
         if (LastTargetId != 0) {
             NuVecInvMtxRotate((NUVEC *)&LocalDir, (NUVEC *)&TargetMtx.m[2][0], (NUMTX *)&TerrMtx());
-            short Dest = (short)NuAtan2D(-LocalDir.y, NuFsqrt(LocalDir.z * LocalDir.z + LocalDir.x * LocalDir.x));
+            i16 Dest = (i16)NuAtan2D(-LocalDir.y, NuFsqrt(LocalDir.z * LocalDir.z + LocalDir.x * LocalDir.x));
             if (Dest < MaxLookUp) {
                 Dest = MaxLookUp;
             } else if (Dest > MaxLookDown) {
@@ -4549,15 +4523,15 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
                     f = ZoomOutScale * StraffeScale;
                     Dir = Dir - 0x4000;
                     f = f * CALCPOW_0_2f;
-                    NewSeekHalfLife((short *)&DeltaAngY, (short)Dir, f);
+                    NewSeekHalfLife((i16 *)&DeltaAngY, (i16)Dir, f);
                 }
             } else {
                 NuVecInvMtxRotate((NUVEC *)&LocalDir, (NUVEC *)&TargetMtx.m[2][0], (NUMTX *)&TerrMtx());
                 Dir = NuAtan2D(LocalDir.x, LocalDir.z);
                 if (ZoomState == 1) {
-                    NewSeekHalfLife((short *)&DeltaAngY, (short)Dir, CALCPOW_0_03f);
+                    NewSeekHalfLife((i16 *)&DeltaAngY, (i16)Dir, CALCPOW_0_03f);
                 } else {
-                    NewSeekHalfLife((short *)&DeltaAngY, (short)Dir, ZoomOutScale * StraffeScale * LockTurnScale * CALCPOW_0_2f);
+                    NewSeekHalfLife((i16 *)&DeltaAngY, (i16)Dir, ZoomOutScale * StraffeScale * LockTurnScale * CALCPOW_0_2f);
                 }
             }
         }
@@ -4567,7 +4541,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
         if (ClimbWallMode != 0 && ForcedDirectionScale != 0.0f) {
             NuVecInvMtxRotate((NUVEC *)&LocalDir, (NUVEC *)&ForcedDirection, (NUMTX *)&TerrMtx());
             Dir = NuAtan2D(LocalDir.x, LocalDir.z);
-            NewSeekHalfLife((short *)&DeltaAngY, (short)Dir, CALCPOW_0_2f * ForcedDirectionScale);
+            NewSeekHalfLife((i16 *)&DeltaAngY, (i16)Dir, CALCPOW_0_2f * ForcedDirectionScale);
         }
         f = StraffeScale;
         if (Game.GenFlags[0xa3] == 0 && (Flags2 & 0x8000000) == 0) {
@@ -4592,7 +4566,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
         NewMtx.m[3][0] = 1.0f;
         NewMtx.m[3][1] = 0.0f;
         NewMtx.m[3][2] = 0.0f;
-        NuMtxPreRotateY((NUMTX *)&NewMtx, (short)DeltaAngY);
+        NuMtxPreRotateY((NUMTX *)&NewMtx, (i16)DeltaAngY);
         if (TerrEdgeFlag != 0) {
             OffGroundTimer = 0.0f;
         } else {

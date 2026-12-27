@@ -2,6 +2,9 @@
 #ifndef LOADINGSCREEN_H
 #define LOADINGSCREEN_H
 
+#include "nu2api/nucore/nutypes.h"
+#include <stddef.h>
+
 #include "gameapi/DynoSDK/VuVec.h"
 
 typedef void LoadingBgFn(int);
@@ -39,7 +42,7 @@ struct NewStatusBoss3D {
     /* 0x08 */ int Skipping;
     /* 0x0c */ float SkipTimer;
     /* 0x10 */ float ActionAmountSpeed;
-    /* 0x14 */ short NewPirakaDrawAngleY;
+    /* 0x14 */ i16 NewPirakaDrawAngleY;
     /* 0x18 */ float NewRotationSpeedY;
     /* 0x1c */ int NewPirakaTurnStage;
     /* 0x20 */ float NewPirakaTurnTimer;
@@ -69,7 +72,7 @@ struct NewStatusLegoCount {
     int Process(int Flags);
 };
 
-typedef char check_NewStatusLegoCount_TriggeredFinalSound[(int)&((NewStatusLegoCount *)0)->TriggeredFinalSound == 0x20 ? 1 : -1];
+typedef char check_NewStatusLegoCount_TriggeredFinalSound[offsetof(NewStatusLegoCount, TriggeredFinalSound) == 0x20 ? 1 : -1];
 
 /* The canister stages: the gold and silver ones share a layout. */
 struct NewStatusCanisters {
@@ -83,7 +86,7 @@ struct NewStatusCanisters {
     char pad_02c[0x4];
     /* 0x030 */ VuMtx GridMtx[5];
     /* 0x170 */ VuMtx IconCanisterMtx;
-    /* 0x1b0 */ short IconCanisterAngY;
+    /* 0x1b0 */ i16 IconCanisterAngY;
     /* 0x1b4 */ float IconCanisterScale;
     /* 0x1b8 */ float SubCanisterScale;
     /* 0x1bc */ int Skipping;
@@ -92,14 +95,14 @@ struct NewStatusCanisters {
     /* 0x1d0 */ VuMtx SubCanisterMtx;
     /* 0x210 */ VuVec SubCanisterVel;
     /* 0x220 */ float SubCanisterVelAngX;
-    /* 0x224 */ short SubCanisterAngX;
+    /* 0x224 */ i16 SubCanisterAngX;
     /* 0x228 */ float IconCanisterAngYSpeed;
     char pad_22c[0x4];
 };
 
 typedef char check_NewStatusCanisters_size[sizeof(NewStatusCanisters) == 0x230 ? 1 : -1];
-typedef char check_NewStatusCanisters_SubCanisterMtx[(int)&((NewStatusCanisters *)0)->SubCanisterMtx == 0x1d0 ? 1 : -1];
-typedef char check_NewStatusCanisters_SubCanisterAngX[(int)&((NewStatusCanisters *)0)->SubCanisterAngX == 0x224 ? 1 : -1];
+typedef char check_NewStatusCanisters_SubCanisterMtx[offsetof(NewStatusCanisters, SubCanisterMtx) == 0x1d0 ? 1 : -1];
+typedef char check_NewStatusCanisters_SubCanisterAngX[offsetof(NewStatusCanisters, SubCanisterAngX) == 0x224 ? 1 : -1];
 
 struct NewStatusGoldCanisters : NewStatusCanisters {
     int Process(int Flags);
@@ -123,8 +126,8 @@ struct NewStatusAchievements {
     /* 0x010 */ VuMtx SubAchievementMtx;
     /* 0x050 */ VuMtx GridMtx[7][7];
     /* 0xc90 */ float GridVelZ[7][7];
-    /* 0xd54 */ short GridAngX[7][7];
-    /* 0xdb6 */ short GridAngY[7][7];
+    /* 0xd54 */ i16 GridAngX[7][7];
+    /* 0xdb6 */ i16 GridAngY[7][7];
     /* 0xe18 */ char NewAchievements[49];
     /* 0xe49 */ char VisualAchievements[49];
     char pad_e7a[0x2];
@@ -136,8 +139,8 @@ struct NewStatusAchievements {
     /* 0xe90 */ VuVec BasePos;
     /* 0xea0 */ VuVec SubAchievementVel;
     /* 0xeb0 */ VuVec TargetBasePos;
-    /* 0xec0 */ short SubAchievementAngX;
-    /* 0xec2 */ short SubAchievementAngY;
+    /* 0xec0 */ i16 SubAchievementAngX;
+    /* 0xec2 */ i16 SubAchievementAngY;
     /* 0xec4 */ float SubAchievementScale;
     /* 0xec8 */ float SubAchievementVelAngX;
     /* 0xecc */ float SubAchievementVelAngY;
@@ -155,6 +158,14 @@ struct NewStatusAchievements {
     int SubProcess(int SkipNow);
     void CalcWibbleFriendsForce(int MeX, int MeY, int ThemX, int ThemY, float ForceVal);
     void AddWibble(int Indx, float MinVal, float MaxVal);
+};
+
+/* One entry of the intro's load order (PS2 LOADITEM; Type 1 is a static screen). */
+struct LOADITEM {
+    char *Name;
+    int Type;
+    float Time;
+    int CanSkip;
 };
 
 #endif

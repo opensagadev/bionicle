@@ -1,4 +1,5 @@
 // from matohero src/game/soundmgr.cpp
+#include "nu2api/nucore/nutypes.h"
 #include "game/soundmgr.h"
 #include "game/gamesys.h"
 #include "game/levelmgr.h"
@@ -408,7 +409,7 @@ void SoundManager::PlayGoldMusic() {
     PlayMusic(m_GoldMusic, 1);
 }
 
-void SoundManager::SetMusicOverride(short music) {
+void SoundManager::SetMusicOverride(i16 music) {
     m_MusicOverride = music;
     if (music != -1) {
         m_MusicState = 2;

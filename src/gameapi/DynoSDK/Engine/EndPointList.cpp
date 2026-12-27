@@ -1,4 +1,5 @@
 // from matohero src/gameapi/DynoSDK/Engine/EndPointList.cpp
+#include "nu2api/nucore/nutypes.h"
 #include <string.h>
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
 
@@ -12,7 +13,7 @@ EndPointList::EndPointList() {
     Points = 0;
 }
 
-void EndPointList::Alloc(short axis, short numPoints) {
+void EndPointList::Alloc(i16 axis, i16 numPoints) {
     Axis = axis;
     MaxPoints = numPoints;
     NumPoints = 0;
@@ -23,7 +24,7 @@ void EndPointList::RemovePoints(int MinIndex, int MaxIndex) {
     memmove(&Points[MinIndex], &Points[MinIndex + 1], (MaxIndex - MinIndex - 1) * sizeof(EndPoint));
     memmove(&Points[MaxIndex - 1], &Points[MaxIndex + 1], (NumPoints - MaxIndex - 1) * sizeof(EndPoint));
     NumPoints -= 2;
-    for (short i = 0; i < NumPoints; i++) {
+    for (i16 i = 0; i < NumPoints; i++) {
         Points[i].SetIndex(Axis, i);
     }
 }
@@ -194,7 +195,7 @@ void EndPointList::Encounter(EndPoint &A, EndPoint &B) {
     }
 }
 
-void EndPointList::MovePoint(int Index, float NewPos, short PointType) {
+void EndPointList::MovePoint(int Index, float NewPos, i16 PointType) {
     EndPoint Point = Points[Index];
     float Delta = NewPos - Point.Pos;
     if (Delta == 0.0f) {
@@ -210,7 +211,7 @@ void EndPointList::MovePoint(int Index, float NewPos, short PointType) {
             Index--;
         }
     } else {
-        short N = NumPoints;
+        i16 N = NumPoints;
         while (Index < N - 1 && Points[Index + 1] < Point) {
             Points[Index] = Points[Index + 1];
             Points[Index].SetIndex(Axis, Index);

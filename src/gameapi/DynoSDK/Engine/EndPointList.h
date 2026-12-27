@@ -2,6 +2,7 @@
 #ifndef DYNO_ENDPOINTLIST_H
 #define DYNO_ENDPOINTLIST_H
 
+#include "nu2api/nucore/nutypes.h"
 #include "gameapi/DynoSDK/Engine/Collider.h"
 #include "gameapi/DynoSDK/Toolkit/NuSet.h"
 
@@ -12,11 +13,11 @@ typedef NuSet<Collider *> ColliderList;
 struct EndPoint {
     float Pos;
     Collider *Owner;
-    short Type; /* 0: the minimum of the owner's interval, 1: its maximum */
-    short StabCounter;
+    i16 Type; /* 0: the minimum of the owner's interval, 1: its maximum */
+    i16 StabCounter;
 
     /* Tells the owner where this point now sits in the axis's list. */
-    void SetIndex(int Axis, short Index) {
+    void SetIndex(int Axis, i16 Index) {
         Owner->PointIndex[Axis][Type] = Index;
     }
 
@@ -30,15 +31,15 @@ struct EndPoint {
 };
 
 struct EndPointList {
-    short Axis;
-    short NumPoints;
-    short MaxPoints;
+    i16 Axis;
+    i16 NumPoints;
+    i16 MaxPoints;
     EndPoint *Points;
 
     EndPointList();
-    void Alloc(short axis, short numPoints);
+    void Alloc(i16 axis, i16 numPoints);
     void RemovePoints(int MinIndex, int MaxIndex);
-    void MovePoint(int Index, float NewPos, short PointType);
+    void MovePoint(int Index, float NewPos, i16 PointType);
     void AddInterval(EndPoint &Min, EndPoint &Max, ColliderList &List);
     void RemoveInterval(int MinIndex, int MaxIndex, ColliderList &List);
     void Encounter(EndPoint &A, EndPoint &B);
