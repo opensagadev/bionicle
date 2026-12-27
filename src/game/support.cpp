@@ -839,18 +839,18 @@ void VuVecSplinePoint(VuVec *Dest, VuVec *P, float TLocal, int Linear) {
         V2.x = P[0].x + P[0].x;
         V2.y = P[0].y + P[0].y;
         V2.z = P[0].z + P[0].z;
-        V1.x = P[1].x * 5.0f;
-        V1.y = P[1].y * 5.0f;
-        V1.z = P[1].z * 5.0f;
+        V1[0] = P[1].x * 5.0f;
+        V1[1] = P[1].y * 5.0f;
+        V1[2] = P[1].z * 5.0f;
         V2.x -= V1.x;
-        V2.y -= V1.y;
-        V2.z -= V1.z;
-        V1.x = P[2].x * 4.0f;
-        V1.y = P[2].y * 4.0f;
-        V1.z = P[2].z * 4.0f;
-        V2.x += V1.x;
-        V2.y += V1.y;
-        V2.z += V1.z;
+        V2.y -= V1[1];
+        V2.z -= V1[2];
+        V1[0] = P[2].x * 4.0f;
+        V1[1] = P[2].y * 4.0f;
+        V1[2] = P[2].z * 4.0f;
+        V2.x += V1[0];
+        V2.y += V1[1];
+        V2.z += V1[2];
         V2.x -= P[3].x;
         V2.y -= P[3].y;
         V2.z -= P[3].z;
@@ -859,23 +859,23 @@ void VuVecSplinePoint(VuVec *Dest, VuVec *P, float TLocal, int Linear) {
         V2.x *= s;
         V2.y *= s;
         V2.z *= s;
-        V1.x = P[1].x - P[2].x;
-        V1.y = P[1].y - P[2].y;
-        V1.z = P[1].z - P[2].z;
-        V1.x *= 3.0f;
-        V1.y *= 3.0f;
-        V1.z *= 3.0f;
-        V1.x -= P[0].x;
-        V1.y -= P[0].y;
-        V1.z -= P[0].z;
-        V1.x += P[3].x;
-        V1.y += P[3].y;
-        V1.z += P[3].z;
+        V1[0] = P[1].x - P[2].x;
+        V1[1] = P[1].y - P[2].y;
+        V1[2] = P[1].z - P[2].z;
+        V1[0] *= 3.0f;
+        V1[1] *= 3.0f;
+        V1[2] *= 3.0f;
+        V1[0] -= P[0].x;
+        V1[1] -= P[0].y;
+        V1[2] -= P[0].z;
+        V1[0] += P[3].x;
+        V1[1] += P[3].y;
+        V1[2] += P[3].z;
         Dest->w = 1.0f;
         VecScaleInl(&V1, T2 * TLocal);
-        Dest->x = (((V1.x + V2.x) + V3.x) + Temp.x) * 0.5f;
-        Dest->y = (((V1.y + V2.y) + V3.y) + Temp.y) * 0.5f;
-        Dest->z = (((V1.z + V2.z) + V3.z) + Temp.z) * 0.5f;
+        Dest->x = (((V1[0] + V2.x) + V3.x) + Temp.x) * 0.5f;
+        Dest->y = (((V1[1] + V2.y) + V3.y) + Temp.y) * 0.5f;
+        Dest->z = (((V1[2] + V2.z) + V3.z) + Temp.z) * 0.5f;
     }
 }
 
@@ -1779,18 +1779,18 @@ void DrawSpline(COLLSPLINE *Spline, float Radius, int ColA, int ColB, int DrawNo
             } else {
                 DrawDebugQuad(&Spline->Points[j], &Spline->Points[j + 1], &C, &D, ColA, DrawNow, DrawFlags, CollDrawViewDistSqr);
             }
-            Mid.x = Spline->Points[j].x + Spline->Points[j + 1].x;
-            Mid.y = Spline->Points[j].y + Spline->Points[j + 1].y;
-            Mid.z = Spline->Points[j].z + Spline->Points[j + 1].z;
-            Mid.x += C.x;
-            Mid.y += C.y;
-            Mid.z += C.z;
-            Mid.x += D.x;
-            Mid.y += D.y;
-            Mid.z += D.z;
-            Mid.x *= 0.25f;
-            Mid.y *= 0.25f;
-            Mid.z *= 0.25f;
+            Mid[0] = Spline->Points[j].x + Spline->Points[j + 1].x;
+            Mid[1] = Spline->Points[j].y + Spline->Points[j + 1].y;
+            Mid[2] = Spline->Points[j].z + Spline->Points[j + 1].z;
+            Mid[0] += C.x;
+            Mid[1] += C.y;
+            Mid[2] += C.z;
+            Mid[0] += D.x;
+            Mid[1] += D.y;
+            Mid[2] += D.z;
+            Mid[0] *= 0.25f;
+            Mid[1] *= 0.25f;
+            Mid[2] *= 0.25f;
             DrawDebugArrow(&Mid, &Spline->SegTan[j], -0.5f, ColB, DrawNow, DrawFlags, CollDrawViewDistSqr);
         }
     }

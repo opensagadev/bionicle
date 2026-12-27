@@ -650,16 +650,13 @@ static void edgracbClumpDistMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int bu
 
 /* Moves the fade-out slider along when the fade starts after it ends. */
 static void edgracbSetClumpFadeIn(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    EDUIITEM_SLIDER *sl2;
-    float *val = (float *)&item;
+    EDUIITEM_SLIDER *sl = (EDUIITEM_SLIDER *)item;
 
     if (edgra_nearest != -1) {
-        GrassClumps[edgra_nearest].fadein = ((EDUIITEM_SLIDER *)item)->actval;
-        if (((EDUIITEM_SLIDER *)item)->actval > GrassClumps[edgra_nearest].fadeout) {
-            GrassClumps[edgra_nearest].fadeout = ((EDUIITEM_SLIDER *)item)->actval;
-            sl2 = (EDUIITEM_SLIDER *)fadeoutitem;
-            *val = ((EDUIITEM_SLIDER *)item)->actval;
-            sl2->val = ((sl2->actval = *val) - sl2->start) / sl2->rng;
+        GrassClumps[edgra_nearest].fadein = sl->actval;
+        if (sl->actval > GrassClumps[edgra_nearest].fadeout) {
+            GrassClumps[edgra_nearest].fadeout = sl->actval;
+            eduiItemSliderSetVal(fadeoutitem, sl->actval);
         }
     }
     edgraInitAllClumps();
@@ -667,16 +664,13 @@ static void edgracbSetClumpFadeIn(EDUIMENU *menu, EDUIITEM *item, unsigned int b
 
 /* Moves the fade-in slider along when the fade ends before it starts. */
 static void edgracbSetClumpFadeOut(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    EDUIITEM_SLIDER *sl2;
-    float *val = (float *)&item;
+    EDUIITEM_SLIDER *sl = (EDUIITEM_SLIDER *)item;
 
     if (edgra_nearest != -1) {
-        GrassClumps[edgra_nearest].fadeout = ((EDUIITEM_SLIDER *)item)->actval;
-        if (((EDUIITEM_SLIDER *)item)->actval < GrassClumps[edgra_nearest].fadein) {
-            GrassClumps[edgra_nearest].fadein = ((EDUIITEM_SLIDER *)item)->actval;
-            sl2 = (EDUIITEM_SLIDER *)fadeinitem;
-            *val = ((EDUIITEM_SLIDER *)item)->actval;
-            sl2->val = ((sl2->actval = *val) - sl2->start) / sl2->rng;
+        GrassClumps[edgra_nearest].fadeout = sl->actval;
+        if (sl->actval < GrassClumps[edgra_nearest].fadein) {
+            GrassClumps[edgra_nearest].fadein = sl->actval;
+            eduiItemSliderSetVal(fadeinitem, sl->actval);
         }
     }
     edgraInitAllClumps();

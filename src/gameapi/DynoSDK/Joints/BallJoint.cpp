@@ -68,7 +68,7 @@ void BallJoint::AddConstraints(Constraint *C) {
     VuVec R1;
     if (Body1) {
         VuMtx &T = Body1->GetTransform();
-        R1.z = (T.m[0][2] * r1.x + T.m[2][2] * r1.z) + T.m[1][2] * r1.y;
+        R1[2] = (T.m[0][2] * r1[0] + T.m[2][2] * r1[2]) + T.m[1][2] * r1[1];
         R1.x = (T.m[2][0] * r1.z + T.m[1][0] * r1.y) + r1.x * T.m[0][0];
         R1.y = (T.m[0][1] * r1.x + T.m[2][1] * r1.z) + T.m[1][1] * r1.y;
         Wp1 = R1 + Body1->MyRigidMass->WorldCom;

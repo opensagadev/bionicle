@@ -1,11 +1,4 @@
 // from matohero src/game/scenemgr.cpp
-#include "gameapi/DynoSDK/Toolkit/Memory.h"
-struct DynoScene;
-
-template <> struct DynoEarlyNew<DynoScene> {
-    enum { value = 1 };
-};
-
 #include "game/scenemgr.h"
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
 #include "game/gamesys.h"

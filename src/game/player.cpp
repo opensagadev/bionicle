@@ -1980,9 +1980,9 @@ void FPSPlayer::ProcessContextMovement(gamepad_s *GPad) {
                 pForcedVelocity->z = Speed * Fwd->z;
             } else if (Dot < -0.01f) {
                 Speed = -Speed;
-                ForcedVelocity.x = Speed * Fwd->x;
-                ForcedVelocity.y = Speed * Fwd->y;
-                ForcedVelocity.z = Speed * Fwd->z;
+                ForcedVelocity[0] = Speed * Fwd->x;
+                ForcedVelocity[1] = Speed * Fwd->y;
+                ForcedVelocity[2] = Speed * Fwd->z;
             } else {
                 InsideContext = 2;
             }
@@ -2332,12 +2332,12 @@ void FPSPlayer::Render(int Flags) {
         P = GetPos();
         D = PushVel;
         D.Normalise();
-        D.x *= 3.0f;
-        D.y *= 3.0f;
-        D.z *= 3.0f;
-        D.x += P.x;
-        D.y += P.y;
-        D.z += P.z;
+        D[0] *= 3.0f;
+        D[1] *= 3.0f;
+        D[2] *= 3.0f;
+        D[0] += P.x;
+        D[1] += P.y;
+        D[2] += P.z;
         DrawDebugSeg(&P, &D, NuRandInt(), 1, 2, 2500.0f);
     }
     if (Game.GenFlags[0x3a] != 0) {

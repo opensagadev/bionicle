@@ -171,14 +171,14 @@ bool OriginInTetrahedron(VuVec &v0, VuVec &v1, VuVec &v2, VuVec &v3) {
 int SmallestAxis(VuVec &v) {
     VuVec absV;
 
-    absV.x = AbsF(v.x);
-    absV.y = AbsF(v.y);
-    absV.z = AbsF(v.z);
-    if (absV.x < absV.y) {
-        if (absV.x < absV.z) {
+    absV[0] = AbsF(v.x);
+    absV[1] = AbsF(v.y);
+    absV[2] = AbsF(v.z);
+    if (absV[0] < absV[1]) {
+        if (absV[0] < absV[2]) {
             return 0;
         }
-    } else if (absV.y < absV.z) {
+    } else if (absV[1] < absV[2]) {
         return 1;
     }
     return 2;
@@ -257,13 +257,13 @@ bool GjkSimplex::penDepth(GjkConvex &a, GjkConvex &b, VuVec &v, VuVec &pa, VuVec
             VuVec vNeg;
 
             NuVecNorm((NUVEC *)&dir, (NUVEC *)&dir);
-            dir.w = 1.0f;
+            dir[3] = 1.0f;
             axis = SmallestAxis(dir);
             static float sin_60 = (float)sqrt(3.0) * 0.5f;
-            Quart.x = dir.x * sin_60;
-            Quart.y = dir.y * sin_60;
+            Quart.x = dir[0] * sin_60;
+            Quart.y = dir[1] * sin_60;
             Quart.w = 0.5f;
-            Quart.z = dir.z * sin_60;
+            Quart.z = dir[2] * sin_60;
             RotMtxFromQuart(rot_mat, Quart);
             {
                 VuVec axisVec;

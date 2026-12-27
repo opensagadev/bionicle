@@ -91,13 +91,13 @@ void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVe
     }
 
     /* The triangle's face normal. */
-    FabsFaceNorm.x = FabsBits(FaceNorm.x);
+    FabsFaceNorm[0] = FabsBits(FaceNorm[0]);
     FabsFaceNorm.y = FabsBits(FaceNorm.y);
     FabsFaceNorm.z = FabsBits(FaceNorm.z);
     float BoxRad;
     float BoxRadPart = FabsFaceNorm.z * (&Db->Extents.x)[2] + FabsFaceNorm.y * (&Db->Extents.x)[1];
     BoxRad = BoxRadPart + FabsFaceNorm.x * (&Db->Extents.x)[0];
-    float TriDPart = FaceNorm.z * Tri[0].z + FaceNorm.x * Tri[0].x;
+    float TriDPart = FaceNorm[2] * Tri[0].z + FaceNorm[0] * Tri[0].x;
     float TriD = TriDPart + FaceNorm.y * Tri[0].y;
     if (TriD < -BoxRad || TriD > BoxRad) {
         return;

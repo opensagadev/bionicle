@@ -1202,22 +1202,22 @@ TargetInfo *TargetManager::HitTargetElectric(VuVec &Start, VuVec &Dir, float &To
 int TargetManager::CollideContactDamageTargets(VuMtx &Mtx, VuVec &_Radius) {
     TargetInfo **TargetList;
     TargetInfo *Target;
-    VuVec Min;
-    VuVec Max;
+    VuVec Bounds[2];
     int i;
 
     TargetList = Targets[1 - CurrentTargetList];
-    Min.x = Mtx.m[3][0] - _Radius.x;
-    Min.y = Mtx.m[3][1] - _Radius.y;
-    Min.z = Mtx.m[3][2] - _Radius.z;
-    Max.x = _Radius.x + Mtx.m[3][0];
-    Max.y = _Radius.y + Mtx.m[3][1];
-    Max.z = _Radius.z + Mtx.m[3][2];
+    Bounds[0].x = Mtx.m[3][0] - _Radius.x;
+    Bounds[0].y = Mtx.m[3][1] - _Radius.y;
+    Bounds[0].z = Mtx.m[3][2] - _Radius.z;
+    Bounds[1].x = _Radius.x + Mtx.m[3][0];
+    Bounds[1].y = _Radius.y + Mtx.m[3][1];
+    Bounds[1].z = _Radius.z + Mtx.m[3][2];
     for (i = 0; i < NumTargets[1 - CurrentTargetList]; i++) {
         Target = TargetList[i];
         if (Target->ContactDamage) {
-            if (Target->Min == NULL || (!(Target->Max->x < Min.x) && !(Target->Max->y < Min.y) && !(Target->Max->z < Min.z) &&
-                                        !(Max.x < Target->Min->x) && !(Max.y < Target->Min->y) && !(Max.z < Target->Min->z))) {
+            if (Target->Min == NULL ||
+                (!(Target->Max->x < Bounds[0].x) && !(Target->Max->y < Bounds[0].y) && !(Target->Max->z < Bounds[0].z) &&
+                 !(Bounds[1].x < Target->Min->x) && !(Bounds[1].y < Target->Min->y) && !(Bounds[1].z < Target->Min->z))) {
                 if (Target->DamageFn != NULL) {
                     Target->DamageFn(Target, 1000, 0x40000, -1, 0, 0, 0);
                 }

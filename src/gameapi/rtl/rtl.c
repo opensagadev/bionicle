@@ -299,25 +299,21 @@ int rtlFindByUserId(void *set, int uid) {
  * with a unique id; returns its handle, or -1. */
 int rtlDynamicAlloc(void) {
     RTL *rtl;
-    NUVEC *v;
 
     if (rtl_dynamic_pool == NULL) {
         return -1;
     }
     rtl = (RTL *)NuLstAllocTail(rtl_dynamic_pool);
     if (rtl != NULL) {
-        v = &rtl->dir;
+        rtl->pos.x = rtl->pos.y = rtl->pos.z = 0.0f;
         rtl->r = 1.0f;
+        rtl->fr = 2.0f;
         rtl->hicol.r = 1.0f;
         rtl->hicol.g = 1.0f;
         rtl->hicol.b = 1.0f;
-        rtl->locol.g = 0.5f;
         rtl->locol.r = 0.5f;
+        rtl->locol.g = 0.5f;
         rtl->locol.b = 0.5f;
-        rtl->dir.z = 1.0f;
-        rtl->multiplier = 1.0f;
-        rtl->pos.x = rtl->pos.y = rtl->pos.z = 0.0f;
-        rtl->fr = 2.0f;
         rtl->type = RTL_POINT;
         rtl->disable_flag = 0;
         rtl->assoc_id = 0;
@@ -329,15 +325,17 @@ int rtlDynamicAlloc(void) {
         rtl->timer = 0.0f;
         rtl->ax = 0;
         rtl->ay = 0;
-        v->x = 0.0f;
+        rtl->dir.x = 0.0f;
         rtl->dir.y = 0.0f;
+        rtl->dir.z = 1.0f;
         rtl->targtime = 0.0f;
+        rtl->multiplier = 1.0f;
         rtl->prev_id = -1;
         rtl->next_id = -1;
         rtl->modifier_id = 0;
         rtl->owner_array = NULL;
-        NuVecRotateX(v, v, 0);
-        NuVecRotateY(v, v, rtl->ay);
+        NuVecRotateX(&rtl->dir, &rtl->dir, 0);
+        NuVecRotateY(&rtl->dir, &rtl->dir, rtl->ay);
         rtl->uid = rtl_uid++;
         if (rtl_uid == 0) {
             rtl_uid = 1;

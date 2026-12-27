@@ -1099,9 +1099,9 @@ void SplineEditor::Process(EdInputContext &Input) {
                 knotIx = 0;
             }
             pos = Splines[splineIx].knots[knotIx].cp[0];
-            theLevelEditor.edCursorPos.x = pos.x;
-            theLevelEditor.edCursorPos.y = pos.y;
-            theLevelEditor.edCursorPos.z = pos.z;
+            theLevelEditor.edCursorPos.x = pos[0];
+            theLevelEditor.edCursorPos.y = pos[1];
+            theLevelEditor.edCursorPos.z = pos[2];
             edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
             knotIx = 0;
         }
@@ -1113,12 +1113,12 @@ void SplineEditor::Process(EdInputContext &Input) {
             if (knotIx < 0 || knotIx >= Splines[splineIx].numKnots) {
                 knotIx = 0;
             }
-            pos.x = Splines[splineIx].knots[knotIx].cp[0].x;
-            pos.y = Splines[splineIx].knots[knotIx].cp[0].y;
-            pos.z = Splines[splineIx].knots[knotIx].cp[0].z;
-            theLevelEditor.edCursorPos.x = pos.x;
-            theLevelEditor.edCursorPos.y = pos.y;
-            theLevelEditor.edCursorPos.z = pos.z;
+            pos[0] = Splines[splineIx].knots[knotIx].cp[0].x;
+            pos[1] = Splines[splineIx].knots[knotIx].cp[0].y;
+            pos[2] = Splines[splineIx].knots[knotIx].cp[0].z;
+            theLevelEditor.edCursorPos.x = pos[0];
+            theLevelEditor.edCursorPos.y = pos[1];
+            theLevelEditor.edCursorPos.z = pos[2];
             edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
             knotIx = 0;
         }
@@ -1143,9 +1143,9 @@ void SplineEditor::Process(EdInputContext &Input) {
                 knotIx = Splines[splineIx].numKnots - 1;
             }
             pos = Splines[splineIx].knots[knotIx].cp[0];
-            theLevelEditor.edCursorPos.x = pos.x;
-            theLevelEditor.edCursorPos.y = pos.y;
-            theLevelEditor.edCursorPos.z = pos.z;
+            theLevelEditor.edCursorPos.x = pos[0];
+            theLevelEditor.edCursorPos.y = pos[1];
+            theLevelEditor.edCursorPos.z = pos[2];
             edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
         }
     }
@@ -1155,11 +1155,11 @@ void SplineEditor::Process(EdInputContext &Input) {
         int snapped;
 
         snapped = SnapTerrainHeight(&pos, NULL);
-        cy = pos.y;
+        cy = pos[1];
         if (snapped) {
-            cy = pos.y + splineHeight;
+            cy = pos[1] + splineHeight;
         }
-        theLevelEditor.edCursorPos.Set(pos.x, cy, pos.z);
+        theLevelEditor.edCursorPos.Set(pos[0], cy, pos[2]);
         edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
     }
     probe = pos;
@@ -1167,7 +1167,7 @@ void SplineEditor::Process(EdInputContext &Input) {
     if (pressed & 0xc0) {
         SelectPoint(&probe);
         if (GetSelectedPos(&pos)) {
-            theLevelEditor.edCursorPos.Set(pos.x, pos.y + splineHeight, pos.z);
+            theLevelEditor.edCursorPos.Set(pos[0], pos[1] + splineHeight, pos[2]);
             edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
             probe = pos;
             probe.y = 0.0f;

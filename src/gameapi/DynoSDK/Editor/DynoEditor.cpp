@@ -1,11 +1,4 @@
 // from matohero src/gameapi/DynoSDK/Editor/DynoEditor.cpp
-#include "gameapi/DynoSDK/Toolkit/Memory.h"
-struct Rigid;
-
-template <> struct DynoEarlyNew<Rigid> {
-    enum { value = 1 };
-};
-
 #include "gameapi/DynoSDK/Editor/DynoEditor.h"
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
 #include "gameapi/edlevel/edcontrol.h"

@@ -1,21 +1,4 @@
 // from matohero src/gameapi/DynoSDK/Entities/Platform.cpp
-#include "gameapi/DynoSDK/Toolkit/Memory.h"
-struct MeshGeom;
-struct RigidMass;
-struct RigidBody;
-
-template <> struct DynoEarlyNew<MeshGeom> {
-    enum { value = 1 };
-};
-
-template <> struct DynoEarlyNew<RigidMass> {
-    enum { value = 1 };
-};
-
-template <> struct DynoEarlyNew<RigidBody> {
-    enum { value = 1 };
-};
-
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
 #include "gameapi/DynoSDK/Geoms/MeshGeom.h"
 

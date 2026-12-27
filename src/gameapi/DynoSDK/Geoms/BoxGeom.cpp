@@ -48,8 +48,8 @@ void BoxGeom::InitBox(const VuVec &e) {
 }
 
 void BoxGeom::GetMinMax(VuVec &min, VuVec &max) {
-    min = Position() - Radius;
-    max = Position() + Radius;
+    min = SubFwd(Position(), Radius);
+    max = Radius + Position();
 }
 
 void BoxGeom::Render() {

@@ -3243,11 +3243,11 @@ void Creature::NewDefaultMove() {
     }
     NuVecCross((NUVEC *)NewMtx.m[0], (NUVEC *)&up, (NUVEC *)TERRCHAR(this).Mtx.m[2]);
     NuVecNorm((NUVEC *)NewMtx.m[0], (NUVEC *)NewMtx.m[0]);
-    NewMtx.m[0][3] = 1.0f;
+    NewMtx[0][3] = 1.0f;
     NuVecCross((NUVEC *)NewMtx.m[2], (NUVEC *)NewMtx.m[0], (NUVEC *)&up);
-    NewMtx.m[0][3] = 0.0f;
+    NewMtx[0][3] = 0.0f;
     up.w = 0.0f;
-    NewMtx.m[2][3] = 0.0f;
+    NewMtx[2][3] = 0.0f;
     NuMtxPreRotateY((NUMTX *)&NewMtx, DeltaY);
     if (0 != Flying && ApiDead == 0 && Constracting == 0) {
         if (((AIPATHINFO_s *)ai_pathinfo)->onpath != 0) {
@@ -3309,9 +3309,9 @@ void Creature::NewDefaultMove() {
             rate = CALCPOW_0_1f;
         }
         NewSeekHalfLife(&LocalVel, &Target2, rate);
-        TERRCHAR(this).Velocity.z = NewMtx.m[1][2] * LocalVel.y + (NewMtx.m[0][2] * LocalVel.x + NewMtx.m[2][2] * LocalVel.z);
-        TERRCHAR(this).Velocity.x = NewMtx.m[1][0] * LocalVel.y + (NewMtx.m[0][0] * LocalVel.x + NewMtx.m[2][0] * LocalVel.z);
-        TERRCHAR(this).Velocity.y = NewMtx.m[1][1] * LocalVel.y + (NewMtx.m[0][1] * LocalVel.x + NewMtx.m[2][1] * LocalVel.z);
+        TERRCHAR(this).Velocity.z = NewMtx[1][2] * LocalVel.y + (NewMtx[0][2] * LocalVel.x + NewMtx[2][2] * LocalVel.z);
+        TERRCHAR(this).Velocity.x = NewMtx[1][0] * LocalVel.y + (NewMtx[0][0] * LocalVel.x + NewMtx[2][0] * LocalVel.z);
+        TERRCHAR(this).Velocity.y = NewMtx[1][1] * LocalVel.y + (NewMtx[0][1] * LocalVel.x + NewMtx[2][1] * LocalVel.z);
     }
     if (FallSpeedCap > 0.0f && TERRCHAR(this).Velocity.y < -FallSpeedCap) {
         TERRCHAR(this).Velocity.y = -FallSpeedCap;
@@ -3332,8 +3332,8 @@ void Creature::NewDefaultMove() {
     RootMove.x = 0.0f;
     RootMove.y = 0.0f;
     RootMove.z = 0.0f;
-    Move.y = Move.y + PushVel.y;
-    Move.x = Move.x + PushVel.x;
+    Move[1] = Move[1] + PushVel[1];
+    Move[0] = Move[0] + PushVel[0];
     Move.z = Move.z + PushVel.z;
     PushVel.w = 1.0f;
     PushVel.x = 0.0f;

@@ -2056,10 +2056,10 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
             if (Game.LevelTime >= p->NextCollisionTime) {
                 ToFi = p->Type >= 0x12 ? FRAMETIME : LOWTYPECASTTIME;
                 Vel = &p->Velocity;
-                RayDir.x = (p->Type >= 0x12 ? FRAMETIME : LOWTYPECASTTIME) * Vel->x;
+                RayDir[0] = (p->Type >= 0x12 ? FRAMETIME : LOWTYPECASTTIME) * Vel->x;
                 RayDir.y = ToFi * Vel->y;
-                RayDir.z = ToFi * Vel->z;
-                RayDir.y = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + RayDir.y;
+                RayDir[2] = ToFi * Vel->z;
+                RayDir[1] = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + RayDir[1];
                 p->NextCollisionTime = (Game.LevelTime - FRAMETIME) + ToFi;
                 fMag = VuVecMagnitude(&RayDir);
                 OrigToFi = fMag;
@@ -2094,7 +2094,7 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                                         p->BounceIndx = p->BounceIndx + 1;
                                     }
                                     if (p->Type >= 100) {
-                                        p->Mtx.m[3][1] = OrigToFi * RayDir.y + p->Mtx.m[3][1];
+                                        p->Mtx.m[3][1] = OrigToFi * RayDir[1] + p->Mtx.m[3][1];
                                     } else {
                                         VuVecScaleAccum((VuVec *)&p->Mtx.m[3][0], &RayDir, OrigToFi);
                                     }

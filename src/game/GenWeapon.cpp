@@ -520,7 +520,7 @@ void GenWeapon::ProcessFire() {
                 TPos = (VuVec *)&Target->Mtx->m[3];
                 Rel.x = TPos->x - TargetMtx->m[3][0];
                 Rel.y = TPos->y - TargetMtx->m[3][1];
-                Rel.z = TPos->z - TargetMtx->m[3][2];
+                Rel[2] = TPos->z - TargetMtx->m[3][2];
                 Dist = VuVecMagnitude(&Rel);
                 if (Dist != 0.0f) {
                     float Inv = 1.0f / Dist;

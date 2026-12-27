@@ -4125,7 +4125,7 @@ static int Action_SpinAround(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET 
         turn = -turn;
     }
     cr->Facing += turn;
-    dir.x = 0.0f;
+    dir[0] = 0.0f;
     dir.y = 0.0f;
     dir.z = -1.0f;
     dir.w = 1.0f;

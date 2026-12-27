@@ -6573,7 +6573,7 @@ void LevelManager::ProcessShootable() {
                     if (Data->RebuildCutsceneBank == NULL || Data->RebuildCutsceneBank->started != 2) {
                         /* the player's Pos (GetPos() reorders the call's two address loads) */
                         if (nextPuzzle != NULL && (VuVecDistSqr(CREATURE_TERRPOS(DAT_00652cbc),
-                                                                (VuVec *)&nextPuzzle->PuzzleSegment->TriggerMtx.m[3][0]) < 4000.0f ||
+                                                                (VuVec *)&nextPuzzle->PuzzleSegment->TriggerMtx[3][0]) < 4000.0f ||
                                                    Data->RebuildCutsceneBank->started == 1)) {
                             if (Data->SpawnTimer < 0.0f) {
                                 Data->SpawnTimer =
@@ -6599,7 +6599,7 @@ void LevelManager::ProcessShootable() {
                                     Data->RebuildCutsceneBank->location = 0;
                                 }
                                 Data->RebuildCutscene = Data->RebuildCutsceneBank->icut[Data->RebuildCutsceneBank->location++];
-                                instNuGCutSceneSetPos(Data->RebuildCutscene, (NUVEC *)&Data->Mtx.m[3][0]);
+                                instNuGCutSceneSetPos(Data->RebuildCutscene, (NUVEC *)&Data->Mtx[3][0]);
                                 theCutSceneManager->Play((CUTSCENE *)Data->RebuildCutscene, &Data->Mtx, 1, 0, 1, 0, NULL, -1, NULL, 0);
                                 Data->ReadyToGrow = 0;
                                 Data->Grown = 0;
@@ -6684,7 +6684,7 @@ void LevelManager::ProcessShootable() {
                         }
                     }
                     if (Data->SpecialCase != 0 && (Data->Init->Vulnerable & 0x7f) == 8 && Data->ParticleKey == -1) {
-                        AddDebrisEffect(&Data->ParticleKey, sniper_particle, Data->Mtx.m[3][0], Data->Mtx.m[3][1], Data->Mtx.m[3][2]);
+                        AddDebrisEffect(&Data->ParticleKey, sniper_particle, Data->Mtx[3][0], Data->Mtx[3][1], Data->Mtx[3][2]);
                     }
                     if (Data->WobbleTime != 0.0f) {
                         WobbleTime = Data->WobbleTime - Game.LevelTime;
@@ -6741,7 +6741,7 @@ void LevelManager::ProcessShootable() {
                         if (finished != 0) {
                             if (Data->StopByPuzzle == NULL && Data->Rebuilding != 0) {
                                 Data->Target.Radius = Data->Target.Radius * 10.0f;
-                                Data->Target.Mtx->m[3][1] = Data->Target.Mtx->m[3][1] + Data->Target.Radius * Data->Target.RadiusYScale;
+                                (*Data->Target.Mtx)[3][1] = (*Data->Target.Mtx)[3][1] + Data->Target.Radius * Data->Target.RadiusYScale;
                             }
                             ResetShootable(Data);
                             Data->Grown = 1;
@@ -6756,7 +6756,7 @@ void LevelManager::ProcessShootable() {
                         DAT_006517c0->m_NewHaloOn[0] = 1;
                         DAT_006517c0->m_NewHaloScaleX[0] = DAT_00604b04;
                         DAT_006517c0->m_NewHaloScaleY[0] = DAT_00604b08;
-                        *(VuVec *)&DAT_006517c0->m_NewHaloMtx[0].m[3][0] = *(VuVec *)&Data->Mtx.m[3][0];
+                        *(VuVec *)&DAT_006517c0->m_NewHaloMtx[0].m[3][0] = *(VuVec *)&Data->Mtx[3][0];
                         if (Data->Constract != 0) {
                             theCutSceneManager->Play((CUTSCENE *)Data->RebuildCutscene, &Data->Mtx, 1, 0, 1, 0, NULL, -1, NULL, 0);
                             Data->Rebuilding = 1;

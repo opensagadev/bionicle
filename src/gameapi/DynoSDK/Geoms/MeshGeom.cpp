@@ -69,21 +69,21 @@ void MeshGeom::GetMinMax(VuVec &min, VuVec &max) {
     float a21;
     float a22;
     T = Transform;
-    FabsTransform.m[0][0] = AbsF(T->m[0][0]);
-    a01 = AbsF(T->m[0][1]);
-    a02 = AbsF(T->m[0][2]);
-    FabsTransform.m[1][0] = AbsF(T->m[1][0]);
-    a11 = AbsF(T->m[1][1]);
-    a12 = AbsF(T->m[1][2]);
-    FabsTransform.m[2][0] = AbsF(T->m[2][0]);
-    a21 = AbsF(T->m[2][1]);
-    a22 = AbsF(T->m[2][2]);
+    FabsTransform[0][0] = AbsF((*T)[0][0]);
+    a01 = AbsF((*T)[0][1]);
+    a02 = AbsF((*T)[0][2]);
+    FabsTransform[1][0] = AbsF((*T)[1][0]);
+    a11 = AbsF((*T)[1][1]);
+    a12 = AbsF((*T)[1][2]);
+    FabsTransform[2][0] = AbsF((*T)[2][0]);
+    a21 = AbsF((*T)[2][1]);
+    a22 = AbsF((*T)[2][2]);
     VuVec Rad;
-    Rad.x = ((FabsTransform.m[0][0] * Extents.x) + FabsTransform.m[1][0] * Extents.y) + FabsTransform.m[2][0] * Extents.z;
+    Rad.x = ((FabsTransform[0][0] * Extents.x) + FabsTransform[1][0] * Extents.y) + FabsTransform[2][0] * Extents.z;
     Rad.y = ((a01 * Extents.x) + (a21 * Extents.z)) + (a11 * Extents.y);
     Rad.z = ((a02 * Extents.x) + (a22 * Extents.z)) + (a12 * Extents.y);
-    min = SubFwd(*(VuVec *)&T->m[3][0], Rad);
-    max = Rad.AddFwd(*(VuVec *)&Transform->m[3][0]);
+    min = SubFwd(*(VuVec *)&(*T)[3][0], Rad);
+    max = Rad.AddFwd(*(VuVec *)&(*Transform)[3][0]);
     for (int i = 0; i < 3; i++) {
         if ((&min.x)[i] > (&max.x)[i]) {
             DbgFileLine(".\\Geoms\\MeshGeom.cpp", 0x68)("Extents(%f,%f,%f)", Extents.x, Extents.y, Extents.z);

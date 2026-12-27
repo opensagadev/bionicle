@@ -1376,28 +1376,30 @@ void cbPtlChangeZ(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 /* The cut-off sliders keep cuton <= cutoff. */
 void cbPtlChangeCutOff(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     debinftype *dt;
-    float *val = (float *)&item;
+    EDUIITEM_SLIDER *sl = (EDUIITEM_SLIDER *)item;
+    float val;
 
     if (edpp_curr != -1 && edpp_ptls[edpp_curr].handle != -1) {
         dt = CURR_DEBINFO;
-        *val = ((EDUIITEM_SLIDER *)item)->actval;
-        dt->cutoff = *val;
-        if (*val < dt->cuton) {
-            dt->cuton = *val;
+        val = sl->actval;
+        dt->cutoff = val;
+        if (val < dt->cuton) {
+            dt->cuton = val;
         }
     }
 }
 
 void cbPtlChangeCutOn(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     debinftype *dt;
-    float *val = (float *)&item;
+    EDUIITEM_SLIDER *sl = (EDUIITEM_SLIDER *)item;
+    float val;
 
     if (edpp_curr != -1 && edpp_ptls[edpp_curr].handle != -1) {
         dt = CURR_DEBINFO;
-        *val = ((EDUIITEM_SLIDER *)item)->actval;
-        dt->cuton = *val;
-        if (*val > dt->cutoff) {
-            dt->cutoff = *val;
+        val = sl->actval;
+        dt->cuton = val;
+        if (val > dt->cutoff) {
+            dt->cutoff = val;
         }
     }
 }

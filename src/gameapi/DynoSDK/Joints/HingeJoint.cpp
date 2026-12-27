@@ -81,7 +81,7 @@ void HingeJoint::AddConstraints(Constraint *C) {
         VuVec W1 = R1.AddFwd(*Com);
         LeverA.y = W1.y;
         LeverA.z = W1.z;
-        LeverA.x = W1.x;
+        LeverA[0] = W1[0];
     }
     VuVec R2;
     if (Body2) {

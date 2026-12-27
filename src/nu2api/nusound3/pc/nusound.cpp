@@ -127,7 +127,7 @@ class SoundQueue {
     int head;                    /* +0xd8 */
     int tail;                    /* +0xdc */
     int unknown_e0;              /* +0xe0 */
-    int read_position;           /* +0xe4 bytes of the file consumed */
+    volatile int read_position;  /* +0xe4 bytes of the file consumed */
     int write_position;          /* +0xe8 where the next block goes in the ring */
     int flags;                   /* +0xec */
     int unknown_f0;              /* +0xf0 */
@@ -376,14 +376,19 @@ void SoundVoiceManagerPC::LoadSample(const char *name, int index) {
     int start;
     int len;
     DWORD got;
-    DWORD header[4];
+
+    struct {
+        char id[4];
+        int rate;
+        int nsamples;
+        signed char bytes;
+        signed char channels;
+    } header;
+
     WAVEFORMATEX wf;
     DSBUFFERDESC desc;
-    void *p1;
-    void *p2;
-    DWORD n2;
-    DWORD n1;
-    int bytes_per_sample;
+    void *ptr[2];
+    DWORD size[2];
 
     if (PCSampleLoadEnabled == 0) {
         return;
@@ -407,39 +412,38 @@ void SoundVoiceManagerPC::LoadSample(const char *name, int index) {
         return;
     }
 opened:
-    if (!ReadFile(h, header, 0x10, &got, NULL) || got != 0x10) {
+    if (!ReadFile(h, &header, sizeof(header), &got, NULL) || got != 0x10) {
         CloseHandle(h);
         samples[index].failed_byte = 1;
         return;
     }
     wf.wFormatTag = 1;
-    wf.wBitsPerSample = (WORD)(((signed char)header[3]) << 3);
-    wf.nChannels = (signed char)(header[3] >> 8);
-    wf.nSamplesPerSec = header[1];
-    bytes_per_sample = ((signed char)header[3]) * ((signed char)(header[3] >> 8));
-    wf.nBlockAlign = (WORD)bytes_per_sample;
-    wf.nAvgBytesPerSec = bytes_per_sample * header[1];
+    wf.nChannels = header.channels;
+    wf.nSamplesPerSec = header.rate;
+    wf.nAvgBytesPerSec = header.bytes * header.channels * header.rate;
+    wf.nBlockAlign = header.bytes * header.channels;
+    wf.wBitsPerSample = header.bytes * 8;
     wf.cbSize = 0;
     memset(&desc, 0, sizeof(desc));
-    desc.dwBufferBytes = bytes_per_sample * header[2];
-    desc.guid3DAlgorithm = PCDS3DAlgorithmDefault;
-    desc.lpwfxFormat = &wf;
     desc.dwSize = sizeof(desc);
     desc.dwFlags = 0xb8;
+    desc.guid3DAlgorithm = PCDS3DAlgorithmDefault;
+    desc.dwBufferBytes = header.bytes * header.channels * header.nsamples;
+    desc.lpwfxFormat = &wf;
     if (factory->CreateSoundBuffer(&desc, &samples[index].buffer, NULL) < 0) {
         CloseHandle(h);
         samples[index].failed_byte = 1;
         return;
     }
-    if (samples[index].buffer->Lock(0, desc.dwBufferBytes, &p1, &n1, &p2, &n2, 0) < 0) {
+    if (samples[index].buffer->Lock(0, desc.dwBufferBytes, &ptr[0], &size[0], &ptr[1], &size[1], 0) < 0) {
         CloseHandle(h);
         samples[index].failed_byte = 1;
         return;
     }
-    if (!ReadFile(h, p1, n1, &got, NULL) || got != desc.dwBufferBytes) {
+    if (!ReadFile(h, ptr[0], size[0], &got, NULL) || got != desc.dwBufferBytes) {
         samples[index].failed_byte = 1;
     }
-    samples[index].buffer->Unlock(p1, n1, p2, n2);
+    samples[index].buffer->Unlock(ptr[0], size[0], ptr[1], size[1]);
     CloseHandle(h);
     samples[index].valid_byte = 1;
 }
@@ -1440,7 +1444,7 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
             }
             if ((this->flags & 1) != 0) {
                 if (done < bytes) {
-                    do {
+                    while (done < bytes) {
                         if (reader->file != NULL) {
                             reader->current_sample = reader->start_sample;
                         }
@@ -1455,7 +1459,7 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
                             break;
                         }
                         done += chunk;
-                    } while (done < bytes);
+                    }
                     done = chunk;
                 }
             } else if (done < bytes) {
@@ -1465,7 +1469,7 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
         }
         EnterCriticalSection(&queue_lock);
         read_position += done;
-        write_position = (write_position + bytes) % (sections * (int)format.nAvgBytesPerSec);
+        write_position = (write_position + bytes) % (sections * format.nAvgBytesPerSec);
         LeaveCriticalSection(&queue_lock);
         return 1;
     }

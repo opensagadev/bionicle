@@ -126,7 +126,7 @@ ContactPoint2 *GetManifoldCapsuleCapsule(Geom *CapsuleA, Geom *CapsuleB) {
         Normal[2] = Normal[2] * inv;
         VuVec Point = ScaleFwd(A->Radius, Normal);
         VuVec Point1 = SubFwd(PointA, Point);
-        ContactPoint2 *Cp = new ContactPoint2(Point1, Normal, Depth, 0, CapsuleA->MyMaterial, CapsuleB->MyMaterial, 0);
+        ContactPoint2 *Cp = new ContactPoint2(Point1, Normal, Depth, 0, CapsuleA->GetMaterial(), CapsuleB->GetMaterial(), 0);
         if (Cp) {
             Cp->Next = 0;
             Manifold = Cp;
@@ -134,7 +134,7 @@ ContactPoint2 *GetManifoldCapsuleCapsule(Geom *CapsuleA, Geom *CapsuleB) {
         if (NumPoints == 2) {
             VuVec (VuVec::*Mul)(float) const = &VuVec::operator*;
             VuVec Point2 = P0 + (Pn.*Mul)(Alpha2);
-            Cp = new ContactPoint2(Point2, Normal, Depth, 0, CapsuleA->MyMaterial, CapsuleB->MyMaterial, 0);
+            Cp = new ContactPoint2(Point2, Normal, Depth, 0, CapsuleA->GetMaterial(), CapsuleB->GetMaterial(), 0);
             if (Cp) {
                 Cp->Next = Manifold;
                 Manifold = Cp;

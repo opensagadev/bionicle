@@ -147,10 +147,6 @@ void TextDecode(unsigned char *txtin, unsigned char *txtout) {
     txtout[j] = 0;
 }
 
-#define MAKE_RGBA(r, g, b, a)                                                                                                              \
-    (apitext_half_rgb != 0 ? (((((((b) & ~1) << 8) | (g)) & ~1) | (((a) << 8) << 9)) << 7) | ((r) >> 1)                                    \
-                           : ((((((a) << 8) | (b)) << 8) | (g)) << 8) | (r))
-
 void Text3DEx(unsigned char *txtin, float x, float y, float z, float scalex, float scaley, float scalez, int align, unsigned char r,
               unsigned char g, unsigned char b, unsigned char a) {
     unsigned char substr[8][512];
@@ -201,10 +197,14 @@ void Text3DEx(unsigned char *txtin, float x, float y, float z, float scalex, flo
             }
         }
         newcolour = 0;
-        currentsubstr = 0;
-        j = 0;
         i = 0;
-        rgba[0] = MAKE_RGBA(r, g, b, a);
+        j = 0;
+        currentsubstr = 0;
+        if (apitext_half_rgb != 0) {
+            rgba[0] = (((((a << 8) | (b >> 1)) << 8) | (g >> 1)) << 8) | (r >> 1);
+        } else {
+            rgba[0] = (((((a << 8) | b) << 8) | g) << 8) | r;
+        }
         if (txt[0] != 0) {
             unsigned char *p = txt;
             do {
@@ -215,7 +215,11 @@ void Text3DEx(unsigned char *txtin, float x, float y, float z, float scalex, flo
                     if (currentsubstr < 8) {
                         j = 0;
                         if (*p == '~') {
-                            rgba[currentsubstr] = MAKE_RGBA(r, g, b, a);
+                            if (apitext_half_rgb != 0) {
+                                rgba[currentsubstr] = (((((a << 8) | (b >> 1)) << 8) | (g >> 1)) << 8) | (r >> 1);
+                            } else {
+                                rgba[currentsubstr] = (((((a << 8) | b) << 8) | g) << 8) | r;
+                            }
                         } else {
                             int c = *p - '0';
                             if (r == 0 && g == 0 && b == 0) {
@@ -483,9 +487,8 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
     ulen = TextStrLen(txt);
     len = NuStrLen((char *)txt);
     longestwidth = 0.0f;
-    if (0 < newlines) {
-        rbreak = 0;
-        for (i = 0; i <= newlines; i++) {
+    if (newlines > 0) {
+        for (i = 0, rbreak = 0; i <= newlines; i++) {
             if (i == 0) {
                 lbreak = 0;
             } else {
@@ -522,8 +525,9 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
                     } else {
                         lbreak = FindNearestBreak(txt, TextFindStrPos(txt, (ulen / (splits + 1)) * i));
                     }
-                    rbreak = len;
-                    if (i != splits) {
+                    if (i == splits) {
+                        rbreak = len;
+                    } else {
                         rbreak = FindNearestBreak(txt, TextFindStrPos(txt, (ulen / (splits + 1)) * (i + 1)));
                     }
                     if (txt[rbreak] != '-' && txt[rbreak] != '.' && txt[rbreak] != ',') {
@@ -548,8 +552,7 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
                     }
                 }
             } else {
-                rbreak = 0;
-                for (i = 0; i <= splits; i++) {
+                for (i = 0, rbreak = 0; i <= splits; i++) {
                     lbreak = i == 0 ? 0 : rbreak + 1;
                     while (txt[lbreak] == ' ') {
                         lbreak++;
@@ -616,10 +619,11 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
     }
     if (messagebox != NULL) {
         NuQFntSetScale(CURFONT(), newscalex, scaley);
-        width = longestwidth;
         if (longestline > -1) {
             Text3DStringEncode(array[longestline], wtxt);
             width = NuQFntPrintLenW(CURFONT(), wtxt);
+        } else {
+            width = longestwidth;
         }
         messagebox->pos.x = x;
         messagebox->pos.y = y;

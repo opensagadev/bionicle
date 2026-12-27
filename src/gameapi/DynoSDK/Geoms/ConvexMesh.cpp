@@ -94,7 +94,7 @@ void ConvexMesh::GetMinMax(VuVec &min, VuVec &max) {
     float a21;
     float a22;
     VuVec Rad;
-    FabsTransform.m[0][0] = AbsF(Transform->m[0][0]);
+    FabsTransform[0][0] = AbsF((*Transform)[0][0]);
     a01 = AbsF(Transform->m[0][1]);
     a02 = AbsF(Transform->m[0][2]);
     FabsTransform.m[1][0] = AbsF(Transform->m[1][0]);
@@ -237,9 +237,9 @@ void ConvexMesh::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
     VuVec &Nb = Normals[Best];
     float nx = T->m[0][0] * Nb.x + T->m[1][0] * Nb.y + T->m[2][0] * Nb.z;
     float ny = (Transform->m[0][1] * Nb.x + Transform->m[2][1] * Nb.z) + Transform->m[1][1] * Nb.y;
-    Feature.Normal.z = ((Transform->m[0][2] * Nb.x + Transform->m[2][2] * Nb.z) + Transform->m[1][2] * Nb.y);
-    Feature.Normal.x = nx;
-    Feature.Normal.y = ny;
+    Feature.Normal[2] = ((Transform->m[0][2] * Nb.x + Transform->m[2][2] * Nb.z) + Transform->m[1][2] * Nb.y);
+    Feature.Normal[0] = nx;
+    Feature.Normal[1] = ny;
     Feature.ReverseWinding = false;
     dynoPolygon *P = &Polys[Best];
     for (int j = 0; j < P->NumPoints; j++) {

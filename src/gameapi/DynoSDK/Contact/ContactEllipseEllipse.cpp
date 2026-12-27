@@ -15,7 +15,7 @@ ContactPoint2 *GetManifoldEllipseEllipse(Geom *EllipseA, Geom *EllipseB) {
         Normal *= 1.0f / fMag;
         VuVec v = Normal * ((EllipseView *)EllipseA)->Radius;
         VuVec PointA = EllipseA->Position() - v;
-        return new ContactPoint2(PointA, Normal, SumRad - fMag, 0, EllipseA->MyMaterial, EllipseB->MyMaterial, 0);
+        return new ContactPoint2(PointA, Normal, SumRad - fMag, 0, EllipseA->GetMaterial(), EllipseB->GetMaterial(), 0);
     }
     return 0;
 }
