@@ -1,0 +1,410 @@
+// from matohero src/game/creature_lerahk.cpp
+
+#include "game/creatureboss.h"
+
+/* The boss statics (PS2: statics of Creature_Lehrak.cpp). */
+
+static AISYS *AiSys;
+static AIPACKET *AiPacket;
+static int Phase;
+static int SubPhase;
+static int InDeathThroes;
+static int CutsceneHold;
+static VuVec SavedPos;
+static char locator_name[16];
+static int GotLocator;
+static int ShotCount;
+static int FallDown;
+static unsigned int FlagsInitialised;
+
+static int Difficulty = -1;
+static int BossWave = 1;
+static int BossWaveCount = -1;
+static int BossWaveOffset = -1;
+static int BossFinalWave = -1;
+static int ConstractionDmg = -1;
+static int ShotDmg = -1;
+static int ToDeathThroesState = -1;
+static int DeathThroesState = -1;
+static int TauntState = -1;
+static int HitState = -1;
+static int BossLocators = -1;
+static int AttackAnim = -1;
+static float Timer = -1.0f;
+static float WaitTime = 10.0f;
+static float LongRangeAttackDistance = 14.0f;
+static float RandomLocatorDistanceForAttack = 5.0f;
+static float LocatorDistanceForAttack = 3.5f;
+static float LocatorDistanceForHide = 5.0f;
+static float TauntVulnerableTime = 2.5f;
+
+void Lerahk_MoveToLocator(AILOCATOR *locator, float range) {
+    VuVec locator_pos;
+
+    if (Timer == -1.0f) {
+        Timer = 15.0f;
+    }
+    NUVEC &vIn = locator->pos;
+    locator_pos.x = vIn.x;
+    locator_pos.y = vIn.y;
+    locator_pos.z = vIn.z;
+    locator_pos.w = 1.0f;
+    if (!(VuVecDistSqr(&locator_pos, &CurrentBoss->GetPos()) < range * range) && ProcessTimer(Timer) == 0) {
+        AIMoveInstruction(AiPacket, &vIn, 0.0f, &locator->pathinfo, 1, 0.0f);
+        CurrentBoss->ai_facepos = &CurrentBoss->ai_goalp;
+        return;
+    }
+    SubPhase++;
+    Timer = -1.0f;
+}
+
+void Lerahk_MoveToRandomAttackLocator() {
+    int current_subphase;
+    float range;
+    AILOCATOR *locator;
+    int locator_num;
+
+    if (GotLocator == 0) {
+        locator_num = (int)(NuRandFloat() * BossLocators);
+        if (locator_num == 0) {
+            sprintf(locator_name, "BossAttack");
+        } else {
+            sprintf(locator_name, "BossAttack_%i", locator_num);
+        }
+        GotLocator = 1;
+    }
+    range = RandomLocatorDistanceForAttack;
+    current_subphase = SubPhase;
+    locator = AIPathFindLocator(AiSys, locator_name);
+    Lerahk_MoveToLocator(locator, range);
+    if (current_subphase != SubPhase) {
+        GotLocator = 0;
+    }
+}
+
+void Lerahk_MoveToAttackLocator() {
+    float range;
+    AILOCATOR *locator;
+
+    range = LocatorDistanceForAttack;
+    locator = AIPathFindLocator(AiSys, "BossAttack");
+    Lerahk_MoveToLocator(locator, range);
+}
+
+void Lerahk_TauntOpponent(float vulnerable_time) {
+    if (Timer == -1.0f) {
+        SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWave", (float)BossFinalWave, NULL);
+        Timer = vulnerable_time;
+        CurrentBoss->Invulnerable = 0;
+        CurrentBoss->LastHitBy = NULL;
+        charbaseSetAnim(CurrentBoss->CharInst, TauntState, 3);
+    } else if (Timer > 0.0f && ProcessTimer(Timer) != 0) {
+        CurrentBoss->Invulnerable = 1;
+    }
+    if (CurrentBoss->LastHitBy != NULL && CurrentBoss->Invulnerable == 0) {
+        CurrentBoss->LastHitBy = NULL;
+        CurrentBoss->Invulnerable = 1;
+        charbaseSetAnim(CurrentBoss->CharInst, HitState, 3);
+    }
+    if (CurrentBoss->Invulnerable != 0) {
+        charbaseSetAnim(CurrentBoss->CharInst, HitState, 1);
+    } else {
+        charbaseSetAnim(CurrentBoss->CharInst, TauntState, 1);
+    }
+    if (CurrentBoss->CharInst->cur_state.cycle_time > 0.99f && (Timer == 0.0f || CurrentBoss->CharInst->cur_state.state == HitState)) {
+        SubPhase++;
+        Timer = -1.0f;
+        SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWave", 0.0f, NULL);
+        CurrentBoss->Invulnerable = 1;
+    }
+}
+
+void Lerahk_AttackOpponent(int shots_requested) {
+    VuVec to_opp;
+    float fMag;
+    float fDot;
+
+    if (Timer == -1.0f) {
+        Timer = 0.0f;
+    }
+    if (AttackAnim != -1) {
+        if (CurrentBoss->CharInst->cur_state.state == CurrentBoss->cdata->Attacks[CurrentBoss->AttackMode].Anim) {
+            return;
+        }
+        if (CurrentBoss->CharInst->next_state.state == CurrentBoss->cdata->Attacks[CurrentBoss->AttackMode].Anim) {
+            return;
+        }
+        AttackAnim = -1;
+    }
+    CurrentBoss->ai_facepos = (NUVEC *)((char *)CurrentBoss->Opponent + 0x3c);
+    VuVec facing(*(VuVec *)&TERRCHAR(CurrentBoss).Mtx.m[2][0]);
+    VuVec *op = &CurrentBoss->Opponent->GetPos();
+    to_opp.x = CurrentBoss->GetPos().x - op->x;
+    to_opp.y = CurrentBoss->GetPos().y - op->y;
+    to_opp.z = CurrentBoss->GetPos().z - op->z;
+    fMag = VuVecMagnitude(&to_opp);
+    NuVecNorm((NUVEC *)&facing, (NUVEC *)&facing);
+    facing.w = 1.0f;
+    NuVecNorm((NUVEC *)&to_opp, (NUVEC *)&to_opp);
+    to_opp.w = 1.0f;
+    if (Timer > 0.0f) {
+        ProcessTimer(Timer);
+    }
+    fDot = facing.x * to_opp.x + facing.y * to_opp.y + facing.z * to_opp.z;
+    if (!(fDot < 0.9f) && Timer == 0.0f) {
+        if (fMag < LongRangeAttackDistance) {
+            if (Difficulty == 0 || Difficulty == 2) {
+                CurrentBoss->AttackMode = 1;
+            } else {
+                CurrentBoss->AttackMode = 0;
+            }
+        } else if (Difficulty < 2) {
+            CurrentBoss->AttackMode = 3;
+            shots_requested = (int)((float)shots_requested * 1.5f);
+        } else {
+            CurrentBoss->AttackMode = 2;
+        }
+        if (ShotCount >= shots_requested) {
+            SubPhase++;
+            CurrentBoss->AllowedToTurnWhilstAnimLocked = 0;
+            ShotCount = 0;
+            Timer = -1.0f;
+            return;
+        }
+        AttackAnim = CurrentBoss->cdata->Attacks[CurrentBoss->AttackMode].Anim;
+        Timer = CurrentBoss->cdata->Attacks[CurrentBoss->AttackMode].Cycle;
+        ShotCount++;
+        CurrentBoss->AllowedToTurnWhilstAnimLocked = 1;
+        CurrentBoss->CPad.attacks = 1 << CurrentBoss->AttackMode;
+    }
+}
+
+void Lerahk_MoveToHideLocator() {
+    float range;
+    AILOCATOR *locator;
+
+    range = LocatorDistanceForHide;
+    locator = AIPathFindLocator(AiSys, "BossHide");
+    Lerahk_MoveToLocator(locator, range);
+}
+
+void Lerahk_Wait() {
+    if (Timer == -1.0f) {
+        Timer = WaitTime;
+    }
+    if (Timer > 0.0f) {
+        if (ProcessTimer(Timer) != 0) {
+            Timer = -1.0f;
+            SubPhase++;
+        }
+    }
+}
+
+void Lerahk_ProcessPreConstraction() {
+    int wave;
+    float wave_message;
+
+    if (GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWave", NULL) == 0.0f) {
+        wave = BossWave + BossWaveOffset;
+        if (!(wave > 0 && wave < 33 && theCreatureManager->CreatureSet_NumActive(wave) >= 2)) {
+            if (DAT_00652cbc->CanGoGold == 0 && DAT_00652cbc->GoldMode == 0) {
+                BossWave++;
+                if (BossWave > BossWaveCount) {
+                    BossWave = 1;
+                }
+                SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWave", (float)BossWave, NULL);
+                goto next;
+            }
+        }
+    }
+    SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWave", 0.0f, NULL);
+next:
+    CurrentBoss->Invulnerable = 1;
+    switch (SubPhase) {
+        case 0:
+            Lerahk_MoveToAttackLocator();
+            break;
+        case 1:
+            Lerahk_AttackOpponent(1);
+            break;
+        case 2:
+            Lerahk_MoveToHideLocator();
+            break;
+        case 3:
+            Lerahk_Wait();
+    }
+    if (SubPhase == 4) {
+        SubPhase = 0;
+    }
+    if (GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossConstraction", NULL) == 1.0f) {
+        Phase++;
+        SubPhase = 0;
+        SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWave", 0.0f, NULL);
+    }
+}
+
+void Lerahk_ProcessConstraction() {
+    AILOCATOR *locator;
+    float range;
+    int health;
+
+    if ((FlagsInitialised & 1) == 0) {
+        FlagsInitialised |= 1;
+        float do_fall = GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "DoFallDown", NULL);
+        FallDown = 1;
+        if (1.0f != do_fall) {
+            FallDown = 0;
+        }
+    }
+    if (GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossConstraction", NULL) == 2.0f) {
+        if (FallDown != 0) {
+            charbaseSetAnim(CurrentBoss->CharInst, HitState, 3);
+            FallDown = 2;
+        }
+        if (CurrentBoss->CharInst->cur_state.state != HitState || CurrentBoss->CharInst->cur_state.cycle_time > 0.99f) {
+            if (FallDown != 0) {
+                HitState = charbaseFindAnimStateByDef(CurrentBoss->cdata->CharDef, "Hit");
+            }
+            Phase++;
+            CurrentBoss->Health = CurrentBoss->Health - ConstractionDmg;
+            health = CurrentBoss->Health - ShotDmg;
+            SubPhase = 0;
+            if (health < 1) {
+                CurrentBoss->MinHealth = 1;
+                Phase = 3;
+                CurrentBoss->LastHitBy = NULL;
+            } else {
+                CurrentBoss->MinHealth = health;
+            }
+        }
+    } else if (SubPhase == 0) {
+        range = LocatorDistanceForAttack;
+        locator = AIPathFindLocator(AiSys, "BossAttack");
+        Lerahk_MoveToLocator(locator, range);
+    }
+}
+
+void Lerahk_ProcessPostConstraction() {
+    int health;
+
+    CurrentBoss->cdata->EDGECOLLISION = 1;
+    TERRCHAR(CurrentBoss).EdgeCollision = 1;
+    switch (SubPhase) {
+        case 0:
+            Lerahk_MoveToRandomAttackLocator();
+            break;
+        case 1:
+            Lerahk_AttackOpponent(4);
+            break;
+        case 2:
+            Lerahk_TauntOpponent(TauntVulnerableTime);
+            break;
+    }
+    if (SubPhase == 3) {
+        SubPhase = 0;
+    }
+    if (CurrentBoss->Health == CurrentBoss->MinHealth) {
+        if (CurrentBoss->MinHealth == 1) {
+            Phase = 3;
+            CurrentBoss->LastHitBy = NULL;
+            return;
+        }
+        health = CurrentBoss->Health - ShotDmg;
+        if (health < 1) {
+            CurrentBoss->MinHealth = 1;
+            return;
+        }
+        CurrentBoss->MinHealth = health;
+    }
+}
+
+void Lerahk_ProcessDeathThroes() {
+    if (Timer == -1.0f) {
+        Timer = 1.0f;
+    } else if (Timer > 0.0f) {
+        if (ProcessTimer(Timer) != 0) {
+            SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWave", -1.0f, NULL);
+            CurrentBoss->LastHitBy = NULL;
+            CurrentBoss->Invulnerable = 0;
+        }
+    }
+    if (InDeathThroes == 0) {
+        charbaseSetAnim(CurrentBoss->CharInst, ToDeathThroesState, 1);
+        if (CurrentBoss->CharInst->cur_state.cycle_time > 0.99f) {
+            InDeathThroes = 1;
+        }
+    } else {
+        charbaseSetAnim(CurrentBoss->CharInst, DeathThroesState, 1);
+    }
+    if (Timer == 0.0f && CurrentBoss->LastHitBy != NULL) {
+        BossDamageMessage();
+        Phase = 4;
+    }
+}
+
+int Creature::LerahkProcess(AISYS_s *ai_system, AIPACKET_s *ai_packet) {
+    Creature *opponent = NULL;
+
+    if (CurrentBoss != this) {
+        AiSys = ai_system;
+        AiPacket = ai_packet;
+        Difficulty = TheProfile.LevelsCompleted[1] + TheProfile.LevelsCompleted[5] + TheProfile.LevelsCompleted[9] +
+                     TheProfile.LevelsCompleted[13] + TheProfile.LevelsCompleted[17] + TheProfile.LevelsCompleted[21];
+        Phase = 0;
+        SubPhase = 0;
+        BossWave = 1;
+        CurrentBoss = this;
+        BossWaveOffset = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWaveOffset", NULL);
+        BossWaveCount = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWaveCount", NULL);
+        BossFinalWave = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossFinalWave", NULL);
+        ConstractionDmg = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "ConstractionDmg", NULL);
+        ShotDmg = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "ShotDmg", NULL);
+        BossLocators = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossLocators", NULL);
+        InDeathThroes = 0;
+        ToDeathThroesState = charbaseFindAnimStateByDef(cdata->CharDef, "To_Death_Throes");
+        DeathThroesState = charbaseFindAnimStateByDef(cdata->CharDef, "Death_Throes");
+        TauntState = charbaseFindAnimStateByDef(cdata->CharDef, "Taunt");
+        if (GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "DoFallDown", NULL) == 1.0f) {
+            HitState = charbaseFindAnimStateByDef(cdata->CharDef, "death");
+        } else {
+            HitState = charbaseFindAnimStateByDef(CurrentBoss->cdata->CharDef, "Hit");
+        }
+        Timer = -1.0f;
+        CurrentBoss->Health = CurrentBoss->MaxHealth;
+        CurrentBoss->MinHealth = CurrentBoss->Health;
+        CurrentBoss->IgnoreHitAnim = 1;
+        SavedPos = CurrentBoss->GetPos();
+        CutsceneHold = 0;
+        theCreatureManager->SetBossCreature(CurrentBoss);
+    }
+    if (BOSS_CINEMATIC(theCutSceneManager)) {
+        CutsceneHold = 1;
+        return 0;
+    }
+    if (CutsceneHold != 0) {
+        if (VuVecMagnitude(&SavedPos) > 0.0f) {
+            GetPos() = SavedPos;
+            CutsceneHold = 0;
+        }
+    }
+    SavedPos = CurrentBoss->GetPos();
+    if (DAT_00652cbc != NULL) {
+        opponent = (Creature *)((char *)DAT_00652cbc + 0x10);
+    }
+    Opponent = opponent;
+    CurrentBoss->ai_facepos = (NUVEC *)((char *)CurrentBoss->Opponent + 0x3c);
+    switch (Phase) {
+        case 0:
+            Lerahk_ProcessPreConstraction();
+            return 0;
+        case 1:
+            Lerahk_ProcessConstraction();
+            return 0;
+        case 2:
+            Lerahk_ProcessPostConstraction();
+            return 0;
+        case 3:
+            Lerahk_ProcessDeathThroes();
+    }
+    return 0;
+}

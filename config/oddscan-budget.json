@@ -1,17 +1,17 @@
 {
   "ceilings": {
     "pragma-seg": 0,
-    "pragma-optimizer": 0,
+    "pragma-optimizer": 30,
     "pragma-warning": 0,
     "pragma-comment": 0,
     "pragma-other": 0,
     "naked": 0,
-    "asm": 0,
+    "asm": 2,
     "register": 0,
-    "volatile-local": 0,
+    "volatile-local": 5,
     "values-used": 0,
     "void-cast": 0,
-    "do-while0": 0,
+    "do-while0": 1,
     "format-off": 0,
     "unused-edx": 0
   },

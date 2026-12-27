@@ -48,7 +48,19 @@ CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/
 
 # Files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
 # one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
-EXCEPTIONS = {}
+EXCEPTIONS = {
+    # The game inlines only what its source marks as inline: with /Ob2 callers of small plain functions differ.
+    "": {"/O2": "/O2 /Ob1"},
+    "gameapi": {"/O2": "/O2 /Op"},
+    # The physics library is built with plain /O2: the shapes' constructors are inlined in their own file and nowhere else.
+    "gameapi/DynoSDK": {"/Op": "", "/Ob1": "/Ob2"},
+    # ProcessEncounters calls Island::ReleaseAgent, which plain /O2 inlines, so some of its functions belong elsewhere.
+    "gameapi/DynoSDK/Engine/DynoScene.cpp": {"/Ob2": "/Ob1"},
+    # It expands the plain function eduiMenuDetach in six callers, which no other file does.
+    "gameapi/edtools/edui.c": {"/Ob1": "/Ob2"},
+    # The PC layer is built without optimization, with frame pointers, and with one copy of each string.
+    "nu2api/nuwin32": {"/O2": "/Od /GF", "/Ob1": "/Ob0", "/Oy": ""},
+}
 
 
 def vc8_bin(src):

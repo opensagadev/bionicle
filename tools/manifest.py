@@ -43,20 +43,50 @@ PRAGMAS = set()
 SWITCH = None
 # Third-party code the game really was built from, asm and all, and its license: {path: sha256 of the file}. Pinned by
 # content: an edit to one of these files is checked like any other file.
-ALLOWED = {}
+ALLOWED = {
+    # The inline function VuVecMagnitude: SSE in a game compiled for plain x87 code, where the PS2 version has VU0
+    # instructions. ASM below pins only what a .c or .cpp file has.
+    "src/gameapi/DynoSDK/VuVecMagnitude.h": "178724355d1ad926d953e5c4c9eed61b3a5f0204988fe388d36b9f553a3f44a6",
+}
 # The game's own functions that were asm in its source. Each entry pins one
 # function, from its first line to the closing brace, so asm can neither
 # grow nor sit in an inexact function, and adding one needs the maintainer. What an entry needs: docs/manifest.md, "Asm".
 # {address: the digest of its pinned text}
-ASM = {}
+ASM = {
+    # NuVecMtxTransformOutcodePC: saves every register it uses itself, inside the frame the compiler made.
+    0x0053d8b0: "3db5b18c1a1d0f93d7b2a7859bea02457e5779c5b17c42f504677733d53b62ee",
+}
 
 # Files whose matched functions are not one contiguous run of the exe, though
 # the linker lays a translation unit out contiguously: {file: why}. Inlines and
 # templates the linker folded away can land elsewhere, and are listed here with
 # what they are. Any other entry is debt: split the file, delete the entry (one
 # that no longer interleaves with a file outside this table is an error, so the
-# table only shrinks).
-LAYOUT_EXEMPT = {}
+# table only shrinks). These came with the import: matohero has the functions in other files than the exe's order says.
+LAYOUT_EXEMPT = {
+    "src/game/GameMgr.cpp": "1 function at 0x402990 belongs near camera.cpp",
+    "src/game/GenWeapon.cpp": "2 functions at 0x414140 to 0x42b980 belong near creature_lerahk.cpp and creature_sidorak.cpp and download.cpp and editor.cpp",
+    "src/game/GuiGame.cpp": "5 functions at 0x49f2c0 to 0x49f4d0 belong near radar.cpp",
+    "src/game/creaturemgr.cpp": "2 functions at 0x405710 to 0x405840 belong near creature.cpp",
+    "src/game/levelmgr.cpp": "1 function at 0x4055f0 belongs near creature.cpp",
+    "src/gameapi/DynoSDK/Engine/EndPointList.cpp": "5 functions at 0x5a26e0 to 0x5a2930 belong near BroadPhase.cpp and Material.cpp",
+    "src/gameapi/DynoSDK/VuVec.cpp": "1 function at 0x4055d0 belongs near creature.cpp",
+    "src/gameapi/edlevel/edclass.cpp": "1 function at 0x5292f0 belongs near edspline.cpp and unk_005292e0.cpp",
+    "src/gameapi/edlevel/eddraw.cpp": "4 functions at 0x502970 to 0x502b60 belong near edspecial.cpp",
+    "src/gameapi/edlevel/edlevel.cpp": "1 function at 0x52d860 belongs near vfx_ed.c",
+    "src/gameapi/edlevel/edpropertytool.cpp": "1 function at 0x5292d0 belongs near partterr.cpp and unk_005292e0.cpp",
+    "src/gameapi/edlevel/edregistary.cpp": "2 functions at 0x5031a0 to 0x5031d0 belong near edspecial.cpp",
+    "src/gameapi/edlevel/edspline.cpp": "3 functions at 0x401040 to 0x536400 belong near AmbSounds.cpp and VuVec.cpp and edbase.cpp and edclass.cpp",
+    "src/nu2api/gamelib/pc/debris_pc.c": "2 functions at 0x533e90 to 0x533f60 belong near debris_d3d.cpp",
+    "src/nu2api/nu3d/pc/nudlist_pc.c": "2 functions at 0x5560c0 to 0x556120 belong near nudlist.c and nurndrshadow.c",
+    "src/nu2api/nu3d/pc/nurndrstencil.cpp": "3 functions at 0x557bc0 to 0x557cf0 belong near nudlist.c and nurndrshadow.c",
+    "src/nu2api/nu3d/pc/shaderSemantics.cpp": "1 function at 0x58cd20 belongs near nushaderkey.cpp and nushaderobject_pc.cpp",
+    "src/nu2api/nu3d/pc/shader_buffer_allocator.cpp": "5 functions at 0x58d550 to 0x58d5e0 belong near nushaderkey.cpp and nushadermanager.cpp",
+    "src/nu2api/nucore/pc/folded_pc.c": "the linker folded functions with the same code into one",
+    "src/unplaced/unk_0049ef90.cpp": "the linker folded functions with the same code into one",
+    "src/unplaced/unk_0055baa0.c": "the linker folded functions with the same code into one",
+    "src/unplaced/unk_03543174.cpp": "2 functions at 0x59eaa0 to 0x59eac0 belong near DynoEditor.cpp",
+}
 
 from annotated.verifying import *  # noqa: E402,F403
 

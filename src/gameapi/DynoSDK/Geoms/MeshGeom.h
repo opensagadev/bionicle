@@ -1,0 +1,30 @@
+// from matohero src/gameapi/DynoSDK/Geoms/MeshGeom.h
+#ifndef DYNO_MESHGEOM_H
+#define DYNO_MESHGEOM_H
+
+#include "nu2api/nucore/nutypes.h"
+#include "gameapi/DynoSDK/Geoms/Geom.h"
+
+/* gameapi/DynoSDK/Geoms/MeshGeom.cpp: a triangle mesh in the transform's space. PS2 names;
+ * the PC layout is 0x10 shorter than the PS2's (Extents at 0x20; the PS2's 0x30). Extents
+ * are the largest absolute vertex coordinates. */
+struct MeshGeom : Geom, DynoMem<MeshGeom> {
+    VuVec Extents;
+    u16 NumTris;
+    u16 NumVerts;
+    VuVec *Verts;
+    u16 *Indeces;
+
+    MeshGeom(int numVerts, VuVec *verts, int numTris, u16 *indeces);
+    void CalculateExtents();
+    void GetWorldTri(int Index, VuVec &A, VuVec &B, VuVec &C);
+    virtual void UpdateMinMax();
+    virtual void GetMinMax(VuVec &min, VuVec &max);
+    virtual void Render();
+    virtual bool RayCast(DynoRay &R, RayResult &Result, RayFlags Flags);
+    virtual bool SphereCast(DynoRay &R, RayResult &Result, RayFlags Flags);
+    virtual bool EllipseCast(DynoRay &R, RayResult &Result, RayFlags Flags);
+    virtual bool BionicleCast(DynoRay &R, RayResult &Result, RayFlags Flags);
+};
+
+#endif

@@ -1,0 +1,131 @@
+// from matohero src/game/scenemgr.h
+#ifndef SCENEMGR_H
+#define SCENEMGR_H
+
+#include <stddef.h>
+
+#include "gameapi/DynoSDK/VuVec.h"
+#include "game/things.h"
+#include "gameapi/DynoSDK/Engine/Material.h"
+#include "gameapi/DynoSDK/Editor/DynoEditor.h"
+extern "C" {
+#include "nu2api/nucore/nufpar.h"
+#include "nu2api/nucore/numemblk.h"
+}
+
+struct TargetInfo;
+struct RayResult;
+struct Geom;
+struct DynoScene;
+struct KdTerrain;
+struct RigidBody;
+
+/* A kind of shock wave, from the CFG's SHOCKWAVE blocks (PS2: ShockWaveDesc). */
+struct ShockWaveDesc {
+    /* 0x00 */ char *Name;
+    /* 0x04 */ float Time;
+    /* 0x08 */ float InnerRadius;
+    /* 0x0c */ float OuterRadius;
+    /* 0x10 */ float Velocity;
+    /* 0x14 */ float Deviation;
+    /* 0x18 */ float Restitution;
+    /* 0x1c */ float CameraShake;
+    /* 0x20 */ float Damage;
+    /* 0x24 */ unsigned int DamageFlags;
+};
+
+typedef char check_ShockWaveDesc[sizeof(ShockWaveDesc) == 0x28 ? 1 : -1];
+
+/* One shock wave in flight (PS2: ShockWave, a CSListLink first: next/prev). */
+struct ShockWave {
+    /* 0x00 */ ShockWave *next;
+    /* 0x04 */ ShockWave *prev;
+    char pad_08[8];
+    /* 0x10 */ VuVec Pos;
+    /* 0x20 */ float T;
+    /* 0x24 */ float R;
+    /* 0x28 */ ShockWaveDesc *Desc;
+    /* 0x2c */ TargetInfo *Owner;
+    /* 0x30 */ unsigned int DamageFlags;
+    char pad_34[0x40 - 0x34];
+
+    int Process(int NumBodies, RigidBody **BodyList);
+
+    static NUMEMBLK *memblk;
+};
+
+typedef char check_ShockWave_size[sizeof(ShockWave) == 0x40 ? 1 : -1];
+typedef char check_ShockWave_Owner[offsetof(ShockWave, Owner) == 0x2c ? 1 : -1];
+
+/* PS2: ShockWaveList (a CSListHeader<ShockWave>). */
+struct ShockWaveList {
+    ShockWave *head;
+    ShockWave *tail;
+    int m_count;
+
+    ShockWaveList() {
+        if (this != NULL) {
+            head = NULL;
+            tail = NULL;
+            m_count = 0;
+        }
+    }
+};
+
+struct SceneManager : Thing {
+    /* 0x08 */ DynoScene *Scene;
+    /* 0x0c */ ShockWaveList m_ShockWaves;
+    /* 0x18 */ Material PlayerMaterial;
+
+    static int MAXPAIRS;
+    static int MAXCONTACTS;
+    static int MAXCONSTRAINTS;
+    static int MAXBODIES;
+    static int MAXBOXES;
+    static int MAXSPHERES;
+    static int MAXELLIPSES;
+    static ShockWaveDesc **m_ShockWaveDescs;
+    static int m_MaxShockWaveDescs;
+    static int m_NumShockWaveDescs;
+
+    SceneManager();
+    virtual ~SceneManager();
+    virtual void LoadLevelData(leveldata_s *Lev, VARIPTR *Pntr, VARIPTR *End);
+    virtual void ExitLevel(leveldata_s *Lev, int Completed);
+    virtual int RemoveDependancies(int DepType, int Id);
+    virtual void Process(gamepad_s *GamePad, NUPAD **Pad);
+    virtual void Render(int Param);
+    virtual void Reset();
+    void Initialise();
+    void SetCollisioGroups();
+    void AttachRigidBodyData();
+    void ClearShockWaves();
+    void ProcessShockWaves();
+    void ProcessBodies();
+    static void xMaxPairs(NUFPAR *Fp);
+    static void xMaxContacts(NUFPAR *Fp);
+    static void xMaxConstraints(NUFPAR *Fp);
+    static void xMaxBodies(NUFPAR *Fp);
+    static void xMaxBoxes(NUFPAR *Fp);
+    static void xMaxSpheres(NUFPAR *Fp);
+    static void xMaxEllipses(NUFPAR *Fp);
+    static void xMaxShockWaves(NUFPAR *Fp);
+    static void xShockWave(NUFPAR *Fp);
+    void AddShockWave(char *name, VuVec &Pos, TargetInfo *Owner, int DamageFlags);
+    void AddTremor(float strength, float inner, float outer, VuVec &Pos);
+    void AddShockWave(int Id, VuVec &Pos, TargetInfo *Owner, int DamageFlags);
+    int GetShockWaveId(char *Name);
+    KdTerrain *GetTerrain();
+    Geom *SphereCast(VuVec &Origin, VuVec &Dir, float Radius, float YScale, float &Tofi, RayResult *Result);
+    Geom *SphereCast(VuVec &Origin, VuVec &Dir, float Radius, float &Tofi, int GroupMask, RayResult *Result);
+    Geom *RayCast(VuVec &Origin, VuVec &Dir, float &Tofi, int Flags, RayResult *Result);
+};
+
+typedef char check_SceneManager_size[sizeof(SceneManager) == 0x28 ? 1 : -1];
+
+extern SceneManager *SceneMgr;
+
+/* The effects manager and its beams are in effectsmgr.h. */
+#include "game/effectsmgr.h"
+
+#endif
