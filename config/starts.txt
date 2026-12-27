@@ -7,3 +7,4 @@
 -0x005c5760
 -0x005c58d0
 -0x005c5f80  # the same of SpecialObjectManager::Initialise, 0x005c5f30
+-0x00591a10  # part of LoadSourceLines, 0x00591990

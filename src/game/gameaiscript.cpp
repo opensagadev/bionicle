@@ -5970,7 +5970,6 @@ static int Action_StrafeAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKE
     VuVec p1;
     float d0;
     float d1;
-    char buf[5];
 
     if (ai == NULL || ai->apiobj == NULL || (cr = AI_CREATURE(ai)) == NULL) {
         return 1;
@@ -6016,52 +6015,52 @@ static int Action_StrafeAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKE
     } else {
         StrafeTimer = StrafeTimer - FRAMETIME;
     }
-    if (spline == NULL) {
-        return 0;
-    }
-    VuVec pos = cr->GetFootPos();
-    VuVec junk = ((Creature *)((char *)DAT_00652cbc + 0x10))->GetFootPos();
-    processor->action_data4 = FindBestSplineKVal3d(spline, &pos);
-    FindBestSplinePoint(spline, processor->action_data4, &pos, 0);
-    DrawDebugSphere3(&pos, 1.0f, -1, 0, 2, 2500.0f);
-    FindBestSplinePoint(spline, 0.0f, &p0, 0);
-    FindBestSplinePoint(spline, (float)spline->NumPoints, &p1, 0);
-    pos.VuVec::VuVec(cr->GetFootPos());
-    d0 = VuVecDistSqr(&pos, &p0);
-    d1 = VuVecDistSqr(&pos, &p1);
-    if (StrafeDir == -1) {
-        if (d0 < 2.0f) {
-            StrafeDir = 1;
+    if (spline != NULL) {
+        char buf[5];
+        VuVec pos = cr->GetFootPos();
+        VuVec junk = ((Creature *)((char *)DAT_00652cbc + 0x10))->GetFootPos();
+        processor->action_data4 = FindBestSplineKVal3d(spline, &pos);
+        FindBestSplinePoint(spline, processor->action_data4, &pos, 0);
+        DrawDebugSphere3(&pos, 1.0f, -1, 0, 2, 2500.0f);
+        FindBestSplinePoint(spline, 0.0f, &p0, 0);
+        FindBestSplinePoint(spline, (float)spline->NumPoints, &p1, 0);
+        pos.VuVec::VuVec(cr->GetFootPos());
+        d0 = VuVecDistSqr(&pos, &p0);
+        d1 = VuVecDistSqr(&pos, &p1);
+        if (StrafeDir == -1) {
+            if (d0 < 2.0f) {
+                StrafeDir = 1;
+            }
         }
-    }
-    if (StrafeDir == 1) {
-        if (d1 < 2.0f) {
-            StrafeDir = -1;
+        if (StrafeDir == 1) {
+            if (d1 < 2.0f) {
+                StrafeDir = -1;
+            }
         }
-    }
-    cr->CPad.strafe = 0;
-    if (StrafeTimer > StrafeFirePeriod && StrafeDir == 1) {
-        AIMoveInstruction(ai, (NUVEC *)&p1, 0.0f, NULL, 1, 0.0f);
-        cr->CPad.strafe = 1;
-        DrawDebugSphere3(&p1, 1.0f, 0xff0000ff, 0, 2, 2500.0f);
-    } else if (StrafeTimer > StrafeFirePeriod && StrafeDir == -1) {
-        AIMoveInstruction(ai, (NUVEC *)&p0, 0.0f, NULL, 1, 0.0f);
-        cr->CPad.strafe = 1;
-        DrawDebugSphere3(&p0, 1.0f, 0xff0000ff, 0, 2, 2500.0f);
-    }
-    ai->facepos = (NUVEC *)((char *)DAT_00652cbc + 0x4c);
-    sprintf(buf, "once");
-    if (fire) {
-        switch (StrafeAttackType) {
-            case 0:
-                cr->CPad.attacks = 1;
-                break;
-            case 1:
-                cr->CPad.attacks = 2;
-                return 0;
-            case 2:
-                cr->CPad.attacks = 4;
-                return 0;
+        cr->CPad.strafe = 0;
+        if (StrafeTimer > StrafeFirePeriod && StrafeDir == 1) {
+            AIMoveInstruction(ai, (NUVEC *)&p1, 0.0f, NULL, 1, 0.0f);
+            cr->CPad.strafe = 1;
+            DrawDebugSphere3(&p1, 1.0f, 0xff0000ff, 0, 2, 2500.0f);
+        } else if (StrafeTimer > StrafeFirePeriod && StrafeDir == -1) {
+            AIMoveInstruction(ai, (NUVEC *)&p0, 0.0f, NULL, 1, 0.0f);
+            cr->CPad.strafe = 1;
+            DrawDebugSphere3(&p0, 1.0f, 0xff0000ff, 0, 2, 2500.0f);
+        }
+        ai->facepos = (NUVEC *)((char *)DAT_00652cbc + 0x4c);
+        sprintf(buf, "once");
+        if (fire) {
+            switch (StrafeAttackType) {
+                case 0:
+                    cr->CPad.attacks = 1;
+                    break;
+                case 1:
+                    cr->CPad.attacks = 2;
+                    return 0;
+                case 2:
+                    cr->CPad.attacks = 4;
+                    return 0;
+            }
         }
     }
     return 0;
@@ -6561,11 +6560,11 @@ static int Action_CreatureSet(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET
                 state.Val = val;
             } else if (context != NULL) {
                 state.Message = NULL;
-                state.Context = (contextmovedata_s *)context;
-                state.Area = NULL;
                 state.Shootable = NULL;
-                state.Puzzle = NULL;
+                state.Context = (contextmovedata_s *)context;
                 state.SetId = 0;
+                state.Puzzle = NULL;
+                state.Area = NULL;
                 state.Val = val;
             } else if (triggerset > 0) {
                 state.Message = NULL;

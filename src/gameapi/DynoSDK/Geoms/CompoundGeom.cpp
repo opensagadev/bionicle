@@ -231,7 +231,7 @@ void CompoundGeom::GetCentreOfMass(VuVec &com) {
     com.w = 1.0f;
     float invVol = 1.0f / Volume();
     for (int i = 0; i < NumChildren; i++) {
-        float s = Children[i]->Volume() * invVol;
+        double s = Children[i]->Volume() * invVol;
         VuVec t = *(VuVec *)&LocalTransforms[i].m[3][0] * s;
         com += t;
     }

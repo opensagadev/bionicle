@@ -19,18 +19,8 @@ static __inline float AbsF(float f) {
     return r;
 }
 
-ConvexMesh::ConvexMesh(dynoConvexMesh &Mesh) {
-    Type = CONVEXMESH;
-    Extents.w = 1.0f;
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    int np = Mesh.NumPolys;
-    int ni = Mesh.NumIndecies;
-    u16 *ix = Mesh.Indecies;
-    dynoPolygon *po = Mesh.Polys;
-    VuVec *v = Mesh.Verts;
-    u16 nv = Mesh.NumVerts;
+/* What both constructors do with the mesh's data (name ours). */
+inline void ConvexMesh::Set(u16 nv, VuVec *v, dynoPolygon *po, u16 *ix, int ni, int np) {
     NumTris = np;
     NumPolys = np;
     NumVerts = nv;
@@ -41,32 +31,19 @@ ConvexMesh::ConvexMesh(dynoConvexMesh &Mesh) {
     CalculateExtents();
     ComputeNormals();
     Initialise();
-    ((Geom *)this)->UpdateMinMax();
+    UpdateMinMax();
+}
+
+ConvexMesh::ConvexMesh(dynoConvexMesh &Mesh) {
+    Type = CONVEXMESH;
+    Extents.Set(0.0f, 0.0f, 0.0f);
+    Set(Mesh.NumVerts, Mesh.Verts, Mesh.Polys, Mesh.Indecies, Mesh.NumIndecies, Mesh.NumPolys);
 }
 
 ConvexMesh::ConvexMesh(ConvexMesh &Other) { // NOLINT(bugprone-copy-constructor-init)
     Type = CONVEXMESH;
-    Extents.w = 1.0f;
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    int np = Other.NumPolys;
-    int ni = Other.NumIndecies;
-    u16 *ix = Other.Indeces;
-    dynoPolygon *po = Other.Polys;
-    VuVec *v = Other.Verts;
-    u16 nv = Other.NumVerts;
-    NumTris = np;
-    NumPolys = np;
-    NumVerts = nv;
-    Verts = v;
-    NumIndecies = ni;
-    Indeces = ix;
-    Polys = po;
-    CalculateExtents();
-    ComputeNormals();
-    Initialise();
-    ((Geom *)this)->UpdateMinMax();
+    Extents.Set(0.0f, 0.0f, 0.0f);
+    Set(Other.NumVerts, Other.Verts, Other.Polys, Other.Indeces, Other.NumIndecies, Other.NumPolys);
 }
 
 Geom *ConvexMesh::Clone() {
@@ -81,10 +58,7 @@ void ConvexMesh::CalculateExtents() {
     int i;
     int j;
 
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    Extents.w = 1.0f;
+    Extents.Set(0.0f, 0.0f, 0.0f);
     for (i = 0; i < NumVerts; i++) {
         for (j = 0; j < 3; j++) {
             float f = AbsF(((float *)&Verts[i])[j]);

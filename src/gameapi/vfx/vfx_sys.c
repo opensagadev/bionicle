@@ -97,7 +97,7 @@ static void VuMtxRotateZ(NUMTX *m, NUANG a) {
     m->_31 = (m30 * sinx) + (m->_31 * cosx);
 }
 
-static void VuMtxRotateX(NUMTX *m, NUANG a) {
+void VuMtxRotateX(NUMTX *m, NUANG a) {
     float cosx = NU_COS_LUT(a);
     float sinx = NU_SIN_LUT(a);
     float m01 = m->_01;

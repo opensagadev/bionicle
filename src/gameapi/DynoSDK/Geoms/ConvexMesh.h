@@ -25,6 +25,7 @@ struct ConvexMesh : GjkConvex, DynoMem<ConvexMesh> {
 
     ConvexMesh(dynoConvexMesh &Mesh);
     ConvexMesh(ConvexMesh &Other);
+    void Set(u16 nv, VuVec *v, dynoPolygon *po, u16 *ix, int ni, int np);
     void CalculateExtents();
     void ComputeNormals();
     void Initialise();

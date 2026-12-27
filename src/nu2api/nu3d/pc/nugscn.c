@@ -83,7 +83,7 @@ typedef struct nugscfg_s {
     int datasize;
 } NUGSCFG;
 
-NUGSCFG *nugscn_cfg;
+static NUGSCFG *nugscn_cfg;
 
 static int already_got_texanimset;
 

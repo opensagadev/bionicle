@@ -2134,7 +2134,7 @@ static GUIWindow *DemoPanScreenWindow3;
 static GUIWindow *DemoPanScreenWindow4;
 static GUIWindow *PCOptionsWindow;
 static GUIWindow *ControlConfigWindow;
-static int qseed = 1;
+int qseed = 1;
 static int ValidFirst;
 
 void GameSystem::Reset() {

@@ -40,9 +40,7 @@ float EdTerrShadow(NUVEC *pos, float size, float ytol, int mask) {
         Ray.Origin.y = y + ytol;
         Ray.Origin.z = z;
         Ray.Origin.w = 1.0f;
-        Ray.Normal.x = 0.0f;
-        Ray.Normal.y = -1.0f;
-        Ray.Normal.z = 0.0f;
+        Ray.Normal.Set(0.0f, -1.0f, 0.0f);
         Ray.Normal.w = 1.0f;
         Ray.Length = 1000.0f;
         Ray.MinTime = 0.0f;

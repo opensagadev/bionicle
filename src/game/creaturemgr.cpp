@@ -772,7 +772,7 @@ void SpawnList::Add(AICREATURE *creat, CREATUREINFO *info, int ix) {
 
 /* The creature counts ManageAICreatures keeps (names ours): the creatures managed, and the
  * ones whose target flag at Target + 0x25 bit 1 is set. */
-int NumCreatures;
+static int NumCreatures;
 int NumTargetFlagCreatures;
 
 #define CREATURE_TARGET_FLAG(cr) (*(unsigned int *)((cr)->Target + 0x24) & 0x200)

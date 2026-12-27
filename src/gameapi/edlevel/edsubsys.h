@@ -25,6 +25,9 @@ class EdSubSystem : public CSListLink<EdSubSystem> {
   public:
     int EditMode;
 
+    static void operator delete(void *) {
+    }
+
     virtual ~EdSubSystem() {
     }
 

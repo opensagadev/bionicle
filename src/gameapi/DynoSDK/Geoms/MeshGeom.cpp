@@ -32,10 +32,7 @@ MeshGeom::MeshGeom(int numVerts, VuVec *verts, int numTris, u16 *indeces) {
 }
 
 void MeshGeom::CalculateExtents() {
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    Extents.w = 1.0f;
+    Extents.Set(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < NumVerts; i++) {
         for (int j = 0; j < 3; j++) {
             ((float *)&Extents)[j] =

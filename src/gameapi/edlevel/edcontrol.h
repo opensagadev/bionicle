@@ -298,6 +298,9 @@ class SpecialInstance : public EditorObject, public StaticPoolAllocator, public 
     int visible;
 
     SpecialInstance() throw();
+    virtual void Render();
+    virtual int GetNumMtls();
+    virtual NUMTL *GetMtl(int i);
 };
 
 /* The list of the special instances (PS2: SpecialInstanceList : CSListHeader<SpecialInstance>). */

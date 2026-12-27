@@ -75,7 +75,7 @@ static RTLINDEX *dbg_rtlindex;
 /* How far the specular direction wobbles, and the wobble's time base. */
 float rtlwob = 0.05f;
 
-int rtltimer1;
+static int rtltimer1;
 
 /* The light editor. */
 float edrtl_text_scale = 1.0f;

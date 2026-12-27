@@ -142,7 +142,7 @@ static __inline void CopyMtx(VuMtx *Dest, VuMtx *Src) {
 static VuVecData CANTARGSTART = {0.0f, 0.0f, 20.0f, 1.0f};
 static VuVecData CANTARGEND = {0.0f, 0.0f, -2.75f, 1.0f};
 static float GOLDTIMECANWAIT2 = 1.0f;
-static float SUBCANTOSCREENSPEED = 30.0f;
+float SUBCANTOSCREENSPEED = 30.0f;
 static float SUBCANTOGRIDSPEED = 4.0f;
 static float DELTAANGX = 65536.0f;
 static int FORCELOOPGCAN;
@@ -534,7 +534,7 @@ extern LOADITEM *CurrentLoadItem;
 static LOADITEM *LastLoadItem;
 static float LoadItemTimer;
 /* The progress through the intro (PS2 LoadDebug: written at each step of the loop). */
-float LoadDebug;
+static float LoadDebug;
 int DAT_00651918;
 int DAT_00651920;
 int DAT_00652558;

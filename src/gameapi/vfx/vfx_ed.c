@@ -63,6 +63,9 @@ static EDUIMENU *vfx_ed_parent;
 
 static EDUIMENU *vfx_ed_menu;
 
+/* Set to close the open menu at the end of the frame. */
+static int vfx_ed_destroy;
+
 static VFX_KEY clipboard_key;
 
 /* The timeline's key-editing matrices (PS2: Rotate_*, Scale_up/down, the axes and v010, all
@@ -1618,7 +1621,7 @@ void __fastcall VuVecSubAssign(_VUVEC *self, int unused, _VUVEC *b);
 void __fastcall VuMtxMulAssign(NUMTX *self, int unused, NUMTX *b);
 
 /* (0, 0, 0, 1): the translation a key's matrix is given while it is scaled or rotated. */
-static _VUVEC vec_origin = {{0.0f, 0.0f, 0.0f, 1.0f}};
+_VUVEC vec_origin = {{0.0f, 0.0f, 0.0f, 1.0f}};
 
 /* Which of the keys sharing the selected one's time is selected (the d-pad steps through
  * them). */
@@ -1900,6 +1903,34 @@ static __inline void VuMtxSetRotateZ(NUMTX *m, NUANG a) {
     m->_20 = 0.0f;
     m->_21 = 0.0f;
     m->_22 = 1.0f;
+}
+
+/* One frame of the editor: the timeline while a VFX is open, else its menu. Returns 1 to leave the editor (2 after its menu
+ * was closed). */
+int EdEffectsProc(float frametime, NUPAD *pad) {
+    CreateEffectsEdMenu();
+    NuCameraSet(&vfx_stored_cam);
+    if (vfx_ed_parent == NULL) {
+        vfx_ed_parent = vfx_ed_menu;
+    }
+    if (editing_vfx_timeline != 0) {
+        if (spin_preview != 0) {
+            EdEffectsUpdateTestMtx();
+        }
+        if (key_menu != NULL) {
+            eduiMenuProcess(key_menu, frametime, pad);
+        } else {
+            EffectsEdProcessTimeline(pad);
+        }
+    } else if (vfx_ed_parent != NULL) {
+        eduiMenuProcess(vfx_ed_parent, frametime, pad);
+    }
+    if (vfx_ed_destroy != 0) {
+        eduiMenuDestroy(vfx_ed_parent);
+        vfx_ed_destroy = 0;
+        return 2;
+    }
+    return vfx_ed_parent == NULL;
 }
 
 /* Enters the effects editor: remembers the camera, builds the key-editing matrices and the

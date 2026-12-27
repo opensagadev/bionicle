@@ -38,7 +38,7 @@ static CHARANIMNEXT *cur_anim_next;
 
 static int cur_anim_next_auto;
 
-static float cur_character_default_blend_time = 0.1f;
+float cur_character_default_blend_time = 0.1f;
 
 static float cur_character_default_rate = 24.0f;
 
@@ -122,7 +122,7 @@ static int maxcharanimsfxs;
 
 static int char_anim_sfx_cnt;
 
-static int maxcharanimflags;
+int maxcharanimflags;
 
 static int char_anim_flag_cnt;
 

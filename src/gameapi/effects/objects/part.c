@@ -48,7 +48,7 @@ unsigned int partseed = 0x5c0999;
 
 void *PartRTL;
 
-float partglobaltime;
+static float partglobaltime;
 
 int part_types_used;
 

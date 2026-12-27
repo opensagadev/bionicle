@@ -3077,7 +3077,7 @@ void CreatureList::Display() {
 
 int FRAMECREATUREDEATHSTHRESHOLD = 9;
 
-int FRAMECREATUREDEATHSINC = 4;
+static int FRAMECREATUREDEATHSINC = 4;
 
 float DAT_00604a98 = 0.1f;
 

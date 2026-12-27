@@ -3625,7 +3625,7 @@ void PulseZamor() {
 void GUI_DrawHitZone(GUIWindow *caller, GUINamed *param) {
     NUCOLOUR32 col;
     float sin;
-    float cos;
+    double cos;
     int rndrPoints[8];
     float rndrUvs[8];
     float x[4];

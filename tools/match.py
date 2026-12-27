@@ -58,6 +58,10 @@ EXCEPTIONS = {
     "gameapi/DynoSDK/Engine/DynoScene.cpp": {"/Ob2": "/Ob1"},
     # It expands the plain function eduiMenuDetach in six callers, which no other file does.
     "gameapi/edtools/edui.c": {"/Ob1": "/Ob2"},
+    # MenuDrawVideoConfirm expands the plain function MenuApplyVideoMode.
+    "gameapi/gui/gamemenu/apivideo.c": {"/Ob1": "/Ob2"},
+    # MenuDrawControls expands NuInputKeyName, and GetButtonIconString doesn't.
+    "gameapi/gui/gamemenu/apiinput.cpp": {"/Ob1": "/Ob2"},
     # The PC layer is built without optimization, with frame pointers, and with one copy of each string.
     "nu2api/nuwin32": {"/O2": "/Od /GF", "/Ob1": "/Ob0", "/Oy": ""},
 }

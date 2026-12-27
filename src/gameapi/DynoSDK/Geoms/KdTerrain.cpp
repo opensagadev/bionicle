@@ -575,19 +575,19 @@ bool KdTerrain::SphereCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
     VuVec min = SubFwd(R.Origin, Rad);
     VuVec max = R.Origin.AddFwd(Rad);
     if (R.Normal.x > 0.0f) {
-        max.x = max.x + Velocity.x;
+        max.x += Velocity.x;
     } else {
-        min.x = min.x + Velocity.x;
+        min.x += Velocity.x;
     }
     if (R.Normal.y > 0.0f) {
-        max.y = max.y + Velocity.y;
+        max.y += Velocity.y;
     } else {
-        min.y = min.y + Velocity.y;
+        min.y += Velocity.y;
     }
     if (R.Normal.z > 0.0f) {
-        max.z = max.z + Velocity.z;
+        max.z += Velocity.z;
     } else {
-        min.z = min.z + Velocity.z;
+        min.z += Velocity.z;
     }
     int NumTris = GetTrisInAABB(min, max, 500, TriList);
     return SphereCast(R, Result, NumTris, TriList, Flags);

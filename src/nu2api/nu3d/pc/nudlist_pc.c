@@ -177,7 +177,7 @@ unsigned int render_buffer_used;
 
 unsigned int render_buffer_peak;
 
-unsigned int render_buffer_b;
+static unsigned int render_buffer_b;
 
 unsigned int render_buffer_size;
 

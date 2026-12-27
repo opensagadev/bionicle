@@ -427,6 +427,7 @@ D3DDISPLAYMODE *pc_mode_list[256];
 
 int pc_mode_format[256];
 
+extern "C" int pc_mode_count;
 int pc_mode_count;
 
 /* The mode FindRefreshRate found (width, height, refresh rate, format). */

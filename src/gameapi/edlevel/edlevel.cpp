@@ -629,6 +629,15 @@ void edLevelEnter() {
     edLevelActiveMenu = NULL;
 }
 
+/* The editor module's leave function. */
+void edLevelLeave() {
+    BaseEditor *edit;
+
+    for (edit = theLevelEditor.Editors.head; edit != NULL; edit = edit->next) {
+        edit->Exit();
+    }
+}
+
 /* One frame of the editor: opens the menu on request, and otherwise moves the cursor and
  * runs the current editor. Returns 1 to leave the editor. */
 int LevelEditor::Process(float frametime, NUPAD *ctlpad) {
