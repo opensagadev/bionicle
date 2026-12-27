@@ -338,8 +338,8 @@ bool GjkConvex::GjkRayCast(const VuVec &Origin, const VuVec &Direction, float &T
 
     Tofi = 0.0f;
     VuVec x = Origin;
+    float r = (Direction.x * Direction.x) + (Direction.y * Direction.y) + (Direction.z * Direction.z);
     VuVec v = Direction;
-    float r = (Direction.x * Direction.x + Direction.y * Direction.y + Direction.z * Direction.z);
 
     while (Tofi < 1.0f) {
         d = SqrDistance(x, v);
@@ -349,13 +349,14 @@ bool GjkConvex::GjkRayCast(const VuVec &Origin, const VuVec &Direction, float &T
         if (d > r) {
             return false;
         }
-        vd = ((v.y * Direction.y) + (v.x * Direction.x)) + (v.z * Direction.z);
+        float vz = v.z;
+        vd = ((v.y * Direction.y) + (v.x * Direction.x)) + (vz * Direction.z);
         if (vd > 0.0f) {
             return false;
         }
         a = x - v;
         w = a - Origin;
-        Tofi = ((w.y * v.y + w.z * v.z) + (w.x * v.x)) / vd;
+        Tofi = ((w.y * v.y + w.z * vz) + (w.x * v.x)) / vd;
         x = Origin + (Direction * Tofi);
     }
     return false;

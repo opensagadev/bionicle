@@ -168,9 +168,10 @@ int BroadPhase::AABBCastColliders2D(DynoRay &R, VuVec &Extents, Collider **CList
         PointList[0].Range(MinPointX, MaxPointX, MinIndex[0], MaxIndex[0], List);
         PointList[2].Range(MinPointZ, MaxPointZ, MinIndex[2], MaxIndex[2], List);
         Index[0] = DeltaVec.x > 0.0f ? MaxIndex[0] : MinIndex[0];
-        Index[2] = MinIndex[2];
         if (DeltaVec.z > 0.0f) {
             Index[2] = MaxIndex[2];
+        } else {
+            Index[2] = MinIndex[2];
         }
     }
     for (int j = 0; j < List.NumItems; j++) {

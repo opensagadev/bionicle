@@ -134,7 +134,7 @@ float RayCastAABB(VuVec &Min, VuVec &Max, VuVec &Origin, VuVec &Dir) {
 void ClosestPointOnLine(VuVec &P, VuVec &A, VuVec &B, VuVec &Out) {
     VuVec AB = B - A;
     VuVec AP = P - A;
-    float t = AP.Dot(AB) / AB.Dot(AB);
+    float t = (AB.x * AP.x + AP.y * AB.y + AP.z * AB.z) / AB.Dot(AB);
     if (t < 0.0f) {
         t = 0.0f;
     } else if (t > 1.0f) {

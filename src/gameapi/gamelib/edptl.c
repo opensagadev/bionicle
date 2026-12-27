@@ -3841,19 +3841,17 @@ void FileLoadSingleEffectType(debinftype *effect, int version, char list) {
 
     EdFileRead(effect, 16);
     effect->listid = list;
-    temp = EdFileReadShort();
     if (version < 28) {
+        temp = EdFileReadShort();
         if (temp > 0) {
-            temp = temp * 60;
-            effect->partspersec = temp;
+            effect->partspersec = temp * 60;
         } else if (temp < 0) {
-            temp = (short)(-60 / temp);
-            effect->partspersec = temp;
+            effect->partspersec = -60 / temp;
         } else {
             effect->partspersec = 0;
         }
     } else {
-        effect->partspersec = temp;
+        effect->partspersec = EdFileReadShort();
     }
     effect->debnum = EdFileReadShort();
     if (version < 28) {
@@ -4059,23 +4057,7 @@ void FileLoadSingleEffectType(debinftype *effect, int version, char list) {
     } else {
         effect->maxthin = 4.0f;
     }
-    if (version < 30) {
-        effect->torusbaseradius1 = 1.0f;
-        effect->torusbaseradius2 = 0.1f;
-        effect->toruslife = 0.0f;
-        effect->torusradius1slot[0].t = 0.0f;
-        effect->torusradius1slot[0].r = 0.0f;
-        effect->torusradius1slot[1].t = 1.0f;
-        effect->torusradius1slot[1].r = 1.0f;
-        effect->torusradius2slot[0].t = 0.0f;
-        effect->torusradius2slot[0].r = 0.0f;
-        effect->torusradius2slot[1].t = 1.0f;
-        effect->torusradius2slot[1].r = 1.0f;
-        effect->torusradius3slot[0].t = 0.0f;
-        effect->torusradius3slot[0].r = 0.0f;
-        effect->torusradius3slot[1].t = 1.0f;
-        effect->torusradius3slot[1].r = 1.0f;
-    } else {
+    if (version >= 30) {
         effect->torusbaseradius1 = EdFileReadFloat();
         effect->torusbaseradius2 = EdFileReadFloat();
         effect->toruslife = EdFileReadFloat();
@@ -4091,6 +4073,22 @@ void FileLoadSingleEffectType(debinftype *effect, int version, char list) {
             effect->torusradius3slot[j].t = EdFileReadFloat();
             effect->torusradius3slot[j].r = EdFileReadFloat();
         }
+    } else {
+        effect->torusbaseradius1 = 1.0f;
+        effect->torusbaseradius2 = 0.1f;
+        effect->toruslife = 0.0f;
+        effect->torusradius1slot[0].t = 0.0f;
+        effect->torusradius1slot[0].r = 0.0f;
+        effect->torusradius1slot[1].t = 1.0f;
+        effect->torusradius1slot[1].r = 1.0f;
+        effect->torusradius2slot[0].t = 0.0f;
+        effect->torusradius2slot[0].r = 0.0f;
+        effect->torusradius2slot[1].t = 1.0f;
+        effect->torusradius2slot[1].r = 1.0f;
+        effect->torusradius3slot[0].t = 0.0f;
+        effect->torusradius3slot[0].r = 0.0f;
+        effect->torusradius3slot[1].t = 1.0f;
+        effect->torusradius3slot[1].r = 1.0f;
     }
     for (j = 0; j < 8; j++) {
         effect->variable_key[j] = -1;

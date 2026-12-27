@@ -246,8 +246,9 @@ static __inline bool ReadLine(const ShaderCompilerBufferAllocator *text, int *po
     if (*position >= text->length) {
         return false;
     }
-    const char *c = text->buffer + *position;
-    const char *end = text->buffer + text->length;
+    const char *buf = text->buffer;
+    const char *c = buf + *position;
+    const char *end = buf + text->length;
     int count = 0;
     while (c < end) {
         ++count;

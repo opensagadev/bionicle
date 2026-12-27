@@ -261,7 +261,6 @@ void BoxGeom::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
     VuVec Ea;
     float Sign = 1.0f;
     float MaxCosAngle = -3.4028235e38f;
-    float *E = &Extents.x;
     Feature.ReverseWinding = false;
     int Face = 0;
     for (int i = 0; i < 3; i++) {
@@ -276,6 +275,7 @@ void BoxGeom::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
             Feature.ReverseWinding = Sign < 0.0f;
         }
     }
+    float *E = &Extents.x;
     int a = (Face + 1) % 3;
     int b = (Face + 2) % 3;
     VuVec FaceNormal;

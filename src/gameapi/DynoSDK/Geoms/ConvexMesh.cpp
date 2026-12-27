@@ -87,8 +87,8 @@ void ConvexMesh::UpdateMinMax() {
 
 void ConvexMesh::GetMinMax(VuVec &min, VuVec &max) {
     VuMtx FabsTransform;
-    float a01;
-    float a02;
+    double a01;
+    double a02;
     float a11;
     float a12;
     float a21;
@@ -97,14 +97,15 @@ void ConvexMesh::GetMinMax(VuVec &min, VuVec &max) {
     FabsTransform[0][0] = AbsF((*Transform)[0][0]);
     a01 = AbsF(Transform->m[0][1]);
     a02 = AbsF(Transform->m[0][2]);
-    FabsTransform.m[1][0] = AbsF(Transform->m[1][0]);
+    float *Row = FabsTransform.m[1];
+    Row[0] = AbsF(Transform->m[1][0]);
     a11 = AbsF(Transform->m[1][1]);
     a12 = AbsF(Transform->m[1][2]);
     FabsTransform.m[2][0] = AbsF(Transform->m[2][0]);
     a21 = AbsF(Transform->m[2][1]);
     a22 = AbsF(Transform->m[2][2]);
-    Rad.x = (FabsTransform.m[0][0] * Extents.x + FabsTransform.m[1][0] * Extents.y) + FabsTransform.m[2][0] * Extents.z;
-    Rad.y = (a01 * Extents.x + a21 * Extents.z) + a11 * Extents.y;
+    Rad.x = ((FabsTransform.m[0][0] * Extents.x) + (Row[0] * Extents.y)) + (FabsTransform.m[2][0] * Extents.z);
+    Rad.y = (a11 * Extents.y) + (a01 * Extents.x + a21 * Extents.z);
     Rad.z = (a02 * Extents.x + a22 * Extents.z) + a12 * Extents.y;
     min = Position() - Rad;
     max = Rad + Position();
