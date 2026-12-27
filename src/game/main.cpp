@@ -578,11 +578,11 @@ void FogPalCalc() {
 
     if (0 != FogPalTo) {
         rf = FogPalFrom & 0xff;
-        gf = (FogPalFrom >> 8) & 0xff;
-        bf = (unsigned char)(FogPalFrom >> 16);
         af = (unsigned char)(FogPalFrom >> 24);
+        gf = (FogPalFrom >> 8) & 0xff;
         rn = FogPalTo & 0xff;
         gn = (FogPalTo >> 8) & 0xff;
+        bf = (unsigned char)(FogPalFrom >> 16);
         bn = (unsigned char)(FogPalTo >> 16);
         an = (unsigned char)(FogPalTo >> 24);
         lp = 0;

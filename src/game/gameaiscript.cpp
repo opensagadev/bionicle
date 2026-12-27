@@ -4375,11 +4375,12 @@ static int Action_JumpAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET 
             target_pos.x = ((NUVEC *)&TheDownloadManager->Face.facePos)->x;
             target_pos.y = ((NUVEC *)&TheDownloadManager->Face.facePos)->y;
             target_pos.z = ((NUVEC *)&TheDownloadManager->Face.facePos)->z;
+            cr->JumpToPos = &target_pos;
         } else {
             pos = TC_ROW(TERRCHAR(cr), 3) + dv * cr->cdata->ChargeAttack.Range;
             target_pos = *(NUVEC *)&pos;
+            cr->JumpToPos = &target_pos;
         }
-        cr->JumpToPos = &target_pos;
         charge_time = NuRandFloat() + cr->cdata->ChargeAttack.PauseTime + Game.LevelTime;
         quit_time = charge_time + 5.0f;
         cr->LastTouched = NULL;
@@ -4677,10 +4678,11 @@ static int Action_BohrokLaunch(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKE
     }
     if (tc->HitFlags > 0) {
         VuVec *Vel = &tc->Velocity;
-        dot = tc->HitNormal.Dot(*Vel);
+        VuVec *pHitNormal = &tc->HitNormal;
+        dot = pHitNormal->Dot(*Vel);
         if (processor->action_data7 != 0) {
             if (dot < 0.0f) {
-                t = tc->HitNormal * dot;
+                t = *pHitNormal * dot;
                 *Vel += t * processor->action_data4;
                 cr->JumpFlag = 1;
                 cr->JumpTime = Game.LevelTime + 0.25f;
@@ -5286,92 +5288,46 @@ static int Action_EngageOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
         speed = 0xff;
         for (i = 0; i < nparams; i++) {
             if (AIActionParseSpeedFn == NULL || !((int (*)(char *, unsigned char *))AIActionParseSpeedFn)(params[i], &speed)) {
-                c = NuStrIStr(params[i], "firerange=");
-                if (c != NULL) {
+                if ((c = NuStrIStr(params[i], "firerange=")) != NULL) {
                     firerange = AIParamToFloatEx(ai, processor, c + 10);
-                } else {
-                    c = NuStrIStr(params[i], "goalrange=");
-                    if (c != NULL) {
-                        ai->goalrange = AIParamToFloatEx(ai, processor, c + 10);
-                    } else {
-                        c = NuStrIStr(params[i], "minrange=");
-                        if (c != NULL) {
-                            ai->goalrange = AIParamToFloatEx(ai, processor, c + 9);
-                            flags |= 2;
-                        } else {
-                            c = NuStrIStr(params[i], "static");
-                            if (c != NULL) {
-                                ai->goalrange = 0.0f;
-                            } else {
-                                if (NuStrIStr(params[i], "offscreen") != NULL) {
-                                    flags |= 1;
-                                } else {
-                                    if (NuStrIStr(params[i], "no_fire_in_minicut") != NULL) {
-                                        flags |= 4;
-                                    } else {
-                                        if (NuStrIStr(params[i], "circle") != NULL) {
-                                            ai->clockwise ^= 1;
-                                            flags |= 8;
-                                        } else {
-                                            if (NuStrIStr(params[i], "nolos") != NULL) {
-                                                ai->clockwise ^= 1;
-                                                flags |= 0x80;
-                                            } else {
-                                                c = NuStrIStr(params[i], "fireinterval=");
-                                                if (c != NULL) {
-                                                    fireinterval = AIParamToFloatEx(ai, processor, c + 0xd);
-                                                    set_fire_interval = 1;
-                                                } else {
-                                                    c = NuStrIStr(params[i], "opponent=");
-                                                    if (c == NULL) {
-                                                        c = NuStrIStr(params[i], "instant");
-                                                        if (c != NULL) {
-                                                            randstart = 0.0f;
-                                                        } else {
-                                                            c = NuStrIStr(params[i], "attack=");
-                                                            if (c != NULL) {
-                                                                cr->AttackMode = (int)AIParamToFloatEx(ai, processor, c + 7);
-                                                            } else {
-                                                                c = NuStrIStr(params[i], "shots=");
-                                                                if (c != NULL) {
-                                                                    shots = (int)AIParamToFloatEx(ai, processor, c + 6);
-                                                                } else {
-                                                                    c = NuStrIStr(params[i], "hold=");
-                                                                    if (c != NULL) {
-                                                                        holdtime =
-                                                                            (unsigned char)(int)AIParamToFloatEx(ai, processor, c + 5);
-                                                                    } else {
-                                                                        if (NuStrIStr(params[i], "ignorefof") != NULL) {
-                                                                            flags |= 0x20;
-                                                                        } else {
-                                                                            if (NuStrIStr(params[i], "sync") != NULL) {
-                                                                                flags |= 0x10;
-                                                                            } else {
-                                                                                c = NuStrIStr(params[i], "Attach=");
-                                                                                if (c != NULL) {
-                                                                                    c += NuStrLen("Attach=");
-                                                                                    processor->action_data3 =
-                                                                                        theCreatureManager->FindNamedCreature(c);
-                                                                                } else {
-                                                                                    if (NuStrIStr(params[i], "HackDontFace") != NULL) {
-                                                                                        flags |= 1;
-                                                                                    }
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                } else if ((c = NuStrIStr(params[i], "goalrange=")) != NULL) {
+                    ai->goalrange = AIParamToFloatEx(ai, processor, c + 10);
+                } else if ((c = NuStrIStr(params[i], "minrange=")) != NULL) {
+                    ai->goalrange = AIParamToFloatEx(ai, processor, c + 9);
+                    flags |= 2;
+                } else if (NuStrIStr(params[i], "static") != NULL) {
+                    ai->goalrange = 0.0f;
+                } else if (NuStrIStr(params[i], "offscreen") != NULL) {
+                    flags |= 1;
+                } else if (NuStrIStr(params[i], "no_fire_in_minicut") != NULL) {
+                    flags |= 4;
+                } else if (NuStrIStr(params[i], "circle") != NULL) {
+                    ai->clockwise ^= 1;
+                    flags |= 8;
+                } else if (NuStrIStr(params[i], "nolos") != NULL) {
+                    ai->clockwise ^= 1;
+                    flags |= 0x80;
+                } else if ((c = NuStrIStr(params[i], "fireinterval=")) != NULL) {
+                    fireinterval = AIParamToFloatEx(ai, processor, c + 0xd);
+                    set_fire_interval = 1;
+                } else if (NuStrIStr(params[i], "opponent=") != NULL) {
+                } else if (NuStrIStr(params[i], "instant") != NULL) {
+                    randstart = 0.0f;
+                } else if ((c = NuStrIStr(params[i], "attack=")) != NULL) {
+                    cr->AttackMode = (int)AIParamToFloatEx(ai, processor, c + 7);
+                } else if ((c = NuStrIStr(params[i], "shots=")) != NULL) {
+                    shots = (int)AIParamToFloatEx(ai, processor, c + 6);
+                } else if ((c = NuStrIStr(params[i], "hold=")) != NULL) {
+                    holdtime = (unsigned char)(int)AIParamToFloatEx(ai, processor, c + 5);
+                } else if (NuStrIStr(params[i], "ignorefof") != NULL) {
+                    flags |= 0x20;
+                } else if (NuStrIStr(params[i], "sync") != NULL) {
+                    flags |= 0x10;
+                } else if ((c = NuStrIStr(params[i], "Attach=")) != NULL) {
+                    c += NuStrLen("Attach=");
+                    processor->action_data3 = theCreatureManager->FindNamedCreature(c);
+                } else if (NuStrIStr(params[i], "HackDontFace") != NULL) {
+                    flags |= 1;
                 }
             }
         }
@@ -5459,29 +5415,10 @@ timer:
                         (ai->facepos = &opponent->ApiPos, fof != 0)) {
                         num_attacks = 0;
                         if (cr->AttackMode == -1) {
-                            if (cr->cdata->Attacks[0].Anim != -1) {
-                                num_attacks++;
-                            }
-                            if (cr->cdata->Attacks[1].Anim != -1) {
-                                num_attacks++;
-                            }
-                            if (cr->cdata->Attacks[2].Anim != -1) {
-                                num_attacks++;
-                            }
-                            if (cr->cdata->Attacks[3].Anim != -1) {
-                                num_attacks++;
-                            }
-                            if (cr->cdata->Attacks[4].Anim != -1) {
-                                num_attacks++;
-                            }
-                            if (cr->cdata->Attacks[5].Anim != -1) {
-                                num_attacks++;
-                            }
-                            if (cr->cdata->Attacks[6].Anim != -1) {
-                                num_attacks++;
-                            }
-                            if (cr->cdata->Attacks[7].Anim != -1) {
-                                num_attacks++;
+                            for (i = 0; i < 8; i++) {
+                                if (cr->cdata->Attacks[i].Anim != -1) {
+                                    num_attacks++;
+                                }
                             }
                             cr->AttackMode = NuRandInt() % num_attacks;
                         }
@@ -5508,7 +5445,10 @@ timer:
     }
     if (shots == 0 && !(flags & 0x40) && cr->CPad.attacks == 0) {
         cr->GlassDisabledTime = Game.LevelTime + 1.0f;
-        return cr->CharInst->cur_state.state != cr->cdata->Attacks[cr->AttackMode].Anim;
+        if (cr->CharInst->cur_state.state != cr->cdata->Attacks[cr->AttackMode].Anim) {
+            return 1;
+        }
+        return 0;
     }
     return 0;
 }
@@ -6800,8 +6740,8 @@ static int Action_CreateCreatures(AISYS *aisys, AISCRIPTPROCESS *processor, AIPA
             VuVec pos;
             Creature *cr;
             group = NULL;
-            type = types[NuRand(NULL) % ntypes];
             n = num_to_create;
+            type = types[NuRand(NULL) % ntypes];
             if (grouped == 0) {
                 n = 1;
             }

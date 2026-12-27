@@ -1028,7 +1028,6 @@ static void DisplayListFixMaterials(void) {
                 *dlist_mtl->dyn_geom = *dlist_mtl->first;
                 if (!ds->scene_used_this_frame) {
                     dlist_mtl->mtl_last->next = dlist_mtl->mtl_item->next;
-                    dlist_mtl->mtl_last = dlist_mtl->first;
                 } else {
                     if (dlist_mtl->scene_first[dlist_mtl->scene_buffer] != dlist_mtl->scene_next) {
                         dlist_mtl->mtl_last->next = dlist_mtl->scene_first[dlist_mtl->scene_buffer];
@@ -1036,8 +1035,8 @@ static void DisplayListFixMaterials(void) {
                         dlist_mtl->scene_next->id = 1;
                         dlist_mtl->scene_next->next = dlist_mtl->dyn_geom + 1;
                     }
-                    dlist_mtl->mtl_last = dlist_mtl->first;
                 }
+                dlist_mtl->mtl_last = dlist_mtl->first;
             } else if (dlist_mtl->scene_first[dlist_mtl->scene_buffer] != dlist_mtl->scene_next) {
                 dlist_mtl->dyn_geom->next = dlist_mtl->scene_first[dlist_mtl->scene_buffer];
                 dlist_mtl->scene_next->type = 0x8d;

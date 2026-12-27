@@ -589,12 +589,12 @@ void CreatureData::xCreature(NUFPAR *Fp) {
     cd->DiffRemapIndxB = -1;
     cd->WALKSPEED = 2.0f;
     cd->RUNSPEED = 4.0f;
+    cd->VIEWDISTANCE2 = 10000.0f;
     cd->CHARGESPEED = 12.0f;
     cd->FLYINGSPEED = 8.0f;
     cd->TURNSPEED = 32768.0f;
     cd->VIEWANGLE = 0x8000;
     cd->COSVIEWANGLE = NU_COS_LUT(0x8000);
-    cd->VIEWDISTANCE2 = 10000.0f;
     cd->HEARDISTANCE = 50.0f;
     cd->MIN_VIEWHEIGHT = -10.0f;
     cd->MINRANGE = 5.0f;
@@ -610,17 +610,17 @@ void CreatureData::xCreature(NUFPAR *Fp) {
     cd->RESUMEDIST = 45.0f;
     cd->RESUMEDIST2SQR = 8100.0f;
     cd->TERRAINMODE = 1;
-    cd->HITDELAYTIME = 2.0f;
     cd->MAX_VIEWHEIGHT = 10.0f;
     cd->SHORTRANGE = 10.0f;
     cd->DIEWAIT[0] = 10.0f;
     cd->VIEWDISTANCE = 100.0f;
-    cd->DIEWAIT[1] = 10.0f;
+    cd->HITDELAYTIME = 2.0f;
     cd->RADIUS = 1.0f;
     cd->MAXRANGE = 100.0f;
     cd->SCALE = 1.0f;
     cd->FXBRIGHT = 1.0f;
     cd->HEARDISTANCE2 = 2500.0f;
+    cd->DIEWAIT[1] = 10.0f;
     cd->SUSPENDDISTSQR = 2500.0f;
     int i;
     for (i = 0; i < 4; i++) {

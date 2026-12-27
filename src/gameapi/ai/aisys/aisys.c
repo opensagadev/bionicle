@@ -939,40 +939,38 @@ void AISysCreatureInteraction2D(AISYS *aisys, int nobjs, APIOBJECT **apiobjs, in
             }
             if (apiobj2->push_priority < apiobj->push_priority) {
                 dontpush1 = 1;
-                if (dontpush2) {
-                    continue;
-                }
             } else if (apiobj2->push_priority > apiobj->push_priority) {
                 dontpush2 = 1;
-                if (dontpush1) {
-                    continue;
-                }
             } else {
                 continue;
             }
+            if (dontpush1 && dontpush2) {
+                continue;
+            }
             dist = NuFsqrt(dp.x * dp.x + dp.z * dp.z);
-            if (dist < min_dist_apart) {
-                f = min_dist_apart - dist;
-                dp.y = 0.0f;
-                if (dontpush1) {
-                    if (apiobj->push_priority > apiobj2->priority_pushed_by) {
-                        f = SlowButSafeDiv(f, dist);
-                        NuVecScale(&dp, &dp, f);
-                        NuVecSub(&apiobj2->ai->movep, &apiobj2->ai->movep, &dp);
-                        apiobj2->priority_pushed_by = apiobj->push_priority;
-                    }
-                } else if (dontpush2) {
-                    if (apiobj2->push_priority > apiobj->priority_pushed_by) {
-                        f = SlowButSafeDiv(f, dist);
-                        NuVecScale(&dp, &dp, f);
-                        NuVecAdd(&apiobj->ai->movep, &apiobj->ai->movep, &dp);
-                        apiobj->priority_pushed_by = apiobj2->push_priority;
-                    }
-                } else {
+            if (!(dist < min_dist_apart)) {
+                continue;
+            }
+            f = min_dist_apart - dist;
+            dp.y = 0.0f;
+            if (dontpush1) {
+                if (apiobj->push_priority > apiobj2->priority_pushed_by) {
                     f = SlowButSafeDiv(f, dist);
                     NuVecScale(&dp, &dp, f);
                     NuVecSub(&apiobj2->ai->movep, &apiobj2->ai->movep, &dp);
+                    apiobj2->priority_pushed_by = apiobj->push_priority;
                 }
+            } else if (dontpush2) {
+                if (apiobj2->push_priority > apiobj->priority_pushed_by) {
+                    f = SlowButSafeDiv(f, dist);
+                    NuVecScale(&dp, &dp, f);
+                    NuVecAdd(&apiobj->ai->movep, &apiobj->ai->movep, &dp);
+                    apiobj->priority_pushed_by = apiobj2->push_priority;
+                }
+            } else {
+                f = SlowButSafeDiv(f, dist);
+                NuVecScale(&dp, &dp, f);
+                NuVecSub(&apiobj2->ai->movep, &apiobj2->ai->movep, &dp);
             }
             if (apiobj->ai->antinode_timer > antinode_time && apiobj2->ai->antinode_timer > antinode_time) {
                 if (apiobj->ai->antinode_timer > apiobj2->ai->antinode_timer) {

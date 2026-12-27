@@ -604,9 +604,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER_VIEW *filter, Shade
     }
 
     /* The UV sets the layers use, and what the passes write. */
-    int i;
-    i = 0;
-    while (i < 4) {
+    for (int i = 0; i < 4; i++) {
         if (uvused[i]) {
             if (filter->desc->layer_tid[i] != -1) {
                 definitions->AddDefinition(uvfunc[i], "UVSET_ANIMATION", 0);
@@ -614,8 +612,8 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER_VIEW *filter, Shade
                 definitions->AddDefinition(uvfunc[i], "UVSET_DEFAULT", 0);
             }
         }
-        i++;
     }
+    int i;
     if (filter->unknown_10) {
         definitions->AddDefinition("NORMAL_OUTPUT", "1", 1);
     }
@@ -651,14 +649,10 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER_VIEW *filter, Shade
     if (!pass) {
         return;
     }
-    i = 0;
-    if (i < 98) {
-        do {
-            if (pc_shader_semantics[i].flags & 4) {
-                ShaderParameterDefault(desc, i, buf, 0x50);
-                definitions->AddDefinition(pc_shader_semantics[i].name, buf, 1);
-            }
-            i++;
-        } while (i < 98);
+    for (i = 0; i < 98; i++) {
+        if (pc_shader_semantics[i].flags & 4) {
+            ShaderParameterDefault(desc, i, buf, 0x50);
+            definitions->AddDefinition(pc_shader_semantics[i].name, buf, 1);
+        }
     }
 }

@@ -215,10 +215,7 @@ void RigidMass::IntegrateVelocity(float dt) {
         AngularVelocity.y = AngularVelocity.y * 0.99f;
         AngularVelocity.z = AngularVelocity.z * 0.99f;
     }
-    NetForce.x = 0.0f;
-    NetForce.y = 0.0f;
-    NetForce.z = 0.0f;
-    NetForce.w = 1.0f;
+    NetForce.Set(0.0f, 0.0f, 0.0f);
     NetTorque.x = 0.0f;
     NetTorque.y = 0.0f;
     NetTorque.z = 0.0f;

@@ -4057,23 +4057,7 @@ void FileLoadSingleEffectType(debinftype *effect, int version, char list) {
     } else {
         effect->maxthin = 4.0f;
     }
-    if (version >= 30) {
-        effect->torusbaseradius1 = EdFileReadFloat();
-        effect->torusbaseradius2 = EdFileReadFloat();
-        effect->toruslife = EdFileReadFloat();
-        for (j = 0; j < 8; j++) {
-            effect->torusradius1slot[j].t = EdFileReadFloat();
-            effect->torusradius1slot[j].r = EdFileReadFloat();
-        }
-        for (j = 0; j < 8; j++) {
-            effect->torusradius2slot[j].t = EdFileReadFloat();
-            effect->torusradius2slot[j].r = EdFileReadFloat();
-        }
-        for (j = 0; j < 8; j++) {
-            effect->torusradius3slot[j].t = EdFileReadFloat();
-            effect->torusradius3slot[j].r = EdFileReadFloat();
-        }
-    } else {
+    if (version < 30) {
         effect->torusbaseradius1 = 1.0f;
         effect->torusbaseradius2 = 0.1f;
         effect->toruslife = 0.0f;
@@ -4089,6 +4073,22 @@ void FileLoadSingleEffectType(debinftype *effect, int version, char list) {
         effect->torusradius3slot[0].r = 0.0f;
         effect->torusradius3slot[1].t = 1.0f;
         effect->torusradius3slot[1].r = 1.0f;
+    } else {
+        effect->torusbaseradius1 = EdFileReadFloat();
+        effect->torusbaseradius2 = EdFileReadFloat();
+        effect->toruslife = EdFileReadFloat();
+        for (j = 0; j < 8; j++) {
+            effect->torusradius1slot[j].t = EdFileReadFloat();
+            effect->torusradius1slot[j].r = EdFileReadFloat();
+        }
+        for (j = 0; j < 8; j++) {
+            effect->torusradius2slot[j].t = EdFileReadFloat();
+            effect->torusradius2slot[j].r = EdFileReadFloat();
+        }
+        for (j = 0; j < 8; j++) {
+            effect->torusradius3slot[j].t = EdFileReadFloat();
+            effect->torusradius3slot[j].r = EdFileReadFloat();
+        }
     }
     for (j = 0; j < 8; j++) {
         effect->variable_key[j] = -1;

@@ -136,9 +136,9 @@ static void drawPortal(NUPORTAL *p, NUROOM *room) {
 static void drawSquare(NUVEC *min, NUVEC *max, unsigned int colour) {
     NUVTX_TLTC1 v[8];
 
+    v[1].pnt.x = (min->x + 1.0f) * 0.5f;
     v[0].pnt.z = 1.0f;
     v[0].pnt.x = (min->x + 1.0f) * 0.5f;
-    v[1].pnt.x = (min->x + 1.0f) * 0.5f;
     v[0].diffuse = colour;
     v[0].pnt.y = 0.5f - min->y * 0.5f;
     v[2].pnt.x = (min->x + 1.0f) * 0.5f;

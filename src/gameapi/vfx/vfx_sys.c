@@ -770,14 +770,14 @@ int VFX_LoadData(char *filename, VARIPTR *buff, VARIPTR buffend, int alloc_edit_
     for (i = 0; i < 150; i++) {
         if (space > 32 * sizeof(VFX_KEY) + 15) {
             scratch.intaddr = (scratch.intaddr - 32 * sizeof(VFX_KEY)) & ~15;
-            vfx_data->VFXList[i].key = (VFX_KEY *)scratch.voidptr;
             space = space - (32 * sizeof(VFX_KEY) + 15);
+            vfx_data->VFXList[i].key = (VFX_KEY *)scratch.voidptr;
             memset(scratch.voidptr, 0, 32 * sizeof(VFX_KEY));
         }
     }
     if (space > 350 * sizeof(VFX_KEY_EXTRA_SPECIAL) + 15) {
-        scratch.intaddr = (scratch.intaddr - 350 * sizeof(VFX_KEY_EXTRA_SPECIAL)) & ~15;
         vfx_data->VFXExtraSpecials = (VFX_KEY_EXTRA_SPECIAL *)scratch.voidptr;
+        scratch.intaddr = (scratch.intaddr - 350 * sizeof(VFX_KEY_EXTRA_SPECIAL)) & ~15;
         vfx_data->VFXExtraSpecialCount = 0;
         space -= 350 * sizeof(VFX_KEY_EXTRA_SPECIAL) + 15;
         memset(scratch.voidptr, 0, 350 * sizeof(VFX_KEY_EXTRA_SPECIAL));

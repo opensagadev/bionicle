@@ -1604,11 +1604,10 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                     Game.LevelsAvailable->OriginalGoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound] = UnlockId;
                     if (Game.GenFlags[0x90] != 0) {
                         Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound] = UnlockId;
-                        NumGoldMasksFound++;
                     } else {
                         UnlockId = Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound];
-                        NumGoldMasksFound++;
                     }
+                    NumGoldMasksFound++;
                 }
             } else {
                 ObjType = 0x12;
@@ -2141,13 +2140,13 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
             }
             if (p->CanBePicked != 0 && CanPickup != 0 && p->CanPickupTime <= 0.0f &&
                 VuVecDistSqr((VuVec *)&p->Mtx.m[3][0], PlayerPos) < PICKUPDISTSQR) {
-                if (p->Type != 0x6a) {
-                    PickBlock(p);
-                } else {
+                if (p->Type == 0x6a) {
                     SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "MaskCollected",
                                  GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "FenrahkComing", NULL) + 1.0f, NULL);
                 destroy:
                     DestroyDynLegoBlock(p);
+                } else {
+                    PickBlock(p);
                 }
             }
         }

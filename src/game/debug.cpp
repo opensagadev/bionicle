@@ -167,10 +167,11 @@ static void DrawSphere_Now(VuVec *pos, float radius, float y_scale, int Colour, 
         }
         if (i > 0x4000) {
             tr2 = radius * NU_SIN_LUT(xrot + 0x1000);
+            ty = NuFsqrt(radius * radius - tr * tr) * y_scale;
         } else {
             tr2 = radius * NU_SIN_LUT(i);
+            ty = NuFsqrt(radius * radius - tr * tr) * y_scale;
         }
-        ty = NuFsqrt(radius * radius - tr * tr) * y_scale;
         ty2 = NuFsqrt(radius * radius - tr2 * tr2) * y_scale;
         if (i < 0x3000) {
             ty = -ty;

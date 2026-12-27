@@ -3948,16 +3948,17 @@ void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
         }
     }
     for (i = 0; i < 4; i++) {
-        if (MaskCans[i].state == 0) {
-            Id = Game.LevelMaskIds[i];
-            Y = Id / 10;
-            X = Id - Y * 10;
-            if (TheProfile.GetRequirement(0, Y, X, 0) != 0 && MaskCans[i].state != 5) {
-                MaskCans[i].state = 1;
-                MaskCans[i].x = 320.0f;
-                MaskCans[i].y = 240.0f;
-                MaskCans[i].scale = 0.0f;
-            }
+        if (MaskCans[i].state != 0) {
+            continue;
+        }
+        Id = Game.LevelMaskIds[i];
+        Y = Id / 10;
+        X = Id - Y * 10;
+        if (TheProfile.GetRequirement(0, Y, X, 0) != 0 && MaskCans[i].state != 5) {
+            MaskCans[i].state = 1;
+            MaskCans[i].x = 320.0f;
+            MaskCans[i].y = 240.0f;
+            MaskCans[i].scale = 0.0f;
         }
     }
     if (caller->age < 0.1f) {
@@ -4009,20 +4010,10 @@ void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
         }
     }
     if (SilvCansUnlocked >= 5) {
-        if (MaskCans[4].state == 5) {
-            MaskCans[4].state = 6;
-        }
-        if (MaskCans[5].state == 5) {
-            MaskCans[5].state = 6;
-        }
-        if (MaskCans[6].state == 5) {
-            MaskCans[6].state = 6;
-        }
-        if (MaskCans[7].state == 5) {
-            MaskCans[7].state = 6;
-        }
-        if (MaskCans[8].state == 5) {
-            MaskCans[8].state = 6;
+        for (i = 0; i < 5; i++) {
+            if (MaskCans[i + 4].state == 5) {
+                MaskCans[i + 4].state = 6;
+            }
         }
         if (AllSilvCansUnlocked == 0 && MaskCans[12].state == 0) {
             MaskCans[12].state = 1;
@@ -4124,8 +4115,8 @@ void GUI_DrawMaskCan(GUIWindow *caller, GUINamed *param) {
     if (theGuiMaker == NULL || caller == NULL) {
         return;
     }
-    Indx = (int)(int)param - 1;
     icon = NULL;
+    Indx = (int)(int)param - 1;
     theGuiMaker->GetTopmostParent(caller);
     if (Indx < 4) {
         icon = Icon_can_gold_bg;
@@ -5514,7 +5505,7 @@ void GUI_DrawRadar(GUIWindow *caller, GUINamed *param) {
             rotAngle = rotAngle * 360.0f;
         }
         if (col != 0 && current_blob != NULL && rad != 0.0f) {
-            diameter = rad * 0.0f + (rad + rad);
+            diameter = (rad * 0.0f) + rad + rad;
             uv[0][0] = current_blob->u;
             uv[0][1] = current_blob->v;
             uv[1][0] = current_blob->w + current_blob->u;
@@ -7032,6 +7023,7 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                                                           &Style[1]);
                                 }
                             }
+                            x = x + CHARDISTAPART;
                         } else {
                             colB = ((unsigned char *)&Style[0].fontColour)[2];
                             colR = Style[0].fontColour & 0xff;
@@ -7048,8 +7040,8 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                             if (scrollText == 0 || scrollY + y >= 0.0f) {
                                 theGuiMaker->DrawChar(centreOffset + x, scrollY + y, 2, col, letter, &Style[0]);
                             }
+                            x = x + CHARDISTAPART;
                         }
-                        x = x + CHARDISTAPART;
                     }
                     if (isEnd != 0 && scrollText != 0) {
                         centreOffset = caller->parent->h * 0.9f;

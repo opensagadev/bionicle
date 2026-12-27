@@ -1891,11 +1891,11 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
         BestIndx = i;
         BestDist = Dist;
     }
-    if (BestIndx == -1) {
-        return -10000.0f;
+    if (BestIndx != -1) {
+        result = (float)BestIndx;
+        return result;
     }
-    result = (float)BestIndx;
-    return result;
+    return -10000.0f;
 }
 
 static __forceinline float SplineDotXYZ(float x, float y, float z, VuVec *v1) {

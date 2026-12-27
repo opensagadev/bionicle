@@ -105,19 +105,20 @@ bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
         return false;
     }
     VuVec ap = SubFwd(P, A);
-    float d1 = ap.Dot(ab);
+    float d1 = (ap.x * ab.x + ap.y * ab.y + ap.z * ab.z);
     float d2 = ac.Dot(ap);
     if (!(d1 <= 0.0f && d2 <= 0.0f)) {
         VuVec bp = SubFwd(P, B);
         float d3 = bp.Dot(ab);
         float d4 = ac.Dot(bp);
         if (d3 >= 0.0f && d4 <= d3) {
-            float Radius = Ray.Radius;
-            toi = RayCastSphere(Ray.Origin, Dir, B, Radius);
+            toi = RayCastSphere(Ray.Origin, Dir, B, Ray.Radius);
+            Result.Tofi = toi;
         } else {
             float vc = d4 * d1 - d2 * d3;
             if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f) {
                 toi = RayCastCapsule(Ray.Origin, Dir, A, B, Ray.Radius);
+                Result.Tofi = toi;
             } else {
                 const VuVec &cp = P - C;
                 float d5 = cp.Dot(ab);
@@ -132,6 +133,7 @@ bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
                     float va = d6 * d3 - d5 * d4;
                     if (va <= 0.0f && d4 - d3 >= 0.0f && d5 - d6 >= 0.0f) {
                         toi = RayCastCapsule(Ray.Origin, Dir, B, C, Ray.Radius);
+                        Result.Tofi = toi;
                     } else {
                         return true;
                     }
@@ -141,8 +143,8 @@ bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
     } else {
         /* The original passes Verts[1] here, not Verts[0] (the vertex-A region casts at B). */
         toi = RayCastSphere(Ray.Origin, Dir, B, Ray.Radius);
+        Result.Tofi = toi;
     }
-    Result.Tofi = toi;
     return toi <= Ray.Length;
 }
 

@@ -1700,12 +1700,13 @@ void EffectsEdProcessTimeline(NUPAD *pad) {
             }
             if (!(key_cycle < matching)) {
                 key_cycle = 0;
+                cnt = 0;
             } else {
                 if (key_cycle < 0) {
                     key_cycle = (short)(matching - 1);
                 }
+                cnt = 0;
             }
-            cnt = 0;
             best = k;
             for (testing = 0; testing < vfx->key_count; testing++) {
                 if (vfx->key[testing].time == actualtime) {
@@ -1735,12 +1736,13 @@ void EffectsEdProcessTimeline(NUPAD *pad) {
                 }
                 if (!(key_cycle < matching)) {
                     key_cycle = 0;
+                    cnt = 0;
                 } else {
                     if (key_cycle < 0) {
                         key_cycle = (short)(matching - 1);
                     }
+                    cnt = 0;
                 }
-                cnt = 0;
                 best = k;
                 for (testing = 0; testing < vfx->key_count; testing++) {
                     if (vfx->key[testing].time == actualtime) {

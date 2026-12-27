@@ -498,8 +498,8 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
     int WaitHardware;
 
     struct {
-        float AlphaTestVal;
         char *List[8];
+        float AlphaTestVal;
     } Intro;
 
     int NumStaticScreens;
@@ -961,8 +961,8 @@ int NewStatusBoss3D::Process(int Flags) {
             break;
         case 3:
             if (ProcessTimer(NewPirakaTurnTimer) != 0) {
-                NewPirakaTurnStage = (NewPirakaTurnStage + 1) & 3;
                 NewPirakaTurnTimer = PIRAKAPREVIEWTURNTIME;
+                NewPirakaTurnStage = (NewPirakaTurnStage + 1) & 3;
             }
             if (ProcessTimer(Timer) != 0 || Skipping != 0) {
                 Timer = 1.0f;
@@ -1953,7 +1953,8 @@ void NewStatusAchievements::Render() {
                 NuMtxRotateY((NUMTX *)&Mtx, GridAngY[i][j]);
                 VuVecAddScale((VuVec *)Mtx.m[3], &TargetBasePos, (VuVec *)GridMtx[i][j].m[3], GridSize);
                 if (VisualAchievements[Indx] == 0) {
-                    Mtx.m[3][2] += QUESTIONOFF;
+                    float *Pos = Mtx.m[3];
+                    Pos[2] += QUESTIONOFF;
                 }
                 TidyMtx(&Mtx);
                 NuSpecialDrawAt(&TheEffectsManager->AchievementObj[VisualAchievements[Indx]], (NUMTX *)&Mtx);
@@ -2925,6 +2926,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
             UnlockType = 1;
             Hold = 1;
         }
+        DAT_00652558 = total;
     } else if (Game.GenFlags[0x57] != 0) {
         DAT_00651918 = 0;
         sprintf(acBuf, "gui\\gfx\\SplashScreen\\outro_splash_%s.pnt", theGuiMaker->GetCurrentLanguageString());
@@ -2932,6 +2934,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         Outro = 1;
         Game.ScriptPrint = 1;
         Hold = 1;
+        DAT_00652558 = total;
     } else {
         char StatusBack[] = "gui\\gfx\\Unlock\\status_back.pnt";
         rnd = NuRandInt() % 6;
@@ -2951,11 +2954,12 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 theSoundManager->ResetLevelMusic();
                 theSoundManager->SetMusicOverride((i16)i);
             }
+            DAT_00652558 = total;
         } else {
             Hold = 0;
+            DAT_00652558 = total;
         }
     }
-    DAT_00652558 = total;
     Game.Field438 = 1;
     RequestedAutoSave = 0;
     WindowsClosed = 0;

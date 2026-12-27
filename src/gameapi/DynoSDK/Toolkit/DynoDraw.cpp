@@ -100,13 +100,13 @@ void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
             VuVec Pa;
             VuVec Qa;
             float *Cs = &NuTrigTable[((lp2 + 0x4000) >> 1) & 0x7fff];
+            Pa.y = h0;
+            Pb.y = h1;
             float *Sn = &NuTrigTable[(lp2 >> 1) & 0x7fff];
             Pa.x = s0 * *Cs + Pos.x;
             Pa.z = s0 * *Sn + Pos.z;
             Pb.x = s1 * *Cs + Pos.x;
             Pb.z = (s1 * *Sn) + Pos.z;
-            Pa.y = h0;
-            Pb.y = h1;
             RenderLineInl(Pa, Pb, Colour);
             Qa.x = s0 * *Cs + Pos.x;
             Qa.z = s0 * *Sn + Pos.z;

@@ -401,8 +401,8 @@ void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, flo
     VuVec targetPos;
     GUIWindow *healthWin;
     int i;
-    float TargetX = 0.0f;
     float TargetY = 0.0f;
+    float TargetX = 0.0f;
 
     if (Target != NULL) {
         for (i = 0; i < 10; i++) {

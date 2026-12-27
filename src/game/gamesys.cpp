@@ -1062,10 +1062,7 @@ static void LevelSetSelectedCompletion(EDUIMENU *menu, EDUIITEM *item, unsigned 
     int i;
     int CompId;
     int Count;
-    int MaxA;
-    int MaxB;
     LEVELSAVAIL *la;
-    int *pMax;
     char Name[0x40];
 
     LevelSetFrom = Game.LevelsAvailable->LevelSet[item->uval].Indx;
@@ -2229,18 +2226,18 @@ void GameSystem::LoadLoadingMasks(int a5, VARIPTR *Pntr, int Size) {
     int i;
     int CannisterChar;
 
+    sprintf(files[4], "unlock\\imgs\\char_%i.pnt", Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed] + 1);
     for (i = 0; i < 4; i++) {
         sprintf(files[i], "unlock\\imgs\\mask_%i.pnt", Game.LevelMaskIds[i] + 1);
         Table[i] = files[i];
     }
-    sprintf(files[4], "unlock\\imgs\\char_%i.pnt", Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed] + 1);
-    Table[4] = files[4];
     CannisterChar = Game.LevelsAvailable->UnlockCharId[Game.LastLevelPlayed];
-    if (CannisterChar != -1) {
-        sprintf(files[5], "unlock\\imgs\\char_%i.pnt", CannisterChar + 1);
+    Table[4] = files[4];
+    if (CannisterChar == -1) {
+        sprintf(files[5], " ");
         Table[5] = files[5];
     } else {
-        sprintf(files[5], " ");
+        sprintf(files[5], "unlock\\imgs\\char_%i.pnt", CannisterChar + 1);
         Table[5] = files[5];
     }
     LoadLoadingScreen(Table, LoadingMasksMtl, LoadingMasksTexId, 6, a5, Pntr, Size, &LoadingMasksStart, &LoadingMasksEnd,
@@ -2743,10 +2740,7 @@ void GameSystem::Process(gamepad_s *GamePad, NUPAD **Pad, int Val) {
     int NextLevelSlot;
     int LastSlot;
     int Count;
-    int MaxA;
-    int MaxB;
     LEVELSAVAIL *la;
-    int *pMax;
     NUFILE FileHandle;
     char String[256];
     char SubString[32];
@@ -2862,20 +2856,12 @@ void GameSystem::Process(gamepad_s *GamePad, NUPAD **Pad, int Val) {
                         NuFileWriteString(FileHandle, "\r\n");
                     }
                 }
-                MaxMem[0] =
-                    Max(TheDownloadManager->Character.PermCre[0][0].MaxMemUsed, TheDownloadManager->Character.PermCre[0][1].MaxMemUsed);
-                MaxB = TheDownloadManager->Character.PermCre[1][1].MaxMemUsed;
-                MaxA = TheDownloadManager->Character.PermCre[1][0].MaxMemUsed;
-                MaxMem[1] = MaxB;
-                if (MaxA > MaxB) {
-                    MaxMem[1] = MaxA;
-                }
-                MaxB = TheDownloadManager->Character.PermCre[2][1].MaxMemUsed;
-                MaxA = TheDownloadManager->Character.PermCre[2][0].MaxMemUsed;
-                pMax = &MaxMem[2];
-                *pMax = MaxA;
-                if (MaxA <= MaxB) {
-                    *pMax = MaxB;
+                for (i = 0; i < 3; i++) {
+                    if (TheDownloadManager->Character.PermCre[i][0].MaxMemUsed > TheDownloadManager->Character.PermCre[i][1].MaxMemUsed) {
+                        MaxMem[i] = TheDownloadManager->Character.PermCre[i][0].MaxMemUsed;
+                    } else {
+                        MaxMem[i] = TheDownloadManager->Character.PermCre[i][1].MaxMemUsed;
+                    }
                 }
                 NuFileWriteStringV(FileHandle, "Permcre slots (%d) (%d) (%d)\r\n", MaxMem[0], MaxMem[1], MaxMem[2]);
                 NumMasks = 0;

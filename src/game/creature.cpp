@@ -1160,7 +1160,7 @@ void Creature::SweepAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags
     if (Info->Initialise != 0 && Opponent != NULL) {
         GetPredictedTargetPos(FirePos, Data->BulletType, TargetPos, 0);
         Dir = TargetPos - FirePos;
-        if ((Dir.x * Dir.x) + (Dir.y * Dir.y) + (Dir.z * Dir.z) > 1.4210855e-14f) {
+        if (Dir.Dot(Dir) > 1.4210855e-14f) {
             VuVec Up;
             VuVec Left;
 
@@ -1619,10 +1619,7 @@ void Creature::EvalAnimRoot(NUMTX *mtx, NUVEC *_t0, NUVEC *_t1, NUVEC *loc_off, 
         RootDelta[1].x = trans[1].x - ro[1].x;
         RootDelta[1].y = 0.0f;
         RootDelta[1].z = trans[1].z - ro[1].z;
-        ro[1].x = trans[1].x;
-        ro[1].y = trans[1].y;
-        ro[1].z = trans[1].z;
-        ro[1].w = 1.0f;
+        ro[1].Set(trans[1].x, trans[1].y, trans[1].z);
         RootAnimTime[1] = CharInst->next_state.time;
     } else {
         RootDelta[1] = nuvec_zero;
@@ -1965,7 +1962,7 @@ void Creature::UpdateWeapon() {
                 dv1 = Opponent->GetPos() - GetPos();
                 NuVecNorm((NUVEC *)&dv1, (NUVEC *)&dv1);
                 dv1.w = 1.0f;
-                fDot = dv1.x * dv2.x + dv1.y * dv2.y + dv1.z * dv2.z;
+                fDot = dv1.Dot(dv2);
                 if (fDot < 0.70710677f) {
                     if (Game.GenFlags[0x18] != 0) {
                         CanShoot = 0;
@@ -2409,8 +2406,8 @@ void Creature::CheckFeetInWater(NUMTX *poiMtx) {
 
     *(NUVEC *)&poiPos = *(NUVEC *)&WorldPos._30;
     upOffset = poiPos;
-    upOffset.y += 2.0f;
     tofi = TERRCHAR(this).Radius + 2.5f;
+    upOffset.y += 2.0f;
     scene = SceneMgr->GetTerrain();
     if (scene != NULL) {
         lastMask = scene->GetFilterMask();
@@ -3048,7 +3045,6 @@ void Creature::GenerateLegoParts() {
     theCreatureManager->FrameCreatureDeaths = theCreatureManager->FrameCreatureDeaths + FRAMECREATUREDEATHSINC;
     PlaySfxById(cdata->DeathSFX.Id, (NUVEC *)&GetPos());
     memset(&InitPickups, 0, sizeof(InitPickups));
-    InitPickups.Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
     InitPickups.ImpScaleXZMin = 2.0f;
     InitPickups.ImpScaleXZMax = 4.0f;
     InitPickups.ImpScaleYMin = 3.0f;
@@ -3057,6 +3053,7 @@ void Creature::GenerateLegoParts() {
     InitPickups.BaseTime = DAT_00604a74;
     InitPickups.Radius = ((TargetInfo *)Target)->Radius;
     InitPickups.RadiusYScale = ((TargetInfo *)Target)->RadiusYScale;
+    InitPickups.Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
     InitPickups.InstantCollect = cdata->InstantCollect;
     if (PickupLocator != NULL) {
         NuMtxCopyInline((NUMTX *)&PickupMtx, &numtx_identity);
@@ -3324,9 +3321,9 @@ void Creature::NewDefaultMove() {
         TERRCHAR(this).Velocity.y = -FallSpeedCap;
     }
 
-    *(_VUVEC *)TERRCHAR(this).Mtx.m[0] = *(_VUVEC *)NewMtx.m[0];
-    *(_VUVEC *)TERRCHAR(this).Mtx.m[1] = *(_VUVEC *)NewMtx.m[1];
-    *(_VUVEC *)TERRCHAR(this).Mtx.m[2] = *(_VUVEC *)NewMtx.m[2];
+    for (int i = 0; i < 3; i++) {
+        *(_VUVEC *)TERRCHAR(this).Mtx.m[i] = *(_VUVEC *)NewMtx.m[i];
+    }
     VuVec Move;
 
     Move.x = FRAMETIME * TERRCHAR(this).Velocity.x;
@@ -3354,10 +3351,7 @@ void Creature::NewDefaultMove() {
     if (cdata->TARGETHEIGHT != 0.0f) {
         VuVec t = MTXPOS(TargetMtx);
         t.y = cdata->TARGETHEIGHT + t.y;
-        MTXPOS(TargetMtx).x = t.x;
-        MTXPOS(TargetMtx).y = t.y;
-        MTXPOS(TargetMtx).z = t.z;
-        MTXPOS(TargetMtx).w = t.w;
+        MTXPOS(TargetMtx) = t;
     }
     if (!(JumpFlag != 0 && JumpTime < Game.LevelTime && TERRCHAR(this).OnGround != 0 &&
           Up0.x * TERRCHAR(this).Upwards.x + Up0.y * TERRCHAR(this).Upwards.y + Up0.z * TERRCHAR(this).Upwards.z > 0.9f)) {
@@ -3913,13 +3907,13 @@ void Creature::TargetDamage(int Damage, int DamageType, int HitLocation, TargetI
             memset(&InitPickups, 0, sizeof(InitPickups));
             InitPickups.Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
             InitPickups.NumRandomLego = iDropAmt;
-            InitPickups.Radius = ((TargetInfo *)Target)->Radius;
-            InitPickups.RadiusYScale = ((TargetInfo *)Target)->RadiusYScale;
-            InitPickups.BaseTime = DAT_00604a74;
             InitPickups.ImpScaleXZMin = 2.0f;
             InitPickups.ImpScaleXZMax = 4.0f;
             InitPickups.ImpScaleYMin = 3.0f;
             InitPickups.ImpScaleYMax = 5.0f;
+            InitPickups.Radius = ((TargetInfo *)Target)->Radius;
+            InitPickups.RadiusYScale = ((TargetInfo *)Target)->RadiusYScale;
+            InitPickups.BaseTime = DAT_00604a74;
             InitPickups.InstantCollect = cdata->InstantCollect;
             ThePickupManager->GenerateDynamicEllipse(&InitPickups);
         }
@@ -4084,10 +4078,11 @@ Creature::Creature(int id, int isplayer) {
     ((TargetInfo *)Target)->Creature = (isplayer == 0);
     if (cdata->TARGETHEIGHT == 0.0f) {
         ((TargetInfo *)Target)->Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
+        ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     } else {
         ((TargetInfo *)Target)->Mtx = (VuMtx *)((char *)this + 0x8e0);
+        ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     }
-    ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     ((TargetInfo *)Target)->Max = (VuVec *)&AABBMax;
     ((TargetInfo *)Target)->Lockable = 1;
     ((TargetInfo *)Target)->Targetable = 1;

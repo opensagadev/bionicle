@@ -2933,9 +2933,10 @@ void GUIWindow::Render() {
             theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
             theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70;
         } else if (flags & FLAG_WIDESCREEN_RIGHT) {
-            theGuiMaker->m_CurrentWidescreenMode = 3;
-            theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
-            theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70 + theGuiMaker->PhysToVirtualOffset_16_9 * 2.0f;
+            GUIMaker *pTheGuiMaker = theGuiMaker;
+            pTheGuiMaker->m_CurrentWidescreenMode = 3;
+            pTheGuiMaker->PhysToVirtualRatioWidth = pTheGuiMaker->PhysToVirtualRatioWidth_16_9;
+            pTheGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70 + pTheGuiMaker->PhysToVirtualOffset_16_9 * 2.0f;
         } else if (flags & FLAG_WIDESCREEN_CENTRE) {
             theGuiMaker->m_CurrentWidescreenMode = 1;
             theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
@@ -2988,7 +2989,8 @@ void GUIWindow::Render() {
                     }
                     if (old != icon_prev) {
                         if (old != NULL && old->image != NULL) {
-                            old->image->refcount--;
+                            GUIImage *pImage = old->image;
+                            pImage->refcount--;
                         }
                     }
                 }
@@ -2998,7 +3000,8 @@ void GUIWindow::Render() {
             }
             if (icon_blend > 1.0f) {
                 if (icon_prev != NULL && icon_prev->image != NULL) {
-                    icon_prev->image->refcount--;
+                    GUIImage *pImage = icon_prev->image;
+                    pImage->refcount--;
                 }
                 icon_blend = 1.0f;
                 icon_prev = icon;

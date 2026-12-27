@@ -40,8 +40,8 @@ void Creature::RoodakaMove() {
         if (ai_action_pos.z != 0.0f) {
             fJumpEnd = ai_action_pos.z;
         }
-        float fStart = fJumpStart;
         float fJumpDelay = ai_action_pos.y;
+        float fStart = fJumpStart;
         float fEnd = fJumpEnd;
         AimUp.x = 0.0f;
         AimUp.y = 1.0f;

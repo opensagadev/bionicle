@@ -1277,10 +1277,10 @@ void edgraDrawCursor(void) {
     p[0].pnt.x = edgra_cam_pos.x;
     p[0].pnt.y = edgra_cam_pos.y;
     p[0].pnt.z = edgra_cam_pos.z - 0.5f;
-    p[1].pnt.x = edgra_cam_pos.x;
     p[1].pnt.y = edgra_cam_pos.y;
     p[1].pnt.z = edgra_cam_pos.z + 0.5f;
     p[0].diffuse = -1;
+    p[1].pnt.x = edgra_cam_pos.x;
     p[1].diffuse = -1;
     NuRndrLine3d(p, edgra_mtl, NULL);
     orient.x = 0.0f;

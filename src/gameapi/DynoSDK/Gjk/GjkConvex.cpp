@@ -113,8 +113,9 @@ inline void GjkSimplex::ComputeDeterminants() {
     for (i = 0, b = 1; i < 4; i++, b <<= 1) {
         if (SimplexMap & b) {
             char si = LastPoint | b;
-            DetCache[si][i] = Simplex[LastPointIndex].Dot(EdgeCache[LastPointIndex][i]);
-            DetCache[si][LastPointIndex] = Simplex[i].Dot(EdgeCache[i][LastPointIndex]);
+            DetCache[si][i] = EdgeCache[LastPointIndex][i].Dot(Simplex[LastPointIndex]);
+            DetCache[si][LastPointIndex] = (Simplex[i].x * EdgeCache[i][LastPointIndex].x + Simplex[i].y * EdgeCache[i][LastPointIndex].y +
+                                            Simplex[i].z * EdgeCache[i][LastPointIndex].z);
             char j;
             char bj;
             for (j = 0, bj = 1; j < i; bj <<= 1, j++) {
@@ -338,7 +339,7 @@ bool GjkConvex::GjkRayCast(const VuVec &Origin, const VuVec &Direction, float &T
     Tofi = 0.0f;
     VuVec x = Origin;
     VuVec v = Direction;
-    float r = Direction.Dot(Direction);
+    float r = (Direction.x * Direction.x + Direction.y * Direction.y + Direction.z * Direction.z);
 
     while (Tofi < 1.0f) {
         d = SqrDistance(x, v);

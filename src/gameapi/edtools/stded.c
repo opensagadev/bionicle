@@ -214,7 +214,7 @@ void CreateColourPicker(void) {
 
 /* Draws the segment p[0]..p[1], moved by mtx (if any); the PC build's line is an empty
  * function. */
-__declspec(noinline) static void RndrDebugLine(NUMTX *mtx, NUVTX_TC1 *p) {
+__declspec(noinline) static void RndrDebugLine(NUVTX_TC1 *p, NUMTX *mtx) {
     _VUVEC p1;
     _VUVEC p2;
     _VUMTX *pm0;
@@ -251,7 +251,7 @@ void RndrOSphere(NUVEC *pos, float r, unsigned int col, int segs, NUMTL *mtl) {
     p[0].pnt.z = 0.0f;
     NuVecRotateZ(&p[1].pnt, &p[0].pnt, 0x10000 / segs);
     for (n = segs; n > 0; n--) {
-        RndrDebugLine(&mtx, p);
+        RndrDebugLine(p, &mtx);
         p[0].pnt = p[1].pnt;
         NuVecRotateZ(&p[1].pnt, &p[1].pnt, 0x10000 / segs);
     }
@@ -277,7 +277,7 @@ void RndrOSquare(NUVEC *pos, float r, unsigned int col, NUMTL *mtl) {
         p[0].pnt.y = r * scale[(n * 2 + 1) & 7];
         p[1].pnt.x = r * scale[(n * 2 + 2) & 7];
         p[1].pnt.y = r * scale[(n * 2 + 3) & 7];
-        RndrDebugLine(&mtx, p);
+        RndrDebugLine(p, &mtx);
     }
 }
 

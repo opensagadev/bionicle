@@ -40,7 +40,7 @@ struct MemoryBuffer {
         MemPtr = Ptr;
         MemEnd = End;
         Allocated = 0;
-        Remaining = (int)(End->intaddr - Ptr->intaddr);
+        Remaining = (int)(MemEnd->intaddr - MemPtr->intaddr);
     }
 
     char *MemAllocString(char *String);

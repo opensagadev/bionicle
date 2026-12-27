@@ -1208,8 +1208,8 @@ void CreatureRoomStuff::Process(gamepad_s *GamePad) {
                 if (GamePad->MenuCancel || (View->ForcedInterestPoint == 1 && GamePad->MenuActivate)) {
                     View->ForcedExit = 1;
 
-                    PLAYER->Field14b4 = 0;
                     PLAYER->State1444 = 1;
+                    PLAYER->Field14b4 = 0;
                     return;
                 }
             }
@@ -3614,8 +3614,8 @@ void CShopRoom::Render() {
                         Sold = NULL;
                     }
                 }
-                LocId++;
                 Sel++;
+                LocId++;
                 n--;
             } while (n != 0);
         }

@@ -103,15 +103,15 @@ void BallJoint::AddConstraints(Constraint *C) {
     C->J1a.Set(R1.z, 0.0f, -R1.x);
     C->J2l.Set(0.0f, -1.0f, 0.0f);
     C->J2a.Set(-R2.z, 0.0f, R2.x);
-    C->c = d.y * Erp;
     C->hi() = FLT_MAX;
+    C->c = d.y * Erp;
     C->lo() = -FLT_MAX;
     C->Dependency = 0;
     C->Lamda = Lamdas.y;
 
     C++;
-    C->Body2 = M2;
     C->Body1 = M1;
+    C->Body2 = M2;
     C->J1l.Set(0.0f, 0.0f, 1.0f);
     C->J1a.Set(-R1.y, R1.x, 0.0f);
     C->J2l.Set(0.0f, 0.0f, -1.0f);

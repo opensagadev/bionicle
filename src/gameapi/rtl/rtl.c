@@ -464,8 +464,8 @@ void IndexLights(RTLSET *set, VARIPTR *ptr, VARIPTR end) {
 
     if (rng_x > rng_z) {
         index->cnt_x = 16;
-        z = (int)(rng_z * 16.0f / rng_x);
         z++;
+        z = (int)(rng_z * 16.0f / rng_x);
         if (z > 16) {
             z = 16;
         }
@@ -473,8 +473,8 @@ void IndexLights(RTLSET *set, VARIPTR *ptr, VARIPTR end) {
         index->scale = 16.0f / rng_x;
     } else {
         index->cnt_z = 16;
-        x = (int)(rng_x * 16.0f / rng_z);
         x++;
+        x = (int)(rng_x * 16.0f / rng_z);
         if (x > 16) {
             x = 16;
         }
@@ -903,20 +903,20 @@ static void rtlApplySetScaleLoop(void *set, RTLIDATA *l, NUVEC *pos, int identit
                                         l->shadow_rtl = rtl;
                                         l->shadow_uid = rtl->uid;
                                         l->shadow_i = i;
-                                        if (rtl->type == RTL_DIRECTIONAL) {
-                                            NuVecScale(&l->shadow_d, &rtl->dir, -1.0f);
+                                        if (rtl->type != RTL_DIRECTIONAL) {
+                                            NuVecSub(&l->shadow_d, pos, &rtl->pos);
                                             l->shadow_blend = 1.0f;
                                         } else {
-                                            NuVecSub(&l->shadow_d, pos, &rtl->pos);
+                                            NuVecScale(&l->shadow_d, &rtl->dir, -1.0f);
                                             l->shadow_blend = 1.0f;
                                         }
                                     }
                                 } else {
                                     l->shadow_i = i;
-                                    if (rtl->type == RTL_DIRECTIONAL) {
-                                        NuVecScale(&l->shadow_d, &rtl->dir, -1.0f);
-                                    } else {
+                                    if (rtl->type != RTL_DIRECTIONAL) {
                                         NuVecSub(&l->shadow_d, pos, &rtl->pos);
+                                    } else {
+                                        NuVecScale(&l->shadow_d, &rtl->dir, -1.0f);
                                     }
                                 }
                             }

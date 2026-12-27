@@ -1453,7 +1453,7 @@ void CreatureManager::ProcessCreatureLOS() {
                 v.y = v.y + CREATURE_TERRCHAR(cr1)->RadiusVec.y;
                 cr0_viewdistance = cr0->cdata->VIEWDISTANCE;
                 cr1_viewdistance = cr1->cdata->VIEWDISTANCE;
-                float fMagSqr = v.y * v.y + v.z * v.z + v.x * v.x;
+                float fMagSqr = v.Dot(v);
                 if (fMagSqr < cr0_viewdistance * cr0_viewdistance && v.y < cr0->cdata->MAX_VIEWHEIGHT && v.y > cr0->cdata->MIN_VIEWHEIGHT) {
                     cr0_inviewrange = 1;
                 } else {

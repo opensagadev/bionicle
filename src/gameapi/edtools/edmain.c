@@ -102,10 +102,7 @@ int edmainProcess(float frametime, NUPAD *ctlpad) {
 
     editor_return = 0;
     if (ed_module_active && ed_curr != NULL) {
-        if (ed_curr->Proc == NULL) {
-            ed_module_active = 0;
-            return 0;
-        } else {
+        if (ed_curr->Proc != NULL) {
             rv = ed_curr->Proc(frametime, ctlpad);
             if (rv != 0) {
                 if (ed_curr->Leave != NULL) {
@@ -118,6 +115,9 @@ int edmainProcess(float frametime, NUPAD *ctlpad) {
                 }
             }
             return editor_return;
+        } else {
+            ed_module_active = 0;
+            return 0;
         }
     }
     if (ed_curr == NULL) {

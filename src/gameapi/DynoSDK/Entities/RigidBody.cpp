@@ -83,9 +83,9 @@ void RigidBody::SetRigidMass(RigidMass *Rm) {
 
 void RigidBody::SetTransform(VuMtx &T) {
     Transform = T;
-    Transform.m[0][3] = 0.0f;
-    Transform.m[1][3] = 0.0f;
-    Transform.m[2][3] = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        Transform.m[i][3] = 0.0f;
+    }
     Transform.m[3][3] = 1.0f;
     if (MyRigidMass) {
         MyRigidMass->SetTransform(&Transform);

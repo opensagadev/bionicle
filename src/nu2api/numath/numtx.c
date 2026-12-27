@@ -375,10 +375,10 @@ void NuMtxInv(NUMTX *m, NUMTX *m0) {
     m->_30 = (m->_00 * tx) + (m->_10 * ty) + (m->_20 * tz);
     m->_31 = (m->_11 * ty) + (m->_01 * tx) + (m->_21 * tz);
     m->_32 = (tx * m->_02) + (ty * m->_12) + (m->_22 * tz);
-    m->_33 = 1.0f;
     m->_23 = 0.0f;
     m->_13 = m->_23;
     m->_03 = m->_13;
+    m->_33 = 1.0f;
 }
 
 void NuMtxInvR(NUMTX *m, NUMTX *m0) {

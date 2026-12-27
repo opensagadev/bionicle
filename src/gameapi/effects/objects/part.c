@@ -399,8 +399,8 @@ PART *AddPart(ADDPART *ap) {
             NuMtxSetTranslation(&part->mtx, ap->pos);
         }
 
-        part->start_pos = *(NUVEC *)&part->mtx._30;
         part->target = ap->target;
+        part->start_pos = *(NUVEC *)&part->mtx._30;
         part->owner = ap->owner;
         part->owner_flags = ap->owner_flags;
         part->mom.z = (ap->mom)->z;
@@ -448,14 +448,14 @@ PART *AddPart(ADDPART *ap) {
             memset(&part->hspecial, 0, sizeof(part->hspecial));
         }
         part->gobj = ap->gobj;
-        part->time = 0.0f;
         part->min.x = part->mtx._30 - part->target_radius;
-        part->impact = 0;
         part->impacted_platform = 0;
         part->max.x = part->mtx._30 + part->target_radius;
         part->min.y = part->mtx._31 - part->target_radius;
         part->max.y = part->mtx._31 + part->target_radius;
+        part->time = 0.0f;
         part->min.z = part->mtx._32 - part->target_radius;
+        part->impact = 0;
         part->max.z = part->mtx._32 + part->target_radius;
         part->ExtraFn = ap->ExtraFn;
         part->MoveFn = ap->MoveFn;

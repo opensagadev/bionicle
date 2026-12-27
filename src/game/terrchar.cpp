@@ -571,11 +571,11 @@ void TerrainCharacter::ProcessBegin() {
                 AnyHit = 1;
                 Point[i] = Delta + (Down * Result.Tofi);
             } else {
+                float ToFi = FloorSenseScale;
                 Dir.z = (pm0->m[1][2] * FloorSenseDir[i].y + (pm0->m[0][2] * FloorSenseDir[i].x)) + (pm0->m[2][2] * FloorSenseDir[i].z);
                 Dir.x = (pm0->m[1][0] * FloorSenseDir[i].y) + pm0->m[2][0] * FloorSenseDir[i].z + (FloorSenseDir[i].x * pm0->m[0][0]);
                 Dir.y = ((pm0->m[1][1] * FloorSenseDir[i].y) + (pm0->m[0][1] * FloorSenseDir[i].x)) + (pm0->m[2][1] * FloorSenseDir[i].z);
                 Delta = MTXPOS(Mtx);
-                float ToFi = FloorSenseScale;
                 if (InlineRayCast(Delta, Dir, ToFi, 6, &Result2) == NULL) {
                     VuVecScaleAccum(&Delta, &Down, FloorSenseRayLen);
                     Dir.x = -Dir.x;
@@ -1185,6 +1185,7 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
         }
         MTXPOS(Mtx).x = Start.x;
         MTXPOS(Mtx).y = Start.y;
+        MTXPOS(Mtx).z = Start.z;
     } else {
         Start = MTXPOS(Mtx);
         Move_ = TargetMove;
@@ -1199,19 +1200,21 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
         }
         if (DebugNoAirCast != 0) {
             Hit = 0;
+            Start.x = Move_.x + Start.x;
+            Start.y = Move_.y + Start.y;
         } else {
             Hit = SimpleTerrCast(&Start, &Move_, &Dir, Mag, 2);
+            Start.x = Move_.x + Start.x;
+            Start.y = Move_.y + Start.y;
         }
-        Start.x = Move_.x + Start.x;
-        Start.y = Move_.y + Start.y;
         Start.z = Move_.z + Start.z;
         if (Hit == 2) {
             OnGround = 1;
         }
         MTXPOS(Mtx).x = Start.x;
         MTXPOS(Mtx).y = Start.y;
+        MTXPOS(Mtx).z = Start.z;
     }
-    MTXPOS(Mtx).z = Start.z;
     MTXPOS(Mtx).w = Start.w;
     VuVec *up2 = &Upwards;
     VuVec *vel2 = &Velocity;

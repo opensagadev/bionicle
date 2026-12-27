@@ -1717,8 +1717,8 @@ void xLevel(NUFPAR *Fp) {
                 }
                 LevelsAvail->NumLevelsAvail++;
             } else {
-                LevelsAvail->LevelName[Indx] = Name;
                 LevelsAvail->RemapName[LevelsAvail->NumLevelsAvail] = RemapName;
+                LevelsAvail->LevelName[Indx] = Name;
                 if (UnlockName != 0) {
                     LevelsAvail->UnlockBonusId[Indx] = ConvertNameToId(BossCDataNameList, UnlockName);
                 } else {

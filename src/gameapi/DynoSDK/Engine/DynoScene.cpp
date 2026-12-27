@@ -1221,7 +1221,7 @@ static __forceinline void AddInto(VuVec *D, const VuVec &S) {
     D->z = S.z + D->z;
 }
 
-static __forceinline void InertiaMul(const VuVec &J, VuVec &r, const float *W) {
+static __forceinline void InertiaMul(VuVec &r, const VuVec &J, const float *W) {
     double x = (W[4] * J.y + (W[8] * J.z)) + (W[0] * J.x);
     float y = W[9] * J.z + (W[1] * J.x) + W[5] * J.y;
     float z = ((W[10] * J.z) + (W[2] * J.x)) + (W[6] * J.y);
@@ -1251,7 +1251,7 @@ void DynoScene::SolveConstraints() {
                 float InvMass = C.Body1->InverseMass;
                 C.B1l = C.J1l * InvMass;
                 float *W = (float *)C.Body1->WorldInertia;
-                InertiaMul(C.J1a, C.B1a, W);
+                InertiaMul(C.B1a, C.J1a, W);
                 Denom = ((((C.B1l.z * C.J1l.z + C.B1l.y * C.J1l.y) + C.B1l.x * C.J1l.x) + C.B1a.z * C.J1a.z) + C.B1a.y * C.J1a.y) +
                         C.J1a.x * C.B1a.x;
                 float L = C.Lamda;
@@ -1274,7 +1274,7 @@ void DynoScene::SolveConstraints() {
                 float InvMass = C.Body2->InverseMass;
                 C.B2l = C.J2l * InvMass;
                 float *W = (float *)C.Body2->WorldInertia;
-                InertiaMul(C.J2a, C.B2a, W);
+                InertiaMul(C.B2a, C.J2a, W);
                 Denom =
                     (((Denom + ((C.B2l.z * C.J2l.z + C.B2l.y * C.J2l.y) + C.J2l.x * C.B2l.x)) + C.J2a.z * C.B2a.z) + C.J2a.y * C.B2a.y) +
                     C.J2a.x * C.B2a.x;

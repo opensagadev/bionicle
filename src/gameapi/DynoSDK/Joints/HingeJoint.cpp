@@ -14,11 +14,9 @@ HingeJoint::HingeJoint(RigidBody *A, RigidBody *B, VuVec &Point, VuVec &Axis) {
     LinearErp = 1.5f;
     AngularErp = 0.8f;
     NumConstraints = 5;
-    Lamdas[0] = 0.0f;
-    Lamdas[1] = 0.0f;
-    Lamdas[2] = 0.0f;
-    Lamdas[3] = 0.0f;
-    Lamdas[4] = 0.0f;
+    for (int i = 0; i < 5; i++) {
+        Lamdas[i] = 0.0f;
+    }
     ConnectBodies(A, B, Point, Axis);
 }
 

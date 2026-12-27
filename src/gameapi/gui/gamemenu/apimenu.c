@@ -1021,12 +1021,12 @@ void DrawMenu(int paused) {
             font->baseline = 0.0f;
             menu->draw_i = menu->y_min;
             menu->draw_f = 1.0f;
+            menu->draw_dy = (float)(menu->y_max - menu->y_min) * MENUDY * 0.5f;
             menu->draw_z = 1.0f;
             menu->draw_dx = 0.0f;
             menu->draw_x = 0.0f;
             menu->paused = paused;
             MenuHeader[0] = 0;
-            menu->draw_dy = (float)(menu->y_max - menu->y_min) * MENUDY * 0.5f;
             menu->draw_y = -menu->draw_dy;
             if (predrawfn != NULL) {
                 predrawfn(menu);

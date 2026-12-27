@@ -466,11 +466,11 @@ static void xAnimEntry(NUFPAR *fp) {
     cur_anim_entry->speedrate_cycle = 0;
     cur_anim_entry->track_root = 0;
     cur_anim_entry->backwards = 0;
-    cur_anim_entry->blend_time = cur_character_default_blend_time;
-    cur_anim_entry->ratecontrol_min = -3.4028235e+38f;
     cur_anim_entry->ratecontrol_max = 3.4028235e+38f;
     cur_anim_entry->speedrate = 0.0f;
     cur_anim_entry->blend_out_time = -1.0f;
+    cur_anim_entry->blend_time = cur_character_default_blend_time;
+    cur_anim_entry->ratecontrol_min = -3.4028235e+38f;
     cur_anim_entry->lock_before_time = -1.0f;
     cur_anim_entry->blend_vel.x = 0.0f;
     cur_anim_entry->blend_vel.y = 0.0f;
@@ -2643,10 +2643,10 @@ int charbaseUpdateInst(CHARINST *i, float time_inc) {
         i->lastpos.x = i->mtx._30;
         i->lastpos.y = i->mtx._31;
         if (i->cur_state.state != -1 && i->cur_state.entry != NULL) {
-            if (i->cur_state.entry->tbrscale.z == 0.0f) {
-                i->tbrinfo.scale = i->cd->tbrscale;
-            } else {
+            if (i->cur_state.entry->tbrscale.z != 0.0f) {
                 i->tbrinfo.scale = i->cur_state.entry->tbrscale;
+            } else {
+                i->tbrinfo.scale = i->cd->tbrscale;
             }
         } else {
             i->tbrinfo.scale = i->cd->tbrscale;
@@ -3079,9 +3079,9 @@ int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_ma
     if (i->cd->refcnt == 0) {
         if (i->jointlist_tail != NULL) {
             i->jointlist_tail->succ = jointreqs_free;
+            jointreqs_free = i->jointlist_head;
             i->jointlist_tail = NULL;
             i->jointlist_head = NULL;
-            jointreqs_free = i->jointlist_head;
         }
         return 0;
     }
@@ -3094,9 +3094,9 @@ int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_ma
     *layer_mask = 0;
     cas[0] = &i->cur_state;
     cas[1] = &i->next_state;
-    times[0] = cas[0]->time;
     cae[0] = i->cur_state.entry;
     cae[1] = cas[1]->entry;
+    times[0] = cas[0]->time;
     anm[1] = NULL;
     anm[0] = NULL;
     times[1] = cas[1]->time;
@@ -3487,14 +3487,14 @@ void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
     } else {
         poireqs_free = NULL;
     }
-    if (maxjointreqs == 0) {
-        jointreqs_free = NULL;
-    } else {
+    if (maxjointreqs != 0) {
         memset(jointreqs, 0, maxjointreqs * sizeof(CHARJOINTREQ));
         for (n = 0; n < maxjointreqs - 1; n++) {
             jointreqs[n].succ = &jointreqs[n + 1];
         }
         jointreqs_free = jointreqs;
+    } else {
+        jointreqs_free = NULL;
     }
     charinst_pool = NuLstCreateBuff(maxcharinsts, charbaseGetTotalModuleDataSize() + sizeof(CHARINST), ptr, end, 16);
     memset(animattrs, 0, sizeof(animattrs));

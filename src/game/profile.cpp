@@ -109,11 +109,11 @@ __inline LOCKITEM *Profile::GetLockItem(int Indx, int Y, int X) {
         if (Y <= 2) {
             return &CharLocks[Y][X];
         }
-        id = Y * 6 + X;
         LevelIndex = -1;
         DummyLockItem.Locked = 1;
         DummyLockItem.NumRequirementsNeeded = 1;
         DummyLockItem.Requirements[0] = 0;
+        id = Y * 6 + X;
         for (i = 0; i < numLevels; i++) {
             if (Game.LevelsAvailable->UnlockCharId[i] == id) {
                 LevelIndex = i;
@@ -900,7 +900,7 @@ void Profile::CalcGamePendingCompletion(int use_current_level) {
                 } else {
                     num_collected = lock->NumRequirementsNeeded;
                 }
-                if (lock->NumRequirementsNeeded != num_collected && unlock_character == lock->NumRequirementsNeeded) {
+                if (num_collected != lock->NumRequirementsNeeded && unlock_character == lock->NumRequirementsNeeded) {
                     GameCompletion = GameCompletion + 0.2777778f;
                 }
             }
@@ -1005,14 +1005,14 @@ void Profile::CalcGamePendingCompletion(int use_current_level) {
         slot = Game.LevelsAvailable->UnlockBonusId[Game.LevelsAvailable->CurrentLevelSlot];
         lock = GetLockItem(1, slot / 6, slot - slot / 6 * 6);
         if (lock != NULL) {
-            if (lock->Locked != 0) {
+            if (lock->Locked == 0) {
+                num_collected = lock->NumRequirementsNeeded;
+            } else {
                 for (i = 0; i < lock->NumRequirementsNeeded; i++) {
                     if (lock->Requirements[i] != 0) {
                         num_collected++;
                     }
                 }
-            } else {
-                num_collected = lock->NumRequirementsNeeded;
             }
             if (lock->NumRequirementsNeeded != num_collected && DAT_006517c0->CollCannisters == lock->NumRequirementsNeeded) {
                 GameCompletion = GameCompletion + 0.2777778f;

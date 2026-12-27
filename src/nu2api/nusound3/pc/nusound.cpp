@@ -413,12 +413,12 @@ opened:
         return;
     }
     wf.wFormatTag = 1;
+    wf.wBitsPerSample = (WORD)(((signed char)header[3]) << 3);
     wf.nChannels = (signed char)(header[3] >> 8);
     wf.nSamplesPerSec = header[1];
     bytes_per_sample = ((signed char)header[3]) * ((signed char)(header[3] >> 8));
-    wf.nAvgBytesPerSec = bytes_per_sample * header[1];
     wf.nBlockAlign = (WORD)bytes_per_sample;
-    wf.wBitsPerSample = (WORD)(((signed char)header[3]) << 3);
+    wf.nAvgBytesPerSec = bytes_per_sample * header[1];
     wf.cbSize = 0;
     memset(&desc, 0, sizeof(desc));
     desc.dwBufferBytes = bytes_per_sample * header[2];
@@ -1651,21 +1651,16 @@ int SoundQueue::SetVolume(int volume) {
 
 /* 0 idle, 1 playing, 2 busy (commands pending or starting). */
 int SoundQueue::GetStatus(void) {
-    if (this != NULL) {
-        if (state == 2) {
-            return 1;
-        }
-        if (count == 0) {
-            if (state == 0) {
-                return 0;
-            }
-            if (state == 3) {
-                return 0;
-            }
-        }
+    if (this == NULL) {
+        return 0;
+    }
+    if (state == 2) {
+        return 1;
+    } else if (count == 0 && (state == 0 || state == 3)) {
+        return 0;
+    } else {
         return 2;
     }
-    return 0;
 }
 
 /* Pauses the buffer for a lost focus; the state lock stays held until CancelPause. */

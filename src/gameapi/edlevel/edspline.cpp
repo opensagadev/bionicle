@@ -956,8 +956,8 @@ void SplineEditor::DrawLinearSpline(int sx, float h, int hilight) {
     EdDrawCross((VuVec &)pnts[0][0], 0.5f, NuRandInt());
     for (k = 1; k < spline->numKnots; k++) {
         a ^= 1;
-        pnts[a][0] = *(Pt4 *)&Splines[sx].knots[k].cp[0];
         pnts[a][0].y += h;
+        pnts[a][0] = *(Pt4 *)&Splines[sx].knots[k].cp[0];
         if (hilight) {
             EdDrawCircle((VuVec &)pnts[a][0], 0.2f, 0x80008000);
             EdDrawLine((VuVec &)pnts[a ^ 1][0], (VuVec &)pnts[a][0], 0x80008080);
@@ -1180,9 +1180,9 @@ void SplineEditor::Process(EdInputContext &Input) {
             spline = &Splines[splineIx];
             knot = &spline->knots[knotIx];
             if (cpIx == 0) {
-                cps[0] = spline->knots[knotIx].cp[0];
-                cps[1] = spline->knots[knotIx].cp[1];
-                cps[2] = spline->knots[knotIx].cp[2];
+                for (i = 0; i < 3; i++) {
+                    cps[i] = spline->knots[knotIx].cp[i];
+                }
                 delta = pos - cps[0];
                 for (i = 0; i < 3; i++) {
                     cps[i].x += delta.x;

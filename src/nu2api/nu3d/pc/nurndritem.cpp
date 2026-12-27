@@ -679,9 +679,9 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
     float ux;
     float vx;
 
+    nverts = 0;
     fgeom = (NUFACEONGEOM *)item->unknown_24;
     mtl = fgeom->mtl;
-    nverts = 0;
     magsqr = NuVecMagSqr((NUVEC *)((char *)item->unknown_1c + 0x10));
     magsqr2 = NuVecMagSqr((NUVEC *)item->unknown_1c);
     NUMTX mtx = *(NUMTX *)item->unknown_1c;
@@ -999,8 +999,8 @@ extern "C" void PCRndrBloom(float threshold) {
                 verts[2].uv[k][0] = ox;
                 verts[2].uv[k][1] = 1.0f + oy;
                 verts[3].uv[k][1] = 1.0f + oy;
-                verts[k].colour = 0xff000000;
                 k++;
+                verts[k].colour = 0xff000000;
             }
             NuRndrBeginScene(pc_bloom_rt[i + 1]);
             d3dClear(0, NULL, 1, 0xff000000, 1.0f, 0);

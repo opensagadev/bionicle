@@ -69,7 +69,7 @@ LAYOUT_EXEMPT = {
     "src/game/GuiGame.cpp": "6 functions at 0x401090 to 0x49f4d0 belong near AmbSounds.cpp and VuVec.cpp and radar.cpp",
     "src/game/creaturemgr.cpp": "2 functions at 0x405710 to 0x405840 belong near creature.cpp",
     "src/game/levelmgr.cpp": "1 function at 0x4055f0 belongs near creature.cpp",
-    "src/gameapi/DynoSDK/Engine/EndPointList.cpp": "5 functions at 0x5a26e0 to 0x5a2930 belong near BroadPhase.cpp and Material.cpp",
+    "src/gameapi/DynoSDK/Engine/EndPointList.cpp": "5 functions at 0x5a26e0 to 0x5a2930 belong near BroadPhase.cpp and DynoTri.cpp",
     "src/gameapi/DynoSDK/VuVec.cpp": "1 function at 0x4055d0 belongs near creature.cpp",
     "src/gameapi/edlevel/edclass.cpp": "1 function at 0x5292f0 belongs near edspline.cpp and unk_005292e0.cpp",
     "src/gameapi/edlevel/eddraw.cpp": "4 functions at 0x502970 to 0x502b60 belong near edspecial.cpp",

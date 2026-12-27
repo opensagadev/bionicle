@@ -163,9 +163,10 @@ void WaterArc::Render() {
         }
         return;
     }
-    mtx.m[3][0] = m_VisiblePoints[0].x;
-    mtx.m[3][1] = m_VisiblePoints[0].y;
-    mtx.m[3][2] = m_VisiblePoints[0].z;
+    VuVec *VisiblePoints = &m_VisiblePoints[0];
+    mtx.m[3][0] = VisiblePoints->x;
+    mtx.m[3][1] = VisiblePoints->y;
+    mtx.m[3][2] = VisiblePoints->z;
     mtx.m[0][0] = 1.0f;
     mtx.m[0][1] = 0.0f;
     mtx.m[0][2] = 0.0f;
@@ -179,7 +180,7 @@ void WaterArc::Render() {
     mtx.m[2][2] = 1.0f;
     mtx.m[2][3] = 0.0f;
     mtx.m[3][3] = 1.0f;
-    VuVec look = m_VisiblePoints[m_VisibleCount - 1] - m_VisiblePoints[0];
+    VuVec look = m_VisiblePoints[m_VisibleCount - 1] - *VisiblePoints;
     NuVecNorm((NUVEC *)&look, (NUVEC *)&look);
     look.w = 1.0f;
     *(V128 *)&mtx.m[2][0] = *(V128 *)&look;
@@ -190,7 +191,6 @@ void WaterArc::Render() {
     NuVecCross((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[2][0], (NUVEC *)&mtx.m[0][0]);
     NuVecNorm((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[1][0]);
     mtx.m[0][3] = 0.0f;
-    mtx.m[2][3] = 0.0f;
     mtx.m[1][3] = 0.0f;
     mtx.m[3][3] = 1.0f;
     if (m_Timeout > 1.0f) {
@@ -237,6 +237,7 @@ void WaterArc::Render() {
             }
         } while (offset < m_FrontEdge);
     }
+    mtx.m[2][3] = 0.0f;
 }
 
 int WaterArc::Process() {
@@ -350,7 +351,7 @@ int WaterArc::Process() {
         for (i = 0; i < m_TargetCount; i++) {
             pos = *(VuVec *)m_TargetArray[i]->Mtx->m[3];
             ray = pos - m_ReferencePoints[0];
-            fMagSqr = (ray.x * ray.x) + (ray.z * ray.z) + (ray.y * ray.y);
+            fMagSqr = (ray.x * ray.x) + ray.z * ray.z + ray.y * ray.y;
             if (fMagSqr < m_FrontEdge * m_FrontEdge && fMagSqr > (m_BackEdge * m_BackEdge) - water_damage_min) {
                 fMin = fMagSqr;
                 for (j = 0; j < m_VisibleCount; j++) {

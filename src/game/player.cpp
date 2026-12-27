@@ -1910,10 +1910,7 @@ void FPSPlayer::ProcessContextMovement(gamepad_s *GPad) {
 
     WasStraffing = AutoStraffe;
     AutoStraffe = 0;
-    ForcedVelocity.x = 0.0f;
-    ForcedVelocity.y = 0.0f;
-    ForcedVelocity.z = 0.0f;
-    ForcedVelocity.w = 1.0f;
+    ForcedVelocity.Set(0.0f, 0.0f, 0.0f);
     ForcedDirection.x = 0.0f;
     ForcedDirection.y = 0.0f;
     ForcedDirection.z = 0.0f;
@@ -1987,9 +1984,10 @@ void FPSPlayer::ProcessContextMovement(gamepad_s *GPad) {
                 InsideContext = 1;
             }
             if (Dot > 0.01f) {
-                ForcedVelocity.x = Fwd->x * Speed;
-                ForcedVelocity.y = Speed * Fwd->y;
-                ForcedVelocity.z = Speed * Fwd->z;
+                VuVec *pForcedVelocity = &ForcedVelocity;
+                pForcedVelocity->x = Fwd->x * Speed;
+                pForcedVelocity->y = Speed * Fwd->y;
+                pForcedVelocity->z = Speed * Fwd->z;
             } else if (Dot < -0.01f) {
                 Speed = -Speed;
                 ForcedVelocity.x = Speed * Fwd->x;
@@ -3309,17 +3307,19 @@ void FPSPlayer::ProcessDeath(gamepad_s *GPad) {
     VuMtx _Mtx;
 
     NoControl = 0;
-    AnyMasksQ = 0;
     if (ClimbWallMode == 0 && WalkWaterMode == 0 && WalkFireMode == 0 && TerrEdgeFlag != 0 && MegaJump == 0 &&
         DAT_006517c0->InSafeExclusion(&GetPos()) == 0) {
         NuMtxCopy((NUMTX *)&LastSafeMtx, (NUMTX *)&TerrMtx());
     }
-    NoControl = CharacterDeathTime[CurrentCharacterSlot] != 0.0f;
+    if (CharacterDeathTime[CurrentCharacterSlot] != 0.0f) {
+        NoControl = 1;
+    }
     if (DeathTime != 0.0f) {
         if (DeathTime < TimeTakesToDie) {
             TintWindowActivate();
             DeathTime = FRAMETIME + DeathTime;
             if (DeathTime >= TimeTakesToDie) {
+                AnyMasksQ = 0;
                 for (i = 0; i < 7; i++) {
                     if (CurrentCharacterSlot != i && CharacterDeathTime[i] == 0.0f && CharacterSlots[i] != 0xd) {
                         AnyMasksQ = 1;
@@ -3336,6 +3336,7 @@ void FPSPlayer::ProcessDeath(gamepad_s *GPad) {
                         CharacterDeathTime[CurrentCharacterSlot] = CharacterDeathTimeFull;
                     }
                     ResetToMtx((numtx_s *)&LastSafeMtx);
+                    CurrentDeathSlot = -1;
                 } else {
                     if (CurrentDeathSlot > -1) {
                         CharacterDeathTime[CurrentDeathSlot] = CharacterDeathTimeFull;
@@ -3347,8 +3348,8 @@ void FPSPlayer::ProcessDeath(gamepad_s *GPad) {
                     ResetToMtx((numtx_s *)DAT_006517c0->GetCheckpointMtx(Indx));
                     DAT_006517c0->SetCheckpointMessage(Indx);
                     DAT_006517c0->ResetPuzzlesForCheckpoint(Indx);
+                    CurrentDeathSlot = -1;
                 }
-                CurrentDeathSlot = -1;
                 theCreatureManager->ProcessOnPlayerDeath();
                 if (AnyMasksQ != 0) {
                     SetupCharacterFromSlot(GetNextCharacterSlot());
@@ -3930,10 +3931,7 @@ void FPSPlayer::Terrain() {
             if (ClimbWallMode == 0 && Game.NoAiCreatures == 0) {
                 *Move += PushVel;
             }
-            PushVel.x = 0.0f;
-            PushVel.y = 0.0f;
-            PushVel.z = 0.0f;
-            PushVel.w = 1.0f;
+            PushVel.Set(0.0f, 0.0f, 0.0f);
             if (Dead == 0) {
                 TerrChar()->Move(EdgeNormal, EdgeHitTimer);
             }

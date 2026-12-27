@@ -791,10 +791,10 @@ void NuRndrBurstObjEnd(void) {
                 idx = nurndr_unk_616a34;
                 item = &nurndr_items[idx];
                 item->unknown_0c = nurndr_unk_337a288;
+                item->type = 6;
                 item->flags = nurndr_unk_337a294 | 1;
                 item->unknown_28 = NULL;
                 item->unknown_20 = NULL;
-                item->type = 6;
                 item->unknown_10 = nurndr_unk_2cb9f18;
                 item->unknown_14 = 1;
                 item->unknown_1c = mtxs;

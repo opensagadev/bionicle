@@ -279,10 +279,10 @@ void NuLgtArcLaserDraw(int paused) {
                 }
                 norm2.x = rhw * norm.x;
                 norm2.y = rhw * norm.y;
-                pnts[2].z = pnts[5].z;
-                pnts[0].z = pnts[5].z;
                 pnts[0].x = rx = pnts[5].x - norm2.x + wx;
                 pnts[0].y = ry = pnts[5].y - norm2.y + wy;
+                pnts[0].z = pnts[5].z;
+                pnts[2].z = pnts[5].z;
                 pnts[2].x = (pnts[5].x + wx) + norm2.x;
                 pnts[2].y = (pnts[5].y + wy) + norm2.y;
                 if (!(rx < -50.0f && pnts[1].x < 50.0f) && !(rx > 700.0f && pnts[1].x > 700.0f) && !(ry < -50.0f && pnts[1].y < -50.0f) &&

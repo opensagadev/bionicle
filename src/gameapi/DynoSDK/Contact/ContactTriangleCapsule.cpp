@@ -13,10 +13,7 @@ static __inline VuVec ScaleBackI(const VuVec &v, float s) {
 }
 
 void TriangleGeom::UpdateMinMax() {
-    Min.x = 3.4028235e38f;
-    Min.y = 3.4028235e38f;
-    Min.z = 3.4028235e38f;
-    Min.w = 1.0f;
+    Min.Set(3.4028235e38f, 3.4028235e38f, 3.4028235e38f);
     Max.x = -3.4028235e38f;
     Max.y = -3.4028235e38f;
     Max.z = -3.4028235e38f;
@@ -35,23 +32,23 @@ float ClosestPointOnTriangle(VuVec *P, VuVec *Out, VuVec *A, VuVec *B, VuVec *C)
     VuVec ab = SubFwd(*B, *A);
     VuVec ac = SubFwd(*C, *A);
     VuVec v = SubFwd(*P, *A);
-    float d1 = v.x * ab.x + ab.y * v.y + ab.z * v.z;
-    float d2 = v.x * ac.x + v.y * ac.y + v.z * ac.z;
+    float d1 = v.Dot(ab);
+    float d2 = v.Dot(ac);
     if (d1 <= 0.0f && d2 <= 0.0f) {
         *Out = *A;
         return v.x * v.x + v.y * v.y + v.z * v.z;
     }
     v = SubFwd(*P, *B);
     float d3;
-    d3 = v.x * ab.x + v.y * ab.y + v.z * ab.z;
-    float d4 = v.x * ac.x + v.y * ac.y + v.z * ac.z;
+    d3 = v.Dot(ab);
+    float d4 = v.Dot(ac);
     if (d3 >= 0.0f && d4 <= d3) {
         *Out = *B;
         return v.x * v.x + v.z * v.z + v.y * v.y;
     }
     v = SubFwd(*P, *C);
-    float d5 = v.x * ab.x + v.y * ab.y + v.z * ab.z;
-    float d6 = v.x * ac.x + v.y * ac.y + v.z * ac.z;
+    float d5 = v.Dot(ab);
+    float d6 = v.Dot(ac);
     if (d6 >= 0.0f && d5 <= d6) {
         *Out = *C;
         return v.x * v.x + v.y * v.y + v.z * v.z;

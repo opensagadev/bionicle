@@ -742,26 +742,25 @@ Geom *WeaponManager::BulletComplexMove(BULLET *Bullet, float &ToFi, RayResult &R
     }
     Bullet->JustHitGround = 0;
     if (BulletSphereRadius != 0.0f) {
-        VuVec *Dir = &Bullet->RayDir;
-
         RemainingToMoveDist = FRAMETIME * Bullet->Speed;
         NewPos = *(VuVec *)&Bullet->Mtx.m[3][0];
         do {
             ToFi = RemainingToMoveDist;
-            C = SceneMgr->SphereCast(NewPos, *Dir, BulletSphereRadius, 1.0f, ToFi, &Result);
+            C = SceneMgr->SphereCast(NewPos, Bullet->RayDir, BulletSphereRadius, 1.0f, ToFi, &Result);
             RemainingToMoveDist = RemainingToMoveDist - ToFi;
-            VuVecScaleAccum(&NewPos, Dir, ToFi);
+            VuVecScaleAccum(&NewPos, &Bullet->RayDir, ToFi);
             if (C != 0) {
                 if (Result.Embedded) {
                     VuVecScaleAccum(&NewPos, &Result.HitNormal, Result.EmbeddedDist + 0.01f);
                 } else {
                     VuVecScaleAccum(&NewPos, &Result.HitNormal, 0.01f);
                 }
-                float fDot = Dir->Dot(Result.HitNormal);
+                float fDot = Result.HitNormal.Dot(Bullet->RayDir);
                 if (fDot < 0.0f) {
-                    VuVecScaleAccum(Dir, &Result.HitNormal, BulletBounceBoost - fDot);
-                    float fMag = VuVecMagnitude(Dir);
+                    VuVecScaleAccum(&Bullet->RayDir, &Result.HitNormal, BulletBounceBoost - fDot);
+                    float fMag = VuVecMagnitude(&Bullet->RayDir);
                     if (fMag != 0.0f) {
+                        VuVec *Dir = &Bullet->RayDir;
                         s = 1.0f / fMag;
                         Dir->x = s * Dir->x;
                         Dir->y = s * Dir->y;
@@ -786,12 +785,13 @@ Geom *WeaponManager::BulletComplexMove(BULLET *Bullet, float &ToFi, RayResult &R
                 }
             }
         }
+        return C;
     } else {
         ToFi = FRAMETIME * Bullet->Speed;
         C = SceneMgr->RayCast(*(VuVec *)&Bullet->Mtx.m[3][0], Bullet->RayDir, ToFi, 6, &Result);
         NewPos = Bullet->RayDir * ToFi + *(VuVec *)&Bullet->Mtx.m[3][0];
+        return C;
     }
-    return C;
 }
 
 Geom *WeaponManager::BulletBrutakaSword(BULLET *Bullet, float &ToFi, RayResult &Result, VuVec &NewPos) {
@@ -1065,7 +1065,7 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
                     if (HitTarget != 0) {
                         if ((HitTarget->ForceWeaponReflect) && Range > 1.0f) {
                             N = HitPos - *(VuVec *)&HitTarget->Mtx->m[3][0];
-                            fMagSqr = N.x * N.x + N.y * N.y + N.z * N.z;
+                            fMagSqr = N.Dot(N);
                             fDot = N.y * Dir.y + N.x * Dir.x + Dir.z * N.z;
                             if (fDot < 0.0f && fMagSqr != 0.0f) {
                                 R = RayDir;

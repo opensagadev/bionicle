@@ -946,8 +946,9 @@ void CutSceneManager::LoadCharacters(CutInfo *info) {
             if (ci->OverrideBuff != NULL) {
                 ci->obj = NuGHGRead(ci->file, ci->OverrideBuff, ci->OverrideBuffEnd);
             } else {
+                VARIPTR *end = info->Mem.MemEnd;
                 VARIPTR *buf = info->Mem.MemPtr;
-                ci->obj = NuGHGRead(ci->file, buf, *info->Mem.MemEnd);
+                ci->obj = NuGHGRead(ci->file, buf, *end);
             }
             ci->loaded = 1;
         }
@@ -1879,8 +1880,7 @@ CutSceneManager::CutSceneManager(VARIPTR *Buffer, VARIPTR *BufferEnd) : CutCamer
 }
 
 int LoadWeaponCutscenes(VARIPTR *Buffer, VARIPTR End) {
-    VARIPTR start = *Buffer;
-    if ((unsigned int)(End.intaddr - start.intaddr) < sizeof(CutInfo)) {
+    if ((unsigned int)(End.intaddr - Buffer->intaddr) < sizeof(CutInfo)) {
         CutSceneManager::WeaponCutInfo = NULL;
         return 0;
     }

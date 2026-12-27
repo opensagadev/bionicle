@@ -2913,9 +2913,10 @@ void SpineResidentManager::DrawLinks() {
         MtxMul(&OrigMtx[i], &Parent->Toy.SpineJointsMtx[i], &Parent->Toy.DrawMtx);
         CopyMtx16(&Mtx[i], &Parent->Toy.SpineJointsMtx[i]);
         MtxMul(&Mtx[i], &JointOffsetMtx[i], &Parent->Toy.SpineJointsMtx[i]);
-        Mtx[i].m[3][0] = JointOffsetMtx[i].m[3][0] + Parent->Toy.SpineJointsMtx[i].m[3][0];
-        Mtx[i].m[3][1] = JointOffsetMtx[i].m[3][1] + Parent->Toy.SpineJointsMtx[i].m[3][1];
-        Mtx[i].m[3][2] = Parent->Toy.SpineJointsMtx[i].m[3][2] + JointOffsetMtx[i].m[3][2];
+        VuMtx *pJointOffsetMtx = &JointOffsetMtx[i];
+        Mtx[i].m[3][0] = pJointOffsetMtx->m[3][0] + Parent->Toy.SpineJointsMtx[i].m[3][0];
+        Mtx[i].m[3][1] = pJointOffsetMtx->m[3][1] + Parent->Toy.SpineJointsMtx[i].m[3][1];
+        Mtx[i].m[3][2] = Parent->Toy.SpineJointsMtx[i].m[3][2] + pJointOffsetMtx->m[3][2];
         MtxMul(&Mtx[i], &Mtx[i], &Parent->Toy.DrawMtx);
     }
     if (DRAWLINKSMETHOD == 0) {
@@ -3298,9 +3299,9 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
         First->m[1][3] = 1.0f;
         NuVecCross((NUVEC *)&ROW(*First, 2), (NUVEC *)&ROW(*First, 0), (NUVEC *)&ROW(*First, 1));
         NuVecCross((NUVEC *)&ROW(*First, 1), (NUVEC *)&ROW(*First, 2), (NUVEC *)&ROW(*First, 0));
-        First->m[0][3] = 0.0f;
-        First->m[1][3] = 0.0f;
-        First->m[2][3] = 0.0f;
+        for (i = 0; i < 3; i++) {
+            First->m[i][3] = 0.0f;
+        }
     }
     if (NumLinks < 2) {
         return;
@@ -3317,9 +3318,9 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
             OffsetLast = &JointOffsetMtx[JointIdLast];
             CopyMtx16(&LastJointMtx, LinkMtxLast);
             MtxMul(&LastJointMtx, OffsetLast, LinkMtxLast);
-            LastJointMtx.m[3][0] = OffsetLast->m[3][0] + LinkMtxLast->m[3][0];
-            LastJointMtx.m[3][1] = OffsetLast->m[3][1] + LinkMtxLast->m[3][1];
-            LastJointMtx.m[3][2] = OffsetLast->m[3][2] + LinkMtxLast->m[3][2];
+            for (i = 0; i < 3; i++) {
+                LastJointMtx.m[3][i] = OffsetLast->m[3][i] + LinkMtxLast->m[3][i];
+            }
         }
         OffsetCurrent = &JointOffsetMtx[JointIdCurrent];
         CopyMtx16(&CurrentJointMtx, LinkMtxCurrent);
@@ -3333,9 +3334,9 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
         NuVecCross((NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 0), (NUVEC *)&v010, (NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 2));
         NuVecCross((NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 1), (NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 2),
                    (NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 0));
-        DefaultLocalMtx[JointIdCurrent].m[0][3] = 0.0f;
-        DefaultLocalMtx[JointIdCurrent].m[1][3] = 0.0f;
-        DefaultLocalMtx[JointIdCurrent].m[2][3] = 0.0f;
+        for (i = 0; i < 3; i++) {
+            DefaultLocalMtx[JointIdCurrent].m[i][3] = 0.0f;
+        }
         SetTransInl(&DefaultLocalMtx[JointIdCurrent], *(VuVec *)&v000);
         DefaultLocalMtx[JointIdCurrent].m[3][3] = 1.0f;
     }
@@ -3588,10 +3589,11 @@ void ToyResidentManager::WeaponJointFunc(CHARINST *Inst, VuMtx *Mtx, void *Data)
     if (UseSeekSpeedRatio < Joint->SeekSpeedRatio) {
         UseSeekSpeedRatio = Joint->SeekSpeedRatio;
     }
+    VuVec *pRatioVec = &Joint->RatioVec;
     s = WeaponAimScale;
     // Set, not three field stores: the group itself compiles the same (MSVC drops Set's dead w store; the
 
-    ScaleVec.Set(s * Joint->RatioVec.x, s * Joint->RatioVec.y, s * Joint->RatioVec.z);
+    ScaleVec.Set(s * pRatioVec->x, s * pRatioVec->y, s * pRatioVec->z);
     Joint->JointMtx = Mtx;
     if (RECALCJOINTS != 0) {
         NuMtxSetRotationY((NUMTX *)&Joint->DirMtx, Joint->BaseAngY);

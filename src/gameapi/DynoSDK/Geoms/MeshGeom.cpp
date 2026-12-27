@@ -20,10 +20,7 @@ static __inline float AbsF(float f) {
 
 MeshGeom::MeshGeom(int numVerts, VuVec *verts, int numTris, u16 *indeces) {
     Type = MESH;
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    Extents.w = 1.0f;
+    Extents.Set(0.0f, 0.0f, 0.0f);
     NumVerts = numVerts;
     Verts = verts;
     NumTris = numTris;
