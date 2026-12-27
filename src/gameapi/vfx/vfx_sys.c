@@ -1888,7 +1888,6 @@ void VFX_Render(int paused) {
     VFX_INSTANCE *ivfx;
     VFX_KEY *tkey;
     VFX_KEY_EXTRA_SPECIAL *extra;
-    NUMTX m;
     NUMTX faceon;
     NUMTX prod;
     NUMTX scale_m;
@@ -1912,6 +1911,8 @@ void VFX_Render(int paused) {
             *(_VUVEC *)&faceon._30 = *(_VUVEC *)&vfx_zero;
             for (j = 0; j < 16; j++) {
                 if (ivfx->special[j] != NULL && ivfx->special_key[j] >= 0) {
+                    NUMTX m;
+
                     time_passed = ivfx->time - vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].time;
                     time_left = vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].parameter1 +
                                 vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].time - ivfx->time;

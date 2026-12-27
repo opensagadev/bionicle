@@ -198,7 +198,7 @@ static __forceinline VuVec NegFwd(const VuVec &v) {
 
 ContactPoint2 *GetManifoldBoxBox(Geom *Box0, Geom *Box1) {
     ContactPoint2 *Manifold = 0;
-    int SepAxis;
+    int SepAxis = 0;
 
     if (IntersectBoxBox(*(BoxGeom *)Box0, *(BoxGeom *)Box1, SepAxis) && SepAxis < 6) {
         BoxGeom *BoxB;

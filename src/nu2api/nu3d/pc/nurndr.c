@@ -752,7 +752,7 @@ void NuRndrBurstObjEnd(void) {
     NUFACEONGEOM *fgeom;
     NURNDRITEM *item;
     NUMTX *mtxs;
-    float *alphas;
+    float *alphas = NULL;
     int idx;
     int i;
 

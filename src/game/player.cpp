@@ -4312,19 +4312,18 @@ extern float DAT_006059e8;
 extern float CALCPOW_0_3f;
 
 void FPSPlayer::ProcessMove(gamepad_s *GPad) {
-    float KeyLook;
     VuVec StraffeDir;
     float FrictionX;
     float FrictionZ;
     float Gravity;
     float Turn;
-    float MoveSpeed;
+    float MoveSpeed = 0.0f;
     float DirectSideStepSpeed;
     float MaxTurn;
     float f;
     float prev;
     int Dir;
-    int DeltaAngY;
+    int DeltaAngY = 0;
     int st;
     VuMtx NewMtx;
     VuVec LocalDir;

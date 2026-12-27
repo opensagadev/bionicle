@@ -1808,11 +1808,11 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
     int BestIndx;
     float BestDist;
     float BestK;
-    float AlongZ;
+    float AlongZ = 0.0f;
     float AlongX;
     float dx;
     float dy;
-    float dz;
+    float dz = 0.0f;
     float Dist;
     float fDot;
     float fAbs;

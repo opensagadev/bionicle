@@ -52,10 +52,14 @@ EXCEPTIONS = {
     # The game inlines only what its source marks as inline: with /Ob2 callers of small plain functions differ.
     "": {"/O2": "/O2 /Ob1"},
     "gameapi": {"/O2": "/O2 /Op"},
-    # The physics library is built with plain /O2: the shapes' constructors are inlined in their own file and nowhere else.
-    "gameapi/DynoSDK": {"/Op": "", "/Ob1": "/Ob2"},
-    # ProcessEncounters calls Island::ReleaseAgent, which plain /O2 inlines, so some of its functions belong elsewhere.
-    "gameapi/DynoSDK/Engine/DynoScene.cpp": {"/Ob2": "/Ob1"},
+    "gameapi/DynoSDK": {"/Op": ""},
+    # Clone expands the shape's plain constructor in these.
+    "gameapi/DynoSDK/Geoms/BoxGeom.cpp": {"/Ob1": "/Ob2"},
+    "gameapi/DynoSDK/Geoms/CompoundGeom.cpp": {"/Ob1": "/Ob2"},
+    "gameapi/DynoSDK/Geoms/SphereGeom.cpp": {"/Ob1": "/Ob2"},
+    # The same for a plain destructor and TimeOfImpact's helper.
+    "gameapi/DynoSDK/Geoms/Geom.cpp": {"/Ob1": "/Ob2"},
+    "gameapi/DynoSDK/Gjk/GjkConvex.cpp": {"/Ob1": "/Ob2"},
     # It expands the plain function eduiMenuDetach in six callers, which no other file does.
     "gameapi/edtools/edui.c": {"/Ob1": "/Ob2"},
     # MenuDrawVideoConfirm expands the plain function MenuApplyVideoMode.

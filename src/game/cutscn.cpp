@@ -2109,7 +2109,7 @@ void CutSceneManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
 }
 
 void CutSceneManager::LoadCutScenes(CutInfo *info, int bgload, NUGSCN *levelscene) {
-    void *pak;
+    void *pak = NULL;
     CutSceneInfo *csi;
     NUGSCN *scene;
     char path[256];

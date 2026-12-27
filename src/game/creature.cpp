@@ -823,7 +823,7 @@ void Creature::UpdateAiJump() {
     VuVec Dest2;
     VuVec Rel;
     VuVec Nrm;
-    float Ratio;
+    float Ratio = 0.0f;
     float Sxz;
     float Jxz;
     float Sy;

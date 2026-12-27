@@ -3283,7 +3283,7 @@ void GUIText::Draw() {
     float mw;
     float mh;
     float x;
-    float y;
+    float y = 0.0f;
     float lineH;
     float baseline;
     float lineStep;
@@ -4015,11 +4015,7 @@ void GUIMaker::Create(int NumDataBanks) {
     if (theGuiMaker == NULL) {
         theGuiMaker = ::CreateObject<GUIMaker>(BigBuffer);
     }
-    GUIMaker *g = theGuiMaker;
-
-    g->m_DataBankCount = NumDataBanks;
-    g->m_DataBankCurrent = 0;
-    g->m_DataBank = InitDataBanks(&BigBuffer, NumDataBanks);
+    theGuiMaker->CreateDataBanks(NumDataBanks);
     GUI_AddGenericActions(theGuiMaker);
     GUI_AddGenericQueries(theGuiMaker);
 }

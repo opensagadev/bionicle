@@ -2847,7 +2847,6 @@ void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
     char *Target;
     float X;
     float Y;
-    VuVec Loc;
 
     if (FlushedPending == 0) {
         TheProfile.FlushPending();
@@ -2944,14 +2943,14 @@ void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
 
             GUIWindow *win = CreatNameWin;
             if (win != NULL) {
+                VuVec Loc;
+
                 if (!win->active && !TheFrontEnd->ShopRoom.bActive && theCutSceneManager != NULL &&
                     theCutSceneManager->Func_405800() == 0) {
                     win->Activate(1);
                 }
-                Loc.y = *(float *)(Creat + 0x6d4) + *(float *)(Creat + 0x734);
-                Loc.x = *(float *)(Creat + 0x6d0);
-                Loc.z = *(float *)(Creat + 0x6d8);
-                Loc.w = *(float *)(Creat + 0x6dc);
+                Loc = *(VuVec *)(Creat + 0x6d0);
+                Loc.y += *(float *)(Creat + 0x734);
                 TheTargetManager->GenerateTargetScreenCoordsFromLoc(&Loc, &DAT_00652cbc->UseCamMtx, &X, &Y);
                 CreatNameWin->SetCurrentPos(X, Y);
             }

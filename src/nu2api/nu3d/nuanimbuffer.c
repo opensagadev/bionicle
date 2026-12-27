@@ -374,7 +374,7 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
     int i;
     NUMTX *WT;
     NUVEC *scale;
-    NUVEC *parentscale;
+    NUVEC *parentscale = NULL;
     static NUVEC scale_array[256];
     NUJOINTDATA *jointdata;
     char curvesetflags;

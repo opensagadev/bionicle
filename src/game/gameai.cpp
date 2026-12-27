@@ -1285,7 +1285,6 @@ int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground) {
     Creature *checkcr;
     Creature *cr;
     VuVec facedir;
-    VuVec jumpdir;
     float fDot;
 
     cr = (Creature *)apiobj->objptr;
@@ -1354,6 +1353,8 @@ int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground) {
             switch (ai->jumpmode) {
                 case 1:
                     if (inposition != 0) {
+                        VuVec jumpdir;
+
                         ai->facepos = &tonode->p;
                         cr->LookAng = 0;
                         TerrainCharacter *terr = &TERRCHAR(cr);

@@ -1509,7 +1509,7 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     int j;
     NUHSPECIAL *Obj = TheEffectsManager->LegoObj;
     int BounceValIndx;
-    char *SplineName;
+    char *SplineName = NULL;
     NUMTL *ForceMtl;
     int UnlockId;
     PUZZLE *RegenPuzzle;

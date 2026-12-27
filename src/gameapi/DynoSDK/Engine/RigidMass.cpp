@@ -14,7 +14,7 @@ extern "C" {
 
 /* The inverse of a rigid transform: the 3x3 part transposed, the translation turned
  * about. */
-static void MtxInvertRigid(VuMtx *M, VuMtx *Out) {
+static void MtxInvertRigid(VuMtx *Out, VuMtx *M) {
     float tx = -M->m[3][0];
     float ty = -M->m[3][1];
     float tz = -M->m[3][2];
@@ -275,25 +275,24 @@ void RigidMass::Reset() {
     NetTorque.Set(0.0f, 0.0f, 0.0f);
 }
 
-static void MtxMul3(VuMtx *A, VuMtx *B, VuMtx *Out) {
-    VuMtx R;
-    R.m[0][0] = B->m[1][0] * A->m[0][1] + (A->m[0][2] * B->m[2][0] + A->m[0][0] * B->m[0][0]);
-    R.m[0][1] = B->m[0][1] * A->m[0][0] + (B->m[1][1] * A->m[0][1] + A->m[0][2] * B->m[2][1]);
-    R.m[0][2] = A->m[0][0] * B->m[0][2] + (A->m[0][1] * B->m[1][2] + B->m[2][2] * A->m[0][2]);
-    R.m[1][0] = A->m[1][1] * B->m[1][0] + (A->m[1][0] * B->m[0][0] + A->m[1][2] * B->m[2][0]);
-    R.m[1][1] = B->m[0][1] * A->m[1][0] + (A->m[1][1] * B->m[1][1] + A->m[1][2] * B->m[2][1]);
-    R.m[1][2] = A->m[1][2] * B->m[2][2] + (A->m[1][0] * B->m[0][2] + A->m[1][1] * B->m[1][2]);
-    R.m[2][0] = B->m[1][0] * A->m[2][1] + (A->m[2][0] * B->m[0][0] + A->m[2][2] * B->m[2][0]);
-    R.m[0][3] = 0.0f;
-    R.m[1][3] = 0.0f;
-    R.m[2][1] = B->m[1][1] * A->m[2][1] + (B->m[0][1] * A->m[2][0] + B->m[2][1] * A->m[2][2]);
-    R.m[2][2] = A->m[2][2] * B->m[2][2] + (A->m[2][0] * B->m[0][2] + B->m[1][2] * A->m[2][1]);
-    R.m[2][3] = 0.0f;
-    R.m[3][0] = 0.0f;
-    R.m[3][1] = 0.0f;
-    R.m[3][2] = 0.0f;
-    R.m[3][3] = 1.0f;
-    *Out = R;
+static void MtxMul3(VuMtx *Out, VuMtx *A, VuMtx *B) {
+    VuMtx r;
+
+    r.m[0][0] = (A->m[0][0] * B->m[0][0]) + (A->m[0][1] * B->m[1][0]) + (A->m[0][2] * B->m[2][0]);
+    r.m[0][1] = (A->m[0][0] * B->m[0][1]) + (A->m[0][1] * B->m[1][1]) + (A->m[0][2] * B->m[2][1]);
+    r.m[0][2] = (A->m[0][0] * B->m[0][2]) + (A->m[0][1] * B->m[1][2]) + (A->m[0][2] * B->m[2][2]);
+    r.m[0][3] = 0.0f;
+    r.m[1][0] = (A->m[1][0] * B->m[0][0]) + (A->m[1][1] * B->m[1][0]) + (A->m[1][2] * B->m[2][0]);
+    r.m[1][1] = (A->m[1][0] * B->m[0][1]) + (A->m[1][1] * B->m[1][1]) + (A->m[1][2] * B->m[2][1]);
+    r.m[1][2] = (A->m[1][0] * B->m[0][2]) + (A->m[1][1] * B->m[1][2]) + (A->m[1][2] * B->m[2][2]);
+    r.m[1][3] = 0.0f;
+    r.m[2][0] = (A->m[2][0] * B->m[0][0]) + (A->m[2][1] * B->m[1][0]) + (A->m[2][2] * B->m[2][0]);
+    r.m[2][1] = (A->m[2][0] * B->m[0][1]) + (A->m[2][1] * B->m[1][1]) + (A->m[2][2] * B->m[2][1]);
+    r.m[2][2] = (A->m[2][0] * B->m[0][2]) + (A->m[2][1] * B->m[1][2]) + (A->m[2][2] * B->m[2][2]);
+    r.m[2][3] = 0.0f;
+    r.m[3][0] = r.m[3][1] = r.m[3][2] = 0.0f;
+    r.m[3][3] = 1.0f;
+    *Out = r;
 }
 
 void RigidMass::CalculateWorldInertia(VuMtx &WorldInertia) {
@@ -308,9 +307,9 @@ void RigidMass::CalculateWorldInertia(VuMtx &WorldInertia) {
     I.m[1][1] = InverseInertia[1];
     I.m[1][2] = I.m[2][1] = InverseInertia[5];
     I.m[2][2] = InverseInertia[2];
-    MtxInvertRigid(&R, &Rt);
-    MtxMul3(&Rt, &I, &Tmp);
-    MtxMul3(&Tmp, &R, &WorldInertia);
+    MtxInvertRigid(&Rt, &R);
+    MtxMul3(&Tmp, &Rt, &I);
+    MtxMul3(&WorldInertia, &Tmp, &R);
 }
 
 void RigidMass::BodgeVelocities(VuMtx &OldT, VuMtx &NewT, float invdt) {

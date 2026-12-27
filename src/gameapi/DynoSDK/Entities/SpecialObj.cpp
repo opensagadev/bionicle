@@ -30,10 +30,8 @@ SpecialObj::SpecialObj(NUHSPECIAL SpecialHandle, bool instance) {
 
 void SpecialObj::GetTransform(VuMtx &Mtx) {
     Mtx = *(VuMtx *)NuSpecialGetDrawMtx(&Handle);
-    for (int i = 0; i < 3; i++) {
-        Mtx.m[i][3] = 0.0f;
-    }
-    Mtx.m[3][3] = 1.0f;
+    Mtx[0][3] = Mtx[1][3] = Mtx[2][3] = 0.0f;
+    Mtx[3][3] = 1.0f;
     NuVecNorm((NUVEC *)&Mtx.m[0][0], (NUVEC *)&Mtx.m[0][0]);
     Mtx.m[0][3] = 1.0f;
     VuVec *Row1 = (VuVec *)&Mtx.m[1][0];

@@ -650,7 +650,7 @@ PCFACEONVERT pc_faceon_verts[1];
 extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
     NUFACEONGEOM *fgeom;
     ID3DXEffect *effect;
-    NUMTL *mtl;
+    NUMTL *mtl = NULL;
     NUMTX face;
     NUVEC rot;
     NUVEC pos;

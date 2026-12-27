@@ -374,7 +374,7 @@ void NuPartSetRepeatBox(NUVEC *box) {
     float z;
     float sx;
     float sy;
-    float sz;
+    float sz = 0.0f;
     int i;
 
     if (debris_box_fixed == 0) {

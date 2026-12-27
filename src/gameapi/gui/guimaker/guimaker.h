@@ -446,6 +446,25 @@ class GUIIcon : public GUINamed {
     int unused : 14;
 
     GUIIcon();
+
+    /* The game's own windows read these through accessors; GUI_DrawTempIcon and
+     * GUI_DrawTempNeedle are exact only so. */
+    float GetU() const {
+        return u;
+    }
+
+    float GetV() const {
+        return v;
+    }
+
+    float GetWidth() const {
+        return w;
+    }
+
+    float GetHeight() const {
+        return h;
+    }
+
     void Animate(float dt);
     void Draw(float sx, float sy, float sw, float sh, float angle, float px, float py, NUCOLOUR32 c);
     virtual void Initialise();
@@ -672,6 +691,15 @@ class GUIWindow : public GUINamed {
     float icon_blend;
 
     GUIWindow();
+
+    float GetX() const {
+        return x;
+    }
+
+    float GetY() const {
+        return y;
+    }
+
     virtual ~GUIWindow();
     GUIWindow(GUIWindow &src);
     void CreateBoltOnInteraction();
@@ -938,6 +966,12 @@ class GUIMaker : public MemoryPoolAllocator {
     int m_CurSelInList;
     GUIWindow *m_CurSelWindow;
     void (*m_PreScanCallback)(int, int, int, int);
+
+    void CreateDataBanks(int NumDataBanks) {
+        m_DataBankCount = NumDataBanks;
+        m_DataBankCurrent = 0;
+        m_DataBank = InitDataBanks(&BigBuffer, m_DataBankCount);
+    }
 
     GuiDataBank &CurrentBank() {
         return m_DataBank[m_DataBankCurrent];

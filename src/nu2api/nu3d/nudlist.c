@@ -514,7 +514,7 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     float a11;
     float a12;
     float a21;
-    float a22;
+    float a22 = 0.0f;
 
     ds = hspec->scene->display_list;
     spec = hspec->special_obj;

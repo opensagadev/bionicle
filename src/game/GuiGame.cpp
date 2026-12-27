@@ -3918,7 +3918,7 @@ void ShowUnlockMessage(int type) {
 }
 
 void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
-    int SilvCansUnlocked;
+    int SilvCansUnlocked = 0;
     int CompletionId;
     int UnlockCharId = 0;
     int Id;
@@ -6176,7 +6176,7 @@ void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
     float barHeight;
     float barsize;
     float scale;
-    float timeSin;
+    float timeSin = 0.0f;
     float playerStrength;
     int halfHeartSilv;
     GUIIcon *icon;
@@ -7273,18 +7273,18 @@ void GUI_DrawTempIcon(GUIWindow *caller, GUINamed *param) {
         if (scaleTemp > 0.0f) {
             judderOffsetY = NuRandFloat() * scaleTemp * 4.0f;
         }
-        caller->x = judderOffsetX + caller->x;
-        caller->y = judderOffsetY + caller->y;
+        caller->x = judderOffsetX + caller->GetX();
+        caller->y = judderOffsetY + caller->GetY();
         H = caller->h;
         W = caller->w;
-        rndrUvs[0] = caller->icon->u;
-        rndrUvs[1] = caller->icon->v;
-        rndrUvs[2] = caller->icon->u + caller->icon->w;
-        rndrUvs[3] = caller->icon->v;
-        rndrUvs[4] = caller->icon->u;
-        rndrUvs[5] = caller->icon->h + caller->icon->v;
-        rndrUvs[6] = caller->icon->u + caller->icon->w;
-        rndrUvs[7] = caller->icon->h + caller->icon->v;
+        rndrUvs[0] = caller->icon->GetU();
+        rndrUvs[1] = caller->icon->GetV();
+        rndrUvs[2] = caller->icon->GetU() + caller->icon->GetWidth();
+        rndrUvs[3] = caller->icon->GetV();
+        rndrUvs[4] = caller->icon->GetU();
+        rndrUvs[5] = caller->icon->GetHeight() + caller->icon->GetV();
+        rndrUvs[6] = caller->icon->GetU() + caller->icon->GetWidth();
+        rndrUvs[7] = caller->icon->GetHeight() + caller->icon->GetV();
         x[0] = 0.0f;
         y[0] = 0.0f;
         y[1] = 0.0f;
@@ -7294,8 +7294,8 @@ void GUI_DrawTempIcon(GUIWindow *caller, GUINamed *param) {
         x[3] = W;
         y[3] = H;
         for (j = 0; j < 4; j++) {
-            rndrPoints[j * 2] = (int)((x[j] + caller->parent->x) + caller->x);
-            rndrPoints[j * 2 + 1] = (int)((y[j] + caller->parent->y) + caller->y);
+            rndrPoints[j * 2] = (int)((x[j] + caller->parent->GetX()) + caller->GetX());
+            rndrPoints[j * 2 + 1] = (int)((y[j] + caller->parent->GetY()) + caller->GetY());
         }
         for (j = 0; j < 4; j++) {
             rndrPoints[j * 2] =
@@ -7342,14 +7342,14 @@ void GUI_DrawTempNeedle(GUIWindow *caller, GUINamed *param) {
         temp = DAT_00652cbc->Weapon[DAT_00652cbc->CurrentCharacterSlot]->Temperature;
         H = caller->h;
         W = caller->w;
-        rndrUvs[0] = caller->icon->u;
-        rndrUvs[1] = caller->icon->v;
-        rndrUvs[2] = caller->icon->u + caller->icon->w;
-        rndrUvs[3] = caller->icon->v;
-        rndrUvs[4] = caller->icon->u;
-        rndrUvs[5] = caller->icon->h + caller->icon->v;
-        rndrUvs[6] = caller->icon->u + caller->icon->w;
-        rndrUvs[7] = caller->icon->h + caller->icon->v;
+        rndrUvs[0] = caller->icon->GetU();
+        rndrUvs[1] = caller->icon->GetV();
+        rndrUvs[2] = caller->icon->GetU() + caller->icon->GetWidth();
+        rndrUvs[3] = caller->icon->GetV();
+        rndrUvs[4] = caller->icon->GetU();
+        rndrUvs[5] = caller->icon->GetHeight() + caller->icon->GetV();
+        rndrUvs[6] = caller->icon->GetU() + caller->icon->GetWidth();
+        rndrUvs[7] = caller->icon->GetHeight() + caller->icon->GetV();
         ang = (i16)(int)(temp * 16384.0f);
         if (ang > 0x471c) {
             ang = 0x471c;

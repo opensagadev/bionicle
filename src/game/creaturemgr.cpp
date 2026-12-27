@@ -845,9 +845,6 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
     int clipremove;
     float d2_spawn;
     VuVec vPos;
-    VuVec vMax;
-    VuMtx Mtx;
-    VuVec vMin;
 
     for (i = 0; i < 33; i++) {
         m_CreatureSets[i].NumAlive = 0;
@@ -1018,6 +1015,9 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
                 d2xz = dx * dx + dz * dz;
                 float range = SetRespawnOffScreenRangeXZ(this, aicreat->set);
                 if (!(d2xz < range * range)) {
+                    VuVec vMax;
+                    VuMtx Mtx;
+                    VuVec vMin;
                     float r = CData.GetCData(aicreat->aitype)->RADIUS;
                     vMax = VuVec(r, r, r);
                     Mtx.m[3][0] = aicreat->pos.x;
@@ -1423,8 +1423,7 @@ void CreatureManager::ProcessCreatureLOS() {
     Creature *cr0;
     Creature *cr1;
     int num_checks = LOSChecksPerFrame;
-    int cr0_inviewrange;
-    int cr1_inviewrange;
+    int inviewrange[2];
     float cr0_viewdistance;
     float cr1_viewdistance;
     VuVec dv;
@@ -1450,17 +1449,17 @@ void CreatureManager::ProcessCreatureLOS() {
                 cr0_viewdistance = m_LOSCreatures[0]->cdata->VIEWDISTANCE;
                 if (v.Dot(v) < cr0_viewdistance * cr0_viewdistance && v.y < cr0->cdata->MAX_VIEWHEIGHT &&
                     v.y > cr0->cdata->MIN_VIEWHEIGHT) {
-                    cr0_inviewrange = 1;
+                    inviewrange[0] = 1;
                 } else {
-                    cr0_inviewrange = 0;
+                    inviewrange[0] = 0;
                 }
                 if (v.Dot(v) < cr1->cdata->VIEWDISTANCE * cr1->cdata->VIEWDISTANCE && v.y < cr1->cdata->MAX_VIEWHEIGHT &&
                     v.y > cr1->cdata->MIN_VIEWHEIGHT) {
-                    cr1_inviewrange = 1;
+                    inviewrange[1] = 1;
                 } else {
-                    cr1_inviewrange = 0;
+                    inviewrange[1] = 0;
                 }
-                if (cr0_inviewrange == 0 && cr1_inviewrange == 0) {
+                if (inviewrange[0] == 0 && inviewrange[1] == 0) {
                     m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
                     m_LOSTable[cr1->m_id] &= ~((u64)1 << cr0->m_id);
                 } else {
@@ -1478,8 +1477,8 @@ void CreatureManager::ProcessCreatureLOS() {
                         m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
                         m_LOSTable[cr1->m_id] &= ~((u64)1 << cr0->m_id);
                     } else {
-                        SetLOS(cr0, cr1, cr0_inviewrange);
-                        SetLOS(cr1, cr0, cr1_inviewrange);
+                        SetLOS(cr0, cr1, inviewrange[0]);
+                        SetLOS(cr1, cr0, inviewrange[1]);
                     }
                     num_checks--;
                 }

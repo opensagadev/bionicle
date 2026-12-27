@@ -122,7 +122,7 @@ static int maxcharanimsfxs;
 
 static int char_anim_sfx_cnt;
 
-int maxcharanimflags;
+static int maxcharanimflags;
 
 static int char_anim_flag_cnt;
 
@@ -3327,17 +3327,18 @@ int charbaseIteratePOIData(CHARDEF *cd, charpoifn *handler, CHARITERATOR *i, voi
 void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
     int tokid;
     int n;
+    int size;
 
     NuFileExtGetExt(geom_ext, 16, 2);
     NuFileExtGetExt(ani_ext, 16, 0);
     NuFileExtGetExt(bsa_ext, 16, 1);
     maxchardefs = 16;
-    maxcharanims = 64;
     maxcharinsts = 16;
+    maxcharanims = 64;
     maxcharanimnexts = 64;
     maxcharanimsems = 0;
-    maxcharanimentrys = 64;
     maxcharanimflags = 64;
+    maxcharanimentrys = 64;
     maxcharanimgroups = 64;
     maxcharpoidefs = 64;
     maxpoireqs = 64;
@@ -3366,9 +3367,6 @@ void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
             case CB_CHARMAXANIMFLAGS:
                 maxcharanimflags = va_arg(args, int);
                 break;
-            case CB_CHARMAXPOIDEFS:
-                maxcharpoidefs = va_arg(args, int);
-                break;
             case CB_CHARMAXANIMENTRYS:
                 maxcharanimentrys = va_arg(args, int);
                 break;
@@ -3378,11 +3376,14 @@ void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
             case CB_CHARMAXINSTS:
                 maxcharinsts = va_arg(args, int);
                 break;
-            case CB_CHARMAXJOINTDEFS:
-                maxcharjointdefs = va_arg(args, int);
+            case CB_CHARMAXPOIDEFS:
+                maxcharpoidefs = va_arg(args, int);
                 break;
             case CB_CHARMAXPOIREQS:
                 maxpoireqs = va_arg(args, int);
+                break;
+            case CB_CHARMAXJOINTDEFS:
+                maxcharjointdefs = va_arg(args, int);
                 break;
             case CB_CHARMAXJOINTREQS:
                 maxjointreqs = va_arg(args, int);
@@ -3445,41 +3446,48 @@ void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
         }
     } while (tokid != 0);
     chardefs_free = (CHARDEF *)ALIGN4(ptr->intaddr);
-    char_anims = (CHARANIM *)ALIGN4((unsigned int)chardefs_free + maxchardefs * sizeof(CHARDEF));
-    char_anim_nexts = (CHARANIMNEXT *)ALIGN4((unsigned int)char_anims + maxcharanims * sizeof(CHARANIM));
-    char_anim_sems = (CHARANIMSEM *)ALIGN4((unsigned int)char_anim_nexts + maxcharanimnexts * sizeof(CHARANIMNEXT));
-    char_anim_flags = (CHARANIMFLAG *)ALIGN4((unsigned int)char_anim_sems + maxcharanimsems * sizeof(CHARANIMSEM));
-    char_anim_entrys = (CHARANIMENTRY *)ALIGN4((unsigned int)char_anim_flags + maxcharanimflags * sizeof(CHARANIMFLAG));
-    char_anim_groups = (CHARANIMGROUP *)ALIGN4((unsigned int)char_anim_entrys + maxcharanimentrys * sizeof(CHARANIMENTRY));
-    char_poi_defs = (CHARPOIDEF *)ALIGN4((unsigned int)char_anim_groups + maxcharanimgroups * sizeof(CHARANIMGROUP));
-    poireqs = (CHARPOIREQ *)ALIGN4((unsigned int)char_poi_defs + maxcharpoidefs * sizeof(CHARPOIDEF));
-    char_joint_defs = (CHARJOINTDEF *)ALIGN4((unsigned int)poireqs + maxpoireqs * sizeof(CHARPOIREQ));
-    jointreqs = (CHARJOINTREQ *)ALIGN4((unsigned int)char_joint_defs + maxcharjointdefs * sizeof(CHARJOINTDEF));
-    char_anim_pois = (CHARANIMPOIINFO *)ALIGN4((unsigned int)jointreqs + maxjointreqs * sizeof(CHARJOINTREQ));
-    char_anim_sfxs = (CHARANIMSFX *)ALIGN4((unsigned int)char_anim_pois + maxanimpois * sizeof(CHARANIMPOIINFO));
-    char_anim_layers = (CHARANIMLAYERINFO *)ALIGN4((unsigned int)char_anim_sfxs + maxcharanimsfxs * sizeof(CHARANIMSFX));
-    char_anim_poidatahandlers =
-        (CHARANIMPOIDATAHANDLER *)ALIGN4((unsigned int)char_anim_layers + maxcharanimlayers * sizeof(CHARANIMLAYERINFO));
-    char_anim_semhandlers =
-        (CHARANIMSEMHANDLER *)ALIGN4((unsigned int)char_anim_poidatahandlers + maxcharanimpoidatahandlers * sizeof(CHARANIMPOIDATAHANDLER));
-    ptr->intaddr = (unsigned int)char_anim_semhandlers + maxcharanimsemhandlers * sizeof(CHARANIMSEMHANDLER);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxchardefs * sizeof(CHARDEF);
     chardefs_used = NULL;
-    n = 0;
-    while (n < maxchardefs) {
+    char_anims = (CHARANIM *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanims * sizeof(CHARANIM);
+    char_anim_nexts = (CHARANIMNEXT *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimnexts * sizeof(CHARANIMNEXT);
+    char_anim_sems = (CHARANIMSEM *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimsems * sizeof(CHARANIMSEM);
+    char_anim_flags = (CHARANIMFLAG *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimflags * sizeof(CHARANIMFLAG);
+    char_anim_entrys = (CHARANIMENTRY *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimentrys * sizeof(CHARANIMENTRY);
+    char_anim_groups = (CHARANIMGROUP *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimgroups * sizeof(CHARANIMGROUP);
+    char_poi_defs = (CHARPOIDEF *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharpoidefs * sizeof(CHARPOIDEF);
+    poireqs = (CHARPOIREQ *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxpoireqs * sizeof(CHARPOIREQ);
+    char_joint_defs = (CHARJOINTDEF *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharjointdefs * sizeof(CHARJOINTDEF);
+    jointreqs = (CHARJOINTREQ *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxjointreqs * sizeof(CHARJOINTREQ);
+    char_anim_pois = (CHARANIMPOIINFO *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxanimpois * sizeof(CHARANIMPOIINFO);
+    char_anim_sfxs = (CHARANIMSFX *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimsfxs * sizeof(CHARANIMSFX);
+    char_anim_layers = (CHARANIMLAYERINFO *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimlayers * sizeof(CHARANIMLAYERINFO);
+    char_anim_poidatahandlers = (CHARANIMPOIDATAHANDLER *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimpoidatahandlers * sizeof(CHARANIMPOIDATAHANDLER);
+    char_anim_semhandlers = (CHARANIMSEMHANDLER *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimsemhandlers * sizeof(CHARANIMSEMHANDLER);
+    for (n = 0; n < maxchardefs; n++) {
         chardefs_free[n].prev = &chardefs_free[n - 1];
         chardefs_free[n].succ = &chardefs_free[n + 1];
-        n++;
     }
     chardefs_free[0].prev = NULL;
     chardefs_free[n - 1].succ = NULL;
     if (maxpoireqs != 0) {
         memset(poireqs, 0, maxpoireqs * sizeof(CHARPOIREQ));
-        n = 0;
-        if (n < maxpoireqs - 1) {
-            do {
-                poireqs[n].succ = &poireqs[n + 1];
-                n++;
-            } while (n < maxpoireqs - 1);
+        for (n = 1; n < maxpoireqs; n++) {
+            poireqs[n - 1].succ = &poireqs[n];
         }
         poireqs_free = poireqs;
     } else {
@@ -3487,27 +3495,28 @@ void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
     }
     if (maxjointreqs != 0) {
         memset(jointreqs, 0, maxjointreqs * sizeof(CHARJOINTREQ));
-        for (n = 0; n < maxjointreqs - 1; n++) {
-            jointreqs[n].succ = &jointreqs[n + 1];
+        for (n = 1; n < maxjointreqs; n++) {
+            jointreqs[n - 1].succ = &jointreqs[n];
         }
         jointreqs_free = jointreqs;
     } else {
         jointreqs_free = NULL;
     }
-    charinst_pool = NuLstCreateBuff(maxcharinsts, charbaseGetTotalModuleDataSize() + sizeof(CHARINST), ptr, end, 16);
+    size = charbaseGetTotalModuleDataSize() + sizeof(CHARINST);
+    charinst_pool = NuLstCreateBuff(maxcharinsts, size, ptr, end, 16);
     memset(animattrs, 0, sizeof(animattrs));
     char_anim_poidatahandlers_cnt = 0;
     char_anim_semhandlers_cnt = 0;
     char_anim_flag_name_cnt = 0;
     char_anim_buffer_pos = 0;
     char_def_cnt = 0;
-    char_anim_next_cnt = 0;
     char_anim_cnt = 0;
+    char_anim_next_cnt = 0;
     char_anim_sem_cnt = 0;
     char_anim_flag_cnt = 0;
     char_anim_entry_cnt = 0;
-    char_poi_def_cnt = 0;
     char_anim_group_cnt = 0;
+    char_poi_def_cnt = 0;
     char_joint_def_cnt = 0;
     char_anim_poi_cnt = 0;
     char_anim_sfx_cnt = 0;

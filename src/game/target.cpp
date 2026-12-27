@@ -538,7 +538,7 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
     float Time;
     float TotalPriorityCount;
     float TotalPriority2DY;
-    float Look2DY;
+    float Look2DY = 0.0f;
     float LookPriority;
     float LookScale;
     float TempPriority;

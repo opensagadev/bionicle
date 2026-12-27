@@ -777,7 +777,7 @@ static void rtlApplySetScaleLoop(void *set, RTLIDATA *l, NUVEC *pos, int identit
     RTL *rtl;
     char *bucket;
     float d;
-    float dy;
+    float dy = 0.0f;
     float dz;
     float root_d;
     float i;
@@ -1297,25 +1297,26 @@ FOGSET *rtlGetFogSet(void *set, NUVEC *pos) {
     int n;
     int bestix;
     float d;
+    RTLSET *rs = (RTLSET *)set;
 
     bestix = -1;
-    if (set != NULL) {
+    if (rs != NULL) {
         for (n = 0; n < 32; n++) {
-            if (((RTLSET *)set)->fogs[n].type != 0) {
-                d = (((pos->x - ((RTLSET *)set)->fogs[n].pos.x) * (pos->x - ((RTLSET *)set)->fogs[n].pos.x))) +
-                    ((pos->y - ((RTLSET *)set)->fogs[n].pos.y) * (pos->y - ((RTLSET *)set)->fogs[n].pos.y)) +
-                    ((pos->z - ((RTLSET *)set)->fogs[n].pos.z) * (pos->z - ((RTLSET *)set)->fogs[n].pos.z));
-                if (d < ((RTLSET *)set)->fogs[n].r * ((RTLSET *)set)->fogs[n].r) {
+            if (rs->fogs[n].type != 0) {
+                d = (pos->x - rs->fogs[n].pos.x) * (pos->x - rs->fogs[n].pos.x) +
+                    (pos->y - rs->fogs[n].pos.y) * (pos->y - rs->fogs[n].pos.y) +
+                    (pos->z - rs->fogs[n].pos.z) * (pos->z - rs->fogs[n].pos.z);
+                if (d < rs->fogs[n].r * rs->fogs[n].r) {
                     if (bestix == -1) {
                         bestix = n;
-                    } else if (((RTLSET *)set)->fogs[n].r < ((RTLSET *)set)->fogs[bestix].r) {
+                    } else if (rs->fogs[n].r < rs->fogs[bestix].r) {
                         bestix = n;
                     }
                 }
             }
         }
         if (bestix != -1) {
-            return &((RTLSET *)set)->fogs[bestix];
+            return &rs->fogs[bestix];
         }
     }
     return NULL;
