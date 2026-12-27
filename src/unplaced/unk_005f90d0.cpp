@@ -1,0 +1,2 @@
+// from matohero src/stubs/0x5f90d0.cpp
+int DAT_005f90d0 = 1;

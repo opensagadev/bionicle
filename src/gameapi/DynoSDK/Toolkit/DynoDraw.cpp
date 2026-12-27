@@ -1,0 +1,197 @@
+// from matohero src/gameapi/DynoSDK/Toolkit/DynoDraw.cpp
+extern "C" {
+#include "nu2api/nu3d/nurndr.h"
+#include "nu2api/numath/nutrig.h"
+#include "nu2api/numath/nufloat.h"
+}
+#include "gameapi/DynoSDK/Toolkit/DynoDraw.h"
+
+/* Debug drawing for the physics (PS2: gameapi/DynoSDK/Toolkit/DynoDraw.cpp). */
+
+void RenderLine(VuVec &A, VuVec &B, int Colour) {
+    NUVTX_TC1 Vtx[2];
+    Vtx[0].pnt = *(NUVEC *)&A;
+    Vtx[1].pnt = *(NUVEC *)&B;
+    Vtx[0].diffuse = Colour;
+    Vtx[1].diffuse = Colour;
+    NuRndrLine3d(Vtx, 0, 0);
+}
+
+void RenderTri(VuVec &A, VuVec &B, VuVec &C, int Colour) {
+    NuRndrTriLines3d((NUVEC *)&A, (NUVEC *)&B, (NUVEC *)&C, Colour);
+}
+
+void RenderPoint(VuVec &P, float Size, int Colour) {
+    VuVec Rad(Size, Size, Size);
+    VuVec Min = P - Rad;
+    VuVec Max = P + Rad;
+    NuRndrWireBox((NUVEC *)&Min, (NUVEC *)&Max, 0, Colour);
+}
+
+void RenderBox(VuVec &Min, VuVec &Max, int Colour) {
+    NuRndrWireBox((NUVEC *)&Min, (NUVEC *)&Max, 0, Colour);
+}
+
+void RenderBox(VuMtx &T, VuVec &Extents, int Colour) {
+    VuVec Min = Extents * -1.0f;
+    VuVec Max;
+    Max = Extents;
+    NuRndrWireBox((NUVEC *)&Min, (NUVEC *)&Max, (NUMTX *)&T, Colour);
+}
+
+void RenderSphere(VuMtx &T, float Radius, int Colour) {
+    if (&T) {
+        NUMTX M = *(NUMTX *)&T;
+        M._00 = M._00 * Radius;
+        M._01 = M._01 * Radius;
+        M._02 = M._02 * Radius;
+        M._03 = 0.0f;
+        M._10 = M._10 * Radius;
+        M._11 = M._11 * Radius;
+        M._12 = M._12 * Radius;
+        M._13 = 0.0f;
+        M._20 = M._20 * Radius;
+        M._21 = M._21 * Radius;
+        M._22 = M._22 * Radius;
+        M._23 = 0.0f;
+        M._33 = 1.0f;
+        NuRndrSphereMtx(&M, Colour, 12, 0);
+    }
+}
+
+#define LUT(a) NuTrigTable[((a) >> 1) & 0x7fff]
+
+/* RenderLine, inlined into the ellipse and capsule loops. */
+static __forceinline void RenderLineInl(VuVec &A, VuVec &B, int Colour) {
+    NUVTX_TC1 Vtx[2];
+    Vtx[0].pnt = *(NUVEC *)&A;
+    Vtx[1].pnt = *(NUVEC *)&B;
+    Vtx[0].diffuse = Colour;
+    Vtx[1].diffuse = Colour;
+    NuRndrLine3d(Vtx, 0, 0);
+}
+
+void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
+    int lp;
+    for (lp = 0; lp < 8; lp++) {
+        float s0;
+        int Next;
+        s0 = lp < 4 ? Radius * LUT(lp * 0x1000) : Radius * LUT((8 - lp) * 0x1000);
+        if (lp < 3) {
+            Next = (lp + 1) * 0x1000;
+        } else {
+            Next = (7 - lp) * 0x1000;
+        }
+        float s1 = Radius * LUT(Next);
+        float h0 = (float)(NuFsqrt(Radius * Radius - s0 * s0) * YScale);
+        float h1 = (float)(NuFsqrt(Radius * Radius - s1 * s1) * YScale);
+        if (lp > 4) {
+            h0 = -h0;
+        }
+        if (lp > 3) {
+            h1 = -h1;
+        }
+        h0 = h0 + Pos.y;
+        h1 = h1 + Pos.y;
+        int lp2;
+        for (lp2 = 0; lp2 < 0x10000; lp2 += 0x1000) {
+            VuVec Pb;
+            VuVec Qb;
+            VuVec Pa;
+            VuVec Qa;
+            float *Cs = &NuTrigTable[((lp2 + 0x4000) >> 1) & 0x7fff];
+            float *Sn = &NuTrigTable[(lp2 >> 1) & 0x7fff];
+            Pa.x = s0 * *Cs + Pos.x;
+            Pa.z = s0 * *Sn + Pos.z;
+            Pb.x = s1 * *Cs + Pos.x;
+            Pb.z = s1 * *Sn + Pos.z;
+            Pa.y = h0;
+            Pb.y = h1;
+            RenderLineInl(Pa, Pb, Colour);
+            Qa.x = s0 * *Cs + Pos.x;
+            Qa.z = s0 * *Sn + Pos.z;
+            Qb.x = s0 * NuTrigTable[((lp2 + 0x5000) >> 1) & 0x7fff] + Pos.x;
+            Qb.z = s0 * NuTrigTable[((lp2 + 0x1000) >> 1) & 0x7fff] + Pos.z;
+            Qa.y = h0;
+            Qb.y = h0;
+            RenderLineInl(Qa, Qb, Colour);
+        }
+    }
+}
+
+static __forceinline void RenderLineMtx(VuVec &A, VuVec &B, int Colour, VuMtx *Mtx) {
+    NUVTX_TC1 Vtx[2];
+    Vtx[0].pnt = *(NUVEC *)&A;
+    Vtx[1].pnt = *(NUVEC *)&B;
+    Vtx[0].diffuse = Colour;
+    Vtx[1].diffuse = Colour;
+    NuRndrLine3d(Vtx, 0, (NUMTX *)Mtx);
+}
+
+static __forceinline VuVec Mk3(float x, float y, float z) {
+    VuVec r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    return r;
+}
+
+void RenderCapsule(VuMtx &T, float HalfLength, float Radius, int Colour) {
+    int Lat = 0;
+    do {
+        float s0;
+        s0 = Lat < 4 ? Radius * LUT(Lat * 0x1000) : Radius * LUT((8 - Lat) * 0x1000);
+        float s1;
+        s1 = Lat < 3 ? Radius * LUT((Lat + 1) * 0x1000) : Radius * LUT((7 - Lat) * 0x1000);
+        float h0 = (float)NuFsqrt(Radius * Radius - s0 * s0);
+        float h1 = (float)NuFsqrt(Radius * Radius - s1 * s1);
+        if (Lat > 4) {
+            h0 = -h0;
+        }
+        if (Lat > 3) {
+            h1 = -h1;
+        }
+        int Ang = 0x4000;
+        int Last;
+        do {
+            VuVec Pa;
+            VuVec Pb;
+            VuVec Qa;
+            VuVec Ra;
+            int Next = Ang + 0x2000;
+            Pa.x = s0 * LUT(Ang);
+            Pa.z = s0 * LUT(Ang - 0x4000);
+            Pb.x = s1 * LUT(Ang);
+            Pb.z = s1 * LUT(Ang - 0x4000);
+            Ra.x = s0 * LUT(Ang);
+            Ra.z = s0 * LUT(Ang - 0x4000);
+            Qa.x = s0 * LUT(Next);
+            Qa.z = s0 * LUT(Ang - 0x2000);
+            float y;
+            if (Lat < 4) {
+                y = h0 + HalfLength;
+                Pa.y = y;
+                Pb.y = h1 + HalfLength;
+            } else {
+                y = h0 - HalfLength;
+                Pa.y = y;
+                Pb.y = h1 - HalfLength;
+            }
+            Ra.y = y;
+            Qa.y = y;
+            if (Lat == 4) {
+                VuVec Height = Mk3(0.0f, HalfLength + HalfLength, 0.0f);
+                VuVec Sa = Height + Ra;
+                RenderLineMtx(Ra, Sa, Colour, &T);
+                VuVec Height2 = Mk3(0.0f, HalfLength + HalfLength, 0.0f);
+                VuVec Sb = Height2 + Qa;
+                RenderLineMtx(Sa, Sb, Colour, &T);
+            }
+            RenderLineMtx(Pa, Pb, Colour, &T);
+            RenderLineMtx(Ra, Qa, Colour, &T);
+            Last = Next - 0x4000;
+            Ang = Next;
+        } while (Last < 0x10000);
+        Lat++;
+    } while (Lat < 8);
+}

@@ -1,0 +1,30 @@
+// from matohero src/gameapi/DynoSDK/Entities/SpecialObj.h
+#ifndef DYNO_SPECIALOBJ_H
+#define DYNO_SPECIALOBJ_H
+
+extern "C" {
+#include "nu2api/nu3d/nugscn.h"
+}
+#include "gameapi/DynoSDK/VuVec.h"
+#include "gameapi/DynoSDK/Toolkit/Memory.h"
+
+struct RigidBody;
+
+/* gameapi/DynoSDK/Entities/SpecialObj.cpp: a body's NuSpecial (the visible object it
+ * moves). PS2 names; the PC layout has no padding after the list links. */
+struct SpecialObj : DynoMem<SpecialObj> {
+    SpecialObj *Next;
+    SpecialObj *Previous;
+    NUHSPECIAL Handle;
+    RigidBody *Body;
+    float Scale[3];
+    bool Instance;
+
+    SpecialObj(NUHSPECIAL SpecialHandle, bool instance);
+    void GetTransform(VuMtx &Mtx);
+    void SetTransform(VuMtx *T);
+    void Render(VuMtx &Transform);
+    void Render();
+};
+
+#endif
