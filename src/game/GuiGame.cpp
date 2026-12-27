@@ -3920,7 +3920,7 @@ void ShowUnlockMessage(int type) {
 void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
     int SilvCansUnlocked;
     int CompletionId;
-    int UnlockCharId;
+    int UnlockCharId = 0;
     int Id;
     int Y;
     int i;
@@ -3941,9 +3941,9 @@ void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
             MaskCans[i].alpha = 1.0f;
             MaskCans[i].x = 0.0f;
             MaskCans[i].y = 0.0f;
-            Y = Game.LevelMaskIds[i] / 10;
-            X = Game.LevelMaskIds[i] - Y * 10;
-            MaskCans[i].state = TheProfile.GetRequirement(0, Y, X, 0) != 0 ? 5 : 0;
+            int levelMaskIds = Game.LevelMaskIds[i] / 10;
+            X = Game.LevelMaskIds[i] - levelMaskIds * 10;
+            MaskCans[i].state = TheProfile.GetRequirement(0, levelMaskIds, X, 0) != 0 ? 5 : 0;
         }
     }
     for (i = 0; i < 4; i++) {

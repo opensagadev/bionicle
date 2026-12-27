@@ -236,9 +236,8 @@ void ConvexMesh::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
     VuMtx *T = Transform;
     VuVec &Nb = Normals[Best];
     float nx = T->m[0][0] * Nb.x + T->m[1][0] * Nb.y + T->m[2][0] * Nb.z;
-    float ny = (T->m[0][1] * Nb.x + T->m[2][1] * Nb.z) + T->m[1][1] * Nb.y;
-    float nz = (T->m[0][2] * Nb.x + T->m[2][2] * Nb.z) + T->m[1][2] * Nb.y;
-    Feature.Normal.z = nz;
+    float ny = (Transform->m[0][1] * Nb.x + Transform->m[2][1] * Nb.z) + Transform->m[1][1] * Nb.y;
+    Feature.Normal.z = ((Transform->m[0][2] * Nb.x + Transform->m[2][2] * Nb.z) + Transform->m[1][2] * Nb.y);
     Feature.Normal.x = nx;
     Feature.Normal.y = ny;
     Feature.ReverseWinding = false;
@@ -249,8 +248,7 @@ void ConvexMesh::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
         VuVec &Out = Feature.Points[Feature.NumPoints];
         float px = T->m[0][0] * V.x + T->m[1][0] * V.y + T->m[2][0] * V.z;
         float py = (T->m[0][1] * V.x + T->m[2][1] * V.z) + T->m[1][1] * V.y;
-        float pz = (T->m[0][2] * V.x + T->m[2][2] * V.z) + T->m[1][2] * V.y;
-        Out.z = pz;
+        Out.z = ((T->m[0][2] * V.x + T->m[2][2] * V.z) + T->m[1][2] * V.y);
         Out.x = px;
         Out.y = py;
         Feature.Points[Feature.NumPoints] += *(VuVec *)Transform->m[3];

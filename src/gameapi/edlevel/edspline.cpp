@@ -159,7 +159,7 @@ void SplineEditor::ShuffleKnots(int ix, int kx, int dist) {
 
 /* Aims the handles of a knot along the line between its neighbours. */
 void SplineEditor::SmoothKnot(int ix, int kx) {
-    EdBSpline *spline;
+    EdBSpline *spline = NULL;
     VuVec prev;
     VuVec next;
     VuVec pos;

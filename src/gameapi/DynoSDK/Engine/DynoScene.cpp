@@ -1248,18 +1248,15 @@ void DynoScene::SolveConstraints() {
                       C.Body1->AngularVelocity.y * C.J1a.y) +
                      C.Body1->AngularVelocity.x * C.J1a.x;
             if (C.Body1->WorldInertia) {
-                float InvMass = C.Body1->InverseMass;
-                C.B1l = C.J1l * InvMass;
+                C.B1l = C.J1l * C.Body1->InverseMass;
                 float *W = (float *)C.Body1->WorldInertia;
                 InertiaMul(C.B1a, C.J1a, W);
                 Denom = ((((C.B1l.z * C.J1l.z + C.B1l.y * C.J1l.y) + C.B1l.x * C.J1l.x) + C.B1a.z * C.J1a.z) + C.B1a.y * C.J1a.y) +
                         C.J1a.x * C.B1a.x;
                 float L = C.Lamda;
-                VuVec Fo = ScaleFwd(L, C.B1l);
-                AddInto(&C.Body1->NetForce, Fo);
+                AddInto(&C.Body1->NetForce, ScaleFwd(L, C.B1l));
                 L = C.Lamda;
-                VuVec To = ScaleFwd(L, C.B1a);
-                AddInto(&C.Body1->NetTorque, To);
+                AddInto(&C.Body1->NetTorque, ScaleFwd(L, C.B1a));
             } else {
                 C.Body1 = 0;
             }
@@ -1271,19 +1268,15 @@ void DynoScene::SolveConstraints() {
                       C.J2a.y * C.Body2->AngularVelocity.y) +
                      C.J2a.x * C.Body2->AngularVelocity.x;
             if (C.Body2->WorldInertia) {
-                float InvMass = C.Body2->InverseMass;
-                C.B2l = C.J2l * InvMass;
-                float *W = (float *)C.Body2->WorldInertia;
-                InertiaMul(C.B2a, C.J2a, W);
+                C.B2l = C.J2l * C.Body2->InverseMass;
+                InertiaMul(C.B2a, C.J2a, (float *)C.Body2->WorldInertia);
                 Denom =
                     (((Denom + ((C.B2l.z * C.J2l.z + C.B2l.y * C.J2l.y) + C.J2l.x * C.B2l.x)) + C.J2a.z * C.B2a.z) + C.J2a.y * C.B2a.y) +
                     C.J2a.x * C.B2a.x;
                 float L = C.Lamda;
-                VuVec Fo = ScaleFwd(L, C.B2l);
-                AddInto(&C.Body2->NetForce, Fo);
+                AddInto(&C.Body2->NetForce, ScaleFwd(L, C.B2l));
                 L = C.Lamda;
-                VuVec To = ScaleFwd(L, C.B2a);
-                AddInto(&C.Body2->NetTorque, To);
+                AddInto(&C.Body2->NetTorque, ScaleFwd(L, C.B2a));
             } else {
                 C.Body2 = 0;
             }
@@ -1329,16 +1322,12 @@ void DynoScene::SolveConstraints() {
             float dLamda = NewLamda - C.Lamda;
             C.Lamda = NewLamda;
             if (C.Body1) {
-                VuVec Fo = ScaleFwd(dLamda, C.B1l);
-                AddInto(&C.Body1->NetForce, Fo);
-                VuVec To = ScaleFwd(dLamda, C.B1a);
-                AddInto(&C.Body1->NetTorque, To);
+                AddInto(&C.Body1->NetForce, ScaleFwd(dLamda, C.B1l));
+                AddInto(&C.Body1->NetTorque, ScaleFwd(dLamda, C.B1a));
             }
             if (C.Body2) {
-                VuVec Fo = ScaleFwd(dLamda, C.B2l);
-                AddInto(&C.Body2->NetForce, Fo);
-                VuVec To = ScaleFwd(dLamda, C.B2a);
-                AddInto(&C.Body2->NetTorque, To);
+                AddInto(&C.Body2->NetForce, ScaleFwd(dLamda, C.B2l));
+                AddInto(&C.Body2->NetTorque, ScaleFwd(dLamda, C.B2a));
             }
         }
     }

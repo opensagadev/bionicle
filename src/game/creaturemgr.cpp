@@ -1444,20 +1444,18 @@ void CreatureManager::ProcessCreatureLOS() {
             }
             if (cr0->TeamId != cr1->TeamId) {
                 VuVec vStart = cr0->GetPos();
-                VuVec r = SubOffsY(vStart, cr1->GetPos(), CREATURE_TERRCHAR(cr0)->RadiusVec.y);
-                dv = r;
                 VuVec v;
-                v = dv;
-                v.y = v.y + CREATURE_TERRCHAR(cr1)->RadiusVec.y;
-                cr0_viewdistance = cr0->cdata->VIEWDISTANCE;
-                cr1_viewdistance = cr1->cdata->VIEWDISTANCE;
-                float fMagSqr = v.Dot(v);
-                if (fMagSqr < cr0_viewdistance * cr0_viewdistance && v.y < cr0->cdata->MAX_VIEWHEIGHT && v.y > cr0->cdata->MIN_VIEWHEIGHT) {
+                v = SubOffsY(vStart, cr1->GetPos(), CREATURE_TERRCHAR(cr0)->RadiusVec.y);
+                v.y = v.y + CREATURE_TERRCHAR(m_LOSCreatures[1])->RadiusVec.y;
+                cr0_viewdistance = m_LOSCreatures[0]->cdata->VIEWDISTANCE;
+                if (v.Dot(v) < cr0_viewdistance * cr0_viewdistance && v.y < cr0->cdata->MAX_VIEWHEIGHT &&
+                    v.y > cr0->cdata->MIN_VIEWHEIGHT) {
                     cr0_inviewrange = 1;
                 } else {
                     cr0_inviewrange = 0;
                 }
-                if (fMagSqr < cr1_viewdistance * cr1_viewdistance && v.y < cr1->cdata->MAX_VIEWHEIGHT && v.y > cr1->cdata->MIN_VIEWHEIGHT) {
+                if (v.Dot(v) < cr1->cdata->VIEWDISTANCE * cr1->cdata->VIEWDISTANCE && v.y < cr1->cdata->MAX_VIEWHEIGHT &&
+                    v.y > cr1->cdata->MIN_VIEWHEIGHT) {
                     cr1_inviewrange = 1;
                 } else {
                     cr1_inviewrange = 0;

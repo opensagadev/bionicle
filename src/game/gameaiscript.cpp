@@ -4643,7 +4643,7 @@ static int Action_BohrokLaunch(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKE
     TerrainCharacter *tc;
     int i;
     char *c;
-    float dot;
+    float dot = 0.0f;
     NUVEC *facepos;
     VuVec t;
 

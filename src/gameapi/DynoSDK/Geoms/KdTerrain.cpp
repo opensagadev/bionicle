@@ -210,10 +210,11 @@ int KdTerrain::GetTrisInAABB(VuVec &Min, VuVec &Max, int MaxTris, DynoTri *TriLi
                         if (CORNER(q, 0)->x <= Max.x && CORNER(q, 2)->y <= Max.y && CORNER(q, 4)->z <= Max.z && CORNER(q, 6)->x >= Min.x &&
                             CORNER(q, 8)->y >= Min.y && CORNER(q, 10)->z >= Min.z) {
                             VuVec *V0 = &Verts[q->Indeces[0]];
+                            VuVec *V1 = &Verts[q->Indeces[1]];
                             VuVec *V2 = &Verts[q->Indeces[2]];
                             VuVec *V3 = &Verts[q->Indeces[3]];
                             if (NumTris < MaxTris) {
-                                TriList[NumTris++].Init(*V2, Verts[q->Indeces[1]], *V0, q->Material, q->TerrainExtra);
+                                TriList[NumTris++].Init(*V2, *V1, *V0, q->Material, q->TerrainExtra);
                             }
                             if (q->Indeces[2] != q->Indeces[3] && NumTris < MaxTris) {
                                 TriList[NumTris++].Init(*V0, *V3, *V2, q->Material, q->TerrainExtra);

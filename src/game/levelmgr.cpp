@@ -184,7 +184,7 @@ int LevelManager::GetClimbStrafeMtx(VuMtx &PlayerMtx, ABILITYTRIGGER *Trigger, i
     int ClosestAlgorithm;
     float KValLeft;
     float KValRight;
-    VuVec *Up;
+    VuVec *Up = NULL;
     VuVec *Side;
 
     if (ClimbStrafeMode != 3 && ClimbStrafeMode != 4) {
@@ -7039,8 +7039,7 @@ ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoin
                 VuVec *TP = (VuVec *)&Trigger->Mtx.m[3][0];
                 float dx = TP->x - Pos->x;
                 float dy = TP->y - Pos->y;
-                float dz = TP->z - Pos->z;
-                Dist6 = dx * dx + dy * dy + dz * dz;
+                Dist6 = dx * dx + dy * dy + (TP->z - Pos->z) * (TP->z - Pos->z);
                 if (Trigger->Bounds != NULL) {
                     if (InsideSpline(Trigger->Bounds, Pos) != 0) {
                         Found = Trigger;
@@ -7118,7 +7117,7 @@ ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoin
             Dir[1] = BestPoints[BestIdx]->y - DAT_00652cbc->UseCamMtx.m[3][1];
             Dir[2] = BestPoints[BestIdx]->z - DAT_00652cbc->UseCamMtx.m[3][2];
             Dist = VuVecMagnitude(&Dir);
-            if (Dist > 1.0f) {
+            if (VuVecMagnitude(&Dir) > 1.0f) {
                 float Inv = 1.0f / Dist;
                 Dir.x *= Inv;
                 Dir.y *= Inv;

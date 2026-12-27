@@ -179,14 +179,12 @@ void edgraCalculatePage(char pageid, int shadowcast) {
     float r;
     float d;
     int num;
-    NUMTX *mj;
     NUVEC pvec;
     NUVEC svec;
 
     if (edgra_page_used[pageid] != 0 && edgra_page_scene[pageid] != 0 && edgra_page_matrix_stack[pageid] != 0 &&
         edgra_page_on[pageid] == 0) {
         matrix_stack = edgra_page_matrix_stack[pageid];
-        matrix = matrix_stack;
         for (i = 0; i < EDGRA_MAX_CLUMPS; i++) {
             if (GrassClumps[i].num != 0 && GrassClumps[i].pageid == pageid && (num = GrassClumps[i].num) > 0) {
                 terroff = GrassClumps[i].terroff;
@@ -302,9 +300,9 @@ void edgraCalculatePage(char pageid, int shadowcast) {
                         }
                     }
                 }
+                matrix = matrix_stack;
                 seed = GrassClumps[i].seed;
                 for (j = 0; j < num; j++) {
-                    mj = &matrix[j];
                     svec.x = svec.y = svec.z = pos[j].w;
                     pvec.x = pos[j].x;
                     pvec.y = pos[j].y;
@@ -313,40 +311,41 @@ void edgraCalculatePage(char pageid, int shadowcast) {
                         if (terrflag != 0 && 0 != shadowcast) {
                             GrassClumps[i].vector_stack[j] = NuFadeObjGetAngleTerrainValues(&pvec);
                         }
-                        NuMtxSetIdentity(mj);
-                        NuMtxRotateZ(mj, IndGrassClumps[GrassClumps[i].indlist][j].rotz);
-                        NuMtxRotateY(mj, IndGrassClumps[GrassClumps[i].indlist][j].roty);
+                        NuMtxSetIdentity(matrix);
+                        NuMtxRotateZ(matrix, IndGrassClumps[GrassClumps[i].indlist][j].rotz);
+                        NuMtxRotateY(matrix, IndGrassClumps[GrassClumps[i].indlist][j].roty);
                         if (tiltflag != 0) {
-                            NuMtxRotateZ(mj, (int)GrassClumps[i].vector_stack[j].z);
-                            NuMtxRotateX(mj, (int)GrassClumps[i].vector_stack[j].x);
+                            NuMtxRotateZ(matrix, (int)GrassClumps[i].vector_stack[j].z);
+                            NuMtxRotateX(matrix, (int)GrassClumps[i].vector_stack[j].x);
                         }
-                        NuMtxScale(mj, &svec);
+                        NuMtxScale(matrix, &svec);
                         if (terrflag != 0) {
                             pvec.y = terroff + GrassClumps[i].vector_stack[j].y;
                         }
-                        NuMtxTranslate(mj, &pvec);
+                        NuMtxTranslate(matrix, &pvec);
                     } else {
                         if (terrflag != 0 && shadowcast != 0) {
                             GrassClumps[i].vector_stack[j] = NuFadeObjGetAngleTerrainValues(&pvec);
                         }
-                        NuMtxSetIdentity(mj);
-                        NuMtxPreRotateY(mj, NuRandIntSeeded(&seed) & 0xffff);
+                        NuMtxSetIdentity(matrix);
+                        NuMtxPreRotateY(matrix, NuRandIntSeeded(&seed) & 0xffff);
                         if (tiltflag != 0) {
-                            NuMtxRotateZ(mj, (int)GrassClumps[i].vector_stack[j].z);
-                            NuMtxRotateX(mj, (int)GrassClumps[i].vector_stack[j].x);
+                            NuMtxRotateZ(matrix, (int)GrassClumps[i].vector_stack[j].z);
+                            NuMtxRotateX(matrix, (int)GrassClumps[i].vector_stack[j].x);
                         }
-                        NuMtxScale(mj, &svec);
+                        NuMtxScale(matrix, &svec);
                         if (terrflag != 0) {
                             pvec.y = terroff + GrassClumps[i].vector_stack[j].y;
                         }
-                        NuMtxTranslate(mj, &pvec);
+                        NuMtxTranslate(matrix, &pvec);
                         if (GrassClumps[i].mode == 1) {
-                            mj->_33 = GrassClumps[i].wind * pos[j].w;
+                            matrix->_33 = GrassClumps[i].wind * pos[j].w;
                         }
                     }
+                    matrix++;
                 }
-                GrassClumps[i].matrix_stack = matrix;
-                matrix += num;
+                GrassClumps[i].matrix_stack = matrix_stack;
+                matrix_stack += num;
             }
         }
     }

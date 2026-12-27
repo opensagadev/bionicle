@@ -1583,7 +1583,7 @@ void VFX_UpdateSystems(float dt) {
     VFX_INSTANCE *ivfx;
     VFX_KEY *tkey;
     NUMTX mc;
-    NUMTX m;
+    _VUMTX m;
     _VUMTX tc;
     _VUMTX td;
     NUMTX mp;
@@ -1608,8 +1608,7 @@ void VFX_UpdateSystems(float dt) {
                         } else {
                             fadeout = 0.0001f;
                         }
-                        time_passed = time_passed / fadein;
-                        ivfx->icut[j]->alpha = time_passed < 1.0f ? time_passed : 1.0f;
+                        ivfx->icut[j]->alpha = time_passed / fadein < 1.0f ? time_passed / fadein : 1.0f;
                         ivfx->icut[j]->alpha = instNuGCutSceneTimeLeft(vfx_data->ActiveVFX[i].icut[j]) / fadeout < ivfx->icut[j]->alpha
                                                    ? instNuGCutSceneTimeLeft(vfx_data->ActiveVFX[i].icut[j]) / fadeout
                                                    : ivfx->icut[j]->alpha;
@@ -1625,11 +1624,11 @@ void VFX_UpdateSystems(float dt) {
                         if (ivfx->mtx_changed || (tkey->flags & VFX_KEY_FLAG_FACEON) || editing_vfx_timeline != 0) {
                             VuMtxMult(&mc, &tkey->mtx, &ivfx->mtx);
                             tc.m = mc;
-                            NuMtxCopy(&m, &tc.m);
+                            NuMtxCopy(&m.m, &tc.m);
                             if (tkey->flags & VFX_KEY_FLAG_FACEON) {
-                                VFX_RotateMtxToFaceOn(&m);
+                                VFX_RotateMtxToFaceOn(&m.m);
                             }
-                            instNuGCutSceneSetMtx(ivfx->icut[j], &m);
+                            instNuGCutSceneSetMtx(ivfx->icut[j], &m.m);
                         }
                         still_playing = 1;
                     }
@@ -1660,8 +1659,8 @@ void VFX_UpdateSystems(float dt) {
                     if (ivfx->mtx_changed) {
                         VuMtxMult(&md, &vfx_data->VFXList[ivfx->handle].key[ivfx->debris_key[j]].mtx, &ivfx->mtx);
                         td.m = md;
-                        MTX_COPY_INLINE(m, td.m);
-                        DebrisPosOrientationMtx(ivfx->debris[j], &m);
+                        MTX_COPY_INLINE(m.m, td.m);
+                        DebrisPosOrientationMtx(ivfx->debris[j], &m.m);
                     }
                     still_playing = 1;
                 }
@@ -1670,6 +1669,8 @@ void VFX_UpdateSystems(float dt) {
                 if (ivfx->part[j] >= 0) {
                     tkey = &vfx_data->VFXList[ivfx->handle].key[ivfx->part_key[j]];
                     if (PARTGetTotalOffTime((int)tkey->handle) != 0.0f || still_playing) {
+                        float time_passed;
+
                         time_passed = ivfx->time;
                         if (time_passed > PARTGetTotalOnTime((int)tkey->handle) + tkey->time) {
                             RemovePARTEffect(ivfx->part[j]);
@@ -1678,8 +1679,8 @@ void VFX_UpdateSystems(float dt) {
                             if (ivfx->mtx_changed) {
                                 VuMtxMult(&mp, &vfx_data->VFXList[ivfx->handle].key[ivfx->part_key[j]].mtx, &ivfx->mtx);
                                 tp.m = mp;
-                                MTX_COPY_INLINE(m, tp.m);
-                                PARTEmitterPos(ivfx->part[j], m._30, m._31, m._32);
+                                MTX_COPY_INLINE(m.m, tp.m);
+                                PARTEmitterPos(ivfx->part[j], m.m._30, m.m._31, m.m._32);
                             }
                             still_playing = 1;
                         }

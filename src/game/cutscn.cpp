@@ -1162,14 +1162,13 @@ void CutSceneController::Process() {
                     NuAnimData2CalcTime(loc->anim, mpCutscene->eval_frame, &atime);
                     NuGCutLocatorCalcMtx(loc, mpCutscene->eval_frame, (NUMTX *)&AIMagnetMtx[j], &atime);
                 }
-                if ((cr = AIMagnetCreature[j]) == NULL) {
+                if (AIMagnetCreature[j] == NULL) {
                     sprintf(cBuffer, "aiLock_%x", j + 1);
                     AIMagnetCreature[j] = theCreatureManager->FindNamedCreature(cBuffer);
-                    if (AIMagnetCreature[j] == NULL) {
-                        continue;
-                    }
                 }
-                AIMagnetCreature[j]->MagnetiseToPoint(&AIMagnetMtx[j]);
+                if (AIMagnetCreature[j] != NULL) {
+                    AIMagnetCreature[j]->MagnetiseToPoint(&AIMagnetMtx[j]);
+                }
             }
         }
         if (AIQueryLocIx >= 0) {

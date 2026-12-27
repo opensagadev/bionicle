@@ -367,15 +367,11 @@ PART *AddPart(ADDPART *ap) {
         (NULL != ap->hspecial && NuSpecialExistsFn(ap->hspecial) == 0)) {
         return NULL;
     }
-    part = &Part[i_part];
-    count = 0;
-    while (part->active && (part->flags & 0x200) && count < MAXPARTS) {
+    for (count = 0; Part[i_part].active && (Part[i_part].flags & 0x200) && count < MAXPARTS; count++) {
         i_part++;
         if (i_part == MAXPARTS) {
             i_part = 0;
         }
-        part = &Part[i_part];
-        count++;
     }
     if (count != MAXPARTS) {
         part = &Part[i_part];
@@ -399,13 +395,11 @@ PART *AddPart(ADDPART *ap) {
             NuMtxSetTranslation(&part->mtx, ap->pos);
         }
 
-        part->target = ap->target;
         part->start_pos = *(NUVEC *)&part->mtx._30;
         part->owner = ap->owner;
         part->owner_flags = ap->owner_flags;
-        part->mom.z = (ap->mom)->z;
-        part->mom.x = (ap->mom)->x;
-        part->mom.y = (ap->mom)->y;
+        part->target = ap->target;
+        part->mom = *ap->mom;
         part->lifeleft = part->maxlifeleft = ap->lifeleft;
         part->id = -1;
         part->player_id = -1;
@@ -448,14 +442,14 @@ PART *AddPart(ADDPART *ap) {
             memset(&part->hspecial, 0, sizeof(part->hspecial));
         }
         part->gobj = ap->gobj;
-        part->min.x = part->mtx._30 - part->target_radius;
         part->impacted_platform = 0;
+        part->time = 0.0f;
+        part->impact = 0;
+        part->min.x = part->mtx._30 - part->target_radius;
         part->max.x = part->mtx._30 + part->target_radius;
         part->min.y = part->mtx._31 - part->target_radius;
         part->max.y = part->mtx._31 + part->target_radius;
-        part->time = 0.0f;
         part->min.z = part->mtx._32 - part->target_radius;
-        part->impact = 0;
         part->max.z = part->mtx._32 + part->target_radius;
         part->ExtraFn = ap->ExtraFn;
         part->MoveFn = ap->MoveFn;

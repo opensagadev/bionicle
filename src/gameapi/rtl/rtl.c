@@ -3305,11 +3305,14 @@ void edrtlCalculateBurnout(BURNSET *set, float *threshold, float *intensity, flo
     }
     if (nearest != -1) {
         if (ndist > set->burn[nearest].radius) {
-            ndist = (ndist - set->burn[nearest].radius) / set->burn[nearest].falloff;
-            change = 1.0f - ndist;
-            target_threshold = set->burn[nearest].threshold * change + ndist * set->DefaultThreshold;
-            target_intensity = change * set->burn[nearest].intensity + ndist * set->DefaultIntensity;
-            target_flare = ndist * set->DefaultFlare + change * set->burn[nearest].flare;
+            float frac;
+            float inv;
+
+            frac = (ndist - set->burn[nearest].radius) / set->burn[nearest].falloff;
+            inv = 1.0f - frac;
+            target_threshold = inv * set->burn[nearest].threshold + frac * set->DefaultThreshold;
+            target_intensity = inv * set->burn[nearest].intensity + frac * set->DefaultIntensity;
+            target_flare = inv * set->burn[nearest].flare + frac * set->DefaultFlare;
         } else {
             target_threshold = set->burn[nearest].threshold;
             target_intensity = set->burn[nearest].intensity;
@@ -3332,30 +3335,14 @@ void edrtlCalculateBurnout(BURNSET *set, float *threshold, float *intensity, flo
     }
     change = frametime * set->NormalRate;
     if (target_threshold > set->CurrentThreshold) {
-        new_target = change + set->CurrentThreshold;
-        if (!(target_threshold < new_target)) {
-            target_threshold = new_target;
-        }
-        set->CurrentThreshold = target_threshold;
+        set->CurrentThreshold = target_threshold < (set->CurrentThreshold + change) ? target_threshold : (set->CurrentThreshold + change);
     } else if (target_threshold < set->CurrentThreshold) {
-        new_target = set->CurrentThreshold - change;
-        if (!(target_threshold > new_target)) {
-            target_threshold = new_target;
-        }
-        set->CurrentThreshold = target_threshold;
+        set->CurrentThreshold = target_threshold > (set->CurrentThreshold - change) ? target_threshold : (set->CurrentThreshold - change);
     }
     if (target_flare > set->CurrentFlare) {
-        new_target = change + set->CurrentFlare;
-        if (!(target_flare > new_target)) {
-            target_flare = new_target;
-        }
-        set->CurrentFlare = target_flare;
+        set->CurrentFlare = target_flare > (set->CurrentFlare + change) ? target_flare : (set->CurrentFlare + change);
     } else if (target_flare < set->CurrentFlare) {
-        new_target = set->CurrentFlare - change;
-        if (!(target_flare < new_target)) {
-            target_flare = new_target;
-        }
-        set->CurrentFlare = target_flare;
+        set->CurrentFlare = target_flare < (set->CurrentFlare - change) ? target_flare : (set->CurrentFlare - change);
     }
     if (set->Settling == 0 && set->Overbright == 0 && set->Overdark == 0) {
         if (set->CurrentIntensity + set->OvershootCutin <= target_intensity) {
@@ -3380,11 +3367,9 @@ void edrtlCalculateBurnout(BURNSET *set, float *threshold, float *intensity, flo
         target_intensity = new_target;
     }
     if (target_intensity > set->CurrentIntensity) {
-        new_target = change + set->CurrentIntensity;
-        set->CurrentIntensity = !(target_intensity < new_target) ? new_target : target_intensity;
+        set->CurrentIntensity = target_intensity < (set->CurrentIntensity + change) ? target_intensity : (set->CurrentIntensity + change);
     } else if (target_intensity < set->CurrentIntensity) {
-        new_target = set->CurrentIntensity - change;
-        set->CurrentIntensity = target_intensity > new_target ? target_intensity : new_target;
+        set->CurrentIntensity = target_intensity > (set->CurrentIntensity - change) ? target_intensity : (set->CurrentIntensity - change);
     }
     if (set->Settling && target_intensity == set->CurrentIntensity) {
         set->Settling = 0;

@@ -236,9 +236,9 @@ void NewCopyAnims(instNUGCUTSCENE *icutscene) {
     NUGCUTRIGIDSYS *firstrigidsys;
     NUGCUTCHARSYS *charsys;
     NUGCUTCHARSYS *firstcharsys;
-    NUGCUTTRIGGERSYS *triggersys;
+    NUGCUTTRIGGERSYS *triggersys = NULL;
     NUANIMDATA2 *anim;
-    NUANIMDATA2 *anim2;
+    NUANIMDATA2 *anim2 = NULL;
     NUANIMDATA2 *anim3;
     NUSTATEANIM *stateanim;
     NUGCUTLOCATOR *locators;
