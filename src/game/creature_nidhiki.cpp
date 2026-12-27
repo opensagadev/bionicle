@@ -121,8 +121,8 @@ int Nidhiki_Summon() {
         Timer = 0.0f;
     }
     if (CurrentBoss->CharInst->cur_state.cycle_time > 0.99f) {
-        SubPhase++;
         Timer = -1.0f;
+        SubPhase++;
         SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWave", 0.0f, NULL);
         CurrentBoss->Invulnerable = 1;
         CurrentBoss->AllowedToTurnWhilstAnimLocked = 0;

@@ -790,8 +790,8 @@ void DynoScene::UpdateIslands() {
     while ((I = Next) != 0) {
         Next = I->Next;
         if (I->Subdivide) {
-            RigidBody *Bodies = I->BodyList.Head;
             Joint *Joints = I->JointList.Head;
+            RigidBody *Bodies = I->BodyList.Head;
             Agent *Agents = I->AgentList.Head;
             IslandList.Remove(I);
             delete I;

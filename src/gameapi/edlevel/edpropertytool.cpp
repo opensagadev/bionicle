@@ -179,6 +179,8 @@ SplineTool theSplineTool;
 
 CursorTool theCursorTool;
 
+PropertyTool thePropertyTool;
+
 SplineTool::SplineTool() {
 }
 

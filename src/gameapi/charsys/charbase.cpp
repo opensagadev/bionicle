@@ -327,7 +327,7 @@ static i16 FindAnimEntry(CHARDEF *cd, i16 group, i16 name) {
     ag = &cd->anim_groups[group];
     ce = &cd->anim_entries[ag->entries];
     txt = cd->text_base + name;
-    for (n = 0; n < ag->entry_cnt; n++, ce++) {
+    for (n = 0; n < ag->entry_cnt; ce++, n++) {
         if (NuStrICmp(cd->text_base + ce->name, txt) == 0) {
             return (i16)(ag->entries + n);
         }
@@ -3695,7 +3695,7 @@ static void xEndCharacter(NUFPAR *fp) {
         ae = &cur_char_def->anim_entries[gp->entries];
         for (m = 0; m < gp->entry_cnt; ae++, m++) {
             nxt = &cur_char_def->animnext_base[ae->next];
-            for (o = 0; o < ae->next_cnt; o++, nxt++) {
+            for (o = 0; o < ae->next_cnt; nxt++, o++) {
                 if (nxt->group_name >= 0) {
                     nxt->group = FindAnimGroup(cur_char_def, nxt->group_name);
                     if (nxt->group < 0) {

@@ -1318,8 +1318,8 @@ CutSceneInfo *CutSceneManager::AddCutsceneInfo(CutInfo *OverloadCutInfo, char *r
                 NuStrCpy(tmp, cutpath);
                 csi->file = readcfgStringAlloc(tmp);
                 csi->rate = 30.0f;
-                csi->force_instanced = 0;
                 csi->gcutscene = NULL;
+                csi->force_instanced = 0;
                 csi->inst = NULL;
             }
             if (scene != NULL && *scene != '\0') {

@@ -728,8 +728,8 @@ float VuVecDotXZNormFirst(VuVec *NormA, VuVec *NormB) {
     VuVec A = *NormA;
     VuVec B = *NormB;
 
-    A.y = 0.0f;
     B.y = 0.0f;
+    A.y = 0.0f;
     VuVecNormalise(&A);
     VuVecNormalise(&B);
     return A.x * B.x + A.y * B.y + A.z * B.z;

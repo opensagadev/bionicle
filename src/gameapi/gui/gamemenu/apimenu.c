@@ -451,11 +451,11 @@ void MenuInitialise(MENUFNINFO *gamemenus, int numgamemenus, int Languages, void
     }
     MenusUsed = numgamemenus + 25;
     sprintf(bffr, "Menus used: %d", MenusUsed);
+    MenuHeader[0] = 0;
     MenuLanguages = Languages;
     header_r = MENUHEADERR;
     header_g = MENUHEADERG;
     header_b = MENUHEADERB;
-    MenuHeader[0] = 0;
     if (fn != NULL) {
         drawslotinfofn = fn;
     }
@@ -1921,7 +1921,7 @@ void MenuUpdateCardWarning(MENU *menu) {
     }
     if (MenuCardWarningState == 3) {
         BackupMenu();
-    } else if (menu->old != MenuCardWarningState) {
+    } else if (MenuCardWarningState != menu->old) {
         menu->item_time = 0.0f;
     }
 }

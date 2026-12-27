@@ -396,7 +396,7 @@ void NuGHGBindLayers(NUHGOBJ *hgobj) {
     NULAYERDATA *layer;
 
     layer = hgobj->layers;
-    for (i = 0; i < hgobj->num_layers; i++, layer++) {
+    for (i = 0; i < hgobj->num_layers; layer++, i++) {
         if (layer->gobjs != NULL) {
             for (j = 0; j < hgobj->num_joints; j++) {
                 if (layer->gobjs[j] != NULL) {

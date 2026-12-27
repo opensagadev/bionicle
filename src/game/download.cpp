@@ -1361,10 +1361,10 @@ int ToyResidentManager::DirectLoadPiraka(int PirakaId) {
     BgProc(NULL);
     PirakaBufferStage = 1;
     Parent->Weapon.PermWeap[6].RequestAttrib = CHARATTR_WEAPON(&DAT_0063a7c0[RequestPirakaCharacterIndx], 0);
-    DownloadInfo.Func = DownloadManager::BGPostRequestCallback;
     DownloadInfo.BGAction = 4;
     DownloadInfo.BGParamA = 0;
     DownloadInfo.BGParamB = RequestPirakaCharacterIndx;
+    DownloadInfo.Func = DownloadManager::BGPostRequestCallback;
     Parent->Weapon.BgProc(&DownloadInfo);
     PirakaBufferStage = 2;
     Parent->Spine.RequestAttrib = CHARATTR_SPINE(&DAT_0063a7c0[RequestPirakaCharacterIndx]);

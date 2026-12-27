@@ -735,8 +735,8 @@ void GUIMaker::SetStringTable(int lang, char *fname, char *label, char *language
 void GUIMaker::LoadStrings() {
     char *label = string_table_files[current_language].label;
     char *filename = string_table_files[current_language].filename;
-    char *language = string_table_files[current_language].language;
     int isCSV = 0;
+    char *language = string_table_files[current_language].language;
     char *c = NuStrRChr(filename, '.');
 
     if (c != NULL) {
@@ -3193,11 +3193,11 @@ void GUIIcon::Draw(float sx, float sy, float sw, float sh, float angle, float px
     if (movie != NULL) {
         movie->visible = 1;
         if (movie->fmvmtl != NULL) {
-            mtl = ((NUFMVMTL *)movie->fmvmtl)->mtl;
             u0 = ((NUFMVMTL *)movie->fmvmtl)->uv_left;
             u1 = ((NUFMVMTL *)movie->fmvmtl)->uv_right;
             v0 = ((NUFMVMTL *)movie->fmvmtl)->uv_top;
             v1 = ((NUFMVMTL *)movie->fmvmtl)->uv_bottom;
+            mtl = ((NUFMVMTL *)movie->fmvmtl)->mtl;
         }
     }
     if (mtl == NULL && !theGuiMaker->editmode) {

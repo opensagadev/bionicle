@@ -2195,8 +2195,8 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE *icutscene, float current_fra
     NUMTX tmtx;
     float f;
 
-    camsys = icutscene->cutscene->cameras;
     icamsys = icutscene->icameras;
+    camsys = icutscene->cutscene->cameras;
     cutscenecam_focalLength = 0.0f;
     cutscenecam_focusDistance = 0.0f;
     cutscenecam_fstop = 0.0f;

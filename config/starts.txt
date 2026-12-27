@@ -1,3 +1,9 @@
 # Function starts nothing in the exe points at, and the few it gets wrong. One
 # per line; tools/decomp.py retail reads them. `-0x...` is not a start.
 0x005b4a34  # where the libraries start
+-0x005c5310  # inside the exception handling code of InitEditorClasses, 0x005c52c0
+-0x005c5480
+-0x005c55f0
+-0x005c5760
+-0x005c58d0
+-0x005c5f80  # the same of SpecialObjectManager::Initialise, 0x005c5f30

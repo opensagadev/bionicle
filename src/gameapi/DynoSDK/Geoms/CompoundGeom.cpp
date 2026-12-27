@@ -189,8 +189,8 @@ void CompoundGeom::GetMinMax(VuVec &min, VuVec &max) {
     t.x = -3.4028235e38f;
     t.y = -3.4028235e38f;
     t.z = -3.4028235e38f;
-    VuVec Low = t;
     min.w = 1.0f;
+    VuVec Low = t;
     max = Low;
     for (int i = 0; i < NumChildren; i++) {
         Children[i]->GetMinMax(cmin, cmax);

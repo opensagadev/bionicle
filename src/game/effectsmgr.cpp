@@ -253,7 +253,7 @@ void EffectsManager::AddRigidObj() {
 
     for (currentRigid = RigidExplosion; currentRigid != NULL; currentRigid = currentRigid->next) {
         obj = LegoObj;
-        for (i = 28; i < 35; i++, obj++) {
+        for (i = 28; i < 35; obj++, i++) {
             if (NuSpecialExistsFn(obj) == 0) {
                 if (NuSpecialFind(GeneralScene, &Special, currentRigid->Name, 0) != 0) {
                     LegoObj[i] = Special;
@@ -728,8 +728,8 @@ void Squiggle::Render() {
 
     if (bRandomStateOn) {
         Points[0] = A;
-        for (i = 1; i > -1; i--) {
-            NuVecLerp((NUVEC *)&Points[2 - i], (NUVEC *)&B, (NUVEC *)&A, 1.0f / (float)(1 << i));
+        for (i = 1; i < 3; i++) {
+            NuVecLerp((NUVEC *)&Points[i], (NUVEC *)&B, (NUVEC *)&A, 1.0f / (float)(1 << (2 - i)));
         }
         Forward = Points[2] - Points[1];
         NuVecNorm((NUVEC *)&Forward, (NUVEC *)&Forward);

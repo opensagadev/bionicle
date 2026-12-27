@@ -2896,8 +2896,8 @@ static FOGSET *FindNearestFog(NUVEC *pos) {
                 (curr_set->fogs[n].pos.z - pos->z) * (curr_set->fogs[n].pos.z - pos->z) +
                 (curr_set->fogs[n].pos.x - pos->x) * (curr_set->fogs[n].pos.x - pos->x);
             if (d < curr_set->fogs[n].r * curr_set->fogs[n].r && d < neard) {
-                nearix = n;
                 neard = d;
+                nearix = n;
             }
         }
     }

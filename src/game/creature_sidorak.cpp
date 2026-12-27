@@ -230,8 +230,8 @@ void Sidorak_Hide() {
         if (ProcessTimer(Timer) != 0 && DAT_00652cbc->GoldMode == 0 && DAT_00652cbc->CanGoGold == 0) {
             CurrentBoss->AllowedToTurnWhilstAnimLocked = 0;
             SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "ConstractionAllowed", 0.0f, NULL);
-            SubPhase++;
             Timer = -1.0f;
+            SubPhase++;
         }
     }
 }

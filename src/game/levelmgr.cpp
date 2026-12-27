@@ -2086,10 +2086,10 @@ void InitShootableInit(SHOOTABLEINIT *ShootableInit, SHOOTABLEINIT *InitFrom, ch
         return;
     }
     memset(ShootableInit, 0, sizeof(SHOOTABLEINIT));
-    ShootableInit->bits |= 0x300;
     ShootableInit->NotVulnerable = 0;
     ShootableInit->HealthPickupChance = 0.0f;
     ShootableInit->CollRadius = 1.0f;
+    ShootableInit->bits |= 0x300;
     ShootableInit->CollRadiusYScale = 1.0f;
     ShootableInit->Vulnerable = 0xe4007f;
     ShootableInit->WobbleScale = 1.0f;
@@ -4441,8 +4441,8 @@ void LevelManager::ResetPuzzle(PUZZLE *puzz, int stage) {
         puzz->Progress = 0xff;
         puzz->SuppressLego = 0;
     } else {
-        puzz->SuppressLego = 1;
         puzz->Progress = (i16)stage;
+        puzz->SuppressLego = 1;
     }
     puzz->RepeatCount = puzz->RepeatCountInit;
     puzz->RepeatTimer = 0.0f;

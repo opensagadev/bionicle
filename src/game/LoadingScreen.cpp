@@ -520,7 +520,16 @@ static char *LoadScreens[10][6] = {
 };
 static char *PegiScreenName = "gui\\gfx\\splashscreen\\pegi.pnt";
 
-LOADITEM LoadOrder_PC[3] = {{PegiScreenName, 1, 5.0f, 0}, {LoadScreens[0][0], 1, 20.0f, 0}, {NULL, 0, 0.0f, 0}};
+LOADITEM LoadOrder_PC[3] = {{PegiScreenName, 1, 5.0f, 0}, {LoadScreens[0][0], 1, 20.0f, 0}, {NULL}};
+/* The other versions' (nothing uses them on PC; the names of the first three are the PS2 version's). */
+LOADITEM LoadOrder_NGC[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
+LOADITEM LoadOrder_NTSC[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
+LOADITEM LoadOrder_PAL[3] = {{LoadScreens[0][0], 1, 5.0f, 0}, {PegiScreenName, 1, 5.0f, 0}, {NULL}};
+LOADITEM LoadOrder_Logos[5] = {{"gui\\gfx\\splashscreen\\LOADING_EIDOS.pnt", 1, 10.0f, 0},
+                               {"gui\\gfx\\splashscreen\\LOADING_TTGAMES.pnt", 1, 5.0f, 0},
+                               {"gui\\gfx\\splashscreen\\LOADING_LEGO.pnt", 1, 5.0f, 0},
+                               {LoadScreens[0][0], 1, 1.0f, 0},
+                               {NULL}};
 extern LOADITEM *CurrentLoadItem;
 static LOADITEM *LastLoadItem;
 static float LoadItemTimer;

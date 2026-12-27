@@ -49,6 +49,7 @@ extern "C" {
     extern int PS2_VCNTR_X;
     extern int PS2_VCNTR_Y;
 
+#include "nu2api/nuwin32/nudebug_pc.h"
 #include "nu2api/nuwin32/nvcpl.h"
 
     extern "C" void PCWriteNuConfig(void);
@@ -100,6 +101,17 @@ extern "C" {
     DWORD __stdcall XInputGetCapabilities(DWORD user, DWORD flags, PC_XINPUT_CAPABILITIES *caps);
 }
 
+/* The world transform as an identity matrix (name ours). */
+D3DXMATRIX pc_world_identity;
+
+PCDISPLAY pc_display;
+
+/* The DirectInput keyboard and mouse owner. */
+NuKeyboardOwner nu_keyboard_owner;
+
+/* The warning box the error and warning printers write to. */
+PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
+
 /* The input runtime and what it shares with the rest of the PC layer (src/stubs: their
  * users are in the second half of this file). */
 extern PC_INPUT_RUNTIME *nu_input_state;
@@ -110,7 +122,6 @@ extern char PcInputWriteDatConfigs;
 extern char PcInputWriteTextConfigs;
 extern void (*PcInputStateInitializedCallback)(PC_INPUT_RUNTIME *);
 extern int PcInputKeyboardOverride;
-extern NuKeyboardOwner nu_keyboard_owner;
 extern char **TextInputKeyNames;
 extern const char *PcCompanyName;
 extern const char *PcGameTitle;
@@ -3393,9 +3404,6 @@ extern "C" void PCFrameLock(void) {
 extern "C" void PCFrameUnlock(void) {
     NuThreadCriticalSectionEnd(pc_frame_section);
 }
-
-/* The world transform as an identity matrix (name ours). */
-D3DMATRIX pc_world_identity;
 
 extern "C" void PCSetWorldIdentity(void) {
     PCUnknown558090(&pc_world_identity);

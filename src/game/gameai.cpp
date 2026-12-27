@@ -98,8 +98,8 @@ int GameAI::GetAllSplinePaths(char *name, BIOSPLINE **ppSplines, int maxsplines)
         do {
             if (AiSplines[i] != NULL && NuStrNICmp(AiSplines[i]->Name, name, len) == 0) {
                 nFound++;
-                maxsplines--;
                 *ppSplines++ = AiSplines[i];
+                maxsplines--;
                 if (maxsplines <= 0) {
                     break;
                 }

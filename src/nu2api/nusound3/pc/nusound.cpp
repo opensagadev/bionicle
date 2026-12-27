@@ -180,6 +180,10 @@ struct SoundSamplePC {
     unsigned char failed_byte;  /* +0x405 */
 };
 
+/* Set up by the voice manager's constructor, and not used after that (names ours). */
+CRITICAL_SECTION ManagerSection;
+int ManagerSectionReady;
+
 class SoundVoiceManagerPC {
   public:
     int state_000;                      /* +0x000 */
@@ -199,6 +203,11 @@ class SoundVoiceManagerPC {
     IUnknown *unknown_ca8;              /* +0xca8 */
     IUnknown *unknown_cac;              /* +0xcac */
     IUnknown *unknown_cb0;              /* +0xcb0 */
+
+    SoundVoiceManagerPC() {
+        InitializeCriticalSection(&ManagerSection);
+        ManagerSectionReady = 1;
+    }
 
     ~SoundVoiceManagerPC();
     void UnloadSample(int index);

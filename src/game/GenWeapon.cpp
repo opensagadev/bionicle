@@ -270,9 +270,9 @@ int GenWeapon::AddPoiTrackingEffect(int fx_id, int type, int poi_id, int looping
         }
     }
     if (empty_slot >= 0) {
+        poiTrackingFx[empty_slot].type = type;
         poiTrackingFx[empty_slot].fx_id = fx_id;
         poiTrackingFx[empty_slot].poi_id = poi_id;
-        poiTrackingFx[empty_slot].type = type;
         poiTrackingFx[empty_slot].looping = looping;
         poiTrackingFx[empty_slot].first_frame = 1;
         poiTrackingFx[empty_slot].duration = 0;

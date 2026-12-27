@@ -1088,8 +1088,8 @@ float AIPathNodeDistanceToPathNode(AIPATH *path, int fromix, int toix, int srout
     float total;
     prev_cnx = NULL;
     sroute = NULL;
-    pdist = NULL;
     dist = 0.0f;
+    pdist = NULL;
 
     if (path->routes == NULL) {
         return FLT_MAX;

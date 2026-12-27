@@ -13,6 +13,7 @@ struct DT_Edge {
     int m_index;
 
     DT_Edge() {
+        m_facet = NULL;
     }
 
     DT_Edge(GjkFacet *f, int i) {
