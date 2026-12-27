@@ -6,6 +6,8 @@
 #include "game/support.h"
 #include "nu2api/nucore/folded.h"
 #include "gameapi/gui/guimaker/guimaker.h"
+
+extern "C" void PCWriteNuConfig(void);
 extern "C" {
 #include "gameapi/gui/gamemenu/apimenu.h"
 #include "gameapi/gui/gamemenu/apisave.h"
@@ -1868,6 +1870,10 @@ void Profile::MemStateFixUpWeapon() {
     }
 }
 
+void Profile::WriteNuConfig() {
+    PCWriteNuConfig();
+}
+
 void Profile::GameToMemState() {
     NUFILE Fh;
 
@@ -2098,49 +2104,54 @@ void Profile::ProcessHardware(NUPAD *Pad) {
         SaveLoadInProgress = 1;
     }
     if (Game.GenFlags[0x6a] != 0) {
-        SaveLoadInProgress = 0;
+        {
+            SaveLoadInProgress = 0;
+        }
+        Debug3 = 10.0f;
     } else {
-        Debug3 = 5.0f;
-        if (PleaseLoadGame != 0) {
-            PleaseLoadGame = 0;
-            MenuLoadOccurred = 0;
-            NewMenu(0x3f4, -1, -1);
-            AwaitingLoading = 1;
-            SaveLoadInProgress = 3;
-        }
-        if ((DAT_0064dc44 != NULL && ((FrontEnd *)DAT_0064dc44)->FlushedPending == 1 && Game.LevelTime > 1.0f) || Game.Field5d4 != 0) {
-            if (theCutSceneManager != NULL && theCutSceneManager->Func_405800() != 0) {
-                SaveTimer = 3.0f;
+        {
+            Debug3 = 5.0f;
+            if (PleaseLoadGame != 0) {
+                PleaseLoadGame = 0;
+                MenuLoadOccurred = 0;
+                NewMenu(0x3f4, -1, -1);
+                AwaitingLoading = 1;
+                SaveLoadInProgress = 3;
             }
-            if (ProcessTimer(SaveTimer) != 0) {
-                Debug3 = 6.0f;
-                if (PleaseAutoSaveGame != 0 || PleaseSaveGame != 0) {
+            if ((DAT_0064dc44 != NULL && ((FrontEnd *)DAT_0064dc44)->FlushedPending == 1 && Game.LevelTime > 1.0f) || Game.Field5d4 != 0) {
+                if (theCutSceneManager != NULL && theCutSceneManager->Func_405800() != 0) {
+                    SaveTimer = 3.0f;
+                }
+                if (ProcessTimer(SaveTimer) != 0) {
+                    Debug3 = 6.0f;
+                    if (PleaseAutoSaveGame != 0 || PleaseSaveGame != 0) {
+                        if (PleaseAutoSaveGame != 0) {
+                            Game.WasFromNewGameMainMenu = 0;
+                            Game.ReturnToNewGameMainMenu = 0;
+                        }
+                        MenuLoadOccurred = 0;
+                        AwaitingLoading = 0;
+                        GameToMemState();
+                    }
+                    Debug3 = 7.0f;
                     if (PleaseAutoSaveGame != 0) {
-                        Game.WasFromNewGameMainMenu = 0;
-                        Game.ReturnToNewGameMainMenu = 0;
+                        PleaseAutoSaveGame = 0;
+                        SaveLoadInProgress = 2;
+                        if (TriggerAutoSave() == 0) {
+                            PleaseSaveGame = 1;
+                        }
                     }
-                    MenuLoadOccurred = 0;
-                    AwaitingLoading = 0;
-                    GameToMemState();
-                }
-                Debug3 = 7.0f;
-                if (PleaseAutoSaveGame != 0) {
-                    PleaseAutoSaveGame = 0;
-                    SaveLoadInProgress = 2;
-                    if (TriggerAutoSave() == 0) {
-                        PleaseSaveGame = 1;
+                    Debug3 = 8.0f;
+                    if (PleaseSaveGame != 0) {
+                        NewMenu(1000, -1, -1);
+                        PleaseSaveGame = 0;
+                        SaveLoadInProgress = 3;
                     }
-                }
-                Debug3 = 8.0f;
-                if (PleaseSaveGame != 0) {
-                    NewMenu(1000, -1, -1);
-                    PleaseSaveGame = 0;
-                    SaveLoadInProgress = 3;
                 }
             }
         }
+        Debug3 = 10.0f;
     }
-    Debug3 = 10.0f;
     if (HaveCheckedHardware != 0) {
         loadsaveCallEachFrame();
     }

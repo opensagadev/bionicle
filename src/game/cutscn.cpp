@@ -1180,6 +1180,10 @@ void CutSceneController::Process() {
     }
 }
 
+void *GuiMemBuf::MemAllocCall(unsigned int Size, int Align, int Clear) {
+    return MemAlloc(Size, Align, Clear);
+}
+
 char *MemoryBuffer::MemAllocString(char *String) {
     unsigned int size;
     char *p;

@@ -2,6 +2,10 @@
 #include "gameapi/gui/gamemenu/apimenu.h"
 #include "gameapi/gui/gamemenu/apitext.h"
 
+extern int menu_6c9794;
+extern int menu_6c9790;
+extern int menu_6c978c;
+
 /* The PC's display options screen (no PS2 counterpart, so names are ours): switching the
  * display to one of the listed resolutions, or back to the one in use. */
 
@@ -57,4 +61,11 @@ int MenuApplyVideoMode(int index) {
     NuRndrFlush();
     SetQFont2D();
     return index;
+}
+
+void MenuCallSystemOptions(int a) {
+    menu_6c9794 = a;
+    menu_3546c24 = 0;
+    menu_6c9790 = menu_6c978c;
+    NewMenu(0x3ff, 0, -1);
 }

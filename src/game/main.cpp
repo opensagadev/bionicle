@@ -1314,7 +1314,7 @@ extern "C" void PCSetSampleFilenameExtension(char *ext);
 extern "C" float NuAToF(char *string);
 
 /* The command line (PS2: main.cpp's static; the PC's has the same options), as game and debug settings. */
-void SetOverrides(int argc, char **argv) {
+static void SetOverrides(int argc, char **argv) {
     char **ptr;
     char cmds[512];
     int last_argc;

@@ -114,9 +114,9 @@ float SplineEditor::BezierLineLength(VuVec *p1, VuVec *c1, VuVec *p2, VuVec *c2)
         len = BezierLineLength(p1, &pnts[1], &pnts[5], &pnts[3]);
         len += BezierLineLength(&pnts[5], &pnts[4], p2, &pnts[2]);
         BezierLengthDepth--;
-        return len;
+    } else {
+        len = VuVecMagnitude(&(*p1 - *p2));
     }
-    len = VuVecMagnitude(&(*p1 - *p2));
     return len;
 }
 
@@ -969,7 +969,9 @@ void SplineEditor::DrawSplines(int splineIx, float h) {
     int i;
 
     for (i = 0; i < numSplines; i++) {
-        if (Splines[i].step < 0.1f) {
+        EdBSpline *spline = &Splines[i];
+
+        if (spline->step < 0.1f) {
             DrawLinearSpline(i, h, i == splineIx);
         } else {
             DrawBezierSpline(i, h, i == splineIx);

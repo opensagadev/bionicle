@@ -3891,6 +3891,84 @@ void LevelManager::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEnd
     }
 }
 
+PUZZLE *LevelManager::CreateInstPuzzleByName(char *szPuzzleName, VuVec *pos, SHOOTABLE *shoot, VARIPTR *buff, VARIPTR *buffend,
+                                             SHOOTABLE *data) {
+    PUZZLE *puzz;
+    PUZZLE *refPuzz;
+    PUZZLESEGMENT *seg;
+    PUZZLESEGMENT *oldnewSeg;
+    PUZZLESEGMENT *newSeg;
+    SHOOTABLEINIT *init;
+    VuVec vec;
+    VuVec *v1;
+    int i;
+
+    oldnewSeg = NULL;
+    if (LEV->LevelControl.PuzzleRef == NULL) {
+        return NULL;
+    }
+    refPuzz = FindRefPuzzleByName(szPuzzleName);
+    if (refPuzz == NULL) {
+        return NULL;
+    }
+    seg = refPuzz->PuzzleSegment;
+    v1 = (VuVec *)&seg->TriggerMtx.m[3][0];
+    vec.x = pos->x - v1->x;
+    vec.y = pos->y - v1->y;
+    vec.z = pos->z - v1->z;
+    puzz = (PUZZLE *)((buff->intaddr + 15) & ~15);
+    buff->intaddr = ((buff->intaddr + 15) & ~15) + sizeof(PUZZLE);
+    NuMemMove(puzz, refPuzz, sizeof(PUZZLE));
+    puzz->HiddenByShootable = shoot;
+    puzz->Ref = 0;
+    puzz->FromRef = 1;
+    puzz->Pos = *pos;
+    if (shoot != NULL) {
+        puzz->Pos.y = shoot->Init->PuzzYOff + puzz->Pos.y;
+        puzz->RoomId = shoot->RoomId;
+    }
+    for (seg = refPuzz->PuzzleSegment; seg != NULL; seg = seg->Next) {
+        newSeg = (PUZZLESEGMENT *)((buff->intaddr + 15) & ~15);
+        buff->intaddr = ((buff->intaddr + 15) & ~15) + sizeof(PUZZLESEGMENT);
+        NuMemMove(newSeg, seg, sizeof(PUZZLESEGMENT));
+        newSeg->Parent = puzz;
+        if (oldnewSeg != NULL) {
+            oldnewSeg->Next = seg;
+            newSeg->Prev = oldnewSeg;
+        } else {
+            puzz->PuzzleSegment = newSeg;
+            newSeg->Prev = NULL;
+        }
+        newSeg->Next = NULL;
+        if (newSeg->BecomeShootableType != NULL && (init = FindNamedShootableInit(newSeg->BecomeShootableType)) != NULL) {
+            newSeg->BecomeShootable = data;
+            RegisterShootableSingle(init, newSeg->BecomeShootableName, newSeg, buff, buffend, data, NULL);
+            *(VuVec *)&newSeg->BecomeShootable->Mtx.m[3][0] = *(VuVec *)&shoot->Mtx.m[3][0];
+            newSeg->BecomeShootable->SpecialCase = 1;
+            newSeg->BecomeShootable->RoomId = shoot->RoomId;
+        }
+        *(VuVec *)&newSeg->MagnetMtx.m[3][0] = VuVec(vec.x, vec.y, vec.z);
+        *(VuVec *)newSeg->TriggerMtx.m[3] += vec;
+        newSeg->CritterPos += vec;
+        newSeg->HaloPos += vec;
+        newSeg->Trigger.Mtx = &newSeg->TriggerMtx;
+        puzz->MovedToRoot = 0;
+        newSeg->ICut = newSeg->InstCutScenes->RefCuts[0];
+        instNuGCutSceneReset(newSeg->ICut);
+        oldnewSeg = newSeg;
+    }
+    puzz->Prev = LEV->LevelControl.PuzzleRef->Prev;
+    puzz->Prev->Next = puzz;
+    LEV->LevelControl.PuzzleRef->Prev = puzz;
+    for (i = 0; i < 50; i++) {
+        if (refPuzz->Child->child[i] == NULL) {
+            refPuzz->Child->child[i] = puzz;
+            return puzz;
+        }
+    }
+    return puzz;
+}
+
 void LevelManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
     pickup_rotation += (int)(FRAMETIME * 32768.0f);
     vortex_pulsate = NuTrigTable[(pickup_rotation >> 1) & 0x7fff];

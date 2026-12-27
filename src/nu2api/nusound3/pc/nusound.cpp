@@ -1345,12 +1345,11 @@ int WavReader::Read(void *buffer, DWORD bytes, DWORD *read) {
 
 /* Seeks to a time in seconds (clamped to the data); returns the byte position. */
 int WavReader::SeekTime(float seconds) {
-    int align = format.nBlockAlign;
     int sample;
     int limit;
     int result;
 
-    sample = (int)((format.nAvgBytesPerSec / align) * seconds);
+    sample = (int)((format.nAvgBytesPerSec / format.nBlockAlign) * seconds);
     current_sample = sample;
     limit = PCMIN(end_sample, sample);
     if (start_sample > limit) {
@@ -1362,7 +1361,7 @@ int WavReader::SeekTime(float seconds) {
         }
     }
     current_sample = result;
-    return align * result;
+    return format.nBlockAlign * result;
 }
 
 /* Queues a command for the stream thread; false when the queue (8 entries) is full. */

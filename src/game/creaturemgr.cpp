@@ -1114,13 +1114,6 @@ removeNext:
  * at 0xb8 is initialised to 0xb8..0xfc, then touched by offset). */
 #define MTL_I(off) (*(unsigned int *)((char *)mtl + (off)))
 
-int CreatureManager::GotLOS(Creature *a, Creature *b) {
-    if ((m_LOSTable[a->m_id] & ((u64)1 << b->m_id)) != 0) {
-        return 1;
-    }
-    return 0;
-}
-
 void CreatureManager::SetLOS(Creature *cr0, Creature *cr1, int b) {
     if (b) {
         m_LOSTable[cr0->m_id] |= (u64)1 << cr1->m_id;

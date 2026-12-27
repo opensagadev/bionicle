@@ -55,6 +55,30 @@ static void SerialiseNuHSpecial(EdStream &Stream, void *Data, int Size) {
     }
 }
 
+void EditorObjectHelper::AddObjectType(char *Name, EdClassInterface *Helper) {
+    int i;
+
+    i = NumHelpers++;
+    Names[i] = Name;
+    Helpers[i] = Helper;
+}
+
+EditorObject *EditorObjectHelper::FindObject(char *Name) {
+    int i;
+    EdClassInterface *helper;
+    EditorObject *obj;
+
+    for (i = 0; i < NumHelpers; i++) {
+        helper = Helpers[i];
+        for (obj = (EditorObject *)helper->GetNextObject(NULL); obj != NULL; obj = (EditorObject *)helper->GetNextObject(obj)) {
+            if (NuStrICmp(obj->GetName(), Name) == 0) {
+                return obj;
+            }
+        }
+    }
+    return NULL;
+}
+
 void *EdRef::GetMemberObject(void *Object) {
     void *Addr = (char *)Object + Offset;
 

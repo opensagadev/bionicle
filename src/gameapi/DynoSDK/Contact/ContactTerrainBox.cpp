@@ -7,6 +7,32 @@
 /* Which of a quad's two triangles is being tested (written, never read). */
 int TriIndex;
 
+VuVec TriangleGeom::SupportPoint(const VuVec &v) {
+    VuVec Dots;
+    Dots.x = (Verts[0].z * v.z + Verts[0].y * v.y) + Verts[0].x * v.x;
+    Dots.y = (Verts[1].z * v.z + Verts[1].y * v.y) + v.x * Verts[1].x;
+    Dots.z = Verts[2].x * v.x + (Verts[2].y * v.y + Verts[2].z * v.z);
+    int MaxAxis;
+    MaxAxis = 0;
+    if (Dots.y > Dots.x) {
+        MaxAxis = 1;
+    }
+    if (Dots.z > (&Dots.x)[MaxAxis]) {
+        MaxAxis = 2;
+    }
+    return Verts[MaxAxis];
+}
+
+void TriangleGeom::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
+    Feature.Radius = 0.0f;
+    Feature.NumPoints = 3;
+    Feature.Normal = FaceNorm;
+    Feature.ReverseWinding = true;
+    Feature.Points[0] = Verts[0];
+    Feature.Points[1] = Verts[1];
+    Feature.Points[2] = Verts[2];
+}
+
 ContactPoint2 *GetManifoldTerrainBox(Geom *terrain, Geom *box) {
     VuVec Min;
     VuVec Max;

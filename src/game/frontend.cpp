@@ -385,7 +385,7 @@ void MapRoomStuff::Initialise(int SoftReset, FrontEnd *_Parent, VARIPTR *Buffer,
     TitleWindow = theGuiMaker->FindWindow("MapRoomTitle", 1);
     PortalOpenSfx = GetSfxId("Portal_playblast");
     for (i = 0; i < 8; i++) {
-        for (j = 0; j < 4; j++) {
+        for (j = 0; j <= 3; j++) {
             sprintf(Name, "z%s%d", Game.LevelsAvailable->LevelSet[i + 2].Name, j + 1);
             NuSpecialFind(*(NUGSCN **)(DAT_006509e8 + 0xc), &NewDoors[i][j], Name, 0);
             if (NuSpecialExistsFn(&NewDoors[i][j]) != 0) {

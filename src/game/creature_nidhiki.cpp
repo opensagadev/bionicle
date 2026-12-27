@@ -100,9 +100,9 @@ void Nidhiki_AttackOpponent(int shots_requested) {
     if (!(fDot < 0.9f) && Timer == 0.0f) {
         CurrentBoss->AttackMode = (NuFloatRand(NULL) < 0.5f) ? 0 : 1;
         if (ShotCount >= shots_requested) {
+            ShotCount = 0;
             SubPhase++;
             CurrentBoss->AllowedToTurnWhilstAnimLocked = 0;
-            ShotCount = 0;
             Timer = -1.0f;
             return;
         }

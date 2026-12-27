@@ -167,6 +167,13 @@ int Creature::IsInvulnerable() {
     return (Invulnerable != 0 || InvulnerableOneFrame != 0) && cdata->INVULNERABILITY >= 0 ? 1 : 0;
 }
 
+int CreatureManager::GotLOS(Creature *a, Creature *b) {
+    if ((m_LOSTable[a->m_id] & ((u64)1 << b->m_id)) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
 void CreatureAnimQueue::PushRaw(int type, int set, int id, int flags, float expires, int priority) {
     int i;
     ANIMENTRY temp;

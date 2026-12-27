@@ -72,14 +72,6 @@ bool ShaderCompilerDictionary::IsNumericToken(const char *token) {
     return true;
 }
 
-void ShaderCompilerDictionary::ResetExpansionState(void) {
-    int i;
-
-    for (i = 0; i < definition_count; i++) {
-        definitions[i]->uses = 0;
-    }
-}
-
 /* Copies a string into an arena. */
 char *ArenaCopyString(const char *s, VirtualStackAllocator *arena) {
     int n = (int)strlen(s);

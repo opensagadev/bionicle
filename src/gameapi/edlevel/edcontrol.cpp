@@ -460,9 +460,9 @@ void EdSpecialObjectControl::Process(EdInputContext &Input) {
     float f;
     char text[128];
 
-    RadiusCheck = ~((unsigned int)Input.pressed >> 8) & 1;
     Scene = theLevelEditor.Scene;
     min_dist2 = 3.4028235e+38f;
+    RadiusCheck = ~((unsigned int)Input.pressed >> 8) & 1;
     num = NuGScnNumSpecials(Scene);
     NuSpecialClear(&min_obj);
     for (i = 0; i < num; i++) {
@@ -660,9 +660,9 @@ void EdSpecialObjectNameControl::Process(EdInputContext &Input) {
     float f;
     char text[128];
 
-    RadiusCheck = ~((unsigned int)Input.pressed >> 8) & 1;
     Scene = theLevelEditor.Scene;
     min_dist2 = 3.4028235e+38f;
+    RadiusCheck = ~((unsigned int)Input.pressed >> 8) & 1;
     num = NuGScnNumSpecials(Scene);
     NuSpecialClear(&min_obj);
     for (i = 0; i < num; i++) {

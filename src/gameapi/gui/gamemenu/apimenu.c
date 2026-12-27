@@ -2061,10 +2061,3 @@ extern int menu_6c978c;
 extern int menu_6c9790;
 extern int menu_6c9794;
 extern int menu_3546c24;
-
-void MenuCallSystemOptions(int a) {
-    menu_6c9794 = a;
-    menu_3546c24 = 0;
-    menu_6c9790 = menu_6c978c;
-    NewMenu(0x3ff, 0, -1);
-}

@@ -147,7 +147,7 @@ void ConvexMesh::Initialise() {
         for (int i = 0; i < NumPoints; i++) {
             int Index = Indeces[first + i];
             VuVec &V = Verts[Index];
-            float fDot = Normals[p].x * V.x + V.y * Normals[p].y + V.z * Normals[p].z;
+            float fDot = Normals[p].Dot(V);
             if (!(max > fDot)) {
                 max = fDot;
             }

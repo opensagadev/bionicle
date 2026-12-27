@@ -3789,8 +3789,8 @@ void edrtlDrawRTLInfo(void) {
             alt_cnt = 0;
             t = curr_rtl;
             do {
-                t = &t->owner_array[t->next_id];
                 alt_cnt++;
+                t = &t->owner_array[t->next_id];
             } while (t->next_id != -1);
             NuQFntPrintEx(system_qfont, 0x280, y, 0, "[HAS %d ALTERNATE SETTINGS]", alt_cnt);
             y += h;

@@ -4228,7 +4228,3 @@ void GUIImage::Load(int set, VARIPTR *Pntr, VARIPTR *End) {
         }
     }
 }
-
-void *GuiMemBuf::MemAllocCall(unsigned int Size, int Align, int Clear) {
-    return MemAlloc(Size, Align, Clear);
-}

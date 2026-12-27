@@ -876,7 +876,7 @@ void CharacterResidentManager::ProcessDebugStuff(NUPAD **Pad) {
                 p = CURLEV->LevelChars;
                 if (RequestArea >= 0) {
                     sprintf(Text, "%s %1.2f/%1.2f", CURLEV->CharAreaName[RequestArea],
-                            ((float)BufferPntr.intaddr - (float)BufferStart.intaddr) * 9.536743e-7f,
+                            (((float)BufferPntr.intaddr - (float)BufferStart.intaddr) * 9.536743e-7f),
                             ((float)BufferEnd.intaddr - (float)BufferStart.intaddr) * 9.536743e-7f);
                     Item = eduiMenuAddItem(DisplayMenu, eduiItemSelCreate(0, &DAT_006052ec, 0, 0, NULL, Text));
                     Item->text_alignment = 2;

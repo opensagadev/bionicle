@@ -164,9 +164,9 @@ void Vorahk_AttackOpponent(int shots_requested) {
             CurrentBoss->AttackMode = 2;
         }
         if (ShotCount >= shots_requested) {
+            ShotCount = 0;
             SubPhase++;
             CurrentBoss->AllowedToTurnWhilstAnimLocked = 0;
-            ShotCount = 0;
             Timer = -1.0f;
             return;
         }

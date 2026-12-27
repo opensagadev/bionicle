@@ -95,10 +95,8 @@ void ShaderCompilerBufferAllocator::Resize(int size) {
 }
 
 void ShaderCompilerBufferAllocator::AppendBytes(const char *data, int n) {
-    int total = length + n;
-
-    if (total > capacity) {
-        Resize(total * 3 / 2);
+    if (length + n > capacity) {
+        Resize((length + n) * 3 / 2);
     }
     strncpy(buffer + length, data, n);
     length += n;
@@ -110,10 +108,9 @@ void ShaderCompilerBufferAllocator::WriteBytes(int offset, const char *data, int
 
 void ShaderCompilerBufferAllocator::AppendText(const char *text) {
     int n = (int)strlen(text);
-    int total = length + n;
 
-    if (total > capacity) {
-        Resize(total * 3 / 2);
+    if (length + n > capacity) {
+        Resize((length + n) * 3 / 2);
     }
     strncpy(buffer + length, text, n);
     length += n;

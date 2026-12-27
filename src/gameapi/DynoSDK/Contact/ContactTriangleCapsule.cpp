@@ -2,12 +2,33 @@
 #include "gameapi/DynoSDK/Contact/Manifold.h"
 #include "gameapi/DynoSDK/Contact/ContactPoint.h"
 
+#include "gameapi/DynoSDK/Geoms/TriangleGeom.h"
+
 static __inline VuVec ScaleBackI(const VuVec &v, float s) {
     VuVec r;
     r.x = v.x * s;
     r.y = v.y * s;
     r.z = v.z * s;
     return r;
+}
+
+void TriangleGeom::UpdateMinMax() {
+    Min.x = 3.4028235e38f;
+    Min.y = 3.4028235e38f;
+    Min.z = 3.4028235e38f;
+    Min.w = 1.0f;
+    Max.x = -3.4028235e38f;
+    Max.y = -3.4028235e38f;
+    Max.z = -3.4028235e38f;
+    Max.w = 1.0f;
+    for (int i = 0; i < 3; i++) {
+        Min.x = Min.x < Verts[i].x ? Min.x : Verts[i].x;
+        Max.x = Max.x > Verts[i].x ? Max.x : Verts[i].x;
+        Min.y = Min.y < Verts[i].y ? Min.y : Verts[i].y;
+        Max.y = Max.y > Verts[i].y ? Max.y : Verts[i].y;
+        Min.z = Min.z < Verts[i].z ? Min.z : Verts[i].z;
+        Max.z = Max.z > Verts[i].z ? Max.z : Verts[i].z;
+    }
 }
 
 float ClosestPointOnTriangle(VuVec *P, VuVec *Out, VuVec *A, VuVec *B, VuVec *C) {

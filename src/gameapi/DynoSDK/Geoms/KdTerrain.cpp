@@ -59,10 +59,21 @@ void DynoTri::CalculateNormal() {
     Normal.w = 1.0f;
 }
 
+void Geom::GetInertiaTensor(float Mass, VuMtx &I) {
+    I = *(VuMtx *)&numtx_identity;
+}
+
 void DynoTri::Init(VuVec &A, VuVec &B, VuVec &C, i16 Type, i16 Filter) {
     Init(A, B, C);
     *(i16 *)&Verts[0].w = Type;
     *(i16 *)&Verts[1].w = Filter;
+}
+
+void Geom::GetCentreOfMass(VuVec &com) {
+    com.x = 0.0f;
+    com.y = 0.0f;
+    com.z = 0.0f;
+    com.w = 1.0f;
 }
 
 void KdTerrain::SetFilterMask(u16 mask) {

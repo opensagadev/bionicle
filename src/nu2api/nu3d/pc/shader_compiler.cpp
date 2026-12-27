@@ -8,6 +8,14 @@
 /* The shader compiler (names after opensagadev/saga-pc's shader_compiler.cpp, written from
  * our own assembly). */
 
+void ShaderCompilerDictionary::ResetExpansionState(void) {
+    int i;
+
+    for (i = 0; i < definition_count; i++) {
+        definitions[i]->uses = 0;
+    }
+}
+
 ShaderCompilerBase::ShaderCompilerBase(VirtualStackAllocator &arena, bool owns, int mode)
     : unknown_04(owns), unknown_208(0), unknown_20c(0), dict(arena, mode), out(arena, 0x25000), stack(arena, owns ? 0x25800 : 0x14000),
       text(arena, owns ? 0x20000 : 0x5000) {

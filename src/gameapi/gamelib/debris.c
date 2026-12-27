@@ -2078,7 +2078,7 @@ uv1deb *GenDebIndexSpheroid(debkeydatatype *current_deb_key, debinftype *debinfo
     deb->x = vec.x;
     deb->y = vec.y;
     deb->z = vec.z;
-    vec.x = NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.x * 2.0f - debinfo->variable_emit.x;
+    vec.x = (NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.x * 2.0f) - debinfo->variable_emit.x;
     vec.y = NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.y * 2.0f - debinfo->variable_emit.y + debinfo->emitmag;
     vec.z = NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.z * 2.0f - debinfo->variable_emit.z;
     NuVecMtxTransform(&vec, &vec, &current_deb_key->emitrotmtx);

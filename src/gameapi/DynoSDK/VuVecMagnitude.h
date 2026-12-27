@@ -4,7 +4,7 @@
 
 /* The vector's length, w not counted. The PC version has SSE code in place of the PS2's VU0 code. It is alone in its file
  * because tools/manifest.py pins the whole of it. */
-__inline float VuVecMagnitude(const VuVec *v) {
+inline float VuVecMagnitude(const VuVec *v) {
     float result;
 
     __asm {

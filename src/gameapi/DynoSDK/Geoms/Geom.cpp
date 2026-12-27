@@ -38,17 +38,6 @@ void Geom::RemoveFromScene(DynoScene *Scene) {
     Scene->RemoveShape(this);
 }
 
-void Geom::GetCentreOfMass(VuVec &com) {
-    com.x = 0.0f;
-    com.y = 0.0f;
-    com.z = 0.0f;
-    com.w = 1.0f;
-}
-
-void Geom::GetInertiaTensor(float Mass, VuMtx &I) {
-    I = *(VuMtx *)&numtx_identity;
-}
-
 void Geom::SetBody(RigidBody *b) {
     Body = b;
 }
