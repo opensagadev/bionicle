@@ -227,29 +227,35 @@ __inline float NuVecMag(NUVEC *v0) {
 
 float NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
     NUVEC dist;
+    float mag;
 
     if (d != NULL) {
         NuVecSub(d, v0, v1);
-        return NuVecMag(d);
+        mag = NuVecMag(d);
+        return mag;
     } else {
         NuVecSub(&dist, v0, v1);
-        return NuVecMag(&dist);
+        mag = NuVecMag(&dist);
+        return mag;
     }
 }
 
 float NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
     NUVEC dist;
+    float mag;
 
     if (d != NULL) {
         d->x = v0->x - v1->x;
         d->y = 0.0f;
         d->z = v0->z - v1->z;
-        return NuVecMag(d);
+        mag = NuVecMag(d);
+        return mag;
     } else {
         dist.x = v0->x - v1->x;
         dist.y = 0.0f;
         dist.z = v0->z - v1->z;
-        return NuVecMag(&dist);
+        mag = NuVecMag(&dist);
+        return mag;
     }
 }
 

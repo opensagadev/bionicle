@@ -569,7 +569,8 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
                 }
             }
             for (j = 0; j < 4; j++) {
-                if (InsideSpline(LevelSelectSpline[i][j], &DAT_00652cbc->GetPos()) != 0) {
+                VuVec PlayerPos = DAT_00652cbc->GetPos();
+                if (InsideSpline(LevelSelectSpline[i][j], &PlayerPos) != 0) {
                     VuVec Dir;
 
                     Id = LEVINDX(i) + j;

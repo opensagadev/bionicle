@@ -2511,7 +2511,8 @@ void LoadingScreenLoop_NewStatus(LoadingBgFn *dofn, int total) {
     do {
         NuFrameBegin();
         ProcessTimer(FadeInTimer);
-        if (TheProfile.BlockingMenuInProgress() != 0 || Game.ZeroFolded() != 0) {
+        int Folded = Game.ZeroFolded();
+        if (TheProfile.BlockingMenuInProgress() != 0 || Folded != 0) {
             goto Draw;
         }
         PrevStage = Stage;
@@ -3075,7 +3076,8 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
             Ready = 0;
         }
         CanExit = Ready;
-        if (Game.ZeroFolded() != 0 || TheProfile.BlockingMenuInProgress() != 0) {
+        int Blocked = TheProfile.BlockingMenuInProgress();
+        if (Game.ZeroFolded() != 0 || Blocked != 0) {
             CanExit = 0;
         }
         if (0 == StatusScreenFinished) {

@@ -2699,6 +2699,7 @@ static void SelectPrevRTL(void) {
 /* The light editor's per-frame input: moving the cursor, placing, dragging, deleting and
  * selecting lights. Returns 1 to leave the editor. */
 static int edrtlProcRTL(float frametime, NUPAD *ctlpad) {
+    float camdist;
     static NUVEC dragstart;
     static NUVEC dragoff;
     static RTL *drag_rtl;
@@ -2753,7 +2754,8 @@ static int edrtlProcRTL(float frametime, NUPAD *ctlpad) {
             olday = peay;
             oldax = peax;
             edcamGetPosAng(&pcpos, &peax, &peay);
-            camscale = camscale_factor * NuFabs(edcamGetDist());
+            camdist = NuFabs(edcamGetDist());
+            camscale = camscale_factor * camdist;
             result = 1.0f > camscale ? 1.0f : camscale;
             camscale = result;
             if ((menu_cancelled == 0 || ctlpad->paddata == 0) && (menu_cancelled = 0, ed_just_entered == 0 || ctlpad->paddata == 0)) {
@@ -2975,6 +2977,7 @@ static FOGSET *SelectNextFog(void) {
 
 /* The fog editor's per-frame input. */
 static int edrtlProcFog(float frametime, NUPAD *ctlpad) {
+    float camdist;
     static NUVEC dragstart;
     static NUVEC dragoff;
     static FOGSET *drag_fog;
@@ -3014,7 +3017,8 @@ static int edrtlProcFog(float frametime, NUPAD *ctlpad) {
         } else {
             edcamMoveEx(ctlpad, frametime);
             edcamGetPosAng(&pcpos, &peax, &peay);
-            camscale = camscale_factor * NuFabs(edcamGetDist());
+            camdist = NuFabs(edcamGetDist());
+            camscale = camscale_factor * camdist;
             result = 1.0f > camscale ? 1.0f : camscale;
             camscale = result;
             if ((menu_cancelled == 0 || ctlpad->paddata == 0) && (menu_cancelled = 0, ed_just_entered == 0 || ctlpad->paddata == 0)) {

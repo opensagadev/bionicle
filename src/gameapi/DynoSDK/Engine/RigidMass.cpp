@@ -81,10 +81,11 @@ __inline void QuatToMtx(VuVec *q, VuMtx *M) {
     M->m[0][0] = 1.0f - (yy + zz);
     M->m[0][1] = xy + wz;
     M->m[0][2] = xz - wy;
-    M->m[1][3] = 0.0f;
-    M->m[1][0] = xy - wz;
-    M->m[1][1] = 1.0f - (xx + zz);
-    M->m[1][2] = yz + wx;
+    VuVec *Up = (VuVec *)M->m[1];
+    Up->w = 0.0f;
+    Up->x = xy - wz;
+    Up->y = 1.0f - (xx + zz);
+    Up->z = yz + wx;
     M->m[2][3] = 0.0f;
     M->m[2][0] = xz + wy;
     M->m[2][1] = yz - wx;
@@ -154,11 +155,11 @@ static __inline void Scale3(VuVec *V, float s) {
 
 /* D += T times the matrix W (as a row vector), in x, y and z. */
 static __inline void AddRotated(VuVec *D, VuVec *T, VuMtx *W) {
-    float z = (W->m[2][2] * T->z + W->m[1][2] * T->y) + W->m[0][2] * T->x;
+    float z = ((W->m[2][2] * T->z) + (W->m[1][2] * T->y)) + (W->m[0][2] * T->x);
     float x = W->m[2][0] * T->z + W->m[1][0] * T->y + W->m[0][0] * T->x;
-    float y = (W->m[2][1] * T->z + W->m[1][1] * T->y) + W->m[0][1] * T->x;
-    D->x = x + D->x;
+    float y = ((W->m[2][1] * T->z) + (W->m[1][1] * T->y)) + (W->m[0][1] * T->x);
     D->y = y + D->y;
+    D->x = x + D->x;
     D->z = z + D->z;
 }
 
@@ -238,9 +239,7 @@ void RigidMass::IntegratePosition(float dt) {
     q->z = inv * q->z;
     q->w = inv * q->w;
     WorldInertia = 0;
-    NetForce.x = 0.0f;
-    NetForce.y = 0.0f;
-    NetForce.z = 0.0f;
+    NetForce.Set(0.0f, 0.0f, 0.0f);
     NetForce.w = 1.0f;
     NetTorque.x = 0.0f;
     NetTorque.y = 0.0f;
@@ -341,10 +340,10 @@ void RigidMass::Initialise() {
     LocalCom.Set(0.0f, 0.0f, 0.0f);
     Damped = 1;
     WorldCom.Set(0.0f, 0.0f, 0.0f);
+    SetInertia(0.0f, 0.0f, 0.0f);
     Rotation.Set(0.0f, 0.0f, 0.0f);
     Mass = 0.0f;
     InverseMass = 0.0f;
-    SetInertia(0.0f, 0.0f, 0.0f);
     WorldInertia = 0;
     NetForce.Set(0.0f, 0.0f, 0.0f);
     NetTorque.Set(0.0f, 0.0f, 0.0f);

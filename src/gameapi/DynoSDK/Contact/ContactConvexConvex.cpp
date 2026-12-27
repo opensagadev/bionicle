@@ -17,7 +17,7 @@ GjkFeature FeatureA;
 GjkFeature FeatureB;
 
 static __forceinline float ClipDot(const VuVec &a, const VuVec &b) {
-    return a.x * b.x + (a.y * b.y + a.z * b.z);
+    return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
 }
 
 /* The polygon Poly (NumPoints corners) clipped against each of NumPlanes planes (xyz normal,

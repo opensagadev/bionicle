@@ -1048,14 +1048,14 @@ void SplineEditor::Serialise(EdStream &Stream) {
 static __forceinline void ShiftKnots(SplineEditor *ed, VuVec *cps, VuVec &delta) {
     EdBSpline *spline;
     EdKnot *knot;
-    int kx;
+    u8 kx;
     int i;
 
     spline = &ed->Splines[splineIx];
     for (kx = 0; kx < spline->numKnots; kx++) {
+        cps[0] = spline->knots[kx].cp[0];
         cps[1] = spline->knots[kx].cp[1];
         cps[2] = spline->knots[kx].cp[2];
-        cps[0] = spline->knots[kx].cp[0];
         knot = &spline->knots[kx];
         for (i = 0; i < 3; i++) {
             cps[i].x += delta.x;

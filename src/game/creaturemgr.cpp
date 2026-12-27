@@ -899,7 +899,8 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
         d2 = VuVecDistSqr(&cr->GetPos(), &DAT_00652cbc->GetPos());
         if (aicreat != NULL) {
             vPos = VuVec(&aicreat->pos.x);
-            d2_spawn = VuVecDistSqr(&vPos, &DAT_00652cbc->GetPos());
+            VuVec PlayerPos = DAT_00652cbc->GetPos();
+            d2_spawn = VuVecDistSqr(&vPos, &PlayerPos);
             if (d2_spawn < d2) {
                 d2 = d2_spawn;
             }
@@ -1013,7 +1014,8 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
                 spawnlist.Add(aicreat, cinfo, i);
             } else {
                 float d2xz;
-                float dx = aicreat->pos.x - DAT_00652cbc->GetPos().x;
+                VuVec Player = DAT_00652cbc->GetPos();
+                float dx = aicreat->pos.x - Player.x;
                 float dz = aicreat->pos.z - DAT_00652cbc->GetPos().z;
                 d2xz = dx * dx + dz * dz;
                 float range = SetRespawnOffScreenRangeXZ(this, aicreat->set);
@@ -1413,8 +1415,8 @@ void CreatureManager::ProcessPush() {
 static __forceinline VuVec SubOffsY(const VuVec &a, const VuVec &b, float off) {
     VuVec r;
     float ty = a.y + off;
-    r.x = b.x - a.x;
     r.y = b.y - ty;
+    r.x = b.x - a.x;
     r.z = b.z - a.z;
     return r;
 }

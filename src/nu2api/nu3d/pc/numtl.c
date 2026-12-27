@@ -784,7 +784,6 @@ NUMTL *NuMtlCreateBuff(int cnt, VARIPTR *buff, VARIPTR buffend) {
     mtl->intalloc = 0;
     mtl->attrib.afail = 3;
     mtl->attrib.shade = 1;
-    mtl->attrib.filter = 1;
     mtl->attrib.fill = 0;
     mtl->attrib.atst = 5;
     mtl->attrib.aref = 127;
@@ -796,6 +795,7 @@ NUMTL *NuMtlCreateBuff(int cnt, VARIPTR *buff, VARIPTR buffend) {
     mtl->su = 0.0f;
     mtl->sv = 0.0f;
     mtl->sort_pri = 0x7fff;
+    mtl->attrib.filter = 1;
     mtl->fb_mask = 0xff000000;
     mtl->fxid = 0;
     mtl->special_id = 0;

@@ -643,7 +643,8 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
             if (FabsDist2DX < WidthCheck + TargetList[i]->ExtraWidth && FabsDist2DY < HeightCheck) {
                 TempList[NumValidTargets] = TargetList[i];
                 TempPosList[NumValidTargets] = *(VuVec *)&TargetList[i]->Mtx->m[3][0];
-                TempVals[NumValidTargets] = AbsCopy(LocalPos.y) * 0.5f + FabsDistX;
+                float AbsY = AbsCopy(LocalPos.y);
+                TempVals[NumValidTargets] = AbsY * 0.5f + FabsDistX;
                 TempListFabs2DX[NumValidTargets] = FabsDist2DX;
                 TempList2DY[NumValidTargets] = Dist2DY;
                 NumValidTargets++;

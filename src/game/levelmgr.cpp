@@ -6020,7 +6020,8 @@ void LevelManager::PuzzleSegmentCompleted(PUZZLE *puzz, PUZZLESEGMENT *seg) {
             SetAIMessage(AISYS, seg->MessageName, seg->MessageVal, NULL);
         }
         if (seg->MessageMode == 2 || seg->MessageMode == 6) {
-            SetAIMessage(AISYS, seg->MessageName, GetAIMessage(AISYS, seg->MessageName, NULL) + seg->MessageVal, NULL);
+            float value = GetAIMessage(AISYS, seg->MessageName, NULL);
+            SetAIMessage(AISYS, seg->MessageName, value + seg->MessageVal, NULL);
         }
     }
     if (puzz->SuppressLego == 0 && seg->SpawnMode == 1 && seg->CritterSpawned == 0 && seg->SpawnMax > 0 && seg->SpawnCount > 0) {
@@ -6917,7 +6918,8 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
             SetAIMessage(AISYS, seg->MessageName, seg->MessageVal, NULL);
         }
         if (seg->MessageMode == 4 || seg->MessageMode == 6) {
-            SetAIMessage(AISYS, seg->MessageName, GetAIMessage(AISYS, seg->MessageName, NULL) + seg->MessageVal, NULL);
+            float value = GetAIMessage(AISYS, seg->MessageName, NULL);
+            SetAIMessage(AISYS, seg->MessageName, value + seg->MessageVal, NULL);
         }
     }
     if (seg->SpawnMode == 0 && seg->CritterSpawned == 0 && seg->SpawnMax > 0 && seg->SpawnCount > 0) {
@@ -7000,9 +7002,9 @@ static __forceinline Geom *InlineRayCastNoOut(SceneManager *sm, VuVec &Origin, V
     }
     ray.Origin = Origin;
     ray.Normal = Dir;
-    ray.Length = Tofi;
     ray.MinTime = 0.0f;
     ray.MaxTime = ray.Length;
+    ray.Length = Tofi;
     return sm->Scene->RayCast(ray, *Result, (RayFlags)0, (u16)Flags);
 }
 

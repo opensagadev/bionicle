@@ -66,9 +66,9 @@ static __forceinline void RenderLineInl(VuVec &A, VuVec &B, int Colour) {
     NUVTX_TC1 Vtx[2];
     Vtx[0].pnt = *(NUVEC *)&A;
     Vtx[1].pnt = *(NUVEC *)&B;
-    Vtx[0].diffuse = Colour;
     Vtx[1].diffuse = Colour;
     NuRndrLine3d(Vtx, 0, 0);
+    Vtx[0].diffuse = Colour;
 }
 
 void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
@@ -122,10 +122,10 @@ void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
 static __forceinline void RenderLineMtx(VuVec &A, VuVec &B, int Colour, VuMtx *Mtx) {
     NUVTX_TC1 Vtx[2];
     Vtx[0].pnt = *(NUVEC *)&A;
-    Vtx[1].pnt = *(NUVEC *)&B;
     Vtx[0].diffuse = Colour;
     Vtx[1].diffuse = Colour;
     NuRndrLine3d(Vtx, 0, (NUMTX *)Mtx);
+    Vtx[1].pnt = *(NUVEC *)&B;
 }
 
 static __forceinline VuVec Mk3(float x, float y, float z) {

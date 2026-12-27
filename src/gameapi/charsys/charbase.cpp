@@ -454,7 +454,8 @@ static void xAnimEntry(NUFPAR *fp) {
     cur_char_def->anim_entry_cnt++;
     char_anim_entry_cnt++;
     NuFParGetWord(fp);
-    cur_anim_entry->name = (i16)(charbaseStringAlloc(fp->wbuff) - cur_char_def->text_base);
+    char *str = charbaseStringAlloc(fp->wbuff);
+    cur_anim_entry->name = (i16)(str - cur_char_def->text_base);
     cur_anim_entry->rate = cur_character_default_rate;
     cur_anim_entry->anim = -1;
     cur_anim_entry->bsa = -1;
@@ -806,7 +807,8 @@ static void xNextAnim(NUFPAR *fp) {
     NuFParGetWord(fp);
     name = fp->wbuff;
     cd = cur_char_def;
-    cur_anim_next->group_name = (i16)(charbaseStringAlloc(name) - cd->text_base);
+    char *str = charbaseStringAlloc(name);
+    cur_anim_next->group_name = (i16)(str - cd->text_base);
     cur_anim_next->blend_time = -1.0f;
     cur_anim_next->lock_before_time = -1.0f;
     cur_anim_next->next_group_name = -1;
@@ -1319,7 +1321,8 @@ static void xAnimGroup(NUFPAR *fp) {
     NuFParGetWord(fp);
     name = fp->wbuff;
     cd = cur_char_def;
-    cur_anim_group->name = (i16)(charbaseStringAlloc(name) - cd->text_base);
+    char *str = charbaseStringAlloc(name);
+    cur_anim_group->name = (i16)(str - cd->text_base);
     cur_anim_group->entries = cur_char_def->anim_entry_cnt;
     char_anim_group_cnt++;
     cur_anim_group->entry_cnt = 0;
@@ -1341,14 +1344,16 @@ static void xDefaultTerrInfo(NUFPAR *fp) {
 static void xDefinePOI(NUFPAR *fp) {
     CHARPOIDEF *pd;
     CHARDEF *cd;
+    char *name;
 
     if (char_poi_def_cnt >= maxcharpoidefs) {
         cbError("Too many POI defs");
     }
     NuFParGetWord(fp);
+    pd = &cur_char_def->poidefs[cur_char_def->poi_def_cnt];
+    name = fp->wbuff;
     cd = cur_char_def;
-    pd = &cd->poidefs[cd->poi_def_cnt];
-    pd->name = (i16)(charbaseStringAlloc(fp->wbuff) - cd->text_base);
+    pd->name = (i16)(charbaseStringAlloc(name) - cd->text_base);
     pd->id = (i16)NuFParGetIntRDP(fp);
     char_poi_def_cnt++;
     cur_char_def->poi_def_cnt++;
@@ -1357,14 +1362,16 @@ static void xDefinePOI(NUFPAR *fp) {
 static void xDefineJoint(NUFPAR *fp) {
     CHARJOINTDEF *jd;
     CHARDEF *cd;
+    char *name;
 
     if (char_joint_def_cnt >= maxcharjointdefs) {
         cbError("Too many joint defs");
     }
     NuFParGetWord(fp);
+    jd = &cur_char_def->jointdefs[cur_char_def->joint_def_cnt];
+    name = fp->wbuff;
     cd = cur_char_def;
-    jd = &cd->jointdefs[cd->joint_def_cnt];
-    jd->name = (i16)(charbaseStringAlloc(fp->wbuff) - cd->text_base);
+    jd->name = (i16)(charbaseStringAlloc(name) - cd->text_base);
     jd->id = (i16)NuFParGetIntRDP(fp);
     char_joint_def_cnt++;
     cur_char_def->joint_def_cnt++;

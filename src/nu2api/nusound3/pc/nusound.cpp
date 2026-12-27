@@ -1415,10 +1415,9 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
     done = PCMIN(bytes, reader->GetSize() - read_position);
     hr = buffer->Lock(write_position, bytes, &p1, &n1, &p2, &n2, 0);
     if (hr == DSERR_BUFFERLOST) {
-        if (buffer->Restore() < 0) {
-            return bytes;
+        if (buffer->Restore() >= 0) {
+            hr = buffer->Lock(write_position, bytes, &p1, &n1, &p2, &n2, 0);
         }
-        hr = buffer->Lock(write_position, bytes, &p1, &n1, &p2, &n2, 0);
     }
     if (hr >= 0) {
         if (n1 < (DWORD)bytes) {
@@ -1427,19 +1426,16 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
             if ((flags & 1) != 0) {
                 done = 0;
             } else if (done != 0) {
-                hr = reader->Read(p1, done, &got);
-                if (hr < 0) {
+                if (reader->Read(p1, done, &got) < 0) {
                     read_position = reader->GetSize();
                     done = 0;
-                    hr = buffer->Stop();
-                    if (hr >= 0) {
+                    if (buffer->Stop() >= 0) {
                         state = 0;
                     }
                 } else if (got != (DWORD)done) {
                     read_position = reader->GetSize();
                     done = 0;
-                    hr = buffer->Stop();
-                    if (hr >= 0) {
+                    if (buffer->Stop() >= 0) {
                         state = 0;
                     }
                 }
@@ -1452,22 +1448,17 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
                         }
                         read_position = 0;
                         chunk = PCMIN(reader->GetSize() - read_position, bytes - done);
-                        hr = reader->Read((char *)p1 + done, chunk, &got);
-                        if (hr < 0 || got != (DWORD)chunk) {
+                        if (reader->Read((char *)p1 + done, chunk, &got) < 0 || got != (DWORD)chunk) {
                             read_position = reader->GetSize();
                             memset(p1, 0, bytes);
                             if (buffer->Stop() >= 0) {
                                 state = 0;
                             }
-                            done = chunk;
                             break;
                         }
                         done += chunk;
-                        if (done >= bytes) {
-                            done = chunk;
-                            break;
-                        }
-                    } while (1);
+                    } while (done < bytes);
+                    done = chunk;
                 }
             } else if (done < bytes) {
                 memset((char *)p1 + done, 0, bytes - done);

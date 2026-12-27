@@ -4674,11 +4674,12 @@ static int Action_BohrokLaunch(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKE
         }
     }
     if (tc->HitFlags > 0) {
-        dot = tc->HitNormal.Dot(tc->Velocity);
+        VuVec *Vel = &tc->Velocity;
+        dot = tc->HitNormal.Dot(*Vel);
         if (processor->action_data7 != 0) {
             if (dot < 0.0f) {
                 t = tc->HitNormal * dot;
-                tc->Velocity += t * processor->action_data4;
+                *Vel += t * processor->action_data4;
                 cr->JumpFlag = 1;
                 cr->JumpTime = Game.LevelTime + 0.25f;
                 if (processor->action_data6 > 0 && tc->OnGround != 0) {

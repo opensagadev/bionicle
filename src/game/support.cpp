@@ -1799,6 +1799,7 @@ void DrawSpline(COLLSPLINE *Spline, float Radius, int ColA, int ColB, int DrawNo
 }
 
 float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYDist, int Linear, int Style) {
+    float result;
     VuVec AP;
     float KVal[100];
     float YDist[100];
@@ -1876,7 +1877,8 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
         i++;
     }
     if (BestIndx != -1) {
-        return (float)BestIndx + BestK;
+        result = (float)BestIndx + BestK;
+        return result;
     }
     BestIndx = -1;
     BestDist = 10000.0f;
@@ -1894,11 +1896,12 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
     if (BestIndx == -1) {
         return -10000.0f;
     }
-    return (float)BestIndx;
+    result = (float)BestIndx;
+    return result;
 }
 
 static __forceinline float SplineDotXYZ(float x, float y, float z, VuVec *v1) {
-    return x * v1->x + y * v1->y + z * v1->z;
+    return (x * v1->x) + (y * v1->y) + (z * v1->z);
 }
 
 float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, int Linear) {

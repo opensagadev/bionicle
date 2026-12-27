@@ -1125,7 +1125,7 @@ void Creature::DefaultAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Fla
                 r2 = (NuRandFloat() - 0.5f) * Data->Accuracy;
                 r2 = r2 + r2;
                 Up *= r2;
-                TargetPos.x = TargetPos.x + Left.x;
+                TargetPos.x = Left.x + TargetPos.x;
                 TargetPos.y = TargetPos.y + Left.y;
                 TargetPos.z = TargetPos.z + Left.z;
                 TargetPos.x = TargetPos.x + Up.x;
@@ -3258,7 +3258,8 @@ void Creature::NewDefaultMove() {
     if (0 != Flying && ApiDead == 0 && Constracting == 0) {
         if (((AIPATHINFO_s *)ai_pathinfo)->onpath != 0) {
             if (Opponent != NULL) {
-                SetTargetFlyingHeight(CruisingHeight + Opponent->GetPos().y);
+                VuVec OpponentPos = Opponent->GetPos();
+                SetTargetFlyingHeight(CruisingHeight + OpponentPos.y);
             } else {
                 SetTargetFlyingHeightAboveGround(CruisingHeight);
             }
@@ -3347,7 +3348,8 @@ void Creature::NewDefaultMove() {
     PushVel.z = 0.0f;
     TERRCHAR(this).TargetMove = Move;
     TERRCHAR(this).Move(NULL, NULL);
-    MovePhysicsShadow(GetPos());
+    VuVec CurPos = GetPos();
+    MovePhysicsShadow(CurPos);
     NuMtxCopy((NUMTX *)&TargetMtx, (NUMTX *)&TERRCHAR(this).Mtx);
     if (cdata->TARGETHEIGHT != 0.0f) {
         VuVec t = MTXPOS(TargetMtx);

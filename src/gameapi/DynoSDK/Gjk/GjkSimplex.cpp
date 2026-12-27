@@ -134,11 +134,11 @@ static __inline float DotYZX(VuVec &n, VuVec &v) {
 }
 
 static __inline float DotXZY(VuVec &n, VuVec &v) {
-    return (n.x * v.x + n.z * v.z) + n.y * v.y;
+    return ((n.x * v.x) + n.z * v.z) + n.y * v.y;
 }
 
 static __inline float DotZXY(VuVec &n, VuVec &v) {
-    return (n.z * v.z + n.x * v.x) + n.y * v.y;
+    return ((n.z * v.z) + n.x * v.x) + n.y * v.y;
 }
 
 /* Whether the origin is inside the tetrahedron v0 v1 v2 v3: it is on the same side of each

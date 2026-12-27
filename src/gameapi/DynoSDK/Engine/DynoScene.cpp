@@ -1033,7 +1033,6 @@ Geom *DynoScene::OldSphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, 
         Ray.Length = Result.Tofi;
         Closest = TERRAIN;
     }
-    Result.EmbeddedDist = 0.0f;
     if (Result.Tofi < 0.0f) {
         Result.Tofi = 0.0f;
         Result.Embedded = true;
@@ -1045,6 +1044,7 @@ Geom *DynoScene::OldSphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags, 
         Result.HitNormal *= Depth;
         return Closest;
     }
+    Result.EmbeddedDist = 0.0f;
     Result.Embedded = false;
     Result.Tofi = Ray.Length;
     VuVec *N = &Result.HitNormal;
@@ -1222,9 +1222,9 @@ static __forceinline void AddInto(VuVec *D, const VuVec &S) {
 }
 
 static __forceinline void InertiaMul(const VuVec &J, VuVec &r, const float *W) {
-    float x = (W[4] * J.y + W[8] * J.z) + W[0] * J.x;
-    float y = (W[9] * J.z + W[1] * J.x) + W[5] * J.y;
-    float z = (W[10] * J.z + W[2] * J.x) + W[6] * J.y;
+    double x = (W[4] * J.y + (W[8] * J.z)) + (W[0] * J.x);
+    float y = W[9] * J.z + (W[1] * J.x) + W[5] * J.y;
+    float z = ((W[10] * J.z) + (W[2] * J.x)) + (W[6] * J.y);
     r.z = z;
     r.x = x;
     r.y = y;
@@ -1429,19 +1429,20 @@ void DynoScene::LoadFromDynoBlock2(NUGSCN *Gscene) {
                     NUHSPECIAL SpecialObj;
                     NuGScnGetSpecial(&SpecialObj, Gscene, Set->Bodies[i].specialIndex);
                     Body->SetSpecial(SpecialObj, false);
-                    NuSpecialGetName(&Body->MySpecial->Handle);
+                    NUHSPECIAL *Handle = &Body->MySpecial->Handle;
+                    NuSpecialGetName(Handle);
                 }
                 if (Body) {
                     AddBody(Body);
                 }
             }
             for (int i = 0; i < Set->NumConstraints; i++) {
+                Joint *MyJoint = 0;
                 VuVec JointAxis;
                 dynoConstraint &C = Set->Constraints[i];
                 VuVec JointPoint;
                 JointPoint.Set(C.pos[0], C.pos[1], -C.pos[2]);
                 JointAxis.Set(C.axis[0], C.axis[1], -C.axis[2]);
-                Joint *MyJoint = 0;
                 RigidBody *BodyA = C.rigidBodyIdx[0] >= 0 ? Rigids[C.rigidBodyIdx[0]] : 0;
                 RigidBody *BodyB;
                 BodyB = C.rigidBodyIdx[1] >= 0 ? Rigids[C.rigidBodyIdx[1]] : 0;

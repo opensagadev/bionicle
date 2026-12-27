@@ -423,7 +423,7 @@ static __forceinline float DotYXZ(VuVec *v1, VuVec *v2) {
 static __forceinline float DotZXY(VuVec *v1, VuVec *v2) {
     float fDot;
 
-    fDot = (v1->z * v2->z + v1->x * v2->x) + v1->y * v2->y;
+    fDot = (v1->z * v2->z) + v1->x * v2->x + v1->y * v2->y;
     return fDot;
 }
 

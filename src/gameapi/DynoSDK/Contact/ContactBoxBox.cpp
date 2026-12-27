@@ -38,7 +38,8 @@ bool IntersectBoxBox(BoxGeom &A, BoxGeom &B, int &MinAxis) {
     }
     for (int i = 0; i < 3; i++) {
         NuVecInvMtxRotate((NUVEC *)&(&R.m[0][0])[i * 4], (NUVEC *)&A.Transform->m[i][0], (NUMTX *)B.Transform);
-        (&AbsR.m[0][0])[i * 4] = FabsBits((&R.m[0][0])[i * 4]) + 0.1f;
+        float absValue = FabsBits((&R.m[0][0])[i * 4]);
+        (&AbsR.m[0][0])[i * 4] = absValue + 0.1f;
         (&AbsR.m[0][0])[i * 4 + 1] = FabsBits((&R.m[0][0])[i * 4 + 1]) + 0.1f;
         (&AbsR.m[0][0])[i * 4 + 2] = FabsBits((&R.m[0][0])[i * 4 + 2]) + 0.1f;
         Depths[i] =

@@ -259,13 +259,10 @@ void RndrOSphere(NUVEC *pos, float r, unsigned int col, int segs, NUMTL *mtl) {
 
 /* A square of half-width r around pos in the camera's plane. */
 void RndrOSquare(NUVEC *pos, float r, unsigned int col, NUMTL *mtl) {
-    float scale[8];
+    float scale[8] = {-1.0f, -1.0f, 1.0f, -1.0f, 1.0f, 1.0f, -1.0f, 1.0f};
     NUMTX mtx;
     NUVTX_TC1 p[2];
     int n;
-
-    scale[6] = scale[3] = scale[1] = scale[0] = -1.0f;
-    scale[7] = scale[5] = scale[4] = scale[2] = 1.0f;
 
     mtx = global_camera.mtx;
     mtx._30 = pos->x;

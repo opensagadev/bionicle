@@ -1300,6 +1300,7 @@ AIPATHCNX *AIPAthFindPathCnx(AISYS *aisys, AIPATH *path, char *from, char *to, i
 /* Refresh a node that sits on a moving platform: its position, the connections it ends
  * and whether it is currently usable. */
 void AIPathNodeUpdatePos(AISYS *aisys, AIPATH *path, AIPATHNODE *node1) {
+    NUMTX *mtx;
     int i;
     int ix;
     AIPATHNODE *node2;
@@ -1308,71 +1309,73 @@ void AIPathNodeUpdatePos(AISYS *aisys, AIPATH *path, AIPATHNODE *node1) {
     NUVEC lastp;
     NUINSTANIM *instanim;
 
-    if (node1->on_platform) {
-        ix = (int)(node1 - path->nodes);
-        if (!(path->updatedpos[ix / 8] & (1 << (ix % 8)))) {
-            path->updatedpos[ix / 8] |= 1 << (ix % 8);
-            if (node1->flags & 4) {
-                if (!NuSpecialGetVisibilityFn(&node1->platform)) {
-                    return;
-                }
-                node1->flags &= ~4;
-                for (i = 0; i < node1->ncnx; i++) {
-                    cnx_2 = node1->cnxs[i];
-                    if (cnx_2->ix[0] == ix) {
-                        node2 = &path->nodes[cnx_2->ix[1]];
-                    } else {
-                        node2 = &path->nodes[cnx_2->ix[0]];
-                    }
-                    if (!(node2->flags & 4)) {
-                        cnx_2->flags[0] &= ~0x10000000;
-                        cnx_2->flags[1] &= ~0x10000000;
-                    }
-                }
+    if (node1->on_platform == 0) {
+        return;
+    }
+    ix = node1 - path->nodes;
+    if (path->updatedpos[ix / 8] & (1 << (ix % 8))) {
+        return;
+    }
+    path->updatedpos[ix / 8] |= 1 << (ix % 8);
+    if (node1->flags & 4) {
+        if (!NuSpecialGetVisibilityFn(&node1->platform)) {
+            return;
+        }
+        node1->flags &= ~4;
+        for (i = 0; i < node1->ncnx; i++) {
+            cnx_2 = node1->cnxs[i];
+            if (cnx_2->ix[0] == ix) {
+                node2 = &path->nodes[cnx_2->ix[1]];
             } else {
-                if (!NuSpecialGetVisibilityFn(&node1->platform) &&
-                    (FindAlternativeSpecialObjectFn == NULL || !FindAlternativeSpecialObjectFn(aisys, &node1->platform))) {
-                    node1->flags |= 4;
-                    for (i = 0; i < node1->ncnx; i++) {
-                        cnx_2 = node1->cnxs[i];
-                        cnx_2->flags[0] |= 0x10000000;
-                        cnx_2->flags[1] |= 0x10000000;
-                    }
-                    return;
-                }
+                node2 = &path->nodes[cnx_2->ix[0]];
             }
-            lastp = node1->p;
-            NuVecMtxTransform(&node1->p, &node1->spos, NuSpecialGetDrawMtx(&node1->platform));
-            node1->miny = node1->dminy + node1->p.y;
-            node1->maxy = node1->dmaxy + node1->p.y;
-            for (i = 0; i < node1->ncnx; i++) {
-                cnx_2 = node1->cnxs[i];
-                if (cnx_2->ix[0] == ix) {
-                    node2 = &path->nodes[cnx_2->ix[1]];
-                    cnx_2->xzdist = NuVecXZDist(&node2->p, &node1->p, &dp);
-                    cnx_2->roty = (int)(NuAtan2(dp.x, dp.z) * 10430.378f);
-                } else {
-                    node2 = &path->nodes[cnx_2->ix[0]];
-                    cnx_2->xzdist = NuVecXZDist(&node1->p, &node2->p, &dp);
-                    cnx_2->roty = (int)(NuAtan2(dp.x, dp.z) * 10430.378f);
-                }
-                if (cnx_2->max_xzdist != 0.0f) {
-                    if (node2->r + node1->r + cnx_2->max_xzdist < cnx_2->xzdist) {
-                        cnx_2->flags[0] |= 0x08000000;
-                        cnx_2->flags[1] |= 0x08000000;
-                    } else {
-                        cnx_2->flags[0] &= ~0x08000000;
-                        cnx_2->flags[1] &= ~0x08000000;
-                    }
-                }
-            }
-            if (node1->p.x == lastp.x && node1->p.y == lastp.y && node1->p.z == lastp.z &&
-                ((instanim = NuSpecialGetInstAnim(&node1->platform)) == NULL || !instanim->playing || instanim->tfactor == 0.0f)) {
-                node1->flags &= ~2;
-            } else {
-                node1->flags |= 2;
+            if (!(node2->flags & 4)) {
+                cnx_2->flags[0] &= ~0x10000000;
+                cnx_2->flags[1] &= ~0x10000000;
             }
         }
+    } else if (NuSpecialGetVisibilityFn(&node1->platform) == 0) {
+        if (FindAlternativeSpecialObjectFn == NULL || FindAlternativeSpecialObjectFn(aisys, &node1->platform) == 0) {
+            node1->flags |= 4;
+            for (i = 0; i < node1->ncnx; i++) {
+                cnx_2 = node1->cnxs[i];
+                cnx_2->flags[0] |= 0x10000000;
+                cnx_2->flags[1] |= 0x10000000;
+            }
+            return;
+        }
+    }
+    lastp = node1->p;
+    mtx = NuSpecialGetDrawMtx(&node1->platform);
+    NuVecMtxTransform(&node1->p, &node1->spos, mtx);
+    node1->miny = node1->p.y + node1->dminy;
+    node1->maxy = node1->p.y + node1->dmaxy;
+    for (i = 0; i < node1->ncnx; i++) {
+        cnx_2 = node1->cnxs[i];
+        if (cnx_2->ix[0] == ix) {
+            node2 = &path->nodes[cnx_2->ix[1]];
+            cnx_2->xzdist = NuVecXZDist(&node2->p, &node1->p, &dp);
+            cnx_2->roty = (int)(NuAtan2(dp.x, dp.z) * 10430.378f);
+        } else {
+            node2 = &path->nodes[cnx_2->ix[0]];
+            cnx_2->xzdist = NuVecXZDist(&node1->p, &node2->p, &dp);
+            cnx_2->roty = (int)(NuAtan2(dp.x, dp.z) * 10430.378f);
+        }
+        if (cnx_2->max_xzdist != 0.0f) {
+            if (cnx_2->xzdist > node1->r + cnx_2->max_xzdist + node2->r) {
+                cnx_2->flags[0] |= 0x08000000;
+                cnx_2->flags[1] |= 0x08000000;
+            } else {
+                cnx_2->flags[0] &= ~0x08000000;
+                cnx_2->flags[1] &= ~0x08000000;
+            }
+        }
+    }
+    if (node1->p.x != lastp.x || node1->p.y != lastp.y || node1->p.z != lastp.z ||
+        ((instanim = NuSpecialGetInstAnim(&node1->platform)) != NULL && instanim->playing && instanim->tfactor != 0.0f)) {
+        node1->flags |= 2;
+    } else {
+        node1->flags &= ~2;
     }
 }
 
@@ -1686,8 +1689,8 @@ static __forceinline int WithinConnectionInl(AISYS *aisys, NUVEC *p, AIPATH *pat
             } else {
                 float t = (rotdp.z - r1) / (cnx->xzdist - (r2 + r1));
 
-                miny = (1.0f - t) * node1->miny + t * node2->miny;
-                maxy = (1.0f - t) * node1->maxy + t * node2->maxy;
+                miny = (1.0f - t) * node1->miny + (t * node2->miny);
+                maxy = (1.0f - t) * node1->maxy + (t * node2->maxy);
             }
             if (p->y < miny) {
                 return 0;
@@ -1944,12 +1947,13 @@ static int CalculateRightIntersection(APIOBJECT *apiobj, AIPATHCNX *cnx1to2, NUA
         r3 = 0.0f;
     }
     start1to2.x = r1;
-    end1to2.x = r1;
     start1to2.y = 0.0f;
     start1to2.z = 0.0f;
+    end1to2.x = r1;
     end1to2.y = 0.0f;
     end1to2.z = cnx1to2->xzdist;
-    tempang = NuAngAdd(ang1to2, NuASin((r2 - r1) / cnx1to2->xzdist));
+    tempang = NuASin((r2 - r1) / cnx1to2->xzdist);
+    tempang = NuAngAdd(ang1to2, tempang);
     NuVecRotateY(&start1to2, &start1to2, tempang);
     NuVecRotateY(&end1to2, &end1to2, tempang);
     NuVecAdd(&start1to2, &start1to2, &node1->p);
@@ -1957,10 +1961,11 @@ static int CalculateRightIntersection(APIOBJECT *apiobj, AIPATHCNX *cnx1to2, NUA
     start3to2.x = -r3;
     start3to2.y = 0.0f;
     start3to2.z = 0.0f;
-    end3to2.z = cnx3to2->xzdist;
     end3to2.x = -r3;
     end3to2.y = 0.0f;
-    tempang = NuAngSub(ang3to2, NuASin((r2 - r3) / cnx3to2->xzdist));
+    end3to2.z = cnx3to2->xzdist;
+    tempang = NuASin((r2 - r3) / cnx3to2->xzdist);
+    tempang = NuAngSub(ang3to2, tempang);
     NuVecRotateY(&start3to2, &start3to2, tempang);
     NuVecRotateY(&end3to2, &end3to2, tempang);
     NuVecAdd(&start3to2, &start3to2, &node3->p);

@@ -337,9 +337,6 @@ void DownloadManager::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *Buffer
 }
 
 DownloadManager::DownloadManager(VARIPTR *Buffer, VARIPTR *BufferEnd) {
-    Toy.ConsoleId = -1;
-    Toy.CurrentSelectedAnimState = -1;
-    Toy.CurrentSelectedAnimBody = -1;
     Face.ConsoleId = -1;
     Weapon.ConsoleId = -1;
     Character.ConsoleId = -1;
@@ -3020,7 +3017,7 @@ void FaceResidentManager::LookAt(VuMtx *target) {
     NuMtxPreRotateY180((NUMTX *)&DrawMtx);
     DrawMtx.m[0][3] = 0.0f;
     DrawMtx.m[1][3] = 0.0f;
-    DrawMtx.m[2][3] = 0.0f;
+    r2->w = 0.0f;
     DrawMtx.m[3][3] = 1.0f;
 }
 

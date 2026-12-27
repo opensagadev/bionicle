@@ -1639,35 +1639,33 @@ static int Action_Idle(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, c
 
 /* Move apiobj towards tgtobj (flags: 1 follow along the path, 2 ignore the radius). */
 void FollowAPIObject(APIOBJECT *apiobj, APIOBJECT *tgtobj, unsigned char flags, float goalrange) {
-    AIPACKET *tai;
-    AIPACKET *ai;
-    NUVEC *p;
     int mode;
+    NUVEC *p;
 
-    if ((flags & 1) != 0) {
-        ai = apiobj->ai;
-        if (NULL == ai->pathinfo.path || ai->pathinfo.path != (tai = tgtobj->ai)->pathinfo.path) {
-            tai = tgtobj->ai;
-            mode = AIMOVE_DIRECTLYTOWARDS;
-            p = &tai->aipos;
-        } else if (!tai->pathinfo.onpath && ai->pathinfo.cnx == tai->pathinfo.cnx) {
-            p = &tai->aipos;
-            mode = AIMOVE_DIRECTLYTOWARDS;
-        } else if (ai->pathinfo.cnx == NULL || tai->pathinfo.cnx == NULL || ai->special_route_cannot_reach_destination ||
-                   (apiobj->ai->pathinfo.path->routes[apiobj->ai->pathinfo.cnx->ix[0]][tai->pathinfo.cnx->ix[0]] == 0xff &&
-                    ai->pathinfo.cnx->ix[0] != tai->pathinfo.cnx->ix[0])) {
-            p = &tai->aipos;
-            mode = AIMOVE_DIRECTLYTOWARDS;
+    if (flags & 1) {
+        if (apiobj->ai->pathinfo.path != NULL && apiobj->ai->pathinfo.path == tgtobj->ai->pathinfo.path) {
+            if (!tgtobj->ai->pathinfo.onpath && apiobj->ai->pathinfo.cnx == tgtobj->ai->pathinfo.cnx) {
+                mode = AIMOVE_DIRECTLYTOWARDS;
+                p = &tgtobj->ai->aipos;
+            } else if (apiobj->ai->pathinfo.cnx != NULL && tgtobj->ai->pathinfo.cnx != NULL &&
+                       !apiobj->ai->special_route_cannot_reach_destination &&
+                       (apiobj->ai->pathinfo.path->routes[apiobj->ai->pathinfo.cnx->ix[0]][tgtobj->ai->pathinfo.cnx->ix[0]] != 0xff ||
+                        apiobj->ai->pathinfo.cnx->ix[0] == tgtobj->ai->pathinfo.cnx->ix[0])) {
+                mode = AIMOVE_TOWARDS;
+                p = &tgtobj->ai->pathpos;
+            } else {
+                mode = AIMOVE_DIRECTLYTOWARDS;
+                p = &tgtobj->ai->aipos;
+            }
         } else {
-            mode = AIMOVE_TOWARDS;
-            p = &tai->pathpos;
+            mode = AIMOVE_DIRECTLYTOWARDS;
+            p = &tgtobj->ai->aipos;
         }
     } else {
-        tai = tgtobj->ai;
         mode = AIMOVE_TOWARDS;
-        p = &tai->pathpos;
+        p = &tgtobj->ai->pathpos;
     }
-    AIMoveInstruction(apiobj->ai, p, (flags & 2) ? 0.0f : tai->mover, &tai->pathinfo, mode, goalrange);
+    AIMoveInstruction(apiobj->ai, p, (flags & 2) ? 0.0f : tgtobj->ai->mover, &tgtobj->ai->pathinfo, mode, goalrange);
 }
 
 static int Action_FollowOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {

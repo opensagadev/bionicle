@@ -3295,10 +3295,10 @@ void GUIText::Draw() {
 
     param = 0;
     q = owner->GetQueryForType(Q_TEXT, &param);
+    mw = owner->w;
     if (q != NULL) {
         q->fn(owner, &wtext, param);
     }
-    mw = owner->w;
     txt = wtext;
     mh = owner->h;
     s = owner->style[owner->state];

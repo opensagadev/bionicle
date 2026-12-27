@@ -1250,11 +1250,13 @@ void APIMenuDrawMemCardSlots(MENU *menu, float y) {
             }
             lastslot = menu->x;
         }
-        leftslot = menu->x - 2;
-        rightslot = menu->x + 2;
-    } else {
+    }
+    if (SAVESLOTS <= 3) {
         leftslot = 0;
         rightslot = SAVESLOTS - 1;
+    } else {
+        leftslot = menu->x - 2;
+        rightslot = menu->x + 2;
     }
     if (SAVESLOTS <= 6) {
         maxslots = SAVESLOTS;

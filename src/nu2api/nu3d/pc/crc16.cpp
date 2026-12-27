@@ -29,8 +29,8 @@ Crc16TableInit::Crc16TableInit() {
             } else {
                 crc <<= 1;
             }
-            crc &= 0xffff;
             c <<= 1;
+            crc &= 0xffff;
         }
         crc16_table[i] = crc;
     }

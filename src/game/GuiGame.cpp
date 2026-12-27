@@ -6196,7 +6196,8 @@ void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
     if (theGuiMaker != NULL && caller != NULL && DAT_00652cbc != NULL && caller->icon != NULL && caller->icon->image != NULL &&
         caller->icon->image->mtl != NULL) {
         halfHeartSilv = 0;
-        playerStrength = 1.0f - (TheProfile.GetToaStrengthLevel(DAT_00652cbc->CurrentCharacterSlot) - 0.5f) * 2.0f;
+        float strength = TheProfile.GetToaStrengthLevel(DAT_00652cbc->CurrentCharacterSlot);
+        playerStrength = 1.0f - (strength - 0.5f) * 2.0f;
         if (DAT_00652cbc->GoldMode != 0 && Icon_heart_gold != NULL) {
             icon = Icon_heart_gold;
         } else if (playerStrength >= (float)(int)(int)param * 0.2f - 0.01f) {

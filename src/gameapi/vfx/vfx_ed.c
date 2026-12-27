@@ -1175,6 +1175,7 @@ static void VuMtxMul(NUMTX *out, NUMTX *a, NUMTX *b) {
  * selected key's description, the time cursor, and the test matrix and selected key's matrix
  * as a cross and a cube. */
 void EffectsEdDrawTimeline(void) {
+    char *keyname;
     int matching;
     _VUVEC pos;
     char text[128];
@@ -1305,7 +1306,8 @@ void EffectsEdDrawTimeline(void) {
                             editing_vfx->key[editing_key].parameter1);
                     break;
                 case VFX_VFX:
-                    sprintf(text, "Key %d: VFX \"%s\"", editing_key, VFX_GetKeyName(&editing_vfx->key[editing_key]));
+                    keyname = VFX_GetKeyName(&editing_vfx->key[editing_key]);
+                    sprintf(text, "Key %d: VFX \"%s\"", editing_key, keyname);
                     break;
                 case VFX_PARAM:
                     sprintf(text, "Key %d: Param \"%s\" = %.02f", editing_key, VFX_GetKeyName(&editing_vfx->key[editing_key]),
@@ -1894,11 +1896,11 @@ static __inline void VuMtxSetRotateZ(NUMTX *m, NUANG a) {
     float cosx = NU_COS_LUT(a);
     float sinx = NU_SIN_LUT(a);
 
-    m->_01 = sinx;
-    m->_10 = -sinx;
     m->_00 = cosx;
-    m->_11 = cosx;
+    m->_01 = sinx;
     m->_02 = 0.0f;
+    m->_10 = -sinx;
+    m->_11 = cosx;
     m->_12 = 0.0f;
     m->_20 = 0.0f;
     m->_21 = 0.0f;

@@ -1950,7 +1950,8 @@ void FPSPlayer::ProcessContextMovement(gamepad_s *GPad) {
         if (InsideContext == 2) {
             TerrChar()->TargetMove.x = Dot * Fwd->x;
             TerrChar()->TargetMove.y = Fwd->y * Dot;
-            TerrChar()->TargetMove.z = Dot * Fwd->z;
+            TerrainCharacter *Terr = TerrChar();
+            Terr->TargetMove.z = Dot * Fwd->z;
         } else {
             if (DAT_006517c0->CurrentContextMoveArea != 0 && 2 == DAT_006517c0->CurrentContextMoveArea->Type) {
                 FabsDot = NuFabs(Dot);
@@ -2364,7 +2365,8 @@ void FPSPlayer::Render(int Flags) {
     if (Game.GenFlags[0x3b] != 0) {
         NUVEC P;
         P = ((AILOCATOR *)AiLocatorMem)->pos;
-        DrawDebugPoint((VuVec *)&P, 1.0f, NuRandInt(), 1, 2, 2500.0f);
+        unsigned int Colour = NuRandInt();
+        DrawDebugPoint((VuVec *)&P, 1.0f, Colour, 1, 2, 2500.0f);
     }
     DAT_006517c0->SetDefaultComplexShadows();
     ProcessMasks(0);
