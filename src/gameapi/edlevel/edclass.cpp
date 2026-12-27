@@ -399,7 +399,8 @@ void ClassEditor::cbEdClassNewInstance(EDUIMENU *menu, EDUIITEM *item, unsigned 
     EdClass *Class;
     EDUIMENU *submenu;
 
-    Class = theRegistary.GetClass((int)item->uval);
+    int id = item->uval;
+    Class = theRegistary.GetClass(id);
     if (Class && theClassEditor.CreateObject(Class)) {
         theLevelEditor.CloseMenu();
         return;

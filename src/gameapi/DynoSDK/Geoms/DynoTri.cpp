@@ -112,7 +112,8 @@ bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
         float d3 = bp.Dot(ab);
         float d4 = ac.Dot(bp);
         if (d3 >= 0.0f && d4 <= d3) {
-            toi = RayCastSphere(Ray.Origin, Dir, B, Ray.Radius);
+            float Radius = Ray.Radius;
+            toi = RayCastSphere(Ray.Origin, Dir, B, Radius);
         } else {
             float vc = d4 * d1 - d2 * d3;
             if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f) {

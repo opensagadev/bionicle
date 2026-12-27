@@ -946,7 +946,8 @@ void CutSceneManager::LoadCharacters(CutInfo *info) {
             if (ci->OverrideBuff != NULL) {
                 ci->obj = NuGHGRead(ci->file, ci->OverrideBuff, ci->OverrideBuffEnd);
             } else {
-                ci->obj = NuGHGRead(ci->file, info->Mem.MemPtr, *info->Mem.MemEnd);
+                VARIPTR *buf = info->Mem.MemPtr;
+                ci->obj = NuGHGRead(ci->file, buf, *info->Mem.MemEnd);
             }
             ci->loaded = 1;
         }
@@ -1100,7 +1101,8 @@ void CutSceneManager::LoadLevelData(leveldata_s *Lev, VARIPTR *Pntr, VARIPTR *En
     if (((leveldata_s *)DAT_006509e8)->LevelCutscenes != NULL) {
         usepakfile = 1;
         Game.MemWatchStart("Level Cutscenes");
-        ((leveldata_s *)DAT_006509e8)->LevelCutscenes->Mem.Init(DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc);
+        CutMemBuf *Mem = &((leveldata_s *)DAT_006509e8)->LevelCutscenes->Mem;
+        Mem->Init(DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc);
         levelscene = Lev->Scene;
         LoadFunc(LevelCutInfo = Lev->LevelCutscenes, 0, levelscene);
         Game.MemWatchStop();
@@ -1551,45 +1553,24 @@ void CUT_EvalCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
 }
 
 /* A matrix product with the right-hand matrix in a register (PS2: VuMtx's operator*). */
-static void MulMtx(VuMtx *a, VuMtx *b, VuMtx *dst) {
+static void MulMtx(VuMtx *dst, VuMtx *a, VuMtx *b) {
     VuMtx r;
+
+    r.m[0][0] = (a->m[0][0] * b->m[0][0]) + (a->m[0][1] * b->m[1][0]) + (a->m[0][2] * b->m[2][0]);
+    r.m[0][1] = (a->m[0][0] * b->m[0][1]) + (a->m[0][1] * b->m[1][1]) + (a->m[0][2] * b->m[2][1]);
+    r.m[0][2] = (a->m[0][0] * b->m[0][2]) + (a->m[0][1] * b->m[1][2]) + (a->m[0][2] * b->m[2][2]);
     r.m[0][3] = 0.0f;
+    r.m[1][0] = (a->m[1][0] * b->m[0][0]) + (a->m[1][1] * b->m[1][0]) + (a->m[1][2] * b->m[2][0]);
+    r.m[1][1] = (a->m[1][0] * b->m[0][1]) + (a->m[1][1] * b->m[1][1]) + (a->m[1][2] * b->m[2][1]);
+    r.m[1][2] = (a->m[1][0] * b->m[0][2]) + (a->m[1][1] * b->m[1][2]) + (a->m[1][2] * b->m[2][2]);
     r.m[1][3] = 0.0f;
-    {
-        float x = a->m[0][0] * b->m[0][0];
-        float y = a->m[0][2] * b->m[2][0];
-        r.m[0][0] = (x + y) + b->m[1][0] * a->m[0][1];
-    }
-    r.m[0][1] = (a->m[0][2] * b->m[2][1] + b->m[1][1] * a->m[0][1]) + b->m[0][1] * a->m[0][0];
-    r.m[0][2] = (b->m[2][2] * a->m[0][2] + b->m[1][2] * a->m[0][1]) + a->m[0][0] * b->m[0][2];
-    {
-        float x = a->m[1][2] * b->m[2][0];
-        float y = a->m[1][0] * b->m[0][0];
-        float z = a->m[1][1] * b->m[1][0];
-        r.m[1][0] = x + y + z;
-    }
-    {
-        float x = a->m[1][2] * b->m[2][1];
-        float y = a->m[1][1] * b->m[1][1];
-        float z = b->m[0][1] * a->m[1][0];
-        r.m[1][1] = x + y + z;
-    }
-    r.m[1][2] = (a->m[1][1] * b->m[1][2] + a->m[1][0] * b->m[0][2]) + a->m[1][2] * b->m[2][2];
-    {
-        float x = a->m[2][2] * b->m[2][0];
-        float y = a->m[2][0] * b->m[0][0];
-        r.m[2][0] = (x + y) + b->m[1][0] * a->m[2][1];
-    }
-    r.m[2][1] = (a->m[2][2] * b->m[2][1] + b->m[0][1] * a->m[2][0]) + b->m[1][1] * a->m[2][1];
-    {
-        float x = b->m[1][2] * a->m[2][1];
-        float y = a->m[2][0] * b->m[0][2];
-        r.m[2][2] = (x + y) + a->m[2][2] * b->m[2][2];
-    }
-    r.m[3][0] = ((a->m[3][1] * b->m[1][0] + a->m[3][2] * b->m[2][0]) + a->m[3][0] * b->m[0][0]) + b->m[3][0];
-    r.m[3][1] = ((a->m[3][1] * b->m[1][1] + a->m[3][0] * b->m[0][1]) + a->m[3][2] * b->m[2][1]) + b->m[3][1];
-    r.m[3][2] = ((a->m[3][0] * b->m[0][2] + b->m[2][2] * a->m[3][2]) + b->m[1][2] * a->m[3][1]) + b->m[3][2];
+    r.m[2][0] = (a->m[2][0] * b->m[0][0]) + (a->m[2][1] * b->m[1][0]) + (a->m[2][2] * b->m[2][0]);
+    r.m[2][1] = (a->m[2][0] * b->m[0][1]) + (a->m[2][1] * b->m[1][1]) + (a->m[2][2] * b->m[2][1]);
+    r.m[2][2] = (a->m[2][0] * b->m[0][2]) + (a->m[2][1] * b->m[1][2]) + (a->m[2][2] * b->m[2][2]);
     r.m[2][3] = 0.0f;
+    r.m[3][0] = (a->m[3][0] * b->m[0][0]) + (a->m[3][1] * b->m[1][0]) + (a->m[3][2] * b->m[2][0]) + b->m[3][0];
+    r.m[3][1] = (a->m[3][0] * b->m[0][1]) + (a->m[3][1] * b->m[1][1]) + (a->m[3][2] * b->m[2][1]) + b->m[3][1];
+    r.m[3][2] = (a->m[3][0] * b->m[0][2]) + (a->m[3][1] * b->m[1][2]) + (a->m[3][2] * b->m[2][2]) + b->m[3][2];
     r.m[3][3] = 1.0f;
     NuMtxCopy((NUMTX *)dst, (NUMTX *)&r);
 }
@@ -1701,11 +1682,11 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
                 NuHGobjEvalAnim2X(obj, xmtx, xid, xcnt, anim, current_frame, (NUMTX *)CutMtxArray, NULL, NULL);
                 PoiHeadMtx = CalcPoiMtx(obj, CutMtxArray, DAT_005fa3e0);
                 if (PoiHeadMtx != NULL) {
-                    MulMtx(PoiHeadMtx, &wm, &HeadMtx);
+                    MulMtx(&HeadMtx, PoiHeadMtx, &wm);
                 }
                 PoiWeaponMtx = CalcPoiMtx(obj, CutMtxArray, DAT_005fa3e4);
                 if (PoiWeaponMtx != NULL) {
-                    MulMtx(PoiWeaponMtx, &wm, &WeaponMtx);
+                    MulMtx(&WeaponMtx, PoiWeaponMtx, &wm);
                 }
                 NuSpecialForceMtl(TheDownloadManager->Toy.BodyMtl[Slot]);
                 NuHGobjRndrMtxDwa(obj, (NUMTX *)&wm, numlayers, layerlist, (NUMTX *)CutMtxArray, dwa, 1);

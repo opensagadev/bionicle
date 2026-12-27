@@ -82,9 +82,9 @@ void MeshGeom::GetMinMax(VuVec &min, VuVec &max) {
     a21 = AbsF(T->m[2][1]);
     a22 = AbsF(T->m[2][2]);
     VuVec Rad;
-    Rad.x = (FabsTransform.m[0][0] * Extents.x + FabsTransform.m[1][0] * Extents.y) + FabsTransform.m[2][0] * Extents.z;
-    Rad.y = (a01 * Extents.x + a21 * Extents.z) + a11 * Extents.y;
-    Rad.z = (a02 * Extents.x + a22 * Extents.z) + a12 * Extents.y;
+    Rad.x = ((FabsTransform.m[0][0] * Extents.x) + FabsTransform.m[1][0] * Extents.y) + FabsTransform.m[2][0] * Extents.z;
+    Rad.y = ((a01 * Extents.x) + (a21 * Extents.z)) + (a11 * Extents.y);
+    Rad.z = ((a02 * Extents.x) + (a22 * Extents.z)) + (a12 * Extents.y);
     min = SubFwd(*(VuVec *)&T->m[3][0], Rad);
     max = Rad.AddFwd(*(VuVec *)&Transform->m[3][0]);
     for (int i = 0; i < 3; i++) {
@@ -146,12 +146,12 @@ bool MeshGeom::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
         return false;
     }
     VuMtx *M = Transform;
-    float nx = M->m[2][0] * Result.HitNormal.z + M->m[1][0] * Result.HitNormal.y;
-    nx = nx + M->m[0][0] * Result.HitNormal.x;
-    float ny = M->m[2][1] * Result.HitNormal.z + M->m[1][1] * Result.HitNormal.y;
-    ny = ny + M->m[0][1] * Result.HitNormal.x;
-    float nz = M->m[2][2] * Result.HitNormal.z + M->m[1][2] * Result.HitNormal.y;
-    nz = nz + M->m[0][2] * Result.HitNormal.x;
+    float nx = (M->m[2][0] * Result.HitNormal.z) + (M->m[1][0] * Result.HitNormal.y);
+    nx = nx + (M->m[0][0] * Result.HitNormal.x);
+    float ny = (M->m[2][1] * Result.HitNormal.z) + (M->m[1][1] * Result.HitNormal.y);
+    ny = ny + (M->m[0][1] * Result.HitNormal.x);
+    float nz = (M->m[2][2] * Result.HitNormal.z) + (M->m[1][2] * Result.HitNormal.y);
+    nz = nz + (M->m[0][2] * Result.HitNormal.x);
     Result.HitNormal.z = nz;
     Result.HitNormal.x = nx;
     Result.HitNormal.y = ny;

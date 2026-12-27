@@ -1,19 +1,19 @@
 # BIONICLE Heroes
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 95.625%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 69.632%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,432 / 7,006" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 95.875%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 71.599%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,510 / 7,006" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 1,198,421 of 1,721,088 bytes of game code sit in functions that compile to the
+- **Exact match**: 1,232,288 of 1,721,088 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 6,432 of 7,006 game functions. Statically linked libraries are
+- **Functions matched**: by count, 6,510 of 7,006 game functions. Statically linked libraries are
   not counted.
-- 555 more are written but not exact, 0 are not written but have a name, and
-  19 have no name yet.
+- 478 more are written but not exact, 0 are not written but have a name, and
+  18 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>

@@ -3373,7 +3373,7 @@ void GUI_DrawVorticesCount(GUIWindow *caller, GUINamed *param) {
             scale = DAT_00652cbc->GetHealthNormalised(-1);
             barsize = scale * caller->h;
             uvsize = caller->icon->h;
-            theGuiMaker->DrawBox(0.0f, caller->h - barsize, caller->w, barsize, 0.0f, uvsize - uvsize * scale, caller->icon->w,
+            theGuiMaker->DrawBox(0.0f, caller->h - barsize, caller->w, barsize, 0.0f, uvsize - (uvsize * scale), caller->icon->w,
                                  caller->icon->h, 0.0f, 0.0f, 0.0f, col, caller->icon->image->mtl);
         }
     }
@@ -3393,7 +3393,7 @@ void GUI_DrawMaskBounce(GUIWindow *caller, GUINamed *param) {
                 if (lastSelected != Slot) {
                     MemFlash = 0.0f;
                 }
-                scale = NU_SIN_LUT((int)(MemFlash * 65536.0f)) * 0.18f + 1.0f;
+                scale = (NU_SIN_LUT((int)(MemFlash * 65536.0f)) * 0.18f) + 1.0f;
                 theGuiMaker->DrawBox(-((scale - 1.0f) * caller->w * 0.5f), -((scale - 1.0f) * caller->h * 0.5f), scale * caller->w,
                                      scale * caller->h, caller->icon->u, caller->icon->v, caller->icon->u + caller->icon->w,
                                      caller->icon->v + caller->icon->h, 0.0f, 0.0f, 0.0f, caller->icon->col, caller->icon->image->mtl);
@@ -4184,8 +4184,8 @@ void GUI_DrawMaskCan(GUIWindow *caller, GUINamed *param) {
                 }
                 width = caller->w * MaskCans[Indx].scale;
                 height = caller->h * MaskCans[Indx].scale;
-                MaskCans[Indx].x = ((320.0f - width * 0.5f) - theGuiMaker->GetTopmostParent(caller)->x) - caller->x;
-                MaskCans[Indx].y = ((240.0f - height * 0.5f) - theGuiMaker->GetTopmostParent(caller)->y) - caller->y;
+                MaskCans[Indx].x = 320.0f - width * 0.5f - theGuiMaker->GetTopmostParent(caller)->x - caller->x;
+                MaskCans[Indx].y = 240.0f - height * 0.5f - theGuiMaker->GetTopmostParent(caller)->y - caller->y;
             }
             break;
         case 3:
@@ -5390,11 +5390,11 @@ void GUI_DrawRadar(GUIWindow *caller, GUINamed *param) {
     if (!(theGuiMaker != NULL && theRadar != NULL && caller != NULL && DAT_00652cbc != NULL)) {
         return;
     }
-    theRadar->radarMap.Draw(NULL, caller->w * theGuiMaker->PhysToVirtualRatioWidth * RadarSizeX * 0.5f - 70.0f,
-                            (theGuiMaker->physicalDisplay.x + theGuiMaker->PhysToVirtualRatioWidth * caller->parent->x) * RadarPosX + 35.0f,
-                            (theGuiMaker->physicalDisplay.y + caller->parent->y * theGuiMaker->PhysToVirtualRatioHeight) * RadarPosY +
-                                35.0f,
-                            (theGuiMaker->PhysToVirtualRatioHeight / theGuiMaker->PhysToVirtualRatioWidth) * RadarAspect, 1.3f);
+    theRadar->radarMap.Draw(
+        NULL, caller->w * theGuiMaker->PhysToVirtualRatioWidth * RadarSizeX * 0.5f - 70.0f,
+        ((theGuiMaker->physicalDisplay.x + (theGuiMaker->PhysToVirtualRatioWidth * caller->parent->x)) * RadarPosX) + 35.0f,
+        (theGuiMaker->physicalDisplay.y + caller->parent->y * theGuiMaker->PhysToVirtualRatioHeight) * RadarPosY + 35.0f,
+        (theGuiMaker->PhysToVirtualRatioHeight / theGuiMaker->PhysToVirtualRatioWidth) * RadarAspect, 1.3f);
     progress_pulsate = 0.0f;
     if (TheLevelManager != NULL) {
         progress_pulsate = RadarBlipSize * TheLevelManager->fast_pulsate * 0.5f;
@@ -5424,9 +5424,9 @@ void GUI_DrawRadar(GUIWindow *caller, GUINamed *param) {
             w = RadarRange / RadarScale;
             target_pos.x = target_pos.x * (w / x);
             target_pos.z = w / x * target_pos.z;
-            blipAnim = RadarFadeEnd - w;
+            float fade = RadarFadeEnd - w;
             x = x - w;
-            result = x != 0.0f && blipAnim != 0.0f ? x / blipAnim : 0.0f;
+            result = x != 0.0f && fade != 0.0f ? x / fade : 0.0f;
             blipAnim = 1.0f - result;
         }
         if (blip->critical == 0 && blip->type != 5) {
@@ -6504,7 +6504,7 @@ void GUI_DrawMaskBar(GUIWindow *caller, GUINamed *param) {
         theGuiMaker->DrawBox(0.0f, 0.0f, MASK_OFFSET * 0.5f, caller->h, Icon_frame_end->u, Icon_frame_end->v,
                              Icon_frame_end->u + Icon_frame_end->w, Icon_frame_end->v + Icon_frame_end->h, 0.0f, 0.0f, 0.0f,
                              Icon_frame_end->col, Icon_frame_end->image->mtl);
-        theGuiMaker->DrawBox(MASK_OFFSET * 0.5f, 0.0f, animSize + caller->w - MASK_OFFSET * 0.5f, caller->h, Icon_frame_middle->u,
+        theGuiMaker->DrawBox(MASK_OFFSET * 0.5f, 0.0f, (animSize + caller->w) - MASK_OFFSET * 0.5f, caller->h, Icon_frame_middle->u,
                              Icon_frame_middle->v, Icon_frame_middle->u + Icon_frame_middle->w, Icon_frame_middle->v + Icon_frame_middle->h,
                              0.0f, 0.0f, 0.0f, Icon_frame_middle->col, Icon_frame_middle->image->mtl);
         theGuiMaker->DrawBox(animSize + caller->w - 3.0f, 0.0f, MASK_OFFSET * 0.5f, caller->h, Icon_frame_end->u, Icon_frame_end->v,

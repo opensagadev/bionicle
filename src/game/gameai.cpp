@@ -1363,14 +1363,15 @@ int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground) {
                     if (inposition != 0) {
                         ai->facepos = &tonode->p;
                         cr->LookAng = 0;
-                        facedir.x = TERRCHAR(cr).Mtx.m[2][0];
+                        TerrainCharacter *terr = &TERRCHAR(cr);
+                        facedir.x = terr->Mtx.m[2][0];
                         facedir.y = 0.0f;
-                        facedir.z = TERRCHAR(cr).Mtx.m[2][2];
+                        facedir.z = terr->Mtx.m[2][2];
                         *(NUVEC *)&jumpdir = tonode->p;
                         jumpdir = cr->GetPos() - jumpdir;
                         jumpdir.y = 0.0f;
                         jumpdir.Normalise();
-                        fDot = jumpdir.x * facedir.x + jumpdir.z * facedir.z + jumpdir.y * facedir.y;
+                        fDot = (jumpdir.x * facedir.x) + jumpdir.z * facedir.z + jumpdir.y * facedir.y;
                         if ((NuTrigTable[8647] < fDot || (obj_cnx->flags[ai->pathinfo.dir] & 8) != 0) &&
                             ((obj_cnx->flags[ai->pathinfo.dir] & 0x200) != 0 || ai->insidenodeix == toix ||
                              (ai->pathinfo.path->occupied[toix / 8] & (1 << (toix % 8))) == 0) &&

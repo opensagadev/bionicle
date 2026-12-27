@@ -184,9 +184,7 @@ struct ShaderNodeBranch : ShaderNode {
     ShaderNode *if_false;      /* 0x0c */
     ShaderExprNode *condition; /* 0x10 */
 
-    ShaderNodeBranch(ShaderExprNode *cond) : if_true(0), if_false(0), condition(cond) {
-        kind = SHNODE_BRANCH;
-        next = 0;
+    ShaderNodeBranch(ShaderExprNode *cond) : ShaderNode(SHNODE_BRANCH), if_true(0), if_false(0), condition(cond) {
     }
 };
 
@@ -246,9 +244,7 @@ struct ShaderNodeText : ShaderNode {
     char *text; /* 0x08 */
     int length; /* 0x0c */
 
-    ShaderNodeText(char *t, int n) : text(t), length(n) {
-        kind = SHNODE_TEXT;
-        next = 0;
+    ShaderNodeText(char *t, int n) : ShaderNode(SHNODE_TEXT), text(t), length(n) {
     }
 };
 

@@ -1181,7 +1181,8 @@ TargetInfo *TargetManager::HitTargetElectric(VuVec &Start, VuVec &Dir, float &To
             if (fDot > 0.0f) {
                 if (VuVecMagnitude(&AP) < ToFi + Target->Radius) {
                     VuVecAddScale(&PX, &Start, &Dir, fDot);
-                    float d = VuVecDistSqr((VuVec *)&Target->Mtx->m[3][0], &PX);
+                    VuVec *TargetPos = (VuVec *)&Target->Mtx->m[3][0];
+                    float d = VuVecDistSqr(TargetPos, &PX);
                     if (d < fWidthSq + Target->RadiusSqr && fMagSqr > fMaxSrcOffSqr) {
                         fMaxSrcOffSqr = fMagSqr;
                         NewToFi = NuFsqrt(fMagSqr);

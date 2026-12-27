@@ -1239,7 +1239,10 @@ void Profile::FlushPending() {
             int State = Pen->State;
             int Req = Pen->Requirement;
 
-            LockItem = GetLockItem(Pen->Indx, Pen->Y, Pen->X);
+            int X = Pen->X;
+            int Y = Pen->Y;
+            int Indx = Pen->Indx;
+            LockItem = GetLockItem(Indx, Y, X);
             if (LockItem != NULL) {
                 int j;
 

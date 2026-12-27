@@ -129,7 +129,7 @@ int BroadPhase::AABBCastColliders2D(DynoRay &R, VuVec &Extents, Collider **CList
     List.MaxItems = 0x200;
     NumTouched = 0;
     int Index[3];
-    if (Extents.z * Extents.z + Extents.y * Extents.y + Extents.x * Extents.x == 0.0f) {
+    if ((Extents.z * Extents.z) + (Extents.y * Extents.y) + (Extents.x * Extents.x) == 0.0f) {
         EndPoint PointZ;
         EndPoint PointX;
         PointX.Pos = R.Origin.x;

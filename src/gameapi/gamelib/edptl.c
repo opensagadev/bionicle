@@ -1427,18 +1427,19 @@ static void UpdateTotalPtls(debinftype *dt) {
     float elapsed_time;
     float remaining_time;
     float ratio;
+    float total_on;
     int i;
 
-    ratio = 0.0f;
+    total_on = 0.0f;
     elapsed_time = 0.0f;
     while (elapsed_time < dt->etime) {
         on_time = dt->ival_on_ran + dt->ival_on;
         remaining_time = dt->etime - elapsed_time;
         if (remaining_time < on_time) {
-            ratio += remaining_time;
+            total_on += remaining_time;
             elapsed_time += remaining_time;
         } else {
-            ratio += on_time;
+            total_on += on_time;
             elapsed_time += on_time;
         }
         remaining_time = dt->etime - elapsed_time;
@@ -1448,7 +1449,7 @@ static void UpdateTotalPtls(debinftype *dt) {
             elapsed_time += dt->ival_off;
         }
     }
-    ratio = ratio / elapsed_time;
+    ratio = total_on / elapsed_time;
     dt->debnum = (short)((float)dt->partspersec * ratio * dt->etime);
     if (dt->debnum < 1) {
         dt->debnum = 1;

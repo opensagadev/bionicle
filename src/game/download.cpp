@@ -539,82 +539,25 @@ void FaceResidentManager::SetCharInst(int Slot) {
 #define CHARATTR_WEAPON(Char, Level) ((WEAPATTRIB *)((char *)(Char) + 0x2b0 + (Level) * 0x130))
 
 static void MtxMul(VuMtx *dst, VuMtx *A, VuMtx *B) {
-    VuMtx R;
+    VuMtx r;
 
-    R.m[0][3] = 0.0f;
-    R.m[1][3] = 0.0f;
-    {
-        float x = A->m[0][0] * B->m[0][0];
-        float y = A->m[0][2] * B->m[2][0];
-        R.m[0][0] = (x + y) + B->m[1][0] * A->m[0][1];
-    }
-    {
-        float x = A->m[0][2] * B->m[2][1];
-        float y = B->m[1][1] * A->m[0][1];
-        float z = B->m[0][1] * A->m[0][0];
-        R.m[0][1] = x + y + z;
-    }
-    {
-        float x = B->m[2][2] * A->m[0][2];
-        float y = B->m[1][2] * A->m[0][1];
-        float z = A->m[0][0] * B->m[0][2];
-        R.m[0][2] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][0];
-        float y = A->m[1][0] * B->m[0][0];
-        float z = A->m[1][1] * B->m[1][0];
-        R.m[1][0] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][1];
-        float y = A->m[1][1] * B->m[1][1];
-        float z = B->m[0][1] * A->m[1][0];
-        R.m[1][1] = x + y + z;
-    }
-    {
-        float x = A->m[1][1] * B->m[1][2];
-        float y = A->m[1][0] * B->m[0][2];
-        float z = A->m[1][2] * B->m[2][2];
-        R.m[1][2] = x + y + z;
-    }
-    {
-        float x = A->m[2][2] * B->m[2][0];
-        float y = A->m[2][0] * B->m[0][0];
-        R.m[2][0] = (x + y) + B->m[1][0] * A->m[2][1];
-    }
-    {
-        float x = A->m[2][2] * B->m[2][1];
-        float y = B->m[0][1] * A->m[2][0];
-        float z = B->m[1][1] * A->m[2][1];
-        R.m[2][1] = x + y + z;
-    }
-    {
-        float x = B->m[1][2] * A->m[2][1];
-        float y = A->m[2][0] * B->m[0][2];
-        R.m[2][2] = (x + y) + A->m[2][2] * B->m[2][2];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][0];
-        float y = A->m[3][2] * B->m[2][0];
-        float z = A->m[3][0] * B->m[0][0];
-        R.m[3][0] = x + y + z + B->m[3][0];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][1];
-        float y = A->m[3][0] * B->m[0][1];
-        float z = A->m[3][2] * B->m[2][1];
-        R.m[3][1] = x + y + z + B->m[3][1];
-    }
-    {
-        float x = A->m[3][0] * B->m[0][2];
-        float y = B->m[2][2] * A->m[3][2];
-        float z = B->m[1][2] * A->m[3][1];
-        R.m[3][2] = x + y + z + B->m[3][2];
-    }
-    R.m[2][3] = 0.0f;
-    R.m[3][3] = 1.0f;
-    NuMtxCopy((NUMTX *)dst, (NUMTX *)&R);
+    r.m[0][0] = (A->m[0][0] * B->m[0][0]) + (A->m[0][1] * B->m[1][0]) + (A->m[0][2] * B->m[2][0]);
+    r.m[0][1] = (A->m[0][0] * B->m[0][1]) + (A->m[0][1] * B->m[1][1]) + (A->m[0][2] * B->m[2][1]);
+    r.m[0][2] = (A->m[0][0] * B->m[0][2]) + (A->m[0][1] * B->m[1][2]) + (A->m[0][2] * B->m[2][2]);
+    r.m[0][3] = 0.0f;
+    r.m[1][0] = (A->m[1][0] * B->m[0][0]) + (A->m[1][1] * B->m[1][0]) + (A->m[1][2] * B->m[2][0]);
+    r.m[1][1] = (A->m[1][0] * B->m[0][1]) + (A->m[1][1] * B->m[1][1]) + (A->m[1][2] * B->m[2][1]);
+    r.m[1][2] = (A->m[1][0] * B->m[0][2]) + (A->m[1][1] * B->m[1][2]) + (A->m[1][2] * B->m[2][2]);
+    r.m[1][3] = 0.0f;
+    r.m[2][0] = (A->m[2][0] * B->m[0][0]) + (A->m[2][1] * B->m[1][0]) + (A->m[2][2] * B->m[2][0]);
+    r.m[2][1] = (A->m[2][0] * B->m[0][1]) + (A->m[2][1] * B->m[1][1]) + (A->m[2][2] * B->m[2][1]);
+    r.m[2][2] = (A->m[2][0] * B->m[0][2]) + (A->m[2][1] * B->m[1][2]) + (A->m[2][2] * B->m[2][2]);
+    r.m[2][3] = 0.0f;
+    r.m[3][0] = (A->m[3][0] * B->m[0][0]) + (A->m[3][1] * B->m[1][0]) + (A->m[3][2] * B->m[2][0]) + B->m[3][0];
+    r.m[3][1] = (A->m[3][0] * B->m[0][1]) + (A->m[3][1] * B->m[1][1]) + (A->m[3][2] * B->m[2][1]) + B->m[3][1];
+    r.m[3][2] = (A->m[3][0] * B->m[0][2]) + (A->m[3][1] * B->m[1][2]) + (A->m[3][2] * B->m[2][2]) + B->m[3][2];
+    r.m[3][3] = 1.0f;
+    NuMtxCopy((NUMTX *)dst, (NUMTX *)&r);
 }
 
 int WeaponResidentManager::RenderCharInst(NUMTX *FlashMtl, RTLDATA *RtlLights, int PostRender) {
@@ -3644,7 +3587,7 @@ void ToyResidentManager::WeaponJointFunc(CHARINST *Inst, VuMtx *Mtx, void *Data)
 
     Indx = (int)(int)Data;
     Joint = &NewWeaponJoint[CurrentWeaponAimType][Indx];
-    UseSeekSpeedRatio = (1.0f - WeaponAimQuickSeekVal) * Joint->SeekSpeedRatio + WeaponAimQuickSeekVal;
+    UseSeekSpeedRatio = ((1.0f - WeaponAimQuickSeekVal) * Joint->SeekSpeedRatio) + WeaponAimQuickSeekVal;
     if (UseSeekSpeedRatio < Joint->SeekSpeedRatio) {
         UseSeekSpeedRatio = Joint->SeekSpeedRatio;
     }
@@ -3666,21 +3609,22 @@ void ToyResidentManager::WeaponJointFunc(CHARINST *Inst, VuMtx *Mtx, void *Data)
         DrawDebugSphere2(&OriginalMtx, 0.5f, 0xff0000, 1, 2, 2500.0f);
     }
     if (ALLOWIT != 0) {
-        NewSeekHalfLife(&Joint->TargetVec, &WeaponAimDirLoc, CALCPOW_0_05f * UseSeekSpeedRatio + (1.0f - UseSeekSpeedRatio) * CALCPOW_1_0f);
+        NewSeekHalfLife(&Joint->TargetVec, &WeaponAimDirLoc,
+                        (CALCPOW_0_05f * UseSeekSpeedRatio) + ((1.0f - UseSeekSpeedRatio) * CALCPOW_1_0f));
         RegenVecB.x = JointDot(ROW(TempMtx, 0), ROW(TempMtx, 2));
         RegenVecB.y = JointDot(ROW(TempMtx, 1), ROW(TempMtx, 2));
         RegenVecB.z = JointDot(ROW(TempMtx, 2), ROW(TempMtx, 2));
         RegenVecA.x = JointDot(ROW(TempMtx, 0), Joint->TargetVec);
         RegenVecA.y = JointDot(ROW(TempMtx, 1), Joint->TargetVec);
         RegenVecA.z = JointDot(ROW(TempMtx, 2), Joint->TargetVec);
-        s = ((1.0f - ScaleVec.z) * RegenVecB.z + Joint->RecoilVec.z * RecoilScale) + ScaleVec.z * RegenVecA.z;
+        s = (((1.0f - ScaleVec.z) * RegenVecB.z) + (Joint->RecoilVec.z * RecoilScale)) + (ScaleVec.z * RegenVecA.z);
         ROW(TempMtx, 2).x = ROW(TempMtx, 2).x * s;
         ROW(TempMtx, 2).y = ROW(TempMtx, 2).y * s;
         ROW(TempMtx, 2).z = ROW(TempMtx, 2).z * s;
         VuVecScaleAccum(&ROW(TempMtx, 2), &ROW(TempMtx, 1),
-                        (1.0f - ScaleVec.y) * RegenVecB.y + Joint->RecoilVec.y * RecoilScale + ScaleVec.y * RegenVecA.y);
+                        ((1.0f - ScaleVec.y) * RegenVecB.y) + (Joint->RecoilVec.y * RecoilScale) + (ScaleVec.y * RegenVecA.y));
         VuVecScaleAccum(&ROW(TempMtx, 2), &ROW(TempMtx, 0),
-                        (1.0f - ScaleVec.x) * RegenVecB.x + Joint->RecoilVec.x * RecoilScale + ScaleVec.x * RegenVecA.x);
+                        ((1.0f - ScaleVec.x) * RegenVecB.x) + (Joint->RecoilVec.x * RecoilScale) + (ScaleVec.x * RegenVecA.x));
         NuVecCross((NUVEC *)&ROW(TempMtx, 0), (NUVEC *)&ROW(TempMtx, 1), (NUVEC *)&ROW(TempMtx, 2));
         NuVecCross((NUVEC *)&ROW(TempMtx, 1), (NUVEC *)&ROW(TempMtx, 2), (NUVEC *)&ROW(TempMtx, 0));
         MtxMul(Mtx, &Joint->InvDirMtx, &TempMtx);

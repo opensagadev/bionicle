@@ -9,25 +9,26 @@ extern "C" {
 /* A compound shape (PS2: gameapi/DynoSDK/Geoms/CompoundGeom.cpp). */
 
 /* The product of two rigid transforms (a rotation and a translation each). */
-static void MtxMul4(VuMtx *A, VuMtx *B, VuMtx *Out) {
-    VuMtx R;
-    R.m[0][0] = B->m[1][0] * A->m[0][1] + (A->m[0][2] * B->m[2][0] + A->m[0][0] * B->m[0][0]);
-    R.m[0][1] = B->m[0][1] * A->m[0][0] + (B->m[1][1] * A->m[0][1] + A->m[0][2] * B->m[2][1]);
-    R.m[0][2] = A->m[0][0] * B->m[0][2] + (B->m[1][2] * A->m[0][1] + B->m[2][2] * A->m[0][2]);
-    R.m[1][0] = A->m[1][1] * B->m[1][0] + (A->m[1][0] * B->m[0][0] + A->m[1][2] * B->m[2][0]);
-    R.m[1][1] = B->m[0][1] * A->m[1][0] + (A->m[1][1] * B->m[1][1] + B->m[2][1] * A->m[1][2]);
-    R.m[1][2] = A->m[1][2] * B->m[2][2] + (A->m[1][0] * B->m[0][2] + A->m[1][1] * B->m[1][2]);
-    R.m[2][0] = B->m[1][0] * A->m[2][1] + (A->m[2][0] * B->m[0][0] + A->m[2][2] * B->m[2][0]);
-    R.m[0][3] = 0.0f;
-    R.m[1][3] = 0.0f;
-    R.m[2][1] = B->m[1][1] * A->m[2][1] + (A->m[2][2] * B->m[2][1] + B->m[0][1] * A->m[2][0]);
-    R.m[2][2] = A->m[2][2] * B->m[2][2] + (A->m[2][0] * B->m[0][2] + B->m[1][2] * A->m[2][1]);
-    R.m[2][3] = 0.0f;
-    R.m[3][3] = 1.0f;
-    R.m[3][0] = A->m[3][2] * B->m[2][0] + A->m[3][0] * B->m[0][0] + A->m[3][1] * B->m[1][0] + B->m[3][0];
-    R.m[3][1] = (A->m[3][1] * B->m[1][1] + A->m[3][0] * B->m[0][1]) + A->m[3][2] * B->m[2][1] + B->m[3][1];
-    R.m[3][2] = B->m[2][2] * A->m[3][2] + B->m[1][2] * A->m[3][1] + B->m[3][2] + A->m[3][0] * B->m[0][2];
-    *Out = R;
+static void MtxMul4(VuMtx *Out, VuMtx *A, VuMtx *B) {
+    VuMtx r;
+
+    r.m[0][0] = (A->m[0][0] * B->m[0][0]) + (A->m[0][1] * B->m[1][0]) + (A->m[0][2] * B->m[2][0]);
+    r.m[0][1] = (A->m[0][0] * B->m[0][1]) + (A->m[0][1] * B->m[1][1]) + (A->m[0][2] * B->m[2][1]);
+    r.m[0][2] = (A->m[0][0] * B->m[0][2]) + (A->m[0][1] * B->m[1][2]) + (A->m[0][2] * B->m[2][2]);
+    r.m[0][3] = 0.0f;
+    r.m[1][0] = (A->m[1][0] * B->m[0][0]) + (A->m[1][1] * B->m[1][0]) + (A->m[1][2] * B->m[2][0]);
+    r.m[1][1] = (A->m[1][0] * B->m[0][1]) + (A->m[1][1] * B->m[1][1]) + (A->m[1][2] * B->m[2][1]);
+    r.m[1][2] = (A->m[1][0] * B->m[0][2]) + (A->m[1][1] * B->m[1][2]) + (A->m[1][2] * B->m[2][2]);
+    r.m[1][3] = 0.0f;
+    r.m[2][0] = (A->m[2][0] * B->m[0][0]) + (A->m[2][1] * B->m[1][0]) + (A->m[2][2] * B->m[2][0]);
+    r.m[2][1] = (A->m[2][0] * B->m[0][1]) + (A->m[2][1] * B->m[1][1]) + (A->m[2][2] * B->m[2][1]);
+    r.m[2][2] = (A->m[2][0] * B->m[0][2]) + (A->m[2][1] * B->m[1][2]) + (A->m[2][2] * B->m[2][2]);
+    r.m[2][3] = 0.0f;
+    r.m[3][0] = (A->m[3][0] * B->m[0][0]) + (A->m[3][1] * B->m[1][0]) + (A->m[3][2] * B->m[2][0]) + B->m[3][0];
+    r.m[3][1] = (A->m[3][0] * B->m[0][1]) + (A->m[3][1] * B->m[1][1]) + (A->m[3][2] * B->m[2][1]) + B->m[3][1];
+    r.m[3][2] = (A->m[3][0] * B->m[0][2]) + (A->m[3][1] * B->m[1][2]) + (A->m[3][2] * B->m[2][2]) + B->m[3][2];
+    r.m[3][3] = 1.0f;
+    *Out = r;
 }
 
 // CompoundGeom::`scalar deleting destructor'
@@ -57,25 +58,24 @@ static void MtxInvertRigid(VuMtx *M, VuMtx *Out) {
     Out->m[3][2] = ty * Out->m[1][2] + tx * Out->m[0][2] + tz * Out->m[2][2];
 }
 
-static void MtxMul3(VuMtx *A, VuMtx *B, VuMtx *Out) {
-    VuMtx R;
-    R.m[0][0] = B->m[1][0] * A->m[0][1] + (A->m[0][2] * B->m[2][0] + A->m[0][0] * B->m[0][0]);
-    R.m[0][1] = B->m[0][1] * A->m[0][0] + (B->m[1][1] * A->m[0][1] + A->m[0][2] * B->m[2][1]);
-    R.m[0][2] = A->m[0][0] * B->m[0][2] + (A->m[0][1] * B->m[1][2] + B->m[2][2] * A->m[0][2]);
-    R.m[1][0] = A->m[1][1] * B->m[1][0] + (A->m[1][0] * B->m[0][0] + A->m[1][2] * B->m[2][0]);
-    R.m[1][1] = B->m[0][1] * A->m[1][0] + (A->m[1][1] * B->m[1][1] + A->m[1][2] * B->m[2][1]);
-    R.m[1][2] = A->m[1][2] * B->m[2][2] + (A->m[1][0] * B->m[0][2] + A->m[1][1] * B->m[1][2]);
-    R.m[2][0] = B->m[1][0] * A->m[2][1] + (A->m[2][0] * B->m[0][0] + A->m[2][2] * B->m[2][0]);
-    R.m[0][3] = 0.0f;
-    R.m[1][3] = 0.0f;
-    R.m[2][1] = B->m[1][1] * A->m[2][1] + (B->m[0][1] * A->m[2][0] + B->m[2][1] * A->m[2][2]);
-    R.m[2][2] = A->m[2][2] * B->m[2][2] + (A->m[2][0] * B->m[0][2] + B->m[1][2] * A->m[2][1]);
-    R.m[2][3] = 0.0f;
-    R.m[3][0] = 0.0f;
-    R.m[3][1] = 0.0f;
-    R.m[3][2] = 0.0f;
-    R.m[3][3] = 1.0f;
-    *Out = R;
+static void MtxMul3(VuMtx *Out, VuMtx *A, VuMtx *B) {
+    VuMtx r;
+
+    r.m[0][0] = (A->m[0][0] * B->m[0][0]) + (A->m[0][1] * B->m[1][0]) + (A->m[0][2] * B->m[2][0]);
+    r.m[0][1] = (A->m[0][0] * B->m[0][1]) + (A->m[0][1] * B->m[1][1]) + (A->m[0][2] * B->m[2][1]);
+    r.m[0][2] = (A->m[0][0] * B->m[0][2]) + (A->m[0][1] * B->m[1][2]) + (A->m[0][2] * B->m[2][2]);
+    r.m[0][3] = 0.0f;
+    r.m[1][0] = (A->m[1][0] * B->m[0][0]) + (A->m[1][1] * B->m[1][0]) + (A->m[1][2] * B->m[2][0]);
+    r.m[1][1] = (A->m[1][0] * B->m[0][1]) + (A->m[1][1] * B->m[1][1]) + (A->m[1][2] * B->m[2][1]);
+    r.m[1][2] = (A->m[1][0] * B->m[0][2]) + (A->m[1][1] * B->m[1][2]) + (A->m[1][2] * B->m[2][2]);
+    r.m[1][3] = 0.0f;
+    r.m[2][0] = (A->m[2][0] * B->m[0][0]) + (A->m[2][1] * B->m[1][0]) + (A->m[2][2] * B->m[2][0]);
+    r.m[2][1] = (A->m[2][0] * B->m[0][1]) + (A->m[2][1] * B->m[1][1]) + (A->m[2][2] * B->m[2][1]);
+    r.m[2][2] = (A->m[2][0] * B->m[0][2]) + (A->m[2][1] * B->m[1][2]) + (A->m[2][2] * B->m[2][2]);
+    r.m[2][3] = 0.0f;
+    r.m[3][0] = r.m[3][1] = r.m[3][2] = 0.0f;
+    r.m[3][3] = 1.0f;
+    *Out = r;
 }
 
 /* The sum of two matrices. */
@@ -141,7 +141,7 @@ void CompoundGeom::AddChild(Geom *Child, VuMtx &Offset) {
 
 void CompoundGeom::UpdateMinMax() {
     for (int i = 0; i < NumChildren; i++) {
-        MtxMul4(&LocalTransforms[i], Transform, &WorldTransforms[i]);
+        MtxMul4(&WorldTransforms[i], &LocalTransforms[i], Transform);
         Children[i]->UpdateMinMax();
     }
 }
@@ -205,9 +205,9 @@ void CompoundGeom::GetMinMax(VuVec &min, VuVec &max) {
 
 /* Shifts an inertia tensor to a centre of mass offset (the parallel axis theorem). */
 void InertiaParallelAxis(VuMtx &I, float Mass, VuVec &Offset) {
-    I.m[0][0] += (Offset.y * Offset.y + Offset.z * Offset.z) * Mass;
-    I.m[1][1] += (Offset.x * Offset.x + Offset.z * Offset.z) * Mass;
-    I.m[2][2] += (Offset.x * Offset.x + Offset.y * Offset.y) * Mass;
+    I.m[0][0] += ((Offset.y * Offset.y) + (Offset.z * Offset.z)) * Mass;
+    I.m[1][1] += ((Offset.x * Offset.x) + (Offset.z * Offset.z)) * Mass;
+    I.m[2][2] += ((Offset.x * Offset.x) + (Offset.y * Offset.y)) * Mass;
     I.m[0][1] += (Offset.y * Offset.x) * Mass;
     I.m[0][2] += (Offset.x * Offset.z) * Mass;
     I.m[1][2] += (Offset.y * Offset.z) * Mass;
@@ -247,8 +247,8 @@ void CompoundGeom::GetInertiaTensor(float Mass, VuMtx &I) {
         VuMtx Tmp;
         Children[i]->GetInertiaTensor(m, Ic);
         MtxInvertRigid(&LocalTransforms[i], &Tinv);
-        MtxMul3(&Tinv, &Ic, &Tmp);
-        MtxMul3(&Tmp, &LocalTransforms[i], &Ic);
+        MtxMul3(&Tmp, &Tinv, &Ic);
+        MtxMul3(&Ic, &Tmp, &LocalTransforms[i]);
         Ic.m[1][0] = Ic.m[0][1];
         Ic.m[2][0] = Ic.m[0][2];
         Ic.m[2][1] = Ic.m[1][2];

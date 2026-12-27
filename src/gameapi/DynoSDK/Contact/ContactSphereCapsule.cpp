@@ -27,7 +27,9 @@ ContactPoint2 *GetManifoldSphereCapsule(Geom *sphere, Geom *capsule) {
         ClosestPoint = sphere->Position() - r;
         void *mem = Memory::Alloc(sizeof(ContactPoint2));
         if (mem) {
-            return new (mem) ContactPoint2(ClosestPoint, Norm, Depth, 0, sphere->MyMaterial, capsule->MyMaterial, 0);
+            Material *SphereMaterial = sphere->MyMaterial;
+            Material *CapsuleMaterial = capsule->MyMaterial;
+            return new (mem) ContactPoint2(ClosestPoint, Norm, Depth, 0, SphereMaterial, CapsuleMaterial, 0);
         }
     }
     return 0;

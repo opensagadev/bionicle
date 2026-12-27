@@ -1222,7 +1222,7 @@ Clear:
                 return;
             }
         }
-        State = TheProfile.ToolTips[50];
+        int ShownState = TheProfile.ToolTips[50];
         if (TheProfile.ToolTips[50] != 0) {
             if (!(DAT_00652cbc->AbilityTargetId == 0 || !((TargetInfo *)DAT_00652cbc->AbilityTargetId)->Critter)) {
                 if (TheProfile.ToolTips[50] == 1000) {

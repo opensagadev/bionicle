@@ -532,7 +532,7 @@ static NUFRUSTRUM *buildFrustrum(NUVEC *min, NUVEC *max, short camera_roomid) {
     p.y = local_inv_view_mtx._31;
     p.z = local_inv_view_mtx._32;
     NuVec4MtxTransformH(&f[0], &f[0], &local_inv_view_mtx);
-    f[0].w = -(p.x * f[0].x + p.y * f[0].y + p.z * f[0].z);
+    f[0].w = -(p.x * f[0].x + (p.y * f[0].y) + p.z * f[0].z);
     NuVec4MtxTransformH(&f[1], &f[1], &local_inv_view_mtx);
     f[1].w = -(p.x * f[1].x + p.y * f[1].y + p.z * f[1].z);
     NuVec4MtxTransformH(&f[2], &f[2], &local_inv_view_mtx);
@@ -592,7 +592,7 @@ static int checkPortalVisibility(NUPORTAL *portal, NUFRUSTRUM *frust, NUGSCN *gs
 
 /* The portal's bounding rectangle in clip space, clamped to the screen (name from saga;
  * inlined on PS2). */
-static void computePortalExtents(NUPORTAL *portal, NUVEC *min, NUVEC *max) {
+static void computePortalExtents(NUPORTAL *portal, NUVEC *max, NUVEC *min) {
     static NUMTX inv_clip_mtx;
     static NUMTX clip;
     int i;
@@ -664,7 +664,7 @@ static int clipPortal(NUPORTAL *portal, NUROOM *room, int roomid, NUFRUSTRUM *fr
         if (inside != portal->npoints) {
             return 4;
         }
-        computePortalExtents(portal, &min, &max);
+        computePortalExtents(portal, &max, &min);
         if (!clipExtents(&min, &max, &min, &max, &frust->min, &frust->max)) {
             return 0;
         }
@@ -706,7 +706,7 @@ static NUFRUSTRUM *createPortalFrustrum(NUPORTAL *portal, int room_id) {
             frustrum->planes[i].w = ex.x * p.x + ex.y * p.y + ex.z * p.z;
         }
     }
-    computePortalExtents(portal, &frustrum->min, &frustrum->max);
+    computePortalExtents(portal, &frustrum->max, &frustrum->min);
     transposeClipPlanes(frustrum);
     return frustrum;
 }

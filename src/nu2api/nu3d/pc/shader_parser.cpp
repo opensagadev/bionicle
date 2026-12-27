@@ -242,51 +242,49 @@ ShaderNode *ShaderCompilerParser::Parse(ShaderCompilerBufferAllocator *source, i
 }
 
 /* Reads the source a line at a time: directives are handled, the rest is text. */
+static __inline bool ReadLine(const ShaderCompilerBufferAllocator *text, int *position, ShaderCompilerBufferAllocator *line) {
+    if (*position >= text->length) {
+        return false;
+    }
+    const char *c = text->buffer + *position;
+    const char *end = text->buffer + text->length;
+    int count = 0;
+    while (c < end) {
+        ++count;
+        if (*c == '\n') {
+            break;
+        }
+        ++c;
+    }
+    line->AppendBytes(text->buffer + *position, count);
+    *position += count;
+    return true;
+}
+
+static __inline bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line, int *position) {
+    for (int i = 0; i < line->length; ++i) {
+        char c = line->buffer[i];
+        if (c != ' ' && c != '\t') {
+            if (c == '#') {
+                *position = i;
+                return true;
+            }
+            return false;
+        }
+    }
+    return false;
+}
+
 void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *source, int pos) {
-    const char *end;
     char block[300];
     VirtualStackAllocator scratch(block, 300);
     ShaderCompilerBufferAllocator line(scratch, 300);
-    const char *p;
-    int n;
-    int i;
-    int hash;
-    char c;
-
-top:
-    for (;;) {
-        if (pos >= source->length) {
-            break;
-        }
-        p = source->buffer;
-        end = p + source->length;
-        p += pos;
-        n = 0;
-        while (p < end) {
-            n++;
-            if (*p == '\n') {
-                break;
-            }
-            p++;
-        }
-        line.AppendBytes(source->buffer + pos, n);
-        pos = pos + n;
-        hash = 0;
-        c = 0;
-        for (i = 0; i < line.length; i++) {
-            c = line.buffer[i];
-
-            if (c != ' ' && c != '\t') {
-                break;
-            }
-        }
-        if (c == '#') {
-            hash = i + 1;
-            ProcessDirective(&line, &hash);
-            line.length = 0;
-            goto top;
-        }
-        if (emit) {
+    while (ReadLine(source, &pos, &line)) {
+        int cursor = 0;
+        if (ShaderLineIsDirective(&line, &cursor)) {
+            ++cursor;
+            ProcessDirective(&line, &cursor);
+        } else if (emit) {
             text.AppendBytes(line.buffer, line.length);
         }
         line.length = 0;
@@ -464,89 +462,66 @@ void ShaderCompilerParser::EmitDeclarations(int flags) {
 ShaderExprNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *line, int *pos) {
     ShaderExprNode *stack[100];
     int count = 0;
+    ShaderExprNode *current = NULL;
     ShaderLexicalSlice token;
-    ShaderExprNode *prev = NULL;
-    ShaderExprNode *cur;
-    ShaderExprNode *q;
-    char *text;
 
     token.text = NULL;
     token.length = 0;
     while (reader.Next((ShaderLexicalSlice *)line, pos, &token)) {
-        text = token.ArenaCopy(arena);
-        cur = new (*arena) ShaderExprNode(text);
-        if (prev == NULL) {
-            goto assign;
-        }
-        if (strcmp(text, "(") == 0) {
-            stack[count++] = prev;
-            prev = AppendOperandInline(prev, cur);
-            continue;
+        char *text = token.ArenaCopy(arena);
+        ShaderExprNode *node = new (*arena) ShaderExprNode(text);
+        if (current == NULL) {
+            current = node;
+        } else if (strcmp(text, "(") == 0) {
+            stack[count++] = current;
+            current = AppendOperandInline(current, node);
         } else if (strcmp(text, ")") == 0) {
             do {
-                if (strcmp(prev->text, "(") == 0) {
+                if (strcmp(current->text, "(") == 0) {
                     break;
                 }
                 if (count == 0) {
-                    prev = NULL;
+                    current = NULL;
                     break;
                 }
-                prev = stack[--count];
-            } while (prev != NULL);
-            prev->text[0] = '\x80';
-            continue;
+                current = stack[--count];
+            } while (current != NULL);
+            current->text[0] = '\x80';
         } else if (SHADER_IS_SPECIAL(text)) {
-            if (strcmp(prev->text, "(") == 0) {
-                stack[count++] = prev;
-                continue;
-            }
-            if (SHADER_IS_SPECIAL(prev->text) && ShaderConditionPrecedence(text) > ShaderConditionPrecedence(prev->text)) {
-                stack[count++] = prev;
-                prev = prev->AppendOperand(cur);
-                continue;
-            }
-            while (count != 0) {
-                q = stack[count - 1];
-                if (strcmp(q->text, "(") == 0) {
-                    cur->left = prev;
-                    q->left = cur;
-                    goto assign;
+            if (strcmp(current->text, "(") == 0) {
+                stack[count++] = current;
+            } else if (SHADER_IS_SPECIAL(current->text) && ShaderConditionPrecedence(text) > ShaderConditionPrecedence(current->text)) {
+                stack[count++] = current;
+                current = current->AppendOperand(node);
+            } else {
+                bool attached = false;
+                while (count != 0) {
+                    ShaderExprNode *parent = stack[count - 1];
+                    if (strcmp(parent->text, "(") == 0) {
+                        node->left = current;
+                        parent->left = node;
+                        current = node;
+                        attached = true;
+                        break;
+                    }
+                    if (ShaderConditionPrecedence(text) > ShaderConditionPrecedence(parent->text)) {
+                        node->left = current;
+                        parent->right = node;
+                        current = node;
+                        attached = true;
+                        break;
+                    }
+                    current = stack[--count];
                 }
-                if (ShaderConditionPrecedence(text) > ShaderConditionPrecedence(q->text)) {
-                    cur->left = prev;
-                    q->right = cur;
-                    goto assign;
+                if (!attached) {
+                    node->left = current;
+                    current = node;
                 }
-                prev = stack[--count];
             }
-            cur->left = prev;
-            goto assign;
-        } else if (strcmp(prev->text, "(") == 0) {
-            stack[count++] = prev;
-            if (prev->left == NULL) {
-                prev->left = cur;
-                goto assign;
-            }
-            if (prev->right == NULL) {
-                prev->right = cur;
-                goto assign;
-            }
-            prev = NULL;
-        } else if (SHADER_IS_SPECIAL(prev->text)) {
-            stack[count++] = prev;
-            if (prev->left == NULL) {
-                prev->left = cur;
-                goto assign;
-            }
-            if (prev->right == NULL) {
-                prev->right = cur;
-                goto assign;
-            }
-            prev = NULL;
+        } else if (strcmp(current->text, "(") == 0 || SHADER_IS_SPECIAL(current->text)) {
+            stack[count++] = current;
+            current = AppendOperandInline(current, node);
         }
-        continue;
-    assign:
-        prev = cur;
     }
     return stack[0];
 }

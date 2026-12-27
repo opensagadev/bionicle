@@ -220,7 +220,7 @@ void CreatureManager::ProcessLocatorLOS() {
                     dv = SubRaised(p, cr0->GetPos());
                     VuVec v;
                     v = dv;
-                    float fMagSqr = dv.z * dv.z + dv.y * dv.y + dv.x * dv.x;
+                    float fMagSqr = (dv.z * dv.z) + (dv.y * dv.y) + (dv.x * dv.x);
                     if (fMagSqr < 10000.0f) {
                         float fMag;
                         fMag = VuVecMagnitude(&v);

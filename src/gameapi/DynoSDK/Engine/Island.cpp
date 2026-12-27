@@ -76,10 +76,10 @@ void Island::Sweep(DynoScene *Scene) {
     }
     for (int a = 0; a < NumSweptAgents; a++) {
         Agent &A = *SweptAgentList[a].A;
-        RigidMass *MassA = A.GeomA->Body->MyRigidMass;
-        VuVec VelA = Scaled(Scene->dt, MassA->LinearVelocity);
-        RigidMass *MassB = A.GeomB->Body->MyRigidMass;
-        VuVec VelB = Scaled(Scene->dt, MassB->LinearVelocity);
+        float Dt = Scene->dt;
+        VuVec VelA = Scaled(Dt, A.GeomA->Body->MyRigidMass->LinearVelocity);
+        Dt = Scene->dt;
+        VuVec VelB = Scaled(Dt, A.GeomB->Body->MyRigidMass->LinearVelocity);
         VuVec RelVel = SubFwd(A.GeomA->Body->MyRigidMass->LinearVelocity, A.GeomB->Body->MyRigidMass->LinearVelocity);
         if (A.GeomA->Tofi < 0.0f) {
             A.GeomA->Tofi = 1.0f;

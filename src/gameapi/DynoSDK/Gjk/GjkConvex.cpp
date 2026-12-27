@@ -264,7 +264,7 @@ inline void GjkSimplex::UpdateEdgeCache() {
             EdgeCache[i][LastPointIndex] = Simplex[i] - Simplex[LastPointIndex];
             EdgeCache[LastPointIndex][i] = -EdgeCache[i][LastPointIndex];
             VuVec &e = EdgeCache[i][LastPointIndex];
-            NormCache[LastPointIndex][i] = e.x * e.x + e.y * e.y + e.z * e.z;
+            NormCache[LastPointIndex][i] = (e.x * e.x) + (e.y * e.y) + (e.z * e.z);
             NormCache[i][LastPointIndex] = NormCache[LastPointIndex][i];
         }
     }
@@ -348,14 +348,14 @@ bool GjkConvex::GjkRayCast(const VuVec &Origin, const VuVec &Direction, float &T
         if (d > r) {
             return false;
         }
-        vd = (v.y * Direction.y + v.x * Direction.x) + v.z * Direction.z;
+        vd = ((v.y * Direction.y) + (v.x * Direction.x)) + (v.z * Direction.z);
         if (vd > 0.0f) {
             return false;
         }
         a = x - v;
         w = a - Origin;
-        Tofi = ((w.y * v.y + w.z * v.z) + w.x * v.x) / vd;
-        x = Origin + Direction * Tofi;
+        Tofi = ((w.y * v.y + w.z * v.z) + (w.x * v.x)) / vd;
+        x = Origin + (Direction * Tofi);
     }
     return false;
 }

@@ -710,8 +710,10 @@ class GUIWindow : public GUINamed {
             return 0;
         }
         if (depth < 0) {
+            GUINamed *p = this;
+
             depth = 0;
-            for (GUINamed *p = prev; p != NULL; p = p->prev) {
+            while ((p = p->prev) != NULL) {
                 depth++;
             }
         }

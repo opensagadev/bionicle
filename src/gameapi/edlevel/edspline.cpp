@@ -686,7 +686,8 @@ int SplineEditor::BezierLinePos(VuVec *pos, VuVec *p1, VuVec *c1, VuVec *p2, VuV
         }
         {
             VuVec sd;
-            VuVec sc = ScaleFwd(1.0f - t, pnts[4]);
+            float s = 1.0f - t;
+            VuVec sc = ScaleFwd(s, pnts[4]);
             sd = ScaleFwd(t, pnts[3]);
             pnts[5] = sc.AddFwd(sd);
         }

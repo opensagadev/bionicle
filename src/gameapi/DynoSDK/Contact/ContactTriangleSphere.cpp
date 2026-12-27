@@ -21,7 +21,8 @@ void GetManifoldTriangleSphere(ContactPoint2 *&Manifold, VuVec &A, VuVec &B, VuV
         float Depth = ((SphereGeom *)Sphere)->SqrRadius - SqrDist;
         void *mem = Memory::Alloc(sizeof(ContactPoint2));
         if (mem) {
-            ContactPoint2 *Cp = new (mem) ContactPoint2(ClosestPoint, Norm, Depth, Index, Sphere->MyMaterial, 0, Terrain);
+            Material *SphereMaterial = Sphere->MyMaterial;
+            ContactPoint2 *Cp = new (mem) ContactPoint2(ClosestPoint, Norm, Depth, Index, SphereMaterial, 0, Terrain);
             if (Cp) {
                 Cp->Next = Manifold;
                 Manifold = Cp;

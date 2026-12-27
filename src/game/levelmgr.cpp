@@ -1038,12 +1038,12 @@ int LevelManager::CollideWithContextCamera(VuMtx *Mtx, VuVec *RefPoints, int Max
             KValList[0] = KVal;
             Count = MaxPoints + 1;
             KDelta = (float)Count * StepDist;
-            fDot = (Dir.z * Mtx->m[2][2] + Dir.y * Mtx->m[2][1]) + Dir.x * Mtx->m[2][0];
+            fDot = ((Dir.z * Mtx->m[2][2]) + (Dir.y * Mtx->m[2][1])) + (Dir.x * Mtx->m[2][0]);
             Dir.w = 1.0f;
             Line.x = -Mtx->m[1][0];
             Line.y = -Mtx->m[1][1];
             Line.z = -Mtx->m[1][2];
-            KValList[1] = MoveAlongSpline(CurrentContextCameraArea->Spline, KVal, (fDot - 1.0f) * KDelta * 0.5f + StepDist);
+            KValList[1] = MoveAlongSpline(CurrentContextCameraArea->Spline, KVal, ((fDot - 1.0f) * KDelta * 0.5f) + StepDist);
             if (KValList[1] < 0.0f) {
                 KValList[1] = 0.0f;
             }

@@ -1056,8 +1056,10 @@ void BossRoomStuff::LoadTempStuff(FENDMEMSLOT *Slot) {
         int j;
 
         for (j = 0; j < CutScenes[0]->cutscene->locators->nlocators; j++) {
-            if (j < 12 || j < 24) {
-                RotCanLoc[j] = CutScenes[0]->cutscene->locators->locators + j;
+            if (j < 12) {
+                RotCanLoc[j] = &CutScenes[0]->cutscene->locators->locators[j];
+            } else if (j < 24) {
+                RotCanLoc[j] = &CutScenes[0]->cutscene->locators->locators[j];
             }
         }
     }
@@ -1201,8 +1203,9 @@ void CreatureRoomStuff::Process(gamepad_s *GamePad) {
                 CTX(ContextArea)->ForcedInterestPoint = CTX(ContextArea)->InterestSpline->NumPoints - 1;
             }
             if (PLAYER->State1444 == 2) {
-                if (GamePad->MenuCancel || (CTX(ContextArea)->ForcedInterestPoint == 1 && GamePad->MenuActivate)) {
-                    CTX(ContextArea)->ForcedExit = 1;
+                CONTEXTVIEW *View = CTX(ContextArea);
+                if (GamePad->MenuCancel || (View->ForcedInterestPoint == 1 && GamePad->MenuActivate)) {
+                    View->ForcedExit = 1;
 
                     PLAYER->Field14b4 = 0;
                     PLAYER->State1444 = 1;
@@ -3620,81 +3623,25 @@ void CShopRoom::Render() {
 }
 
 static void EffectsMtxMul(VuMtx *out, VuMtx *A, VuMtx *B) {
-    VuMtx R;
-    R.m[0][3] = 0.0f;
-    R.m[1][3] = 0.0f;
-    {
-        float x = A->m[0][0] * B->m[0][0];
-        float y = A->m[0][2] * B->m[2][0];
-        R.m[0][0] = (x + y) + B->m[1][0] * A->m[0][1];
-    }
-    {
-        float x = A->m[0][2] * B->m[2][1];
-        float y = B->m[1][1] * A->m[0][1];
-        float z = B->m[0][1] * A->m[0][0];
-        R.m[0][1] = x + y + z;
-    }
-    {
-        float x = B->m[2][2] * A->m[0][2];
-        float y = B->m[1][2] * A->m[0][1];
-        float z = A->m[0][0] * B->m[0][2];
-        R.m[0][2] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][0];
-        float y = A->m[1][0] * B->m[0][0];
-        float z = A->m[1][1] * B->m[1][0];
-        R.m[1][0] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][1];
-        float y = A->m[1][1] * B->m[1][1];
-        float z = A->m[1][0] * B->m[0][1];
-        R.m[1][1] = x + y + z;
-    }
-    {
-        float x = A->m[1][1] * B->m[1][2];
-        float y = A->m[1][0] * B->m[0][2];
-        float z = A->m[1][2] * B->m[2][2];
-        R.m[1][2] = x + y + z;
-    }
-    {
-        float x = A->m[2][2] * B->m[2][0];
-        float y = A->m[2][0] * B->m[0][0];
-        R.m[2][0] = (x + y) + B->m[1][0] * A->m[2][1];
-    }
-    {
-        float x = A->m[2][2] * B->m[2][1];
-        float y = A->m[2][0] * B->m[0][1];
-        float z = B->m[1][1] * A->m[2][1];
-        R.m[2][1] = x + y + z;
-    }
-    {
-        float x = B->m[1][2] * A->m[2][1];
-        float y = A->m[2][0] * B->m[0][2];
-        R.m[2][2] = (x + y) + A->m[2][2] * B->m[2][2];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][0];
-        float y = A->m[3][2] * B->m[2][0];
-        float z = A->m[3][0] * B->m[0][0];
-        R.m[3][0] = x + y + z + B->m[3][0];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][1];
-        float y = A->m[3][0] * B->m[0][1];
-        float z = A->m[3][2] * B->m[2][1];
-        R.m[3][1] = x + y + z + B->m[3][1];
-    }
-    {
-        float x = A->m[3][0] * B->m[0][2];
-        float y = B->m[2][2] * A->m[3][2];
-        float z = B->m[1][2] * A->m[3][1];
-        R.m[3][2] = x + y + z + B->m[3][2];
-    }
-    R.m[2][3] = 0.0f;
-    R.m[3][3] = 1.0f;
-    NuMtxCopy((NUMTX *)out, (NUMTX *)&R);
+    VuMtx r;
+
+    r.m[0][0] = (A->m[0][0] * B->m[0][0]) + (A->m[0][1] * B->m[1][0]) + (A->m[0][2] * B->m[2][0]);
+    r.m[0][1] = (A->m[0][0] * B->m[0][1]) + (A->m[0][1] * B->m[1][1]) + (A->m[0][2] * B->m[2][1]);
+    r.m[0][2] = (A->m[0][0] * B->m[0][2]) + (A->m[0][1] * B->m[1][2]) + (A->m[0][2] * B->m[2][2]);
+    r.m[0][3] = 0.0f;
+    r.m[1][0] = (A->m[1][0] * B->m[0][0]) + (A->m[1][1] * B->m[1][0]) + (A->m[1][2] * B->m[2][0]);
+    r.m[1][1] = (A->m[1][0] * B->m[0][1]) + (A->m[1][1] * B->m[1][1]) + (A->m[1][2] * B->m[2][1]);
+    r.m[1][2] = (A->m[1][0] * B->m[0][2]) + (A->m[1][1] * B->m[1][2]) + (A->m[1][2] * B->m[2][2]);
+    r.m[1][3] = 0.0f;
+    r.m[2][0] = (A->m[2][0] * B->m[0][0]) + (A->m[2][1] * B->m[1][0]) + (A->m[2][2] * B->m[2][0]);
+    r.m[2][1] = (A->m[2][0] * B->m[0][1]) + (A->m[2][1] * B->m[1][1]) + (A->m[2][2] * B->m[2][1]);
+    r.m[2][2] = (A->m[2][0] * B->m[0][2]) + (A->m[2][1] * B->m[1][2]) + (A->m[2][2] * B->m[2][2]);
+    r.m[2][3] = 0.0f;
+    r.m[3][0] = (A->m[3][0] * B->m[0][0]) + (A->m[3][1] * B->m[1][0]) + (A->m[3][2] * B->m[2][0]) + B->m[3][0];
+    r.m[3][1] = (A->m[3][0] * B->m[0][1]) + (A->m[3][1] * B->m[1][1]) + (A->m[3][2] * B->m[2][1]) + B->m[3][1];
+    r.m[3][2] = (A->m[3][0] * B->m[0][2]) + (A->m[3][1] * B->m[1][2]) + (A->m[3][2] * B->m[2][2]) + B->m[3][2];
+    r.m[3][3] = 1.0f;
+    NuMtxCopy((NUMTX *)out, (NUMTX *)&r);
 }
 
 extern float ShopToaHeightPad;
@@ -4625,7 +4572,10 @@ void ButtonWall::ProcessLinkUpWindow(float X, float Y, float Width, float Height
     NuMtxCopy((NUMTX *)&Mtx, &numtx_identity);
     Mtx.m[3][1] -= CharHeight;
     *(VuMtx *)CharInst = Mtx;
-    NuVecAddScale(&CharInst->lastpos, (NUVEC *)&Mtx.m[3], (NUVEC *)&Mtx.m[2], FRAMETIME * -WalkSpeed);
+    NUVEC *Pos = (NUVEC *)&Mtx.m[3];
+    NUVEC *Dir = (NUVEC *)&Mtx.m[2];
+    float Dist = FRAMETIME * -WalkSpeed;
+    NuVecAddScale(&CharInst->lastpos, Pos, Dir, Dist);
     charbaseUpdateInst(CharInst, FRAMETIME);
 }
 

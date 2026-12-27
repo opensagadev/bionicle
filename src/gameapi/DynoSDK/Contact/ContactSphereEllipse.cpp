@@ -23,7 +23,8 @@ ContactPoint2 *GetManifoldSphereEllipse(Geom *sphere, Geom *ellipse) {
         Norm = -Norm;
         Manifold = (ContactPoint2 *)Memory::Alloc(sizeof(ContactPoint2));
         if (Manifold) {
-            Manifold = new (Manifold) ContactPoint2(Point, Norm, Depth, 1, sphere->MyMaterial, ellipse->MyMaterial, 0);
+            Material *SphereMaterial = sphere->MyMaterial;
+            Manifold = new (Manifold) ContactPoint2(Point, Norm, Depth, 1, SphereMaterial, ellipse->MyMaterial, 0);
         }
     }
     return Manifold;

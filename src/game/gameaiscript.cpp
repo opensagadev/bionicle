@@ -613,8 +613,8 @@ static int Action_PlaySfx(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai
         for (i = 0; i < nparams; i++) {
             c = NuStrIStr(params[i], "name=");
             if (c != NULL) {
-                c += NuStrLen("name") + 1;
-                SfxId = GetSfxId(c);
+                char *name = c + NuStrLen("name") + 1;
+                SfxId = GetSfxId(name);
                 processor->action_data4 = (float)SfxId;
             } else {
                 c = NuStrIStr(params[i], "duration=");
@@ -677,8 +677,8 @@ static int Action_PlayMusic(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *
         for (i = 0; i < nparams; i++) {
             c = NuStrIStr(params[i], "name");
             if (c != NULL) {
-                c += NuStrLen("name") + 1;
-                sfx_id = (float)theSoundManager->FindStreamByName(c);
+                char *name = c + NuStrLen("name") + 1;
+                sfx_id = (float)theSoundManager->FindStreamByName(name);
             }
         }
     }

@@ -418,8 +418,8 @@ void MenuSmartTextEx(unsigned char *txt, float x, float y, float z, float scalex
     float sy;
 
     if (MenuDrawDropShadows != 0) {
-        sx = scalex * 0.015f + x;
-        sy = y - scaley * 0.015f;
+        sx = (scalex * 0.015f) + x;
+        sy = y - (scaley * 0.015f);
         SmartTextEx2(txt, sx, sy, z, scalex, scaley, scalez, align, 0, 0, 0, maxwidth, maxlines, messagebox, dummy, alpha >> 2);
     }
     SmartTextEx(txt, x, y, z, scalex, scaley, scalez, align, r, g, b, maxwidth, maxlines, messagebox, dummy, alpha);
@@ -431,8 +431,8 @@ void MenuText3DEx(unsigned char *txt, float x, float y, float z, float scalex, f
     float sy;
 
     if (MenuDrawDropShadows != 0) {
-        sx = scalex * 0.015f + x;
-        sy = y - scaley * 0.015f;
+        sx = (scalex * 0.015f) + x;
+        sy = y - (scaley * 0.015f);
         Text3DEx2(txt, sx, sy, z, scalex, scaley, scalez, align, 0, 0, 0, (a >> 2) & 0x3f);
     }
     Text3DEx(txt, x, y, z, scalex, scaley, scalez, align, r, g, b, a);
@@ -508,7 +508,7 @@ void MenuRegisterSoundFX(int move, int select, int back, int noentry) {
 }
 
 /* Remembers the cursor position in the menu's type, for those that keep one. */
-void MenuSaveMemory(MENU *menu) {
+static __inline void MenuRememberCursor(MENU *menu) {
     if (menu->menu != -1) {
         if (MenuInfo[menu->menu].memory_x != -1) {
             MenuInfo[menu->menu].memory_x = menu->x;
@@ -519,14 +519,18 @@ void MenuSaveMemory(MENU *menu) {
     }
 }
 
+void MenuSaveMemory(MENU *menu) {
+    MenuRememberCursor(menu);
+}
+
 MENU *NewMenu(int menucode, int y, int level) {
     int i;
     MENU *menu;
     int parent_menu;
     int menu_index;
 
+    menu = NULL;
     menu_index = -1;
-    i = 0;
     PcInput_SetKeyboardUiOverride(1);
     CurrentMenuId = menucode;
     for (i = 0; i < MenusUsed; i++) {
@@ -537,14 +541,7 @@ MENU *NewMenu(int menucode, int y, int level) {
     }
     GameMenu[GameMenuLevel].post = 0;
     parent_menu = GameMenu[GameMenuLevel].menu;
-    if (GameMenu[GameMenuLevel].menu != -1) {
-        if (MenuInfo[parent_menu].memory_x != -1) {
-            MenuInfo[GameMenu[GameMenuLevel].menu].memory_x = GameMenu[GameMenuLevel].x;
-        }
-        if (MenuInfo[GameMenu[GameMenuLevel].menu].memory_y != -1) {
-            MenuInfo[GameMenu[GameMenuLevel].menu].memory_y = GameMenu[GameMenuLevel].y;
-        }
-    }
+    MenuRememberCursor(&GameMenu[GameMenuLevel]);
     if (menu_index != -1) {
         GameMenuLevel++;
         if (GameMenuLevel >= 10) {
@@ -553,8 +550,6 @@ MENU *NewMenu(int menucode, int y, int level) {
         menu = &GameMenu[GameMenuLevel];
         menu->pre = 1;
         menu->dummy = 1;
-        MenuStopDraw = 1;
-        menu->parent_menu = parent_menu;
         menu->menu_time = 0.0f;
         menu->item_time = 0.0f;
         menu->x_min = 0;
@@ -567,6 +562,8 @@ MENU *NewMenu(int menucode, int y, int level) {
         menu->next_menu = 0;
         menu->usebothpads = 0;
         menu->menu = menu_index;
+        menu->parent_menu = parent_menu;
+        MenuStopDraw = 1;
         if (MenuInfo[menu->menu].id != -1 && MenuInfo[menu->menu].drawfn != NULL) {
             MenuInfo[menu->menu].drawfn(menu);
         }
@@ -590,38 +587,29 @@ MENU *NewMenu(int menucode, int y, int level) {
             menu->x = menu->x_max;
         }
         if (y >= menu->y_min && y <= menu->y_max) {
-            menu->menu_time = 0.0f;
-            menu->item_time = 0.0f;
-            menu->itemwait_duration = 0.0f;
-            menu->itemwait_time = 0.0f;
-            MenuAlpha = 0.0f;
-            MenuA = 0;
             menu->y = y;
-            menu->itemwait_menu = -1;
-            return menu;
-        }
-        if (MENU_MEMORY_Y(menu->menu) != -1) {
-            menu->y = MENU_MEMORY_Y(menu->menu);
-        }
-        if (menu->y < menu->y_min) {
-            menu->y = menu->y_min;
-        } else if (menu->y > menu->y_max) {
-            menu->y = menu->y_max;
+        } else {
+            if (MENU_MEMORY_Y(menu->menu) != -1) {
+                menu->y = MENU_MEMORY_Y(menu->menu);
+            }
+            if (menu->y < menu->y_min) {
+                menu->y = menu->y_min;
+            } else if (menu->y > menu->y_max) {
+                menu->y = menu->y_max;
+            }
         }
         menu->menu_time = 0.0f;
         menu->item_time = 0.0f;
         menu->itemwait_duration = 0.0f;
         menu->itemwait_time = 0.0f;
-        MenuAlpha = 0.0f;
-        MenuA = 0;
         menu->itemwait_menu = -1;
-        return menu;
+    } else {
+        GameMenu[GameMenuLevel].menu = -1;
+        GameMenu[GameMenuLevel].sfx = -1;
     }
-    GameMenu[GameMenuLevel].menu = -1;
-    GameMenu[GameMenuLevel].sfx = -1;
     MenuAlpha = 0.0f;
     MenuA = 0;
-    return NULL;
+    return menu;
 }
 
 /* Leaves the current menu, with its exit function, and returns to the one below: that one's
@@ -969,8 +957,8 @@ void DrawMenuEntryEx(MENU *menu, char *txt, unsigned char alpha) {
     if (menu->backdropVec != NULL) {
         tx = menu->draw_x;
         ty = menu->draw_y;
-        tx = menu->backdropVec->x * menu->backdropScale + tx;
-        ty = menu->backdropVec->y * menu->backdropScale + ty;
+        tx = (menu->backdropVec->x * menu->backdropScale) + tx;
+        ty = (menu->backdropVec->y * menu->backdropScale) + ty;
         Text3DEx2(txt, tx, ty, menu->draw_z, dme_sx * scale, scale, scale, dme_align, 0, 0, 0, alpha >> 2);
     }
     if (menu->draw_i >= menu->y_min && menu->draw_i <= menu->y_max) {
@@ -1722,7 +1710,8 @@ void MenuUpdateFormatting(MENU *menu) {
             memcard_formatme = 0;
             memcard_formatfailed = 1;
         }
-    } else if (memcard_formatresult_delay <= 0.0f) {
+    }
+    if (memcard_formatresult_delay <= 0.0f) {
         BackupMenu();
     }
 }
@@ -1770,7 +1759,8 @@ void MenuUpdateSaving(MENU *menu) {
             memcard_saveneeded = 0;
             memcard_savefailed = 1;
         }
-    } else if (memcard_saveresult_delay <= 0.0f) {
+    }
+    if (memcard_saveresult_delay <= 0.0f) {
         if (memcard_savefailed == 0) {
             if (memcard_autosave != 0 && saveload_autosave != -1) {
                 BackupMenuNoFn();
@@ -1869,7 +1859,8 @@ void MenuUpdateLoading(MENU *menu) {
             memcard_loadneeded = 0;
             memcard_loadfailed = 1;
         }
-    } else if (memcard_loadresult_delay <= 0.0f) {
+    }
+    if (memcard_loadresult_delay <= 0.0f) {
         if (memcard_loadfailed == 0 && memcard_loadcorrupt == 0) {
             if (memcard_autosave != 0 && saveload_autosave != -1) {
                 BackupMenuNoFn();

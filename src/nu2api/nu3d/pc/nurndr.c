@@ -1138,13 +1138,13 @@ void NuVecMtxTransformArrayPC(float *dst, float *src, float *m, int n) {
         blocks = ((unsigned int)(n - 4) >> 2) + 1;
         i = blocks * 4;
         do {
-            dst[0] = ((src[0] * m[0] + m[8] * src[2]) + src[1] * m[4]) + m[0xc];
-            dst[1] = ((src[0] * m[1] + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
-            dst[2] = ((src[0] * m[2] + m[10] * src[2]) + m[6] * src[1]) + m[0xe];
+            dst[0] = (((src[0] * m[0]) + (m[8] * src[2])) + (src[1] * m[4])) + m[0xc];
+            dst[1] = (((src[0] * m[1]) + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
+            dst[2] = (((src[0] * m[2]) + (m[10] * src[2])) + (m[6] * src[1])) + m[0xe];
             dst[3] = ((m[8] * src[5] + src[4] * m[4]) + src[3] * m[0]) + m[0xc];
             dst[4] = ((m[9] * src[5] + m[5] * src[4]) + src[3] * m[1]) + m[0xd];
             dst[5] = ((src[3] * m[2] + m[10] * src[5]) + m[6] * src[4]) + m[0xe];
-            dst[6] = ((src[7] * m[4] + src[6] * m[0]) + src[8] * m[8]) + m[0xc];
+            dst[6] = (((src[7] * m[4]) + (src[6] * m[0])) + (src[8] * m[8])) + m[0xc];
             dst[7] = ((src[6] * m[1] + src[8] * m[9]) + src[7] * m[5]) + m[0xd];
             dst[8] = ((src[7] * m[6] + src[6] * m[2]) + src[8] * m[10]) + m[0xe];
             dst[9] = ((m[8] * src[11] + src[10] * m[4]) + src[9] * m[0]) + m[0xc];
@@ -1158,8 +1158,8 @@ void NuVecMtxTransformArrayPC(float *dst, float *src, float *m, int n) {
         rest = n - i;
         do {
             dst[0] = ((src[0] * m[0] + m[8] * src[2]) + src[1] * m[4]) + m[0xc];
-            dst[1] = ((src[0] * m[1] + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
-            dst[2] = ((src[0] * m[2] + m[10] * src[2]) + m[6] * src[1]) + m[0xe];
+            dst[1] = (((src[0] * m[1]) + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
+            dst[2] = (((src[0] * m[2]) + m[10] * src[2]) + m[6] * src[1]) + m[0xe];
             dst += 3;
             src += 3;
         } while (--rest != 0);

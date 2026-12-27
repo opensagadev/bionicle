@@ -32,14 +32,14 @@ static void DebrisMtxRotateX(NUMTX *m, NUANG a) {
     float m21 = m->_21;
     float m31 = m->_31;
 
-    m->_01 = m01 * cosx - m->_02 * sinx;
-    m->_02 = m01 * sinx + m->_02 * cosx;
-    m->_11 = m11 * cosx - m->_12 * sinx;
-    m->_12 = m11 * sinx + m->_12 * cosx;
-    m->_21 = m21 * cosx - m->_22 * sinx;
-    m->_22 = m21 * sinx + m->_22 * cosx;
-    m->_31 = m31 * cosx - m->_32 * sinx;
-    m->_32 = m31 * sinx + m->_32 * cosx;
+    m->_01 = (m01 * cosx) - (m->_02 * sinx);
+    m->_02 = (m01 * sinx) + (m->_02 * cosx);
+    m->_11 = (m11 * cosx) - (m->_12 * sinx);
+    m->_12 = (m11 * sinx) + (m->_12 * cosx);
+    m->_21 = (m21 * cosx) - (m->_22 * sinx);
+    m->_22 = (m21 * sinx) + (m->_22 * cosx);
+    m->_31 = (m31 * cosx) - (m->_32 * sinx);
+    m->_32 = (m31 * sinx) + (m->_32 * cosx);
 }
 
 static void DebrisMtxRotateY(NUMTX *m, NUANG a) {
@@ -582,7 +582,7 @@ uv1deb *GenDebIndexRadialStar(debkeydatatype *current_deb_key, debinftype *debin
     div = 65536 / debinfo->starpoints;
     frac = (float)((ry + 65536) % div) / (float)div;
     inv = 1.0f - NU_SIN_LUT((int)(frac * 32768.0f));
-    mult = (1.0f - debinfo->starratio) * inv + debinfo->starratio;
+    mult = ((1.0f - debinfo->starratio) * inv) + debinfo->starratio;
     vec.z = 0.0f;
     vec.x = 0.0f;
     vec.y = mult * vec.y;
@@ -1448,10 +1448,10 @@ void DebrisDrawCalculateClipBoxes(debinftype *dt, debkeydatatype *dk) {
 
     NuMtxCopy(&mtx, &dk->rotmtx);
     NuMtxTranslate(&mtx, (NUVEC *)&dk->x);
-    maxvec.x = (dt->ival_on_ran + dt->ival_on) * NuFabs(dt->start_velocity.x) + dt->variable_emit.x * dt->etime + dt->variable_start.x;
-    maxvec.y = (dt->ival_on_ran + dt->ival_on) * NuFabs(dt->start_velocity.y) + (NuFabs(dt->emitmag) + dt->variable_emit.y) * dt->etime +
+    maxvec.x = ((dt->ival_on_ran + dt->ival_on) * NuFabs(dt->start_velocity.x)) + (dt->variable_emit.x * dt->etime) + dt->variable_start.x;
+    maxvec.y = ((dt->ival_on_ran + dt->ival_on) * NuFabs(dt->start_velocity.y)) + (NuFabs(dt->emitmag) + dt->variable_emit.y) * dt->etime +
                dt->variable_start.y;
-    maxvec.z = (dt->ival_on_ran + dt->ival_on) * NuFabs(dt->start_velocity.z) + dt->variable_emit.z * dt->etime + dt->variable_start.z;
+    maxvec.z = ((dt->ival_on_ran + dt->ival_on) * NuFabs(dt->start_velocity.z)) + (dt->variable_emit.z * dt->etime) + dt->variable_start.z;
     NuVecMtxRotate(&maxvec, &maxvec, &dk->emitrotmtx);
     if (maxvec.x < 0.0f) {
         maxvec.x = -maxvec.x;
@@ -2204,29 +2204,29 @@ uv1deb *GenDebIndexBounceXZ(debkeydatatype *current_deb_key, debinftype *debinfo
     deb->time = emittime;
     current_deb_key->lastpart = emittime;
     deb->etime = 64.0f / debinfo->etime;
-    vec.x = NuRandFloatSeeded(&debrisseed) * debinfo->variable_start.x * 2.0f - debinfo->variable_start.x;
-    vec.y = NuRandFloatSeeded(&debrisseed) * debinfo->variable_start.y * 2.0f - debinfo->variable_start.y;
-    vec.z = NuRandFloatSeeded(&debrisseed) * debinfo->variable_start.z * 2.0f - debinfo->variable_start.z;
+    vec.x = (NuRandFloatSeeded(&debrisseed) * debinfo->variable_start.x * 2.0f) - debinfo->variable_start.x;
+    vec.y = (NuRandFloatSeeded(&debrisseed) * debinfo->variable_start.y * 2.0f) - debinfo->variable_start.y;
+    vec.z = (NuRandFloatSeeded(&debrisseed) * debinfo->variable_start.z * 2.0f) - debinfo->variable_start.z;
     NuVecMtxTransform(&vec, &vec, &current_deb_key->emitrotmtx);
     deb->x = vec.x;
     deb->y = vec.y;
     deb->z = vec.z;
-    vec.x = NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.x * 2.0f - debinfo->variable_emit.x;
-    vec.y = NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.y * 2.0f - debinfo->variable_emit.y + debinfo->emitmag;
-    vec.z = NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.z * 2.0f - debinfo->variable_emit.z;
+    vec.x = (NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.x * 2.0f) - debinfo->variable_emit.x;
+    vec.y = (NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.y * 2.0f) - debinfo->variable_emit.y + debinfo->emitmag;
+    vec.z = (NuRandFloatSeeded(&debrisseed) * debinfo->variable_emit.z * 2.0f) - debinfo->variable_emit.z;
     NuVecMtxTransform(&vec, &vec, &current_deb_key->emitrotmtx);
     deb->mx = vec.x;
     deb->my = vec.y;
     deb->mz = vec.z;
     NuVecRotateY(&normal, &normal, current_deb_key->refroty);
     NuVecScale(&onplane, &normal, current_deb_key->refoff);
-    endpos.x = debinfo->etime * deb->mx + deb->x;
+    endpos.x = (debinfo->etime * deb->mx) + deb->x;
     endpos.y = 0.0f;
-    endpos.z = deb->mz * debinfo->etime + deb->z;
+    endpos.z = (deb->mz * debinfo->etime) + deb->z;
     NuVecSub(&d0, &onplane, (NUVEC *)deb);
     NuVecSub(&d1, &onplane, &endpos);
-    dot0 = d0.x * normal.x + d0.z * normal.z;
-    dot1 = d1.x * normal.x + d1.z * normal.z;
+    dot0 = (d0.x * normal.x) + (d0.z * normal.z);
+    dot1 = (d1.x * normal.x) + (d1.z * normal.z);
     if ((dot0 < 0.0f && dot1 > 0.0f) || (dot0 > 0.0f && dot1 < 0.0f)) {
         hit = ((0.0f - dot0) / (dot1 - dot0)) * debinfo->etime;
         if (freechunkcontrolsptr < debrischunks + debrischunksglass) {
@@ -2580,12 +2580,12 @@ void DebReAlloc2(debkeydatatype *debkey) {
                 freechunkcontrols[freechunkcontrolsptr]->action = DEBRIS_CHUNK_CONTROL_FREE;
             }
             if (dt->drawflag == 4) {
-                freechunkcontrols[freechunkcontrolsptr]->time = (float)debtab[debkey->type]->numghosts * debtab[debkey->type]->ghosttime +
+                freechunkcontrols[freechunkcontrolsptr]->time = ((float)debtab[debkey->type]->numghosts * debtab[debkey->type]->ghosttime) +
                                                                 debtab[debkey->type]->etime + panelglobaltime;
                 panel = 1;
             } else {
                 freechunkcontrols[freechunkcontrolsptr]->time =
-                    (float)debtab[debkey->type]->numghosts * debtab[debkey->type]->ghosttime + debtab[debkey->type]->etime + globaltime;
+                    ((float)debtab[debkey->type]->numghosts * debtab[debkey->type]->ghosttime) + debtab[debkey->type]->etime + globaltime;
                 panel = 0;
             }
             AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr], &debris_chunk_control_stack[panel]);
@@ -2698,12 +2698,12 @@ void DebFree(int *key) {
                 freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
                 if (dt->drawflag == 4) {
                     freechunkcontrols[freechunkcontrolsptr]->time =
-                        (float)debtab[debkeydata[*key].type]->numghosts * debtab[debkeydata[*key].type]->ghosttime +
+                        ((float)debtab[debkeydata[*key].type]->numghosts * debtab[debkeydata[*key].type]->ghosttime) +
                         debtab[debkeydata[*key].type]->etime + panelglobaltime;
                     index = 1;
                 } else {
                     freechunkcontrols[freechunkcontrolsptr]->time =
-                        (float)debtab[debkeydata[*key].type]->numghosts * debtab[debkeydata[*key].type]->ghosttime +
+                        ((float)debtab[debkeydata[*key].type]->numghosts * debtab[debkeydata[*key].type]->ghosttime) +
                         debtab[debkeydata[*key].type]->etime + globaltime;
                     index = 0;
                 }

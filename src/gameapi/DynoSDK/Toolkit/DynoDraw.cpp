@@ -104,7 +104,7 @@ void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
             Pa.x = s0 * *Cs + Pos.x;
             Pa.z = s0 * *Sn + Pos.z;
             Pb.x = s1 * *Cs + Pos.x;
-            Pb.z = s1 * *Sn + Pos.z;
+            Pb.z = (s1 * *Sn) + Pos.z;
             Pa.y = h0;
             Pb.y = h1;
             RenderLineInl(Pa, Pb, Colour);

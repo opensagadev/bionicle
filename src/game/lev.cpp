@@ -2476,7 +2476,8 @@ void xPuzzle(NUFPAR *Fp) {
     }
     Control->PuzzleInit = PuzzleInit;
     if (NuStrNICmp("Boss_Head_", PuzzleInit->Name, -1) == 0) {
-        PuzzleInit->LevelAccessId = FindLevelSlotByName(PuzzleInit->Name + 10);
+        char *BossName = PuzzleInit->Name + 10;
+        PuzzleInit->LevelAccessId = FindLevelSlotByName(BossName);
     }
     NuFParPushCom(Fp, cfgtab_Puzzle);
     NuFParGetWord(Fp);

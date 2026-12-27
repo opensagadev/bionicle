@@ -77,7 +77,7 @@ LAYOUT_EXEMPT = {
     "src/gameapi/edlevel/edpropertytool.cpp": "3 functions at 0x5292d0 to 0x5366b0 belong near edbase.cpp and edcursortool.cpp and edsplinetool.cpp and partterr.cpp and unk_005292e0.cpp",
     "src/gameapi/edlevel/edregistary.cpp": "2 functions at 0x5031a0 to 0x5031d0 belong near edspecial.cpp",
     "src/gameapi/edlevel/edspline.cpp": "3 functions at 0x401040 to 0x536400 belong near AmbSounds.cpp and VuVec.cpp and edbase.cpp and edclass.cpp",
-    "src/nu2api/gamelib/pc/debris_pc.c": "2 functions at 0x533e90 to 0x533f60 belong near debris_d3d.cpp",
+    "src/nu2api/gamelib/pc/debris_d3d.cpp": "2 functions at 0x534050 to 0x5340b0 belong near debris_pc.c",
     "src/nu2api/nu3d/pc/nudlist_pc.c": "3 functions at 0x5560c0 to 0x556190 belong near nudlist.c and nurndrshadow.c",
     "src/nu2api/nu3d/pc/nurndrstencil.cpp": "3 functions at 0x557bc0 to 0x557cf0 belong near nudlist.c and nurndrshadow.c",
     "src/nu2api/nu3d/pc/shaderSemantics.cpp": "1 function at 0x58cd20 belongs near nushaderkey.cpp and nushaderobject_pc.cpp",

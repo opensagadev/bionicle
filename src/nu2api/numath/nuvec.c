@@ -118,10 +118,12 @@ void NuVecAddScale(NUVEC *v, NUVEC *v0, NUVEC *v1, float k) {
 }
 
 __inline void NuVecCross(NUVEC *v, NUVEC *v0, NUVEC *v1) {
-    float y = v0->z * v1->x - v0->x * v1->z;
-    float z = v0->x * v1->y - v0->y * v1->x;
+    float y;
+    float z;
 
-    v->x = v0->y * v1->z - v0->z * v1->y;
+    y = (v0->z * v1->x) - (v0->x * v1->z);
+    z = (v0->x * v1->y) - (v0->y * v1->x);
+    v->x = (v0->y * v1->z) - (v0->z * v1->y);
     v->y = y;
     v->z = z;
 }

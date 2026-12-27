@@ -2605,8 +2605,8 @@ static RTL *FindNearestRTL(NUVEC *pos, int nobound) {
             return NULL;
         }
         do {
-            d = ((curr_set->rtls[n].pos.x - pos->x) * (curr_set->rtls[n].pos.x - pos->x) +
-                 (curr_set->rtls[n].pos.y - pos->y) * (curr_set->rtls[n].pos.y - pos->y)) +
+            d = (curr_set->rtls[n].pos.x - pos->x) * (curr_set->rtls[n].pos.x - pos->x) +
+                (curr_set->rtls[n].pos.y - pos->y) * (curr_set->rtls[n].pos.y - pos->y) +
                 (curr_set->rtls[n].pos.z - pos->z) * (curr_set->rtls[n].pos.z - pos->z);
             if ((nobound != 0 || d < curr_set->rtls[n].fr * curr_set->rtls[n].fr) && d < neard) {
                 neard = d;
@@ -2617,8 +2617,8 @@ static RTL *FindNearestRTL(NUVEC *pos, int nobound) {
     } else {
         for (n = 0; n < 128; n++) {
             if (hide_types[curr_set->rtls[n].type] == 0 && curr_set->rtls[n].prev_id == -1) {
-                d = ((curr_set->rtls[n].pos.x - pos->x) * (curr_set->rtls[n].pos.x - pos->x) +
-                     (curr_set->rtls[n].pos.y - pos->y) * (curr_set->rtls[n].pos.y - pos->y)) +
+                d = ((curr_set->rtls[n].pos.x - pos->x) * (curr_set->rtls[n].pos.x - pos->x)) +
+                    (curr_set->rtls[n].pos.y - pos->y) * (curr_set->rtls[n].pos.y - pos->y) +
                     (curr_set->rtls[n].pos.z - pos->z) * (curr_set->rtls[n].pos.z - pos->z);
                 if ((nobound != 0 || d < curr_set->rtls[n].fr * curr_set->rtls[n].fr) && d < neard) {
                     neard = d;

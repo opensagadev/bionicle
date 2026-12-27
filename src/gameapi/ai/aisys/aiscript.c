@@ -3036,16 +3036,16 @@ static int Action_BlockPath(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *
 
 static int Action_PathConnectionMaxLength(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
                                           float dt) {
-    int i = 0;
+    int i;
     char *from = NULL;
     char *to = NULL;
-    float length = 0.0f;
     int dir = 0;
+    float length = 0.0f;
     char *c;
     AIPATHCNX *cnx;
 
-    if (aisys != NULL && init && 0 < nparams) {
-        do {
+    if (aisys != NULL && init) {
+        for (i = 0; i < nparams; i++) {
             if ((c = NuStrIStr(params[i], "from")) != NULL) {
                 from = c + 5;
             } else if ((c = NuStrIStr(params[i], "to")) != NULL) {
@@ -3053,8 +3053,7 @@ static int Action_PathConnectionMaxLength(AISYS *aisys, AISCRIPTPROCESS *process
             } else if ((c = NuStrIStr(params[i], "length")) != NULL) {
                 length = AIParamToFloatEx(ai, processor, c + 7);
             }
-            i++;
-        } while (i < nparams);
+        }
         if (from != NULL && to != NULL) {
             cnx = AIPAthFindPathCnx(aisys, aisys->aipathsys->levelpath, from, to, &dir);
             if (cnx != NULL) {

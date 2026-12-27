@@ -102,8 +102,8 @@ void BoxGeom::UpdateMinMax() {
     a21 = AbsF(Transform->m[2][1]);
     a22 = AbsF(Transform->m[2][2]);
 
-    float x = (F.m[2][0] * Extents[2] + F.m[1][0] * Extents[1]) + F.m[0][0] * Extents[0];
-    float y = (a21 * Extents[2] + a11 * Extents[1]) + a01 * Extents[0];
+    float x = (F.m[2][0] * Extents[2] + (F.m[1][0] * Extents[1])) + F.m[0][0] * Extents[0];
+    float y = a21 * Extents[2] + a11 * Extents[1] + a01 * Extents[0];
     float z = (a22 * Extents[2] + a12 * Extents[1]) + a02 * Extents[0];
     Radius[2] = z;
     Radius[0] = x;
@@ -167,7 +167,7 @@ float BoxGeom::SqrDistance(VuVec &Point, VuVec &ClosestPoint, float MaxSqrDist) 
     }
     D = SubFwd(Point, s);
     ClosestPoint = D;
-    return s.x * s.x + s.y * s.y + s.z * s.z;
+    return (s.x * s.x) + (s.y * s.y) + (s.z * s.z);
 }
 
 bool BoxGeom::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {

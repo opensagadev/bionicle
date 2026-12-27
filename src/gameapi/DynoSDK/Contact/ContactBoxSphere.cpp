@@ -56,7 +56,9 @@ ContactPoint2 *GetManifoldBoxSphere(Geom *Box, Geom *Sphere) {
         float Radius = ((SphereGeom *)Sphere)->Radius - Depth;
         void *mem = Memory::Alloc(sizeof(ContactPoint2));
         if (mem) {
-            return new (mem) ContactPoint2(Point, Norm, Radius, 1, Box->MyMaterial, Sphere->MyMaterial, 0);
+            Material *BoxMaterial = Box->MyMaterial;
+            Material *SphereMaterial = Sphere->MyMaterial;
+            return new (mem) ContactPoint2(Point, Norm, Radius, 1, BoxMaterial, SphereMaterial, 0);
         }
     }
     return 0;

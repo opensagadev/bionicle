@@ -1106,7 +1106,7 @@ void Creature::DefaultAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Fla
         }
         if (Opponent != NULL) {
             Dir = TargetPos - FirePos;
-            if (Dir.x * Dir.x + Dir.y * Dir.y + Dir.z * Dir.z > 1.4210855e-14f) {
+            if ((Dir.x * Dir.x) + (Dir.y * Dir.y) + (Dir.z * Dir.z) > 1.4210855e-14f) {
                 VuVec Up;
                 VuVec Left;
                 float r;
@@ -1121,14 +1121,10 @@ void Creature::DefaultAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Fla
                 Up.w = 1.0f;
                 r = (NuRandFloat() - 0.5f) * Data->Accuracy;
                 r = r + r;
-                Left.x = Left.x * r;
-                Left.y = Left.y * r;
-                Left.z = Left.z * r;
+                Left *= r;
                 r2 = (NuRandFloat() - 0.5f) * Data->Accuracy;
                 r2 = r2 + r2;
-                Up.x = Up.x * r2;
-                Up.y = Up.y * r2;
-                Up.z = Up.z * r2;
+                Up *= r2;
                 TargetPos.x = TargetPos.x + Left.x;
                 TargetPos.y = TargetPos.y + Left.y;
                 TargetPos.z = TargetPos.z + Left.z;
@@ -1164,7 +1160,7 @@ void Creature::SweepAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags
     if (Info->Initialise != 0 && Opponent != NULL) {
         GetPredictedTargetPos(FirePos, Data->BulletType, TargetPos, 0);
         Dir = TargetPos - FirePos;
-        if (Dir.x * Dir.x + Dir.y * Dir.y + Dir.z * Dir.z > 1.4210855e-14f) {
+        if ((Dir.x * Dir.x) + (Dir.y * Dir.y) + (Dir.z * Dir.z) > 1.4210855e-14f) {
             VuVec Up;
             VuVec Left;
 
@@ -1178,8 +1174,8 @@ void Creature::SweepAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags
             if (NuRandFloat() < 0.5f) {
                 Left = -Left;
             }
-            Info->FireAcc1 = TargetPos + Left * Data->Accuracy;
-            Info->FireAcc2 = TargetPos - Left * Data->Accuracy;
+            Info->FireAcc1 = TargetPos + (Left * Data->Accuracy);
+            Info->FireAcc2 = TargetPos - (Left * Data->Accuracy);
             Info->FireAcc2 = Info->FireAcc2 - Info->FireAcc1;
             Info->StartTime = Game.LevelTime;
             Info->FireTime = 0.0f;
@@ -1205,7 +1201,7 @@ void Creature::SweepAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags
         NuVecNorm((NUVEC *)&v1, (NUVEC *)&v1);
         v1.w = 1.0f;
         NuVecNorm((NUVEC *)&v2, (NUVEC *)&v2);
-        if (v2.x * v1.x + v2.y * v1.y + v2.z * v1.z < 0.8f) {
+        if ((v2.x * v1.x) + (v2.y * v1.y) + (v2.z * v1.z) < 0.8f) {
             behind = 1;
         }
     }
@@ -1427,78 +1423,22 @@ float SHOW_HEALTH_TIME = 1.0f;
 
 static void VuMtxMul(VuMtx *out, VuMtx *a, VuMtx *b) {
     VuMtx r;
+
+    r.m[0][0] = (a->m[0][0] * b->m[0][0]) + (a->m[0][1] * b->m[1][0]) + (a->m[0][2] * b->m[2][0]);
+    r.m[0][1] = (a->m[0][0] * b->m[0][1]) + (a->m[0][1] * b->m[1][1]) + (a->m[0][2] * b->m[2][1]);
+    r.m[0][2] = (a->m[0][0] * b->m[0][2]) + (a->m[0][1] * b->m[1][2]) + (a->m[0][2] * b->m[2][2]);
     r.m[0][3] = 0.0f;
+    r.m[1][0] = (a->m[1][0] * b->m[0][0]) + (a->m[1][1] * b->m[1][0]) + (a->m[1][2] * b->m[2][0]);
+    r.m[1][1] = (a->m[1][0] * b->m[0][1]) + (a->m[1][1] * b->m[1][1]) + (a->m[1][2] * b->m[2][1]);
+    r.m[1][2] = (a->m[1][0] * b->m[0][2]) + (a->m[1][1] * b->m[1][2]) + (a->m[1][2] * b->m[2][2]);
     r.m[1][3] = 0.0f;
-    {
-        float x = a->m[0][0] * b->m[0][0];
-        float y = a->m[0][2] * b->m[2][0];
-        r.m[0][0] = (x + y) + b->m[1][0] * a->m[0][1];
-    }
-    {
-        float x = a->m[0][2] * b->m[2][1];
-        float y = b->m[1][1] * a->m[0][1];
-        float z = b->m[0][1] * a->m[0][0];
-        r.m[0][1] = x + y + z;
-    }
-    {
-        float x = b->m[2][2] * a->m[0][2];
-        float y = b->m[1][2] * a->m[0][1];
-        float z = a->m[0][0] * b->m[0][2];
-        r.m[0][2] = x + y + z;
-    }
-    {
-        float x = a->m[1][2] * b->m[2][0];
-        float y = a->m[1][0] * b->m[0][0];
-        float z = a->m[1][1] * b->m[1][0];
-        r.m[1][0] = x + y + z;
-    }
-    {
-        float x = a->m[1][2] * b->m[2][1];
-        float y = a->m[1][1] * b->m[1][1];
-        float z = b->m[0][1] * a->m[1][0];
-        r.m[1][1] = x + y + z;
-    }
-    {
-        float x = a->m[1][1] * b->m[1][2];
-        float y = a->m[1][0] * b->m[0][2];
-        float z = a->m[1][2] * b->m[2][2];
-        r.m[1][2] = x + y + z;
-    }
-    {
-        float x = a->m[2][2] * b->m[2][0];
-        float y = a->m[2][0] * b->m[0][0];
-        r.m[2][0] = (x + y) + b->m[1][0] * a->m[2][1];
-    }
-    {
-        float x = a->m[2][2] * b->m[2][1];
-        float y = b->m[0][1] * a->m[2][0];
-        float z = b->m[1][1] * a->m[2][1];
-        r.m[2][1] = x + y + z;
-    }
-    {
-        float x = b->m[1][2] * a->m[2][1];
-        float y = a->m[2][0] * b->m[0][2];
-        r.m[2][2] = (x + y) + a->m[2][2] * b->m[2][2];
-    }
-    {
-        float x = a->m[3][1] * b->m[1][0];
-        float y = a->m[3][2] * b->m[2][0];
-        float z = a->m[3][0] * b->m[0][0];
-        r.m[3][0] = x + y + z + b->m[3][0];
-    }
-    {
-        float x = a->m[3][1] * b->m[1][1];
-        float y = a->m[3][0] * b->m[0][1];
-        float z = a->m[3][2] * b->m[2][1];
-        r.m[3][1] = x + y + z + b->m[3][1];
-    }
-    {
-        float x = a->m[3][0] * b->m[0][2];
-        float y = b->m[2][2] * a->m[3][2];
-        float z = b->m[1][2] * a->m[3][1];
-        r.m[3][2] = x + y + z + b->m[3][2];
-    }
+    r.m[2][0] = (a->m[2][0] * b->m[0][0]) + (a->m[2][1] * b->m[1][0]) + (a->m[2][2] * b->m[2][0]);
+    r.m[2][1] = (a->m[2][0] * b->m[0][1]) + (a->m[2][1] * b->m[1][1]) + (a->m[2][2] * b->m[2][1]);
+    r.m[2][2] = (a->m[2][0] * b->m[0][2]) + (a->m[2][1] * b->m[1][2]) + (a->m[2][2] * b->m[2][2]);
     r.m[2][3] = 0.0f;
+    r.m[3][0] = (a->m[3][0] * b->m[0][0]) + (a->m[3][1] * b->m[1][0]) + (a->m[3][2] * b->m[2][0]) + b->m[3][0];
+    r.m[3][1] = (a->m[3][0] * b->m[0][1]) + (a->m[3][1] * b->m[1][1]) + (a->m[3][2] * b->m[2][1]) + b->m[3][1];
+    r.m[3][2] = (a->m[3][0] * b->m[0][2]) + (a->m[3][1] * b->m[1][2]) + (a->m[3][2] * b->m[2][2]) + b->m[3][2];
     r.m[3][3] = 1.0f;
     NuMtxCopy((NUMTX *)out, (NUMTX *)&r);
 }
@@ -1792,7 +1732,8 @@ void Creature::UpdateHitTargets() {
             ((TargetInfo *)hit->Target)->RadiusYScale = hit->Data->YScale;
             VuMtxMul(&hit->Mtx, &hit->Mtx, &RenderMtx);
             hit->AABBMin = *(VuVec *)hit->Mtx.m[3] - TERRCHAR(this).RadiusVec;
-            hit->AABBMax = TERRCHAR(this).RadiusVec + *(VuVec *)hit->Mtx.m[3];
+            VuVec *Radius = &TERRCHAR(this).RadiusVec;
+            hit->AABBMax = *Radius + *(VuVec *)hit->Mtx.m[3];
             if (TheTargetManager != NULL) {
                 TheTargetManager->RegisterTarget((TargetInfo *)hit->Target);
                 if (0.0f < (float)hit->Data->InitialHealth) {
@@ -2360,7 +2301,7 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
-            Align.y = Align.y - sy * 0.5f;
+            Align.y = Align.y - (sy * 0.5f);
             ShieldMtx.m[3][0] = Align.x + ShieldMtx.m[3][0];
             ShieldMtx.m[3][1] = Align.y + ShieldMtx.m[3][1];
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];

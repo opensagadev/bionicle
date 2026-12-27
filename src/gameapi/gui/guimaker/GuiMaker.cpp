@@ -1301,22 +1301,10 @@ void GUIWindow::SetState(STATE newState) {
 }
 
 void GUIWindow::OnActivate() {
-    if (bolt_on_interaction != NULL) {
-        for (int i = 0; i < 3; i++) {
-            if (bolt_on_interaction->query[i] == NULL) {
-                break;
-            }
-            if (bolt_on_interaction->querytype[i] == Q_ICON) {
-                if (bolt_on_interaction->query[i] != NULL) {
-                    icon = NULL;
-                    icon_prev = NULL;
-                    goto styles;
-                }
-                break;
-            }
-        }
-    }
-    if (icon != NULL) {
+    if (FindQueryInline(Q_ICON) != NULL) {
+        icon = NULL;
+        icon_prev = NULL;
+    } else if (icon != NULL) {
         GUIImage *img = icon->image;
         GUIMovie *mov;
 
@@ -1328,7 +1316,6 @@ void GUIWindow::OnActivate() {
             mov->refcount++;
         }
     }
-styles:
     for (int i = 0; i < 6; i++) {
         if (style[i] != NULL && style[i]->bkgIcon != NULL && style[i]->bkgIcon->image != NULL) {
             style[i]->bkgIcon->image->IncRef();
@@ -1338,19 +1325,9 @@ styles:
 }
 
 void GUIWindow::OnDeactivate() {
-    if (bolt_on_interaction != NULL) {
-        for (int i = 0; i < 3; i++) {
-            if (bolt_on_interaction->query[i] == NULL) {
-                break;
-            }
-            if (bolt_on_interaction->querytype[i] == Q_ICON) {
-                if (bolt_on_interaction->query[i] != NULL) {
-                    icon = NULL;
-                    icon_prev = NULL;
-                }
-                break;
-            }
-        }
+    if (FindQueryInline(Q_ICON) != NULL) {
+        icon = NULL;
+        icon_prev = NULL;
     }
     if (icon != NULL) {
         GUIImage *img = icon->image;
@@ -2431,8 +2408,10 @@ float GUIWindow::GetAbsoluteY() {
             GUIList *list = (GUIList *)par;
 
             if (p->depth < 0) {
+                GUINamed *n = p;
+
                 p->depth = 0;
-                for (GUINamed *n = p->prev; n != NULL; n = n->prev) {
+                while ((n = n->prev) != NULL) {
                     p->depth++;
                 }
             }
@@ -2852,7 +2831,7 @@ void GUIWindow::Animate(float dt) {
         if (alen <= 0.0f) {
             icon_blend = 1.0f;
         } else {
-            icon_blend = dt / alen + icon_blend;
+            icon_blend = (dt / alen) + icon_blend;
         }
     }
     dt = dt * animdir;
@@ -2896,16 +2875,16 @@ void GUIWindow::Animate(float dt) {
             end = 2;
         }
         if (animtype == JUDDER) {
-            x = NuRandFloat() * (1.0f - t) * 40.0f + ((1.0f - t) * ax[end] + t * ax[start]);
-            y = NuRandFloat() * (1.0f - t) * 40.0f + ((1.0f - t) * ay[end] + t * ay[start]);
+            x = (NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ax[end]) + (t * ax[start]));
+            y = (NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ay[end]) + (t * ay[start]));
         } else {
-            x = (1.0f - t) * ax[end] + t * ax[start];
-            y = (1.0f - t) * ay[end] + t * ay[start];
+            x = ((1.0f - t) * ax[end]) + (t * ax[start]);
+            y = ((1.0f - t) * ay[end]) + (t * ay[start]);
         }
-        w = (1.0f - t) * aw[end] + t * aw[start];
-        h = (1.0f - t) * ah[end] + t * ah[start];
-        alpha = (1.0f - t) * aalpha[end] + t * aalpha[start];
-        angle = (1.0f - t) * aangle[end] + t * aangle[start];
+        w = ((1.0f - t) * aw[end]) + (t * aw[start]);
+        h = ((1.0f - t) * ah[end]) + (t * ah[start]);
+        alpha = ((1.0f - t) * aalpha[end]) + (t * aalpha[start]);
+        angle = ((1.0f - t) * aangle[end]) + (t * aangle[start]);
     } else if (animdir < 0.0f) {
         dt = dt + time;
         time = dt;
@@ -2929,12 +2908,12 @@ void GUIWindow::Animate(float dt) {
         if (theGuiMaker->m_Backing_Out) {
             end = 1;
         }
-        x = (1.0f - t) * ax[end] + t * ax[0];
-        y = (1.0f - t) * ay[end] + t * ay[0];
-        w = (1.0f - t) * aw[end] + t * aw[0];
-        h = (1.0f - t) * ah[end] + t * ah[0];
-        alpha = (1.0f - t) * aalpha[end] + t * aalpha[0];
-        angle = (1.0f - t) * aangle[end] + t * aangle[0];
+        x = ((1.0f - t) * ax[end]) + (t * ax[0]);
+        y = ((1.0f - t) * ay[end]) + (t * ay[0]);
+        w = ((1.0f - t) * aw[end]) + (t * aw[0]);
+        h = ((1.0f - t) * ah[end]) + (t * ah[0]);
+        alpha = ((1.0f - t) * aalpha[end]) + (t * aalpha[0]);
+        angle = ((1.0f - t) * aangle[end]) + (t * aangle[0]);
     } else {
         x = ax[0];
         y = ay[0];
@@ -4079,12 +4058,12 @@ GUIWindow *GUIWindow::ContainsRotRectPoint(float px, float py, int *depth) {
     for (i = 0; i < 4; i++) {
         tx = points[i][0] - pivx;
         ty = points[i][1] - pivy;
-        points[i][0] = tx * cos_a - ty * sin_a;
-        points[i][1] = ty * cos_a + tx * sin_a;
+        points[i][0] = (tx * cos_a) - (ty * sin_a);
+        points[i][1] = (ty * cos_a) + (tx * sin_a);
         points[i][0] = points[i][0] + pivx + x;
         points[i][1] = points[i][1] + pivy + y;
         gui_rotrect_corners_6a7b50[i * 2] = points[i][0];
-        gui_rotrect_corners_6a7b50[i * 2 + 1] = points[i][1];
+        gui_rotrect_corners_6a7b50[(i * 2) + 1] = points[i][1];
     }
     for (i = 0; i < 4; i++) {
         sides[i][0] = points[(i + 1) % 4][0] - points[i][0];
@@ -4099,7 +4078,7 @@ GUIWindow *GUIWindow::ContainsRotRectPoint(float px, float py, int *depth) {
         corners[i][1] = py - points[i][1];
     }
     for (i = 0; i < 4; i++) {
-        result[i] = normals[i][0] * corners[i][0] + normals[i][1] * corners[i][1];
+        result[i] = (normals[i][0] * corners[i][0]) + (normals[i][1] * corners[i][1]);
     }
     if (result[0] < 0.0f && result[1] < 0.0f && result[2] < 0.0f && result[3] < 0.0f) {
         if (*depth == 0) {

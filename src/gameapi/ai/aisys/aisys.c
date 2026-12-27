@@ -2235,12 +2235,12 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
     NUVEC dp;
     int fromnodeix;
     int cnxix;
+    AIPATHCNX *cnx;
     int dir;
     AIPATHNODE *n2;
     AIPATHNODE *na;
     AIPATHNODE *nb;
     float distsq;
-    float gr;
     NUVEC pivot;
     NUVEC offset;
     NUANG angdiff;
@@ -2272,8 +2272,32 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
                 }
             }
         }
-        if (row->nextcnx != NULL && (dir = row->nextcnx->ix[0] != fromnodeix, row->nextcnx->flags[dir] == 0)) {
-            AIRowSetTurn(row);
+        cnx = row->nextcnx;
+        if (cnx != NULL) {
+            dir = cnx->ix[0] != fromnodeix;
+        }
+        if (cnx != NULL && cnx->flags[dir] == 0) {
+            NUANG angfrom;
+            NUANG angto;
+
+            if (row->pathinfo.dir != 0) {
+                angfrom = NuAngAdd(0x8000, row->pathinfo.cnx->roty);
+            } else {
+                angfrom = row->pathinfo.cnx->roty;
+            }
+            if (row->pathinfo.cnx->ix[row->pathinfo.dir == 0] == row->nextcnx->ix[0]) {
+                row->nextdir = 0;
+                angto = row->nextcnx->roty;
+            } else {
+                row->nextdir = 1;
+                angto = NuAngAdd(0x8000, row->nextcnx->roty);
+            }
+            angdiff = NuAngSub(angto, angfrom);
+            if (angdiff < 0) {
+                row->clockwise = 1;
+            } else {
+                row->clockwise = 0;
+            }
         }
     }
     if (row->nextcnx != NULL) {
@@ -2287,15 +2311,40 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
                 n2 = &row->pathinfo.path->nodes[row->pathinfo.cnx->ix[row->pathinfo.dir == 0]];
                 distsq = NuVecXZDistSqr(&row->p, &n2->p, &dp);
                 if (distsq < n2->r2) {
-                    AIGroupReverse(group);
+                    int i;
+                    APIOBJECT *member;
+
+                    for (i = 0; i < group->nrows; i++) {
+                        group->rows[i].nextcnx = NULL;
+                        group->rows[i].roty = NuAngAdd(group->rows[i].roty, 0x8000);
+                        group->rows[i].pathinfo.dir = !group->rows[i].pathinfo.dir;
+                    }
+                    group->reversed = !group->reversed;
+                    group->leader = NULL;
+                    if (group->reversed) {
+                        for (i = group->nmembers - 1; i >= 0; i--) {
+                            member = group->members[i];
+                            if (member != NULL && member->used && member->on && !member->dead) {
+                                group->leader = group->members[i];
+                                break;
+                            }
+                        }
+                    } else {
+                        for (i = 0; i < group->nmembers; i++) {
+                            member = group->members[i];
+                            if (member->objptr != NULL && member->used && member->on && !member->dead) {
+                                group->leader = group->members[i];
+                                break;
+                            }
+                        }
+                    }
                     return 1;
                 }
             } else {
                 na = &row->pathinfo.path->nodes[row->nextcnx->ix[0]];
                 nb = &row->pathinfo.path->nodes[row->nextcnx->ix[1]];
                 distsq = NuInfiniteLineToPointDistSqr(&na->p, &nb->p, &pivot);
-                gr = group->r;
-                if (distsq <= gr * gr) {
+                if (distsq <= group->r * group->r) {
                     row->turning = 1;
                 }
             }
@@ -2324,7 +2373,26 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
         if (group->row_turning) {
             return 0;
         }
-        AIRowStep(group, row, leader, &dp);
+        goalang = row->pathinfo.cnx->roty;
+        if (row->pathinfo.dir != 0) {
+            goalang = NuAngAdd(goalang, 0x8000);
+        }
+        angdiff = NuAngSub(goalang, row->roty);
+        if (angdiff > group->rotspeed) {
+            angdiff = group->rotspeed;
+        } else if (angdiff < -group->rotspeed) {
+            angdiff = -group->rotspeed;
+        }
+        row->roty = NuAngAdd(angdiff, row->roty);
+        dp.x = 0.0f;
+        dp.y = 0.0f;
+        dp.z = 0.0f;
+        if (GetCharacterGoalSpeedFn != NULL) {
+            dp.z = GetCharacterGoalSpeedFn(leader);
+        }
+        NuVecRotateY(&dp, &dp, row->roty);
+        NuVecAdd(&row->p, &row->p, &dp);
+        row->p.y = leader->pos.y;
         return 0;
     }
     if (row->pathinfo.dir != 0) {
@@ -2334,7 +2402,26 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
     } else if (row->pathinfo.dist > 1.0f) {
         return 1;
     }
-    AIRowStep(group, row, leader, &dp);
+    goalang = row->pathinfo.cnx->roty;
+    if (row->pathinfo.dir != 0) {
+        goalang = NuAngAdd(goalang, 0x8000);
+    }
+    angdiff = NuAngSub(goalang, row->roty);
+    if (angdiff > group->rotspeed) {
+        angdiff = group->rotspeed;
+    } else if (angdiff < -group->rotspeed) {
+        angdiff = -group->rotspeed;
+    }
+    row->roty = NuAngAdd(angdiff, row->roty);
+    dp.x = 0.0f;
+    dp.y = 0.0f;
+    dp.z = 0.0f;
+    if (GetCharacterGoalSpeedFn != NULL) {
+        dp.z = GetCharacterGoalSpeedFn(leader);
+    }
+    NuVecRotateY(&dp, &dp, row->roty);
+    NuVecAdd(&row->p, &row->p, &dp);
+    row->p.y = leader->pos.y;
     return 0;
 }
 
@@ -2731,6 +2818,7 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
     AIPATHNODE *tonode;
     AIPATHNODE *node;
     NUANG ang1;
+    NUANG ang2;
     AIPATH *path;
     int start;
 
@@ -2796,7 +2884,9 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
             }
             AISysCharacterSetPathCnx(ai, &apiobj->pos, ai->pathinfo.cnx, dir);
         }
-
+        /* goalix keeps the goal node's index for the test after
+         * WithinConnection; the next-connection test and the search
+         * re-read it into tonodeix. */
         goalix = ai->pathinfo.cnx->ix[ai->pathinfo.dir == 0];
         ai->goalnode = &path->nodes[goalix];
         if (ai->nextcnx != NULL) {
@@ -2825,7 +2915,10 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
                 i = 0;
                 while (i < tonode->ncnx) {
                     ai->nextcnx = tonode->cnxs[i];
-                    if (ai->nextcnx != ai->pathinfo.cnx && ai->nextcnx->flags[ai->nextcnx->ix[0] != ix] == 0) {
+                    if (ai->nextcnx != ai->pathinfo.cnx) {
+                        dir = ai->nextcnx->ix[0] != ix;
+                    }
+                    if (ai->nextcnx != ai->pathinfo.cnx && ai->nextcnx->flags[dir] == 0) {
                         AISysCharacterSetPathCnx(ai, &apiobj->pos, ai->pathinfo.cnx, ai->pathinfo.dir == 0);
                         goalix = ai->pathinfo.cnx->ix[ai->pathinfo.dir == 0];
                         ai->goalnode = &path->nodes[goalix];
@@ -2850,7 +2943,7 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
                 ai->goalr = 0.0f;
                 return;
             }
-
+            /* goalp, then goalr. */
             ai->goalp = ai->pathinfo.path->nodes[ai->nextcnx->ix[ai->nextdir == 0]].p;
             ai->goalr = 0.0f;
             used_intersection = CalculateIntersection(aisys, ai, apiobj, ai->pathinfo.cnx, ai->nextcnx);
@@ -2859,7 +2952,8 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
                     NuVecSub(&dp, &ai->intersection_right, &apiobj->pos);
                     ang1 = NuAtan2D(dp.x, dp.z);
                     NuVecSub(&dp, &ai->goalp, &apiobj->pos);
-                    if (NuAngSub(NuAtan2D(dp.x, dp.z), ang1) < 0) {
+                    ang2 = NuAtan2D(dp.x, dp.z);
+                    if (NuAngSub(ang2, ang1) < 0) {
                         ai->goalp = ai->intersection_right;
                         return;
                     }
@@ -2868,13 +2962,16 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
                     NuVecSub(&dp, &ai->intersection_left, &apiobj->pos);
                     ang1 = NuAtan2D(dp.x, dp.z);
                     NuVecSub(&dp, &ai->goalp, &apiobj->pos);
-                    if (NuAngSub(NuAtan2D(dp.x, dp.z), ang1) > 0) {
+                    ang2 = NuAtan2D(dp.x, dp.z);
+                    if (NuAngSub(ang2, ang1) > 0) {
                         ai->goalp = ai->intersection_left;
                         return;
                     }
                 }
             }
         } else {
+            /* No way on: head for the goal node. A
+             * CalculateIntersection of 0 returns with the next node's goal. */
             ai->goalp = ai->goalnode->p;
             ai->goalr = 0.0f;
         }

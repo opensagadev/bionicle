@@ -569,11 +569,11 @@ void TerrainCharacter::ProcessBegin() {
             NuVecMtxTransform((NUVEC *)&Delta, (NUVEC *)&Delta, (NUMTX *)pm0);
             if (InlineRayCastNoOut(Delta, Down, FloorSenseRayLen, 6, &Result) != NULL) {
                 AnyHit = 1;
-                Point[i] = Delta + Down * Result.Tofi;
+                Point[i] = Delta + (Down * Result.Tofi);
             } else {
-                Dir.z = (pm0->m[1][2] * FloorSenseDir[i].y + pm0->m[0][2] * FloorSenseDir[i].x) + pm0->m[2][2] * FloorSenseDir[i].z;
-                Dir.x = pm0->m[1][0] * FloorSenseDir[i].y + pm0->m[2][0] * FloorSenseDir[i].z + FloorSenseDir[i].x * pm0->m[0][0];
-                Dir.y = (pm0->m[1][1] * FloorSenseDir[i].y + pm0->m[0][1] * FloorSenseDir[i].x) + pm0->m[2][1] * FloorSenseDir[i].z;
+                Dir.z = (pm0->m[1][2] * FloorSenseDir[i].y + (pm0->m[0][2] * FloorSenseDir[i].x)) + (pm0->m[2][2] * FloorSenseDir[i].z);
+                Dir.x = (pm0->m[1][0] * FloorSenseDir[i].y) + pm0->m[2][0] * FloorSenseDir[i].z + (FloorSenseDir[i].x * pm0->m[0][0]);
+                Dir.y = ((pm0->m[1][1] * FloorSenseDir[i].y) + (pm0->m[0][1] * FloorSenseDir[i].x)) + (pm0->m[2][1] * FloorSenseDir[i].z);
                 Delta = MTXPOS(Mtx);
                 float ToFi = FloorSenseScale;
                 if (InlineRayCast(Delta, Dir, ToFi, 6, &Result2) == NULL) {
@@ -585,9 +585,9 @@ void TerrainCharacter::ProcessBegin() {
                     if (SceneMgr->RayCast(Delta, Dir, ToFi, 6, NULL) == NULL && SomeContact != 0) {
                         break;
                     }
-                    Point[i] = Delta + Dir * ToFi;
+                    Point[i] = Delta + (Dir * ToFi);
                 }
-                Point[i] = Delta + Dir * ToFi;
+                Point[i] = Delta + (Dir * ToFi);
                 if (0 != DrawSenseStuff) {
                     DrawDebugSphere3(&Point[i], 0.3f, 0xff0000, 0, 2, 2500.0f);
                     DrawDebugLine(&MTXPOS(Mtx), &Point[i], 0xffff00, 0, 2, 2500.0f);

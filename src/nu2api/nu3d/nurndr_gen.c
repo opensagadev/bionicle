@@ -47,8 +47,8 @@ void NuRndrSphere(NUVEC *pos, float radius, unsigned int col, float yscale) {
             tr = radius * NU_SIN_LUT((8 - lp) * 0x1000);
         }
         ty = radius * NU_SIN_LUT(lp < 3 ? (lp + 1) * 0x1000 : (7 - lp) * 0x1000);
-        tr2 = NuFsqrt(radius * radius - tr * tr) * yscale;
-        ty2 = NuFsqrt(radius * radius - ty * ty) * yscale;
+        tr2 = NuFsqrt((radius * radius) - (tr * tr)) * yscale;
+        ty2 = NuFsqrt((radius * radius) - (ty * ty)) * yscale;
         if (lp > 4) {
             tr2 = -tr2;
         }
@@ -58,10 +58,10 @@ void NuRndrSphere(NUVEC *pos, float radius, unsigned int col, float yscale) {
         tr2 += pos->y;
         ty2 += pos->y;
         for (lp2 = 0; lp2 < 0x10000; lp2 += 0x800) {
-            NuRndrLine3dDbg(tr * NU_COS_LUT(lp2) + pos->x, tr2, tr * NU_SIN_LUT(lp2) + pos->z, ty * NU_COS_LUT(lp2) + pos->x, ty2,
-                            ty * NU_SIN_LUT(lp2) + pos->z, col);
-            NuRndrLine3dDbg(tr * NU_COS_LUT(lp2) + pos->x, tr2, tr * NU_SIN_LUT(lp2) + pos->z, tr * NU_COS_LUT(lp2 + 0x800) + pos->x, tr2,
-                            tr * NU_SIN_LUT(lp2 + 0x800) + pos->z, col);
+            NuRndrLine3dDbg((tr * NU_COS_LUT(lp2)) + pos->x, tr2, (tr * NU_SIN_LUT(lp2)) + pos->z, (ty * NU_COS_LUT(lp2)) + pos->x, ty2,
+                            (ty * NU_SIN_LUT(lp2)) + pos->z, col);
+            NuRndrLine3dDbg((tr * NU_COS_LUT(lp2)) + pos->x, tr2, (tr * NU_SIN_LUT(lp2)) + pos->z, (tr * NU_COS_LUT(lp2 + 0x800)) + pos->x,
+                            tr2, (tr * NU_SIN_LUT(lp2 + 0x800)) + pos->z, col);
         }
     }
 }

@@ -476,7 +476,8 @@ bool KdTerrain::EllipseCast(DynoRay &ray, RayResult &Result, int NumTris, DynoTr
     EllipseRay.Origin.y = EllipseRay.Origin.y * InvScale;
     EllipseRay.Normal.y = EllipseRay.Normal.y * InvScale;
     for (int i = 0; i < NumTris; i++) {
-        memcpy(&Tri, &TriList[i], sizeof(DynoTri));
+        unsigned int Size = sizeof(DynoTri);
+        memcpy(&Tri, &TriList[i], Size);
         Tri.Verts[0].y = Tri.Verts[0].y * InvScale;
         Tri.Verts[1].y = Tri.Verts[1].y * InvScale;
         Tri.Verts[2].y = Tri.Verts[2].y * InvScale;
@@ -522,7 +523,8 @@ bool KdTerrain::BionicleCast(DynoRay &ray, RayResult &Result, int NumTris, DynoT
     EllipseRay.Origin.y = EllipseRay.Origin.y * InvScale;
     EllipseRay.Normal.y = EllipseRay.Normal.y * InvScale;
     for (int i = 0; i < NumTris; i++) {
-        memcpy(&Tri, &TriList[i], sizeof(DynoTri));
+        unsigned int Size = sizeof(DynoTri);
+        memcpy(&Tri, &TriList[i], Size);
         Tri.Verts[0].y = Tri.Verts[0].y * InvScale;
         Tri.Verts[1].y = Tri.Verts[1].y * InvScale;
         Tri.Verts[2].y = Tri.Verts[2].y * InvScale;

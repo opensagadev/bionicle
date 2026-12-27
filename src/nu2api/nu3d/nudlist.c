@@ -540,10 +540,10 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     FabsTransform.m._20 = NuFabs(mtx_a.m._20);
     a21 = NuFabs(mtx_a.m._21);
     a22 = NuFabs(mtx_a.m._22);
-    x = FabsTransform.m._00 * extents.v.x + FabsTransform.m._10 * extents.v.y + FabsTransform.m._20 * extents.v.z;
+    x = (FabsTransform.m._00 * extents.v.x) + (FabsTransform.m._10 * extents.v.y) + (FabsTransform.m._20 * extents.v.z);
 
-    y = (FabsTransform.m._01 * extents.v.x + a21 * extents.v.z) + a11 * extents.v.y;
-    extents.v.z = (FabsTransform.m._02 * extents.v.x + a22 * extents.v.z) + a12 * extents.v.y;
+    y = ((FabsTransform.m._01 * extents.v.x) + a21 * extents.v.z) + (a11 * extents.v.y);
+    extents.v.z = (FabsTransform.m._02 * extents.v.x + (a22 * extents.v.z)) + (a12 * extents.v.y);
     extents.v.x = x;
     extents.v.y = y;
     NuVecMtxTransform(&centre.v, &centre.v, &mtx_a.m);
@@ -551,7 +551,7 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     centre.f[3] = result;
     if (ds->bounds_version) {
         ds->bounds.boxes[spec->instance_ix * 2] = centre.v4;
-        ds->bounds.boxes[spec->instance_ix * 2 + 1] = extents.v4;
+        ds->bounds.boxes[(spec->instance_ix * 2) + 1] = extents.v4;
     } else {
         wmax.v.x = centre.v.x + extents.v.x;
         wmax.v.y = centre.v.y + extents.v.y;
@@ -560,7 +560,7 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
         wmin.v.y = centre.v.y - extents.v.y;
         wmin.v.z = centre.v.z - extents.v.z;
         ds->bounds.boxes[spec->instance_ix * 2] = wmin.v4;
-        ds->bounds.boxes[spec->instance_ix * 2 + 1] = wmax.v4;
+        ds->bounds.boxes[(spec->instance_ix * 2) + 1] = wmax.v4;
     }
     DisplayListUpdateSpecialTransformPS(hspec, &mtx_a);
 }
