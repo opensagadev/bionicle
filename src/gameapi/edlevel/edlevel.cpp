@@ -168,7 +168,7 @@ void LevelEditor::DrawInfoText(char **text, int lines, int sx, int sy, int sw, i
     NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
     NuQFntSet(system_qfont);
     dy = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)((NuQFntHeight(system_qfont)) * 0.125f + NuQFntBaseline(system_qfont));
+    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
     for (i = 0; i < lines; i++) {
         if (text[i] != NULL) {
             _w = (int)NuQFntPrintLenU(system_qfont, text[i]);
@@ -216,7 +216,7 @@ void LevelEditor::DrawButtonText(char **text, int lines, int sx, int sy, int sw,
     NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
     NuQFntSet(system_qfont);
     dy = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)((NuQFntHeight(system_qfont)) * 0.125f + NuQFntBaseline(system_qfont));
+    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
     for (i = 0; i < lines; i++) {
         if (text[i] != NULL) {
             _w = (int)NuQFntPrintLenU(system_qfont, text[i]);
