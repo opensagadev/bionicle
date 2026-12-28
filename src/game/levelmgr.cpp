@@ -3453,9 +3453,11 @@ void LevelManager::FindFinalBossPositions() {
             GenSplineGetPoint(&Holder, 0, i, (VuVec *)&FinalBossPositions[i].m[3][0]);
         }
         for (j = 0; j < 2; j++) {
-            Dir.x = FinalBossPositions[1 - j].m[3][0] - FinalBossPositions[j].m[3][0];
-            Dir.z = FinalBossPositions[1 - j].m[3][2] - FinalBossPositions[j].m[3][2];
-            Dir.y = FinalBossPositions[1 - j].m[3][1] - FinalBossPositions[j].m[3][1];
+            VuVec *Other = (VuVec *)&FinalBossPositions[1 - j].m[3][0];
+            VuVec *Pos = (VuVec *)&FinalBossPositions[j].m[3][0];
+            Dir.x = Other->x - Pos->x;
+            Dir.y = Other->y - Pos->y;
+            Dir.z = Other->z - Pos->z;
             NuVecNorm((NUVEC *)&FinalBossPositions[j].m[2][0], (NUVEC *)&Dir);
             FinalBossPositions[j].m[2][3] = 1.0f;
             NuVecCross((NUVEC *)&FinalBossPositions[j].m[0][0], (NUVEC *)&V010, (NUVEC *)&FinalBossPositions[j].m[2][0]);
@@ -4878,34 +4880,39 @@ void LevelManager::RenderPuzzle() {
         NUANIMTIME atime;
 
         puzz = LEV->LevelControl.PuzzleInit;
-        if (puzz != NULL && puzz != LEV->LevelControl.PuzzleRef) {
-            do {
-                if (puzz->LevelAccessId != 0) {
-                    CompletionId = Game.LevelsAvailable->CompletionId[puzz->LevelAccessId];
-                    if (TheProfile.GetLevelUnlocked(CompletionId) != 0 && TheProfile.LevelsCompleted[CompletionId] == 0 &&
-                        (seg = puzz->PuzzleSegment) != NULL && seg->BossMaskLocIx != -1 && seg->Completed == 0) {
-                        loc = &seg->ICut->cutscene->locators->locators[seg->BossMaskLocIx];
-                        if (loc != NULL && loc->anim != NULL) {
-                            NuAnimData2CalcTime(loc->anim, seg->ICut->eval_frame, &atime);
-                            NuGCutLocatorCalcMtx(loc, seg->ICut->eval_frame, (NUMTX *)&Mtx, &atime);
-                            if (DAT_0064dc44 != NULL && -1 < ((FrontEnd *)DAT_0064dc44)->MapRoom.ChosenZone) {
-                                ZoneMaskIndex = Game.LevelsAvailable->LevelSetSlot[puzz->LevelAccessId];
-                                indx = Game.LevelsAvailable->LevelTypeSlot[puzz->LevelAccessId] == 2;
-                                sp = &((FrontEnd *)DAT_0064dc44)->MapRoom.VortexMasks[ZoneMaskIndex][indx];
-                                if (indx != 0) {
-                                    NuMtxPreScaleUVU0((NUMTX *)&Mtx, 3.0f);
-                                } else {
-                                    NuMtxPreScaleUVU0((NUMTX *)&Mtx, 3.0f);
-                                }
-                                if (NuSpecialExistsFn(sp) != 0) {
-                                    NuSpecialDrawAt(sp, (NUMTX *)&Mtx);
-                                }
+        while (puzz != NULL) {
+            if (puzz == LEV->LevelControl.PuzzleRef) {
+                break;
+            }
+            if (puzz->LevelAccessId != 0) {
+                CompletionId = Game.LevelsAvailable->CompletionId[puzz->LevelAccessId];
+                if (TheProfile.GetLevelUnlocked(CompletionId) != 0 && TheProfile.LevelsCompleted[CompletionId] == 0 &&
+                    (seg = puzz->PuzzleSegment) != NULL && seg->BossMaskLocIx != -1 && seg->Completed == 0) {
+                    loc = &seg->ICut->cutscene->locators->locators[seg->BossMaskLocIx];
+                    if (loc != NULL && loc->anim != NULL) {
+                        NuAnimData2CalcTime(loc->anim, seg->ICut->eval_frame, &atime);
+                        NuGCutLocatorCalcMtx(loc, seg->ICut->eval_frame, (NUMTX *)&Mtx, &atime);
+                        if (DAT_0064dc44 != NULL && -1 < ((FrontEnd *)DAT_0064dc44)->MapRoom.ChosenZone) {
+                            ZoneMaskIndex = Game.LevelsAvailable->LevelSetSlot[puzz->LevelAccessId];
+                            if (Game.LevelsAvailable->LevelTypeSlot[puzz->LevelAccessId] == 2) {
+                                indx = 1;
+                            } else {
+                                indx = 0;
+                            }
+                            sp = &((FrontEnd *)DAT_0064dc44)->MapRoom.VortexMasks[ZoneMaskIndex][indx];
+                            if (!indx) {
+                                NuMtxPreScaleUVU0((NUMTX *)&Mtx, 3.0f);
+                            } else {
+                                NuMtxPreScaleUVU0((NUMTX *)&Mtx, 3.0f);
+                            }
+                            if (NuSpecialExistsFn(sp) != 0) {
+                                NuSpecialDrawAt(sp, (NUMTX *)&Mtx);
                             }
                         }
                     }
                 }
-                puzz = puzz->Next;
-            } while (puzz != NULL && puzz != LEV->LevelControl.PuzzleRef);
+            }
+            puzz = puzz->Next;
         }
     }
     if (GF(0x6c) == 0) {
@@ -4926,24 +4933,21 @@ void LevelManager::RenderPuzzle() {
                             rig = seg->InstCutScenes->RefCuts[0]->irigids->irigids;
                             k = 0;
                             while (k < seg->ICut->cutscene->rigids->nrigids) {
-                                j = 0;
-                                if (j < 50) {
-                                    do {
-                                        cpuzz = puzz->Child->child[j];
-                                        if (cpuzz != NULL &&
-                                            (cpuzz->HiddenByShootable == NULL || cpuzz->HiddenByShootable->Active == 0 ||
-                                             cpuzz->HiddenByShootable == NULL) &&
-                                            cpuzz->PuzzleSegment->InstCutScenes->RefCuts[0] == cpuzz->PuzzleSegment->ICut &&
-                                            cpuzz->PuzzleSegment->bJiggying == 0) {
-                                            mtx = *(VuMtx *)NuSpecialGetMtx(&rig->special);
-                                            trans = puzz->Child->child[j]->Pos;
-                                            mtx.m[3][0] += trans.x;
-                                            mtx.m[3][1] += trans.y;
-                                            mtx.m[3][2] += trans.z;
-                                            NuSpecialDrawAt(&rig->special, (NUMTX *)&mtx);
-                                        }
-                                        j++;
-                                    } while (j < 50);
+                                for (j = 0; j < 50; j++) {
+                                    cpuzz = puzz->Child->child[j];
+                                    if (cpuzz != NULL &&
+                                        ((cpuzz->HiddenByShootable != NULL && cpuzz->HiddenByShootable->Active == 0) ||
+                                         cpuzz->HiddenByShootable == NULL) &&
+                                        puzz->Child->child[j]->PuzzleSegment->ICut ==
+                                            puzz->Child->child[j]->PuzzleSegment->InstCutScenes->RefCuts[0] &&
+                                        cpuzz->PuzzleSegment->bJiggying == 0) {
+                                        mtx = *(VuMtx *)NuSpecialGetMtx(&rig->special);
+                                        trans = puzz->Child->child[j]->Pos;
+                                        mtx.m[3][0] += trans.x;
+                                        mtx.m[3][1] += trans.y;
+                                        mtx.m[3][2] += trans.z;
+                                        NuSpecialDrawAt(&rig->special, (NUMTX *)&mtx);
+                                    }
                                 }
                                 k++, rig++;
                             }

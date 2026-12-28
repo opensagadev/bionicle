@@ -162,13 +162,13 @@ bool DynoTri::RayCast(DynoRay &ray, RayResult &result, RayFlags flags) {
     }
     VuVec p;
     NuVecCross((NUVEC *)&p, (NUVEC *)&ray.Normal, (NUVEC *)&e2);
-    float det = p.x * e1.x + p.z * e1.z + e1.y * p.y;
+    float det = (e1.y * p.y + e1.z * p.z) + p[0] * e1.x;
     if (!(det < 1e-7f)) {
         VuVec s;
         s.x = ray.Origin.x - Verts[0].x;
         s.y = ray.Origin.y - Verts[0].y;
         s.z = ray.Origin.z - Verts[0].z;
-        float u = p.x * s.x + s.y * p.y + s.z * p.z;
+        float u = s.x * p.x + (s.y * p.y + s.z * p.z);
         if (!(u < 0.0f) && !(u > det)) {
             VuVec q;
             NuVecCross((NUVEC *)&q, (NUVEC *)&s, (NUVEC *)&e1);

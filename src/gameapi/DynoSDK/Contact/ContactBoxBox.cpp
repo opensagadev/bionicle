@@ -154,7 +154,7 @@ int ClipQuadToBoxFace(BoxGeom &Box, char BoxFace, VuVec *Quad, VuVec *Result) {
                     OutSet[OutSetSize++] = P;
                 }
                 if ((sign * P[A] < E) ^ (sign * Q[A] < E)) {
-                    float lamda = (E * sign - P[A]) / (Q[A] - P[A]);
+                    float lamda = ((E * sign) - P[A]) / (Q[A] - P[A]);
                     OutSet[OutSetSize++] = P + (Q - P) * lamda;
                 }
             }

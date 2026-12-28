@@ -185,7 +185,7 @@ extern unsigned int DAT_006518d4;
 /* The loading stage counter the background load's callers step (volatile in the original: every
  * access is a memory access). */
 volatile int DAT_006518d8;
-extern int DAT_0065183c;
+static volatile int DAT_0065183c;
 extern float DAT_00604de8;
 
 /* This file's statics (the PS2's SparkleTimer and SfxId1..6). */

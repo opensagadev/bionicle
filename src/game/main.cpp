@@ -561,8 +561,8 @@ void InitLevelObj(VARIPTR *Ptr, VARIPTR End) {
 }
 
 int FogPal[257];
-unsigned int FogPalFrom;
-unsigned int FogPalTo;
+int FogPalFrom;
+int FogPalTo;
 
 /* Blends the fog colour into a 256-entry palette (the original writes FogPal[1..256]). */
 void FogPalCalc() {
@@ -576,23 +576,18 @@ void FogPalCalc() {
     int bn;
     int an;
 
-    if (0 != FogPalTo) {
+    if (FogPalTo != 0) {
         rf = FogPalFrom & 0xff;
-        af = (unsigned char)(FogPalFrom >> 24);
         gf = (FogPalFrom >> 8) & 0xff;
+        bf = (FogPalFrom >> 16) & 0xff;
+        af = (FogPalFrom >> 24) & 0xff;
         rn = FogPalTo & 0xff;
         gn = (FogPalTo >> 8) & 0xff;
-        bf = (unsigned char)(FogPalFrom >> 16);
-        bn = (unsigned char)(FogPalTo >> 16);
-        an = (unsigned char)(FogPalTo >> 24);
-        lp = 0;
-        if (lp < 256) {
-            do {
-                FogPal[256 - lp] = ((((an * (256 - lp) + af * lp) >> 8) & 0xff) << 24) |
-                                   ((((bn * (256 - lp) + bf * lp) >> 8) & 0xff) << 16) |
-                                   ((((gn * (256 - lp) + gf * lp) >> 8) & 0xff) << 8) | (((rn * (256 - lp) + rf * lp) >> 8) & 0xff);
-                lp++;
-            } while (lp < 256);
+        bn = (FogPalTo >> 16) & 0xff;
+        an = (FogPalTo >> 24) & 0xff;
+        for (lp = 0; lp < 256; lp++) {
+            FogPal[256 - lp] = ((((an * (256 - lp) + af * lp) >> 8) & 0xff) << 24) | ((((bn * (256 - lp) + bf * lp) >> 8) & 0xff) << 16) |
+                               ((((gn * (256 - lp) + gf * lp) >> 8) & 0xff) << 8) | (((rn * (256 - lp) + rf * lp) >> 8) & 0xff);
         }
         ((void (*)(int *))NuEmptyFolded)(FogPal);
     } else {

@@ -42,10 +42,7 @@ class EdRef : public CSListLink<EdRef> {
 
     /* The PS2's MemBufferAllocator base: placement into a MemoryBuffer, 16-byte aligned. */
     static void *operator new(size_t size, MemoryBuffer *Buffer) {
-        void *Mem = (void *)((Buffer->MemPtr->intaddr + 0xf) & ~0xf);
-
-        Buffer->MemPtr->intaddr = ((Buffer->MemPtr->intaddr + 0xf) & ~0xf) + size;
-        return Mem;
+        return operator new(size, *Buffer->MemPtr);
     }
 
     static void operator delete(void *, MemoryBuffer *) {

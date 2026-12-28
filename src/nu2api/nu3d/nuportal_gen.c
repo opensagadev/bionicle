@@ -136,38 +136,38 @@ static void drawPortal(NUPORTAL *p, NUROOM *room) {
 static void drawSquare(NUVEC *min, NUVEC *max, unsigned int colour) {
     NUVTX_TLTC1 v[8];
 
-    v[1].pnt.x = (min->x + 1.0f) * 0.5f;
-    v[0].pnt.z = 1.0f;
-    v[0].pnt.x = (min->x + 1.0f) * 0.5f;
-    v[0].diffuse = colour;
+    v[0].pnt.x = min->x * 0.5f + 0.5f;
     v[0].pnt.y = 0.5f - min->y * 0.5f;
-    v[2].pnt.x = (min->x + 1.0f) * 0.5f;
+    v[0].pnt.z = 1.0f;
+    v[0].diffuse = colour;
+    v[1].pnt.x = min->x * 0.5f + 0.5f;
     v[1].pnt.y = 0.5f - max->y * 0.5f;
-    v[2].pnt.y = 0.5f - 0.5f * max->y;
     v[1].pnt.z = 1.0f;
     v[1].diffuse = colour;
+    v[2].pnt.x = min->x * 0.5f + 0.5f;
+    v[2].pnt.y = 0.5f - max->y * 0.5f;
     v[2].pnt.z = 1.0f;
-    v[3].pnt.z = 1.0f;
     v[2].diffuse = colour;
-    v[3].diffuse = colour;
-    v[3].pnt.x = (max->x + 1.0f) * 0.5f;
+    v[3].pnt.x = max->x * 0.5f + 0.5f;
     v[3].pnt.y = 0.5f - max->y * 0.5f;
-    v[4].pnt.x = (max->x + 1.0f) * 0.5f;
+    v[3].pnt.z = 1.0f;
+    v[3].diffuse = colour;
+    v[4].pnt.x = max->x * 0.5f + 0.5f;
     v[4].pnt.y = 0.5f - max->y * 0.5f;
     v[4].pnt.z = 1.0f;
     v[4].diffuse = colour;
-    v[5].pnt.x = (max->x + 1.0f) * 0.5f;
+    v[5].pnt.x = max->x * 0.5f + 0.5f;
     v[5].pnt.y = 0.5f - min->y * 0.5f;
     v[5].pnt.z = 1.0f;
-    v[6].pnt.x = (max->x + 1.0f) * 0.5f;
+    v[5].diffuse = colour;
+    v[6].pnt.x = max->x * 0.5f + 0.5f;
     v[6].pnt.y = 0.5f - min->y * 0.5f;
     v[6].pnt.z = 1.0f;
-    v[7].pnt.z = 1.0f;
-    v[5].diffuse = colour;
     v[6].diffuse = colour;
-    v[7].diffuse = colour;
-    v[7].pnt.x = (min->x + 1.0f) * 0.5f;
+    v[7].pnt.x = min->x * 0.5f + 0.5f;
     v[7].pnt.y = 0.5f - min->y * 0.5f;
+    v[7].pnt.z = 1.0f;
+    v[7].diffuse = colour;
     NuRndrLineStrip2d(v, NULL, 8);
 }
 
@@ -503,36 +503,36 @@ static NUFRUSTRUM *buildFrustrum(NUVEC *min, NUVEC *max, short camera_roomid) {
     l = 1.0f / NuFsqrt(v * v + 1.0f);
     f[2].x = 0.0f;
     f[2].y = l;
-    f[2].z = -(l * v);
+    f[2].z = -v * l;
     f[2].w = 0.0f;
 
     v = zy * max->y;
     l = 1.0f / NuFsqrt(v * v + 1.0f);
     f[3].x = 0.0f;
     f[3].y = -l;
-    f[3].z = l * v;
+    f[3].z = v * l;
     f[3].w = 0.0f;
 
     v = zx * max->x;
     l = 1.0f / NuFsqrt(v * v + 1.0f);
     f[0].x = -l;
-    f[0].z = l * v;
     f[0].y = 0.0f;
+    f[0].z = v * l;
     f[0].w = 0.0f;
 
     v = zx * min->x;
     l = 1.0f / NuFsqrt(v * v + 1.0f);
-    f[1].y = 0.0f;
     f[1].x = l;
+    f[1].y = 0.0f;
+    f[1].z = -v * l;
     f[1].w = 0.0f;
-    f[1].z = -(l * v);
 
     /* Into world space. */
     p.x = local_inv_view_mtx._30;
     p.y = local_inv_view_mtx._31;
     p.z = local_inv_view_mtx._32;
     NuVec4MtxTransformH(&f[0], &f[0], &local_inv_view_mtx);
-    f[0].w = -(p.x * f[0].x + (p.y * f[0].y) + p.z * f[0].z);
+    f[0].w = -(p.x * f[0].x + p.y * f[0].y + p.z * f[0].z);
     NuVec4MtxTransformH(&f[1], &f[1], &local_inv_view_mtx);
     f[1].w = -(p.x * f[1].x + p.y * f[1].y + p.z * f[1].z);
     NuVec4MtxTransformH(&f[2], &f[2], &local_inv_view_mtx);

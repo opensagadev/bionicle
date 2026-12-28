@@ -1239,27 +1239,27 @@ void GUI_DrawGoldCanChris(GUIWindow *caller, GUINamed *param) {
 
     if (theGuiMaker != NULL && caller != NULL) {
         col = 0x80808080;
-        i = 0;
-        if (i < 4) {
-            do {
-                switch (GoldState[i]) {
-                    case 1:
-                        col = ((int)(GoldAlpha[i] * 128.0f) << 24) | 0x808080;
-                        break;
-                    case 0:
-                    case 2:
-                    case 3:
-                        col = (int)(GoldAlpha[i] * 128.0f) << 24;
-                        break;
-                }
-                width = GoldScale[i] * caller->w;
-                height = caller->h * GoldScale[i];
-                xOffset = -SafeDivInline(width - caller->w, 2.0f);
-                yOffset = -SafeDivInline(height - caller->h, 2.0f);
-                theGuiMaker->DrawBox(xOffset + GoldOffset[i][0], yOffset + GoldOffset[i][1], width, height, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
-                                     0.0f, 0.0f, col, Game.LoadingMasksMtl[i]);
-                i++;
-            } while (4 > i);
+        for (i = 0; i < 4; i++) {
+            switch (GoldState[i]) {
+                case 1:
+                    col = ((int)(GoldAlpha[i] * 128.0f) << 24) | 0x808080;
+                    break;
+                case 0:
+                    col = (int)(GoldAlpha[i] * 128.0f) << 24;
+                    break;
+                case 2:
+                    col = (int)(GoldAlpha[i] * 128.0f) << 24;
+                    break;
+                case 3:
+                    col = (int)(GoldAlpha[i] * 128.0f) << 24;
+                    break;
+            }
+            width = GoldScale[i] * caller->w;
+            height = caller->h * GoldScale[i];
+            xOffset = -SafeDivInline(width - caller->w, 2.0f);
+            yOffset = -SafeDivInline(height - caller->h, 2.0f);
+            theGuiMaker->DrawBox(xOffset + GoldOffset[i][0], yOffset + GoldOffset[i][1], width, height, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                                 0.0f, col, Game.LoadingMasksMtl[i]);
         }
     }
 }

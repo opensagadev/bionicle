@@ -999,8 +999,8 @@ static void ReadTexAnimSet(NUFILE fh) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->scriptname += (int)gscene->nametable;
             tex->ntaname += (int)gscene->nametable;
+            tex->scriptname += (int)gscene->nametable;
             tex->mtl = gscene->mtls[(int)tex->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
@@ -1043,8 +1043,8 @@ static void ReadTexAnimSet2(NUFILE fh) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->scriptname += (int)gscene->nametable;
             tex->ntaname += (int)gscene->nametable;
+            tex->scriptname += (int)gscene->nametable;
             tex->mtl = gscene->mtls[(int)tex->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);

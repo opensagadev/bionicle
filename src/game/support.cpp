@@ -236,21 +236,18 @@ __inline void GenSplineGetPointInline(void *Source, splinetype Type, int AllPoin
     } else {
         switch (Type) {
             case SPLINE_STANDARD: {
-                NUVEC *p = &((NUVEC *)((NUGSPLINE *)Source)->pts)[Indx];
-
-                *(NUVEC *)Point = *p;
+                *(NUVEC *)Point = ((NUVEC *)((NUGSPLINE *)Source)->pts)[Indx];
                 Point->w = 0.0f;
-                return;
+                break;
             }
             case SPLINE_EDBSPLINE: {
-                EdBSpline *s = (EdBSpline *)Source;
-
-                if (AllPoints && s->numPnts > s->numKnots) {
-                    NuMemMove(Point, &theSplineEditor.Pnts[s->pntIx + Indx], 16);
+                EdBSpline *b = (EdBSpline *)Source;
+                if (AllPoints && b->numPnts > b->numKnots) {
+                    NuMemMove(Point, &theSplineEditor.Pnts[b->pntIx + Indx], 16);
                 } else {
-                    NuMemMove(Point, &s->knots[Indx], 16);
+                    NuMemMove(Point, &b->knots[Indx], 16);
                 }
-                return;
+                break;
             }
         }
     }
@@ -313,30 +310,21 @@ int GenSplineGetNumPoints(SPLINEHOLDER *Holder, int AllPoints) {
 
 void GenSplineGetDirMtx(SPLINEHOLDER *Holder, VuVec *Upwards, VuMtx *Mtx) {
     VuVec B;
-    VuVec *r1;
-    VuVec *r2;
 
     if (Holder != NULL) {
-        GenSplineGetPointInline(Holder->Data, Holder->Type, 0, 0, MROW(3));
+        VuVec *r3 = MROW(3);
+        GenSplineGetPointInline(Holder->Data, Holder->Type, 0, 0, r3);
         GenSplineGetPointInline(Holder->Data, Holder->Type, 0, 1, &B);
-        r1 = MROW(1);
-        int w;
+        VuVec *r1 = MROW(1);
         if (Upwards != NULL) {
-            r1->x = Upwards->x;
-            r1->y = Upwards->y;
-            r1->z = Upwards->z;
-            w = *(int *)&Upwards->w;
+            *(V128 *)r1 = *(V128 *)Upwards;
         } else {
-            r1->x = V010.x;
-            r1->y = V010.y;
-            r1->z = V010.z;
-            w = *(int *)&V010.w;
+            *(V128 *)r1 = *(V128 *)&V010;
         }
-        *(int *)&r1->w = w;
-        r2 = MROW(2);
-        r2->x = B.x - MROW(3)->x;
-        r2->y = B.y - MROW(3)->y;
-        r2->z = B.z - MROW(3)->z;
+        VuVec *r2 = MROW(2);
+        r2->x = B.x - r3->x;
+        r2->y = B.y - r3->y;
+        r2->z = B.z - r3->z;
         NuVecCross((NUVEC *)MROW(0), (NUVEC *)r1, (NUVEC *)r2);
         if (Upwards != NULL) {
             NuVecCross((NUVEC *)r2, (NUVEC *)MROW(0), (NUVEC *)r1);

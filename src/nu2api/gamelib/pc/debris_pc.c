@@ -356,74 +356,56 @@ void NuPartDrawChunk(void *chunk, PartHeader *hdr, NUMTL *mtl, float ltime, NUMT
  * volume in front of the camera. */
 void NuPartSetRepeatBox(NUVEC *box) {
     NUVEC size;
+    NUVEC min;
+    NUVEC max;
     NUVEC origin;
-    NUVEC pts[7];
-    float minx;
-    float miny;
-    float minz;
-    float maxx;
-    float maxy;
-    float maxz;
-    float x;
-    float y;
-    float z;
-    float sx;
-    float sy;
-    float sz = 0.0f;
+    NUVEC pts[8];
     int i;
 
     if (debris_box_fixed == 0) {
         debris_cam_mtx = global_camera.mtx;
     }
     size = *box;
-    sx = size.x;
-    sy = size.y;
-    sz = size.z;
-    minx = debris_cam_mtx._00 * debris_view_corners[0].x * size.x + debris_cam_mtx._10 * debris_view_corners[0].y * size.y +
-           debris_cam_mtx._20 * debris_view_corners[0].z * size.z + debris_cam_mtx._30;
-    maxx = minx;
-    miny = debris_cam_mtx._01 * debris_view_corners[0].x * size.x + debris_cam_mtx._11 * debris_view_corners[0].y * size.y +
-           debris_view_corners[0].z * debris_cam_mtx._21 * size.z + debris_cam_mtx._31;
-    maxy = miny;
-    minz = debris_view_corners[0].x * debris_cam_mtx._02 * size.x + debris_cam_mtx._12 * debris_view_corners[0].y * size.y +
-           debris_cam_mtx._22 * debris_view_corners[0].z * size.z + debris_cam_mtx._32;
-    maxz = minz;
-    i = 0;
-    do {
-        x = debris_cam_mtx._20 * debris_view_corners[i + 1].z * sz + debris_cam_mtx._10 * debris_view_corners[i + 1].y * sy +
-            debris_cam_mtx._00 * debris_view_corners[i + 1].x * sx + debris_cam_mtx._30;
-        pts[i].x = x;
-        y = (debris_cam_mtx._21 * debris_view_corners[i + 1].z * sz) + debris_cam_mtx._11 * debris_view_corners[i + 1].y * sy +
-            debris_cam_mtx._01 * debris_view_corners[i + 1].x * sx + debris_cam_mtx._31;
-        pts[i].y = y;
-        z = debris_view_corners[i + 1].z * debris_cam_mtx._22 * sz + debris_cam_mtx._12 * debris_view_corners[i + 1].y * sy +
-            debris_cam_mtx._02 * debris_view_corners[i + 1].x * sx + debris_cam_mtx._32;
-        pts[i].z = z;
-        if (x < minx) {
-            minx = x;
+    min.x = debris_cam_mtx._00 * debris_view_corners[0].x * size.x + debris_cam_mtx._10 * debris_view_corners[0].y * size.y +
+            debris_cam_mtx._20 * debris_view_corners[0].z * size.z + debris_cam_mtx._30;
+    max.x = min.x;
+    min.y = debris_cam_mtx._01 * debris_view_corners[0].x * size.x + debris_cam_mtx._11 * debris_view_corners[0].y * size.y +
+            debris_cam_mtx._21 * debris_view_corners[0].z * size.z + debris_cam_mtx._31;
+    max.y = min.y;
+    min.z = debris_cam_mtx._02 * debris_view_corners[0].x * size.x + debris_cam_mtx._12 * debris_view_corners[0].y * size.y +
+            debris_cam_mtx._22 * debris_view_corners[0].z * size.z + debris_cam_mtx._32;
+    max.z = min.z;
+    for (i = 1; i < 8; i++) {
+        pts[i].x = debris_cam_mtx._00 * debris_view_corners[i].x * size.x + debris_cam_mtx._10 * debris_view_corners[i].y * size.y +
+                   debris_cam_mtx._20 * debris_view_corners[i].z * size.z + debris_cam_mtx._30;
+        pts[i].y = debris_cam_mtx._01 * debris_view_corners[i].x * size.x + debris_cam_mtx._11 * debris_view_corners[i].y * size.y +
+                   debris_cam_mtx._21 * debris_view_corners[i].z * size.z + debris_cam_mtx._31;
+        pts[i].z = debris_cam_mtx._02 * debris_view_corners[i].x * size.x + debris_cam_mtx._12 * debris_view_corners[i].y * size.y +
+                   debris_cam_mtx._22 * debris_view_corners[i].z * size.z + debris_cam_mtx._32;
+        if (pts[i].x < min.x) {
+            min.x = pts[i].x;
         }
-        if (y < miny) {
-            miny = y;
+        if (pts[i].y < min.y) {
+            min.y = pts[i].y;
         }
-        if (z < minz) {
-            minz = z;
+        if (pts[i].z < min.z) {
+            min.z = pts[i].z;
         }
-        if (x > maxx) {
-            maxx = x;
+        if (pts[i].x > max.x) {
+            max.x = pts[i].x;
         }
-        if (y > maxy) {
-            maxy = y;
+        if (pts[i].y > max.y) {
+            max.y = pts[i].y;
         }
-        if (z > maxz) {
-            maxz = z;
+        if (pts[i].z > max.z) {
+            max.z = pts[i].z;
         }
-        i++;
-    } while (i < 7);
-    debris_box_size = size;
-    origin.y = (maxy + miny) * 0.5f - 0.5f * sy;
-    origin.z = (maxz + minz) * 0.5f - sz * 0.5f;
-    origin.x = (maxx + minx) * 0.5f - sx * 0.5f;
+    }
+    origin.x = (max.x + min.x) * 0.5f - size.x * 0.5f;
+    origin.y = (max.y + min.y) * 0.5f - size.y * 0.5f;
+    origin.z = (max.z + min.z) * 0.5f - size.z * 0.5f;
     debris_box_origin = origin;
+    debris_box_size = size;
     debris_box_invsize.x = 1.0f / debris_box_size.x;
     debris_box_invsize.y = 1.0f / debris_box_size.y;
     debris_box_invsize.z = 1.0f / debris_box_size.z;

@@ -2280,18 +2280,17 @@ extern VuVecData v010;
 
 static int Action_VisorakSpawnRandomNormal(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
                                            float dt) {
-    VuVec v;
-    TerrainCharacter *tc;
+    Creature *cr;
 
-    if (ai != NULL && ai->apiobj != NULL && ai->apiobj->objptr != NULL && init) {
-        tc = TERRCHAR(AI_CREATURE(ai));
-        v.Set(0.0f, 0.0f, 1.0f);
+    if (ai != NULL && ai->apiobj != NULL && AI_CREATURE(ai) != NULL && init) {
+        cr = AI_CREATURE(ai);
+        VuVec v(0.0f, 0.0f, 1.0f);
         NuVecRotateY((NUVEC *)&v, (NUVEC *)&v, NuRandInt());
-        tc->Upwards = v;
-        TC_ROW(tc, 1) = v;
-        TC_ROW(tc, 2) = -V010;
-        NuVecCross((NUVEC *)&v, (NUVEC *)&TC_ROW(tc, 1), (NUVEC *)&TC_ROW(tc, 2));
-        TC_ROW(tc, 0) = v;
+        TERRCHAR(cr)->Upwards = v;
+        TC_ROW(TERRCHAR(cr), 1) = v;
+        TC_ROW(TERRCHAR(cr), 2) = -V010;
+        NuVecCross((NUVEC *)&v, (NUVEC *)&TC_ROW(TERRCHAR(cr), 1), (NUVEC *)&TC_ROW(TERRCHAR(cr), 2));
+        TC_ROW(TERRCHAR(cr), 0) = v;
         return 1;
     }
     return 1;
@@ -4184,10 +4183,14 @@ static int Action_FollowSpline3d(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
     VuVec vSplinePos;
     BIOSPLINE *spline;
 
-    if (ai == NULL || ai->apiobj == NULL || (obj = AI_CREATURE(ai)) == NULL) {
+    if (ai == NULL || ai->apiobj == NULL) {
         return 1;
     }
+    obj = AI_CREATURE(ai);
     float &splineprogress = processor->action_data4;
+    if (obj == NULL) {
+        return 1;
+    }
     spline = obj->FollowingSpline;
     if (init) {
         if (spline == NULL) {
@@ -4207,12 +4210,11 @@ static int Action_FollowSpline3d(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
         DrawDebugSphere3(&vSplinePos, 1.0f, 0x8000, 1, 2, 2500.0f);
         splineprogress = MoveAlongSpline(spline, splineprogress, AIFloat_600a04);
         FindBestSplinePoint(spline, splineprogress, &vMovePos, 0);
+        VuVec vMoveDelta;
+        vMoveDelta = vMovePos - vCurrentPos;
         VuVec &up = TERRCHAR(obj)->Upwards;
-        float d = (vMovePos - vCurrentPos).Dot(up);
-        vMovePos -= d * up;
-        obj->ai_movep.x = vMovePos.x;
-        obj->ai_movep.y = vMovePos.y;
-        obj->ai_movep.z = vMovePos.z;
+        vMovePos -= ((vMoveDelta.z * up.z) + (vMoveDelta.y * up.y) + (vMoveDelta.x * up.x)) * up;
+        *(NUVEC *)&obj->ai_movep = *(NUVEC *)&vMovePos;
         DrawDebugSphere3(&vMovePos, 1.0f, 0x808080, 1, 2, 2500.0f);
         DrawDebugSphere3(&vCurrentPos, 1.0f, 0x800080, 1, 2, 2500.0f);
         return 0;

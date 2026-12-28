@@ -845,53 +845,58 @@ void PlayMusic(int Sfx, int Mode) {
             Music.OppSfx = Music.CurSfx;
             Music.CurSfx = Sfx;
             Music.CurPlayCnt = 0;
-            if (Music.CurMode != MUSIC_NONE && Mode != MUSIC_INSTANT && NUSOUND_STREAM_3 != -1) {
+            if (Music.CurMode == MUSIC_NONE || Mode == MUSIC_INSTANT || NUSOUND_STREAM_3 == -1) {
+                Music.CutSound[Music.CurStream] = 0;
+                if (Music.CurPreSeek == Sfx && Music.CurMode != MUSIC_CUT) {
+                    Music.CurStream = 1 - Music.CurStream;
+                }
+                NuSoundStopStereoStream(1 - Music.CurStream);
+                if (Music.CurPreSeek == Sfx && Music.SeekNotDone == 0 &&
+                    NuSoundGetStereoStreamStatus(Music.CurStream) != NUSOUNDSTREAMSTATUS_BUSY) {
+                    NuSoundResumeStereoStream(Music.CurStream);
+                    NuSoundSetStereoStreamVolume(Music.CurStream, (int)(g_music[Sfx].ID * MusicVolume));
+                    NuSoundUpdate();
+                } else {
+                    PlayAMusic(Music.CurStream, Sfx, (int)(g_music[Sfx].ID * MusicVolume), 0);
+                }
+                Music.CurVol = 1.0f;
+                Music.CurMode = MUSIC_ACTIVE;
+            } else {
                 Music.CurStream = 1 - Music.CurStream;
                 Music.CutSound[Music.CurStream] = 0;
                 if (Music.CurPreSeek == Sfx && Music.SeekNotDone == 0) {
-                    Music.CurMode = Mode == MUSIC_QUICKFADE ? MUSIC_ACTIVEQUICKFADE : MUSIC_ACTIVEFADE;
+                    if (Mode == MUSIC_QUICKFADE) {
+                        Music.CurMode = MUSIC_ACTIVEQUICKFADE;
+                    } else {
+                        Music.CurMode = MUSIC_ACTIVEFADE;
+                    }
                     NuSoundResumeStereoStream(Music.CurStream);
                     NuSoundSetStereoStreamVolume(Music.CurStream, 0);
                     NuSoundUpdate();
                 } else {
-                    Music.CurMode = Mode == MUSIC_QUICKFADE ? MUSIC_ACTIVEQUICKFADEWAIT : MUSIC_ACTIVEFADEWAIT;
+                    if (Mode == MUSIC_QUICKFADE) {
+                        Music.CurMode = MUSIC_ACTIVEQUICKFADEWAIT;
+                    } else {
+                        Music.CurMode = MUSIC_ACTIVEFADEWAIT;
+                    }
                     PlayAMusic(Music.CurStream, Sfx, 0, 0);
                 }
                 Music.CurVol = 0.0f;
-                Music.SeekNotDone = 0;
-                Music.UnpaseMusic = 0;
-                Music.CurPreSeek = -1;
-                return;
             }
-            Music.CutSound[Music.CurStream] = 0;
-            if (Music.CurPreSeek == Sfx && Music.CurMode != MUSIC_CUT) {
-                Music.CurStream = 1 - Music.CurStream;
-            }
-            NuSoundStopStereoStream(1 - Music.CurStream);
-            if (Music.CurPreSeek == Sfx && Music.SeekNotDone == 0 &&
-                NuSoundGetStereoStreamStatus(Music.CurStream) != NUSOUNDSTREAMSTATUS_BUSY) {
-                NuSoundResumeStereoStream(Music.CurStream);
-                NuSoundSetStereoStreamVolume(Music.CurStream, (int)((float)g_music[Sfx].ID * MusicVolume));
-                NuSoundUpdate();
-            } else {
-                PlayAMusic(Music.CurStream, Sfx, (int)((float)g_music[Sfx].ID * MusicVolume), 0);
-            }
-            Music.SeekNotDone = 0;
-            Music.UnpaseMusic = 0;
-            Music.CurVol = 1.0f;
-            Music.CurMode = MUSIC_ACTIVE;
             Music.CurPreSeek = -1;
+            Music.UnpaseMusic = 0;
+            Music.SeekNotDone = 0;
         } else {
-            short tmp;
-
-            Music.CurSfx = Sfx;
             Music.CurStream = 1 - Music.CurStream;
-            tmp = Music.CurSfx;
+            if (Mode == MUSIC_QUICKFADE) {
+                Music.CurMode = MUSIC_ACTIVEQUICKFADE;
+            } else {
+                Music.CurMode = MUSIC_ACTIVEFADE;
+            }
+            Music.OppSfx = Music.CurSfx;
             Music.CurSfx = Sfx;
-            Music.OppSfx = tmp;
             Music.CurVol = 0.0f;
             Music.UnpaseMusic = 0;
-            Music.CurMode = Mode == MUSIC_QUICKFADE ? MUSIC_ACTIVEQUICKFADE : MUSIC_ACTIVEFADE;
         }
     }
 }
