@@ -3351,7 +3351,7 @@ extern "C" void MenuDrawControls(MENU *menu) {
         if (i > 1 && i < 4 && pc_config_unknown_6cb228 == 1) {
             key = PcCtlBlank2;
         } else if (PcCtlWaiting != 0 && PcCtlPlayer != 1 && i == menu->y) {
-            key = "........";
+            key = ".........";
         } else {
             key = NuInputKeyName(PcCtlTable1->v[PcCtlRow[i]]);
         }
@@ -3359,7 +3359,7 @@ extern "C" void MenuDrawControls(MENU *menu) {
         if (i > 1 && i < 4 && pc_config_unknown_6cb228 == 2) {
             key = PcCtlBlank2;
         } else if (PcCtlWaiting != 0 && PcCtlPlayer != 0 && i == menu->y) {
-            key = "........";
+            key = ".........";
         } else {
             key = NuInputKeyName(PcCtlTable2->v[PcCtlRow[i]]);
         }
@@ -3619,12 +3619,17 @@ extern "C" int PcCtlPollKey(void) {
 
 /* The controls screen's input: left and right pick the player (or the mouse speed), a row
  * waits for its new key, F1 takes the changes back and F3 sets the defaults. */
+static __inline int PcPadFilter(int key, int mask) {
+    if ((1 << key) & mask & 0xf0ff) {
+        return -1;
+    }
+    return key;
+}
+
 extern "C" void MenuUpdateControls(MENU *menu) {
     int row;
     int level;
     int key;
-    int key1;
-    int key2;
 
     row = menu->y_max - 1;
     PcCtlMouse = PcInput_GetMouseSample();
@@ -3636,16 +3641,10 @@ extern "C" void MenuUpdateControls(MENU *menu) {
     PcCtlCaps2 = (PADCAPS *)PcGetPad(1);
     PcCtlNowMask1 = PcPadMask(PcCtlPad1, PcCtlCaps1);
     PcCtlNowMask2 = PcPadMask(PcCtlPad2, PcCtlCaps2);
-    PcCtlMouseKeyA = key1 = PcPadFirstInput(PcCtlPad1, PcCtlCaps1, PcCtlPadMask1 & PcCtlNowMask1);
-    key2 = PcPadFirstInput(PcCtlPad2, PcCtlCaps2, PcCtlPadMask2 & PcCtlNowMask2);
-    if ((1 << key1) & PcCtlPadMask1 & PcCtlNowMask1 & 0xf0ff) {
-        key1 = -1;
-    }
-    PcCtlMouseKeyA = key1;
-    if ((1 << key2) & PcCtlPadMask2 & PcCtlNowMask2 & 0xf0ff) {
-        key2 = -1;
-    }
-    PcCtlMouseKeyB = key2;
+    PcCtlMouseKeyA = PcPadFirstInput(PcCtlPad1, PcCtlCaps1, PcCtlPadMask1 & PcCtlNowMask1);
+    PcCtlMouseKeyB = PcPadFirstInput(PcCtlPad2, PcCtlCaps2, PcCtlPadMask2 & PcCtlNowMask2);
+    PcCtlMouseKeyA = PcPadFilter(PcCtlMouseKeyA, PcCtlPadMask1 & PcCtlNowMask1);
+    PcCtlMouseKeyB = PcPadFilter(PcCtlMouseKeyB, PcCtlPadMask2 & PcCtlNowMask2);
     if ((menu->RIGHT != 0 || menu->LEFT != 0) && PcCtlWaiting == 0) {
         if (menu->y == row) {
             level = PCGetQualityLevelWrapper();

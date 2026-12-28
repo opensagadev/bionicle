@@ -37,6 +37,7 @@ struct SoundManager : Thing {
     /* 0x1cc */ int post_cutscene_timer;
 
     SoundManager();
+    virtual ~SoundManager();
     virtual void BeginLevel(leveldata_s *Lev, VARIPTR *Pntr, VARIPTR *End);
     virtual void ExitLevel(leveldata_s *Lev, int Completed);
     virtual void ProcessEvenWhenPaused(gamepad_s *GamePad, NUPAD **Pad);

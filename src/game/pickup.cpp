@@ -2023,7 +2023,7 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
     }
     ProcessZamorSpheres();
     FlashCounter += (int)FRAMESCALE2;
-    PlayerPos = FPSPLAYER_TERRPOS(DAT_00652cbc);
+    PlayerPos = FPSPlayerTerrPos(DAT_00652cbc);
     {
         int i;
         for (i = 0; i < 16; i++) {

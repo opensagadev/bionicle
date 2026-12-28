@@ -39,4 +39,14 @@ extern FPSPlayer *DAT_00652cbc;
  * them into this one function (creatureboss.cpp). */
 void BossDamageMessage();
 
+/* The health the boss keeps until its next phase; 1 when this was the last hit. */
+static __inline int SetBossMinHealth(int health) {
+    if (health < 1) {
+        CurrentBoss->MinHealth = 1;
+        return 1;
+    }
+    CurrentBoss->MinHealth = health;
+    return 0;
+}
+
 #endif

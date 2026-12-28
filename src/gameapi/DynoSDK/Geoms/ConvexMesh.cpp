@@ -199,6 +199,10 @@ static __forceinline VuVec InlineMtxTransform(VuVec &v, VuMtx &m) {
     return r;
 }
 
+static __inline float Dot(const VuVec &a, const VuVec &b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
 VuVec ConvexMesh::SupportPoint(const VuVec &v) {
     VuVec Norm;
     int Maxi;
@@ -211,7 +215,7 @@ VuVec ConvexMesh::SupportPoint(const VuVec &v) {
     MaxV = -3.4028235e38f;
     for (i = 0; i < NumVerts; i++) {
         VuVec &V = Verts[i];
-        fDot = Norm.x * V.x + Norm.z * V.z + Norm.y * V.y;
+        fDot = Dot(Norm, V);
         if (fDot > MaxV) {
             Maxi = i;
             MaxV = fDot;

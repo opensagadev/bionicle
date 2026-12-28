@@ -55,6 +55,8 @@ ALLOWED = {
 ASM = {
     # NuVecMtxTransformOutcodePC: saves every register it uses itself, inside the frame the compiler made.
     0x0053d8b0: "3db5b18c1a1d0f93d7b2a7859bea02457e5779c5b17c42f504677733d53b62ee",
+    # CpuDetectFeatures: pushfd, popfd and cpuid, which the compiler never generates from C; the source is saga-pc's.
+    0x005840e0: "2f1a1d04c1366653311a53085f63a502f6a7970ce37daa0c523cbd982e9a256f",
 }
 
 # Files whose matched functions are not one contiguous run of the exe, though

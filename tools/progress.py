@@ -61,7 +61,7 @@ MANIFEST = ROOT / "config/retail-hashes.csv"
 SYMBOL_FILE = ROOT / "config/symbols.csv"
 # Addresses of library functions in GAME that have no name in functions.tsv: the linker's import stubs (`jmp [table]`)
 # for Direct3D, DirectInput, XInput and RtlUnwind, one run each.
-LIBRARY = frozenset((0x587dc2, 0x587de0, 0x5898b0, 0x58b45c, 0x5b4a22, 0x5c51d8))
+LIBRARY = frozenset((0x587dc2, 0x587de0, 0x5898b0, 0x58b45c, 0x5b4a22, 0x5c51d8, 0x5c66db, 0x5c6d1a))
 
 METHOD = {}                   # addr -> where its name is from: confirmed, saga-pc, saga-pc-guess
 WEAK = ("saga-pc-guess",)

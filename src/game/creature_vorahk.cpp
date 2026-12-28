@@ -240,12 +240,9 @@ void Vorahk_ProcessConstraction() {
         CurrentBoss->Health = CurrentBoss->Health - ConstractionDmg;
         health = CurrentBoss->Health - shot_damage;
         SubPhase = 0;
-        if (health < 1) {
-            CurrentBoss->MinHealth = 1;
+        if (SetBossMinHealth(health)) {
             Phase = 8;
             CurrentBoss->LastHitBy = NULL;
-        } else {
-            CurrentBoss->MinHealth = health;
         }
     }
 }

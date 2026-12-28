@@ -803,7 +803,7 @@ void SplineEditor::GenBezierPoints(int ix) {
 
 void SplineEditor::GenLinearPoints(int ix) {
     EdBSpline *spline;
-    EdKnot *knot;
+    EdPnt *pnt;
     int px;
     int kx;
 
@@ -819,8 +819,8 @@ void SplineEditor::GenLinearPoints(int ix) {
     }
     px = numPnts;
     for (kx = 0; kx < spline->numKnots; kx++) {
-        knot = &Splines[ix].knots[kx];
-        *(_VUVEC *)&Pnts[px].pos = *(_VUVEC *)&knot->cp[0];
+        pnt = &Pnts[px];
+        pnt->pos = Splines[ix].knots[kx].cp[0];
         if (theLevelEditor.Settings.SnapTerrain) {
             SnapTerrainHeight(&Pnts[px].pos, spline);
         }

@@ -9,16 +9,14 @@ int TriIndex;
 
 VuVec TriangleGeom::SupportPoint(const VuVec &v) {
     VuVec Dots;
-    Dots.x = (Verts[0].z * v.z + Verts[0].y * v.y) + Verts[0].x * v.x;
-    Dots.y = (Verts[1].z * v.z + Verts[1].y * v.y) + v.x * Verts[1].x;
-    Dots.z = Verts[2].x * v.x + (Verts[2].y * v.y + Verts[2].z * v.z);
-    int MaxAxis;
-    MaxAxis = 0;
-    if (Dots.y > Dots.x) {
-        MaxAxis = 1;
+    for (int i = 0; i < 3; i++) {
+        Dots[i] = Verts[i].Dot(v);
     }
-    if (Dots.z > (&Dots.x)[MaxAxis]) {
-        MaxAxis = 2;
+    int MaxAxis = 0;
+    for (int j = 1; j < 3; j++) {
+        if (Dots[j] > Dots[MaxAxis]) {
+            MaxAxis = j;
+        }
     }
     return Verts[MaxAxis];
 }

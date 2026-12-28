@@ -54,6 +54,8 @@ extern "C" {
 #include "gameapi/vfx/vfx_sys.h"
 #include "gameapi/gamelib/audio.h"
 #include "gameapi/effects/objects/part.h"
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
     float instCutSceneTimeElapsed(struct instNUGCUTSCENE_s *icutscene);
     void PlaySfxById(int id, NUVEC *pos);
     float GetAIMessage(void *sys, char *name, void *message);
@@ -2038,10 +2040,10 @@ void LevelManager::PlantPuzzle(SHOOTABLE *shoot) {
     VuVec start;
 
     if (shoot->ToPuzzle != NULL && !shoot->ToPuzzle->MovedToRoot) {
+        dist = 10.0f;
         down.Set(0.0f, -1.0f, 0.0f);
         start = *(VuVec *)&shoot->Mtx.m[3][0];
-        dist = 10.0f;
-        if (start == *(VuVec *)&v000) {
+        if (*(VuVec *)&v000 == start) {
             shoot->ToPuzzle->Progress = shoot->ToPuzzle->NumSegments;
             shoot->ToPuzzle->Complete = 1;
             return;
@@ -5773,14 +5775,15 @@ void LevelManager::FindAbilityTrigger(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 Trigger->Target->AbilityJump = 1;
                 Trigger->Target->NoLineSightReq = 1;
                 Trigger->Target->LookIndirectlyAt = 1;
-                Trigger->Target->DamageFnDataParent = Trigger;
-                Trigger->Target->DamageFn = NULL;
                 Trigger->Target->ExtraWidth = AbilityTargetExtraWidth;
+                Trigger->Target->DamageFn = NULL;
+                Trigger->Target->DamageFnDataParent = Trigger;
             } else if (Trigger->Type == 6) {
-                Trigger->TargetMtx = Trigger->Mtx;
                 if (TriggerFound) {
+                    NuMtxCopyInl((NUMTX *)&Trigger->TargetMtx, (NUMTX *)&Trigger->Mtx);
                     *(VuVec *)&Trigger->TargetMtx.m[3][0] = TriggerPos;
                 } else {
+                    NuMtxCopyInl((NUMTX *)&Trigger->TargetMtx, (NUMTX *)&Trigger->Mtx);
                     Trigger->TargetMtx.m[3][1] = Trigger->TargetMtx.m[3][1] + 1.0f;
                 }
             }
@@ -5896,11 +5899,7 @@ void LevelManager::PuzzleSegmentInProgress(PUZZLE *puzz, PUZZLESEGMENT *seg, gam
     }
     FailTime = seg->FailTime;
     if (FailTime == 0.0f) {
-        if (instNuGCutSceneTotalTime(seg->ICut) * 0.5f > 0.5f) {
-            FailTime = 0.5f;
-        } else {
-            FailTime = instNuGCutSceneTotalTime(seg->ICut) * 0.5f;
-        }
+        FailTime = MIN(0.5f, instNuGCutSceneTotalTime(seg->ICut) * 0.5f);
     }
     if (seg->bPickupDelay != 0 && seg->bPickupDelayComp == 0 && seg->Repeat <= 1 && elapsed >= seg->PickupDelay &&
         seg->PickupDelay != 100.0f) {
@@ -6530,9 +6529,6 @@ void LevelManager::ProcessShootable() {
     VuVec Temp;
     float WobbleTime;
     float WobbleScale;
-    float x;
-    float y;
-    float z;
     NUVEC *Pos;
     int finished;
     int j;
@@ -6552,10 +6548,9 @@ void LevelManager::ProcessShootable() {
                 }
                 if (grow != 0) {
                     if (Data->RebuildCutsceneBank == NULL || Data->RebuildCutsceneBank->started != 2) {
-                        /* the player's Pos (GetPos() reorders the call's two address loads) */
-                        if (nextPuzzle != NULL && (VuVecDistSqr(CREATURE_TERRPOS(DAT_00652cbc),
-                                                                (VuVec *)&nextPuzzle->PuzzleSegment->TriggerMtx[3][0]) < 4000.0f ||
-                                                   Data->RebuildCutsceneBank->started == 1)) {
+                        if (nextPuzzle != NULL &&
+                            (VuVecDistSqr(&DAT_00652cbc->GetPos(), (VuVec *)&nextPuzzle->PuzzleSegment->TriggerMtx[3][0]) < 4000.0f ||
+                             Data->RebuildCutsceneBank->started == 1)) {
                             if (Data->SpawnTimer < 0.0f) {
                                 Data->SpawnTimer =
                                     (Data->Init->RandomTimeMax - Data->Init->RandomTimeMin) * NuRandFloat() + Data->Init->RandomTimeMin;
@@ -6584,8 +6579,8 @@ void LevelManager::ProcessShootable() {
                                 theCutSceneManager->Play((CUTSCENE *)Data->RebuildCutscene, &Data->Mtx, 1, 0, 1, 0, NULL, -1, NULL, 0);
                                 Data->ReadyToGrow = 0;
                                 Data->Grown = 0;
-                                Data->RebuildCutsceneBank->started = 1;
                                 Data->Growing = 1;
+                                Data->RebuildCutsceneBank->started = 1;
                                 Data->Active = 0;
                             }
                             if (DAT_00652cbc->GoldMode != 0 || Data->StopByPuzzle->PuzzleSegment->Completed != 0) {
@@ -6671,15 +6666,14 @@ void LevelManager::ProcessShootable() {
                         WobbleTime = Data->WobbleTime - Game.LevelTime;
                         if (WobbleTime > 0.0f) {
                             WobbleScale = WobbleTime * DAT_00604b00;
-                            y = (NuRandFloat() - 0.5f) * WobbleScale;
-                            z = (NuRandFloat() - 0.5f) * WobbleScale;
-                            x = (NuRandFloat() - 0.5f) * WobbleScale;
-                            Delta.Set(x, y, z);
+                            Delta.Set((NuRandFloat() - 0.5f) * WobbleScale, (NuRandFloat() - 0.5f) * WobbleScale,
+                                      (NuRandFloat() - 0.5f) * WobbleScale);
                             for (j = 0; j < Data->NumOriginalObj; j++) {
                                 Obj = Data->OriginalObj[j];
                                 if (Obj != NULL) {
                                     Pos = Obj->GetPosition();
-                                    Temp.Set(Pos->x + Delta.x, Pos->y + Delta.y, Pos->z + Delta.z);
+                                    Temp.Set(Pos->x, Pos->y, Pos->z);
+                                    Temp += Delta;
                                     Obj->SetDrawPosition((NUVEC *)&Temp);
                                 }
                             }
@@ -6703,7 +6697,11 @@ void LevelManager::ProcessShootable() {
                 }
                 if (Data->Init != NULL && Data->Init->RebuildCutsceneName != NULL) {
                     if (Data->Rebuilding == 0 || Data->Grown != 0) {
-                        if (Data->Cutscene != NULL && instNuGCutSceneIsFinished(Data->Cutscene) != 0) {
+                        finished = 0;
+                        if (Data->Cutscene != NULL) {
+                            finished = instNuGCutSceneIsFinished(Data->Cutscene);
+                        }
+                        if (finished != 0) {
                             Data->Target.AbilityTarget = 1;
                             if (Data->Init->RebuildCutsceneDir > 0) {
                                 Data->Target.Targetable = 1;

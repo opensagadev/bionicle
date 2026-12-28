@@ -188,11 +188,8 @@ void RigidMass::SetBoxInertia(float mass, VuVec &Extents) {
     float a = Extents.x + Extents.x;
     float b = Extents.y + Extents.y;
     float c = Extents.z + Extents.z;
-    b = b * b;
-    a = a * a;
-    float k = mass * (1.0f / 12.0f);
-    c = c * c;
-    SetInertia((b + c) * k, (a + c) * k, (a + b) * k);
+    SetInertia((b * b + c * c) * (mass * (1.0f / 12.0f)), (a * a + c * c) * (mass * (1.0f / 12.0f)),
+               (a * a + b * b) * (mass * (1.0f / 12.0f)));
 }
 
 void RigidMass::SetSphereInertia(float mass, float Radius) {
@@ -236,12 +233,8 @@ void RigidMass::IntegratePosition(float dt) {
     q->z = inv * q->z;
     q->w = inv * q->w;
     WorldInertia = 0;
-    NetForce.Set(0.0f, 0.0f, 0.0f);
-    NetForce.w = 1.0f;
-    NetTorque.x = 0.0f;
-    NetTorque.y = 0.0f;
-    NetTorque.z = 0.0f;
-    NetTorque.w = 1.0f;
+    NetForce = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
+    NetTorque = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 void RigidMass::SetTransform(VuMtx *T) {

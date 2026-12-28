@@ -477,6 +477,9 @@ struct FPSPlayer : Thing, Creature {
 
 #define FPSPLAYER_TERRCHAR(p) ((TerrainCharacter *)((char *)(p) + 0x5f0))
 #define FPSPLAYER_TERRMTX(p) ((VuMtx *)((char *)(p) + 0x6b0))
-#define FPSPLAYER_TERRPOS(p) ((VuVec *)((char *)(p) + 0x6e0))
+
+__inline VuVec *FPSPlayerTerrPos(void *player) {
+    return (VuVec *)((char *)player + 0x6e0);
+}
 
 #endif

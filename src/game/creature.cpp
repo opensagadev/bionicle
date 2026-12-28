@@ -1150,6 +1150,11 @@ void Creature::DefaultAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Fla
     }
 }
 
+/* The squared length. */
+static __inline float VuVecMagSqr(const VuVec &v) {
+    return (v.x * v.x) + (v.y * v.y) + (v.z * v.z);
+}
+
 void Creature::SweepAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags) {
     VuVec FirePos;
     VuVec TargetPos;
@@ -1160,7 +1165,7 @@ void Creature::SweepAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags
     if (Info->Initialise != 0 && Opponent != NULL) {
         GetPredictedTargetPos(FirePos, Data->BulletType, TargetPos, 0);
         Dir = TargetPos - FirePos;
-        if (Dir.Dot(Dir) > 1.4210855e-14f) {
+        if (VuVecMagSqr(Dir) > 1.4210855e-14f) {
             VuVec Up;
             VuVec Left;
 

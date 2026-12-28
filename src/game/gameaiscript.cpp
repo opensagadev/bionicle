@@ -372,13 +372,14 @@ static float Condition_CanReachPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, 
     AIPATHINFO *playerpathinfo;
 
     if (ai != NULL && ai->apiobj != NULL && aisys != NULL && aisys->player != NULL && aisys->player->ai != NULL) {
-        aipathinfo = ai->pathinfo;
         playerpathinfo = &aisys->player->ai->pathinfo;
+        AIPATHINFO *mypathinfo = &ai->pathinfo;
+        aipathinfo = *mypathinfo;
         if (playerpathinfo->path == NULL || aipathinfo.path == NULL || playerpathinfo->path != aipathinfo.path) {
             memset(&aipathinfo, 0, sizeof(aipathinfo));
             aipathinfo.path = playerpathinfo->path;
             aipathinfo.nextcheck = 0;
-            AISysGetPathPos(aisys, &ai->apiobj->pos, &aipathinfo, playerpathinfo->path, 256);
+            AISysGetPathPos(aisys, &ai->apiobj->pos, &aipathinfo, aipathinfo.path, 256);
             if (!aipathinfo.onpath) {
                 return 0.0f;
             }
@@ -5794,7 +5795,7 @@ static int Action_RoodakaMove(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET
                 TERRCHAR(cr)->Velocity.x = 1.0f / t * TERRCHAR(cr)->Velocity.x;
                 TERRCHAR(cr)->Velocity.y = 1.0f / t * TERRCHAR(cr)->Velocity.y - t * cr->AIGravityAccel * 0.5f;
                 TERRCHAR(cr)->Velocity.z = 1.0f / t * TERRCHAR(cr)->Velocity.z;
-                if (FloorF(fSplinePos + 0.5f) + 0.1f >= SPLINE->NumPoints) {
+                if ((FloorF(fSplinePos + 0.5f) + 0.1f) >= SPLINE->NumPoints) {
                     VuVec *pv = &TERRCHAR(cr)->Velocity;
                     pv->x = 0.0f;
                     pv->y = 0.0f;

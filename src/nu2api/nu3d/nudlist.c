@@ -543,7 +543,7 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     x = (FabsTransform.m._00 * extents.v.x) + (FabsTransform.m._10 * extents.v.y) + (FabsTransform.m._20 * extents.v.z);
 
     y = ((FabsTransform.m._01 * extents.v.x) + a21 * extents.v.z) + (a11 * extents.v.y);
-    extents.v.z = (FabsTransform.m._02 * extents.v.x + (a22 * extents.v.z)) + (a12 * extents.v.y);
+    extents.v.z = ((FabsTransform.m._02 * extents.v.x) + (a22 * extents.v.z)) + (a12 * extents.v.y);
     extents.v.x = x;
     extents.v.y = y;
     NuVecMtxTransform(&centre.v, &centre.v, &mtx_a.m);

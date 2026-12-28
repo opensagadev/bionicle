@@ -455,7 +455,9 @@ static void fnGUIWindowAlign(NUFPAR *fp) {
             pGUI.window->ax[0] = 0.0f;
         } else if (strcmp(fp->wbuff, "right") == 0) {
             pGUI.window->ax[0] = parent->aw[0] - pGUI.window->aw[0];
-        } else if (strcmp(fp->wbuff, "center") == 0 || strcmp(fp->wbuff, "centre") == 0) {
+        } else if (strcmp(fp->wbuff, "center") == 0) {
+            pGUI.window->ax[0] = (parent->aw[0] - pGUI.window->aw[0]) * 0.5f;
+        } else if (strcmp(fp->wbuff, "centre") == 0) {
             pGUI.window->ax[0] = (parent->aw[0] - pGUI.window->aw[0]) * 0.5f;
         }
         pGUI.window->ax[1] = pGUI.window->ax[0];
@@ -488,7 +490,9 @@ static void fnGUIWindowVAlign(NUFPAR *fp) {
             pGUI.window->ay[0] = 0.0f;
         } else if (strcmp(fp->wbuff, "bottom") == 0) {
             pGUI.window->ay[0] = parent->ah[1] - pGUI.window->ah[0];
-        } else if (strcmp(fp->wbuff, "center") == 0 || strcmp(fp->wbuff, "centre") == 0) {
+        } else if (strcmp(fp->wbuff, "center") == 0) {
+            pGUI.window->ay[0] = (parent->ah[1] - pGUI.window->ah[0]) * 0.5f;
+        } else if (strcmp(fp->wbuff, "centre") == 0) {
             pGUI.window->ay[0] = (parent->ah[1] - pGUI.window->ah[0]) * 0.5f;
         }
         pGUI.window->ay[1] = pGUI.window->ay[0];
@@ -1157,6 +1161,10 @@ static void fnParseBegin(i16 type) {
             pGUI.icon = MemoryPoolAllocator::CreateObject<GUIIcon>(theGuiMaker->m_DataBank[bank].IconPool);
             pGUIMaker->m_DataBank[(char)bank].icons.Append(pGUI.named);
             break;
+        case 6:
+            pGUI.style = MemoryPoolAllocator::CreateObject<GUIStyle>(theGuiMaker->m_DataBank[bank].StylePool);
+            pGUIMaker->m_DataBank[(char)bank].styles.Append(pGUI.named);
+            break;
         case 7:
         case 8:
         case 9:
@@ -1173,9 +1181,9 @@ static void fnParseBegin(i16 type) {
             }
             pGUI.window->flags |= FLAG_NOBLOCKINPUT;
             break;
-        case 6:
-            pGUI.style = MemoryPoolAllocator::CreateObject<GUIStyle>(theGuiMaker->m_DataBank[bank].StylePool);
-            pGUIMaker->m_DataBank[(char)bank].styles.Append(pGUI.named);
+        default:
+            /* The exe shows that something without effect stood here; what it was is not known. */
+            type = 0;
             break;
     }
     if (parent.named != NULL) {
