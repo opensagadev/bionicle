@@ -1405,8 +1405,8 @@ void FrontEnd::ProcessZones() {
     }
     Zone = FrontEndSplines;
     for (i = 0; i < NumZones; i++, Zone++) {
-        if ((Zone->Exit != NULL && Zone->Inside != 0 && InsideSpline(Zone->Exit, FPSPLAYER_TERRPOS(DAT_00652cbc)) == 0) ||
-            InsideSpline(Zone->Enter, FPSPLAYER_TERRPOS(DAT_00652cbc)) != 0) {
+        if ((Zone->Exit != NULL && Zone->Inside != 0 && InsideSpline(Zone->Exit, FPSPlayerTerrPos(DAT_00652cbc)) == 0) ||
+            InsideSpline(Zone->Enter, FPSPlayerTerrPos(DAT_00652cbc)) != 0) {
             int In;
 
             if (Zone->Inside == 0 && Zone->OnEnter != NULL) {
@@ -2871,7 +2871,7 @@ void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
             }
             break;
         }
-        if (InsideSpline(BonusAreaLock[i], FPSPLAYER_TERRPOS(DAT_00652cbc)) != 0) {
+        if (InsideSpline(BonusAreaLock[i], FPSPlayerTerrPos(DAT_00652cbc)) != 0) {
             if (i == 0) {
                 if (!TheFrontEnd->UnlockedTrophy) {
                     sprintf(TheFrontEnd->RoomDescStr, "UNLOCKROOM_DESC");
@@ -2906,7 +2906,7 @@ void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
             }
         }
     }
-    if (InsideSpline(ChangeArea, FPSPLAYER_TERRPOS(DAT_00652cbc)) != 0) {
+    if (InsideSpline(ChangeArea, FPSPlayerTerrPos(DAT_00652cbc)) != 0) {
         DAT_00652cbc->BlockFireTimer = DAT_00605970;
         if (MainHub != 0) {
             MapRoom.ChosenLevelIndx = FindLevelByName("PirakaBeach");
@@ -4566,6 +4566,10 @@ static char *ShopToaAnims[7] = {
     "shop_idle", "shop_hero_mode", "idle_handgun", "idle_shotgun", "idle_shotgun_green", "idle_shotgun_red", NULL,
 };
 
+static __inline int IsWindowMoving(GUIWindow *w) {
+    return w->animdir == -1.0f || w->animdir == 1.0f;
+}
+
 void CShopRoom::ProcessLinkUpWindow(float X, float Y, float Width, float Height) {
     VuMtx Mtx;
     PIPWINDOWREQ PipReq;
@@ -4575,60 +4579,60 @@ void CShopRoom::ProcessLinkUpWindow(float X, float Y, float Width, float Height)
     float WalkSpeed;
     int AnimVal;
 
-    if (UpgradeWindow->animdir != -1.0f && UpgradeWindow->animdir != 1.0f) {
-        WalkSpeed = 0.0f;
-        toadist = SHOPTOADIST;
-        CharHeight = ToaBody->terr_sy * ToaBody->terr_r + ShopToaHeightPad;
-        CharInst = ToaBody;
-        PipReq.UniqueId = (int)this;
-        PipReq.OwnerId = (int)this;
-        PipReq.Cam = Cam;
-        PipReq.Flags = 0x82;
-        PipReq.SpecificThing = TheFrontEnd;
-        PipReq.Cam->NuVp.x = X;
-        PipReq.Cam->NuVp.y = Y;
-        AnimList = ShopToaAnims;
-        PipReq.Cam->NuVp.width = Width;
-        PipReq.Cam->NuVp.height = Height;
-        PipReq.Cam->NuCam->scale.x = 1.75f;
-        ThePicInPic.RequestPipWindow(&PipReq);
-        NuMtxCopy((NUMTX *)&Mtx, &numtx_identity);
-        if (ToaUpgradeRotate == 0) {
-            TurnAngY += (i16)(int)((float)TurnStage * FRAMETIME * 8192.0f);
-            NuMtxRotateY((NUMTX *)&Mtx, TurnAngY);
-            AnimList = &ShopToaAnims[CurAnim];
-            if (ToaBody->cur_state.cycle_time > 0.99f) {
-                CurAnim = 0;
-            }
-        }
-        if (ToaWeapon != NULL) {
-            AnimVal = charbaseFindAnimStateByDef(ToaWeapon->cd, "idle_constract");
-            if (AnimVal != -1) {
-                charbaseSetAnim(ToaWeapon, AnimVal, 1);
-            } else {
-                AnimVal = charbaseFindAnimStateByDef(ToaWeapon->cd, "idle");
-                charbaseSetAnim(ToaWeapon, AnimVal, 0);
-            }
-        }
-        Mtx.m[3][1] = 0.1f;
-        float td = toadist;
-        Mtx.m[3][0] = Mtx.m[2][0] * td;
-        Mtx.m[3][2] = Mtx.m[2][2] * td;
-        *(VuMtx *)Cam->NuCam = Mtx;
-        Cam->NuCam->fov = 0.75f;
-        AnimVal = -1;
-        while (*AnimList != NULL && AnimVal == -1) {
-            AnimVal = charbaseFindAnimStateByDef(CharInst->cd, *AnimList);
-            AnimList++;
-        }
-        if (AnimVal != -1) {
-            charbaseSetAnim(CharInst, AnimVal, 0);
-        }
-        NuMtxCopy((NUMTX *)&Mtx, &numtx_identity);
-        Mtx.m[3][1] -= CharHeight;
-        NuVecAddScale(&CharInst->lastpos, (NUVEC *)&Mtx.m[3], (NUVEC *)&Mtx.m[2], FRAMETIME * WalkSpeed);
-        charbaseUpdateInst(CharInst, FRAMETIME);
-    } else {
+    if (IsWindowMoving(UpgradeWindow)) {
         CurAnim = 0;
+        return;
     }
+    WalkSpeed = 0.0f;
+    toadist = SHOPTOADIST;
+    CharHeight = ToaBody->terr_sy * ToaBody->terr_r + ShopToaHeightPad;
+    CharInst = ToaBody;
+    PipReq.UniqueId = (int)this;
+    PipReq.OwnerId = (int)this;
+    PipReq.Cam = Cam;
+    PipReq.Flags = 0x82;
+    PipReq.SpecificThing = TheFrontEnd;
+    PipReq.Cam->NuVp.x = X;
+    PipReq.Cam->NuVp.y = Y;
+    AnimList = ShopToaAnims;
+    PipReq.Cam->NuVp.width = Width;
+    PipReq.Cam->NuVp.height = Height;
+    PipReq.Cam->NuCam->scale.x = 1.75f;
+    ThePicInPic.RequestPipWindow(&PipReq);
+    NuMtxCopy((NUMTX *)&Mtx, &numtx_identity);
+    if (ToaUpgradeRotate == 0) {
+        TurnAngY += (i16)(int)((float)TurnStage * FRAMETIME * 8192.0f);
+        NuMtxRotateY((NUMTX *)&Mtx, TurnAngY);
+        AnimList = &ShopToaAnims[CurAnim];
+        if (ToaBody->cur_state.cycle_time > 0.99f) {
+            CurAnim = 0;
+        }
+    }
+    if (ToaWeapon != NULL) {
+        AnimVal = charbaseFindAnimStateByDef(ToaWeapon->cd, "idle_constract");
+        if (AnimVal != -1) {
+            charbaseSetAnim(ToaWeapon, AnimVal, 1);
+        } else {
+            AnimVal = charbaseFindAnimStateByDef(ToaWeapon->cd, "idle");
+            charbaseSetAnim(ToaWeapon, AnimVal, 0);
+        }
+    }
+    Mtx.m[3][1] = 0.1f;
+    float td = toadist;
+    Mtx.m[3][0] = Mtx.m[2][0] * td;
+    Mtx.m[3][2] = Mtx.m[2][2] * td;
+    *(VuMtx *)Cam->NuCam = Mtx;
+    Cam->NuCam->fov = 0.75f;
+    AnimVal = -1;
+    while (*AnimList != NULL && AnimVal == -1) {
+        AnimVal = charbaseFindAnimStateByDef(CharInst->cd, *AnimList);
+        AnimList++;
+    }
+    if (AnimVal != -1) {
+        charbaseSetAnim(CharInst, AnimVal, 0);
+    }
+    NuMtxCopy((NUMTX *)&Mtx, &numtx_identity);
+    Mtx.m[3][1] -= CharHeight;
+    NuVecAddScale(&CharInst->lastpos, (NUVEC *)&Mtx.m[3], (NUVEC *)&Mtx.m[2], FRAMETIME * WalkSpeed);
+    charbaseUpdateInst(CharInst, FRAMETIME);
 }

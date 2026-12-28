@@ -541,6 +541,7 @@ extern "C" void PCStencilPols(NUMTX *mtx, NUVEC4 *norms, NUVEC4 *verts, NUVEC *e
     int nfaces;
     int nv;
     NUVEC4 *vp;
+    NUVEC4 *last;
 
     p = (_VUVEC *)(((INT_PTR)buf + 15) & ~15);
     m = (_VUMTX *)p;
@@ -600,7 +601,8 @@ extern "C" void PCStencilPols(NUMTX *mtx, NUVEC4 *norms, NUVEC4 *verts, NUVEC *e
                     vp += 1;
                 } while (nv > 0);
             }
-            p[8].v4 = p[1].v4;
+            last = &p[1].v4;
+            p[8].v4 = *last;
         }
         verts += *(int *)&norms->w;
         norms += 1;

@@ -179,6 +179,16 @@ next:
     }
 }
 
+/* Nidhiki stops at 2, not at 1. */
+static __inline int SetNidhikiMinHealth(int health) {
+    if (health < 3) {
+        CurrentBoss->MinHealth = 2;
+        return 1;
+    }
+    CurrentBoss->MinHealth = health;
+    return 0;
+}
+
 void Nidhiki_ProcessConstraction() {
     AILOCATOR *locator;
     int health;
@@ -191,13 +201,10 @@ void Nidhiki_ProcessConstraction() {
         CurrentBoss->Health = CurrentBoss->Health - ConstractionDmg;
         health = CurrentBoss->Health - ShotDmg;
         SubPhase = 0;
-        if (health < 3) {
-            CurrentBoss->MinHealth = 2;
+        if (SetNidhikiMinHealth(health)) {
             CurrentBoss->LastHitBy = NULL;
             Phase = 6;
             Timer = -1.0f;
-        } else {
-            CurrentBoss->MinHealth = health;
         }
     }
 }

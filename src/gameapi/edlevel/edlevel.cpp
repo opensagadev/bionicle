@@ -168,7 +168,7 @@ void LevelEditor::DrawInfoText(char **text, int lines, int sx, int sy, int sw, i
     NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
     NuQFntSet(system_qfont);
     dy = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    yoff = (int)((NuQFntHeight(system_qfont)) * 0.125f + NuQFntBaseline(system_qfont));
     for (i = 0; i < lines; i++) {
         if (text[i] != NULL) {
             _w = (int)NuQFntPrintLenU(system_qfont, text[i]);
@@ -216,7 +216,7 @@ void LevelEditor::DrawButtonText(char **text, int lines, int sx, int sy, int sw,
     NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
     NuQFntSet(system_qfont);
     dy = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    yoff = (int)((NuQFntHeight(system_qfont)) * 0.125f + NuQFntBaseline(system_qfont));
     for (i = 0; i < lines; i++) {
         if (text[i] != NULL) {
             _w = (int)NuQFntPrintLenU(system_qfont, text[i]);
@@ -229,16 +229,16 @@ void LevelEditor::DrawButtonText(char **text, int lines, int sx, int sy, int sw,
     NuQFntPopCoordinateSystem();
     NuQFntPopPrintMode();
     if (h > 0) {
-        x = (sw - w - 5) << 4;
-        NuRndrRect2di(x, (sh - h - 5) * 8, w << 4, h * 8, bkgcol, edLevel2dMtl);
+        x = sw - (w + 5);
+        y = sh - (h + 5);
+        NuRndrRect2di(x << 4, y << 3, w << 4, h << 3, bkgcol, edLevel2dMtl);
         NuQFntPushPrintMode(2);
         NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
         NuQFntSet(system_qfont);
         NuQFntSetColour(system_qfont, fntcol);
-        y = sh - h - 5;
         for (i = 0; i < lines; i++) {
             if (text[i] != NULL) {
-                NuQFntPrintEx(system_qfont, x, yoff + y * 8, 0, text[i]);
+                NuQFntPrintEx(system_qfont, x << 4, yoff + (y << 3), 0, text[i]);
                 y += dy;
             }
         }

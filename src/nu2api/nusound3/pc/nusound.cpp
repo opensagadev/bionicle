@@ -785,7 +785,7 @@ extern "C" void NuSoundPlayPri(int SSample, int VolL, int VolR, int Pitch, float
     int voice;
     int index;
 
-    if (SoundVoiceManager.samples[SSample].valid_byte != 0) {
+    if (SoundVoiceManager.IsSampleValid(SSample)) {
         voice = SoundVoiceManager.AllocateVoice(SSample, 0);
         if (voice > -1) {
             index = VolL;
@@ -805,7 +805,7 @@ extern "C" void NuSoundPlay3dPri(NUVEC *pos, int SSample, int VolL, int VolR, in
     int voice;
     int index;
 
-    if (SoundVoiceManager.samples[SSample].valid_byte != 0) {
+    if (SoundVoiceManager.IsSampleValid(SSample)) {
         volume = PCSoundPositionVolume(&relative, pos, VolL);
         if (volume != 0) {
             voice = SoundVoiceManager.AllocateVoice(SSample, 0);
@@ -836,7 +836,7 @@ extern "C" void NuSoundPlay3dLoopSfx(NUVEC *pos, int SSample, int VolL, int VolR
     bool found;
     int index;
 
-    if (SoundVoiceManager.samples[SSample].valid_byte != 0) {
+    if (SoundVoiceManager.IsSampleValid(SSample)) {
         volume = PCSoundPositionVolume(&relative, pos, VolL);
         if (volume != 0) {
             found = SoundVoiceManager.FindLoopVoice(pos, SSample, &voice);

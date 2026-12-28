@@ -5773,14 +5773,15 @@ void LevelManager::FindAbilityTrigger(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 Trigger->Target->AbilityJump = 1;
                 Trigger->Target->NoLineSightReq = 1;
                 Trigger->Target->LookIndirectlyAt = 1;
-                Trigger->Target->DamageFnDataParent = Trigger;
-                Trigger->Target->DamageFn = NULL;
                 Trigger->Target->ExtraWidth = AbilityTargetExtraWidth;
+                Trigger->Target->DamageFn = NULL;
+                Trigger->Target->DamageFnDataParent = Trigger;
             } else if (Trigger->Type == 6) {
-                Trigger->TargetMtx = Trigger->Mtx;
                 if (TriggerFound) {
+                    NuMtxCopyInl((NUMTX *)&Trigger->TargetMtx, (NUMTX *)&Trigger->Mtx);
                     *(VuVec *)&Trigger->TargetMtx.m[3][0] = TriggerPos;
                 } else {
+                    NuMtxCopyInl((NUMTX *)&Trigger->TargetMtx, (NUMTX *)&Trigger->Mtx);
                     Trigger->TargetMtx.m[3][1] = Trigger->TargetMtx.m[3][1] + 1.0f;
                 }
             }

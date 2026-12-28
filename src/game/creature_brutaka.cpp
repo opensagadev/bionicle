@@ -232,13 +232,10 @@ void Brutaka_ProcessConstraction() {
         CurrentBoss->Health = CurrentBoss->Health - ConstractionDmg;
         health = CurrentBoss->Health - shot_damage;
         SubPhase = 1;
-        if (health < 1) {
-            CurrentBoss->MinHealth = 1;
+        if (SetBossMinHealth(health)) {
             Timer = -1.0f;
             Phase = 6;
             CurrentBoss->LastHitBy = NULL;
-        } else {
-            CurrentBoss->MinHealth = health;
         }
     }
 }

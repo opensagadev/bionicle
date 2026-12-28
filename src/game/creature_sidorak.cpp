@@ -298,12 +298,9 @@ void Sidorak_ProcessConstraction() {
         CurrentBoss->Health = CurrentBoss->Health - ConstractionDmg;
         health = CurrentBoss->Health - ShotDmg;
         SubPhase = 0;
-        if (health < 1) {
-            CurrentBoss->MinHealth = 1;
+        if (SetBossMinHealth(health)) {
             Phase = 7;
             CurrentBoss->LastHitBy = NULL;
-        } else {
-            CurrentBoss->MinHealth = health;
         }
     }
 }
