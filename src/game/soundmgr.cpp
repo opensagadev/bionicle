@@ -560,6 +560,9 @@ SoundManager::SoundManager() {
     post_cutscene_timer = 0;
 }
 
+SoundManager::~SoundManager() {
+}
+
 int SoundManager::PlayCutAudio(int Sfx, int Mode, instNUGCUTSCENE_s *inst) {
     if (Game.GenFlags[0xab] == 0) {
         Mode = 12;

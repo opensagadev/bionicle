@@ -5,6 +5,7 @@
 0x0058b45c
 0x005b4a22
 0x005c51d8
+0x005c66db  # the exception handling code of std::_String_base::_Xran, in the library
 -0x005c5310  # inside the exception handling code of InitEditorClasses, 0x005c52c0
 -0x005c5480
 -0x005c55f0
@@ -12,3 +13,4 @@
 -0x005c58d0
 -0x005c5f80  # the same of SpecialObjectManager::Initialise, 0x005c5f30
 -0x00591a10  # part of LoadSourceLines, 0x00591990
+0x005c6d1a  # the destructor of the library's own std::bad_alloc object

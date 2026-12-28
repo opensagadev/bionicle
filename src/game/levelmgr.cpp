@@ -54,6 +54,8 @@ extern "C" {
 #include "gameapi/vfx/vfx_sys.h"
 #include "gameapi/gamelib/audio.h"
 #include "gameapi/effects/objects/part.h"
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
     float instCutSceneTimeElapsed(struct instNUGCUTSCENE_s *icutscene);
     void PlaySfxById(int id, NUVEC *pos);
     float GetAIMessage(void *sys, char *name, void *message);
@@ -5897,11 +5899,7 @@ void LevelManager::PuzzleSegmentInProgress(PUZZLE *puzz, PUZZLESEGMENT *seg, gam
     }
     FailTime = seg->FailTime;
     if (FailTime == 0.0f) {
-        if (instNuGCutSceneTotalTime(seg->ICut) * 0.5f > 0.5f) {
-            FailTime = 0.5f;
-        } else {
-            FailTime = instNuGCutSceneTotalTime(seg->ICut) * 0.5f;
-        }
+        FailTime = MIN(0.5f, instNuGCutSceneTotalTime(seg->ICut) * 0.5f);
     }
     if (seg->bPickupDelay != 0 && seg->bPickupDelayComp == 0 && seg->Repeat <= 1 && elapsed >= seg->PickupDelay &&
         seg->PickupDelay != 100.0f) {

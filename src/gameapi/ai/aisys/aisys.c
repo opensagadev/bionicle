@@ -720,7 +720,7 @@ static void AISysCheckAntinode_Rectangle(APIOBJECT *apiobj, AIANTINODE *antinode
         return;
     }
     NuVecRotateY(dp, dp, -antinode->roty);
-    if (AIFabs(dp->x) < antinode->rx + apiobj->ai->mover && AIFabs(dp->z) < antinode->rz + apiobj->ai->mover) {
+    if (AIFabs(dp->x) < (antinode->rx + apiobj->ai->mover) && AIFabs(dp->z) < antinode->rz + apiobj->ai->mover) {
         dp->x = apiobj->pos.x - antinode->p.x;
         dp->y = 0.0f;
         dp->z = apiobj->pos.z - antinode->p.z;
@@ -2176,7 +2176,7 @@ static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *
             na = &row->pathinfo.path->nodes[row->nextcnx->ix[0]];
             nb = &row->pathinfo.path->nodes[row->nextcnx->ix[1]];
             distsq = NuInfiniteLineToPointDistSqr(&na->p, &nb->p, &pivot);
-            if (distsq <= group->r * group->r) {
+            if (distsq <= (group->r * group->r)) {
                 row->turning = 1;
             }
         }
@@ -2326,7 +2326,7 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
                 na = &row->pathinfo.path->nodes[row->nextcnx->ix[0]];
                 nb = &row->pathinfo.path->nodes[row->nextcnx->ix[1]];
                 distsq = NuInfiniteLineToPointDistSqr(&na->p, &nb->p, &pivot);
-                if (distsq <= group->r * group->r) {
+                if (distsq <= (group->r * group->r)) {
                     row->turning = 1;
                 }
             }

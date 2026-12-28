@@ -3351,7 +3351,7 @@ extern "C" void MenuDrawControls(MENU *menu) {
         if (i > 1 && i < 4 && pc_config_unknown_6cb228 == 1) {
             key = PcCtlBlank2;
         } else if (PcCtlWaiting != 0 && PcCtlPlayer != 1 && i == menu->y) {
-            key = "........";
+            key = ".........";
         } else {
             key = NuInputKeyName(PcCtlTable1->v[PcCtlRow[i]]);
         }
@@ -3359,7 +3359,7 @@ extern "C" void MenuDrawControls(MENU *menu) {
         if (i > 1 && i < 4 && pc_config_unknown_6cb228 == 2) {
             key = PcCtlBlank2;
         } else if (PcCtlWaiting != 0 && PcCtlPlayer != 0 && i == menu->y) {
-            key = "........";
+            key = ".........";
         } else {
             key = NuInputKeyName(PcCtlTable2->v[PcCtlRow[i]]);
         }

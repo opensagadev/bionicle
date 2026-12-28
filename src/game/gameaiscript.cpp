@@ -5795,7 +5795,7 @@ static int Action_RoodakaMove(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET
                 TERRCHAR(cr)->Velocity.x = 1.0f / t * TERRCHAR(cr)->Velocity.x;
                 TERRCHAR(cr)->Velocity.y = 1.0f / t * TERRCHAR(cr)->Velocity.y - t * cr->AIGravityAccel * 0.5f;
                 TERRCHAR(cr)->Velocity.z = 1.0f / t * TERRCHAR(cr)->Velocity.z;
-                if (FloorF(fSplinePos + 0.5f) + 0.1f >= SPLINE->NumPoints) {
+                if ((FloorF(fSplinePos + 0.5f) + 0.1f) >= SPLINE->NumPoints) {
                     VuVec *pv = &TERRCHAR(cr)->Velocity;
                     pv->x = 0.0f;
                     pv->y = 0.0f;
