@@ -500,7 +500,7 @@ void GUI_GetStatusUnlockedMask(GUIWindow *caller, void *destination, int param) 
 }
 
 /* Level names in the string table are LEVEL_<name>. */
-__inline void RemapLevelName(char *Name) {
+void RemapLevelName(char *Name) {
     char temp[64];
 
     sprintf(temp, "LEVEL_%s", Name);
@@ -6695,59 +6695,46 @@ static float teleMoveY;
  * at a time (`~n` waits n seconds, `*` and `@` break the line, `^X` inserts a status value). Drawn
  * twice: the shadow style first, then the main style. */
 void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
-    int NoEndChar;
-    float timerD;
-    int centered;
-    float centreOffset;
-    float scrollY;
-    float cycle;
-    float alpha;
+    NUWCHAR *stringEntry;
     NUCOLOUR32 col;
-    int scrollText;
+    float x;
+    float y;
+    float age;
+    float fProgress;
     int iProgress;
-    int isEnd;
     int firstPass;
+    float alpha;
+    int scrollText;
+    int NoEndChar;
+    int centered;
+    GUIWindow *top;
     int stringLength;
-    int nextSpace;
     int SearchDist;
     int s;
-    int id;
-    int n;
-    float age;
-    NUWCHAR *tempBuff;
     GUIQuery *q;
     char *LevelName;
-    float barProgress;
-    float fProgress;
-    float individualProg;
-    GUIWindow *top;
     int i;
-    float x;
-    NUWCHAR letter[2];
     unsigned char lower;
     int colR;
     int colB;
     int colG;
-    NUWCHAR wCharBuff[20];
-    float y;
 
     if (NULL == theGuiMaker) {
         return;
     }
+    NUWCHAR letter[2] = {0, 0};
     char tableString[1024] = {' '};
     NUWCHAR buffer[1024] = {' '};
-    letter[0] = 0;
-    letter[1] = 0;
     scrollText = 0;
     NoEndChar = 0;
     GUIStyle Style[2];
     Style[0] = *caller->style[0];
     Style[1] = *caller->style[1];
     centered = 0;
-    if ((int)(int)param != 10) {
-        NuStrCpy(tableString, TheFrontEnd->UnlockRoom.GetCurrentSubStr((int)(int)param));
+    if ((int)param != 10) {
+        NuStrCpy(tableString, TheFrontEnd->UnlockRoom.GetCurrentSubStr((int)param));
     }
-    if ((int)(int)param == 0 || (caller->bolt_on_text != NULL && caller->bolt_on_text->alignment == 1)) {
+    if ((int)param == 0 || (caller->bolt_on_text != NULL && caller->bolt_on_text->alignment == 1)) {
         centered = 1;
     }
     Style[0].fontScale[0] = (TheProfile.GetPrefWideScreen() ? 0.75f : 1.0f) * Style[0].fontScale[0];
@@ -6756,59 +6743,63 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
     LINEDISTAPART = Style[0].fontScale[1] * 1.75f;
     top = theGuiMaker->GetTopmostParent(caller);
     firstPass = 1;
-    if ((int)(int)param == -1) {
-        if (caller->bolt_on_text != NULL && (q = caller->GetQueryForType(0, NULL)) != NULL && caller->bolt_on_text != NULL) {
-            q->fn(caller, &caller->bolt_on_text->wtext, 0);
+    if ((int)param == -1) {
+        if (caller->bolt_on_text != NULL) {
+            q = caller->GetQueryForType(0, NULL);
+            if (q != NULL && caller->bolt_on_text != NULL) {
+                NUWCHAR **dest = &caller->bolt_on_text->wtext;
+                q->fn(caller, dest, 0);
+            }
         }
         NuStrCpyW(buffer, caller->bolt_on_text->wtext);
-    } else if ((int)(int)param == 10) {
+    } else if ((int)param == 10) {
         sprintf(tableString, "Boss%i_Desc", TheFrontEnd->BossRoom.SelIndx + 1);
         NuStrCpyW(buffer, NuStringTableGetByName(tableString));
-    } else if ((int)(int)param == 11) {
+    } else if ((int)param == 11) {
         if (TheFrontEnd->SelCreatSet == -1) {
-            goto done;
+            return;
         }
         sprintf(tableString, "Creat_%i", TheFrontEnd->SelCreatSet);
         NuStrCpyW(buffer, NuStringTableGetByName(tableString));
-    } else if ((int)(int)param >= 12 && (int)(int)param <= 19) {
+    } else if ((int)param >= 12 && (int)param <= 19) {
         NoEndChar = 1;
-        switch ((int)(int)param) {
+        switch ((int)param) {
             case 12:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEVEL_COMPLETED"));
+                stringEntry = NuStringTableGetByName("STATUS_LEVEL_COMPLETED");
                 break;
             case 13:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_GRADE"));
+                stringEntry = NuStringTableGetByName("STATUS_GRADE");
                 break;
             case 14:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEGO"));
+                stringEntry = NuStringTableGetByName("STATUS_LEGO");
                 break;
             case 15:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_SILVERC"));
+                stringEntry = NuStringTableGetByName("STATUS_SILVERC");
                 break;
             case 16:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_GOLDC"));
+                stringEntry = NuStringTableGetByName("STATUS_GOLDC");
                 break;
             case 17:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEVEL_UNLOCK"));
+                stringEntry = NuStringTableGetByName("STATUS_LEVEL_UNLOCK");
                 break;
             case 18:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_PIRAKA_UNLOCK"));
+                stringEntry = NuStringTableGetByName("STATUS_PIRAKA_UNLOCK");
                 break;
             case 19:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_ACHEIVEMENT"));
+                stringEntry = NuStringTableGetByName("STATUS_ACHEIVEMENT");
                 break;
             default:
-                NuStrCpyW(buffer, (NUWCHAR *)param);
+                stringEntry = (NUWCHAR *)param;
                 break;
         }
-    } else if ((int)(int)param == 0 || (int)(int)param == 6 || (int)(int)param == 8) {
+        NuStrCpyW(buffer, stringEntry);
+    } else if ((int)param == 0 || (int)param == 6 || (int)param == 8) {
         NuAsciiToUnicode(buffer, tableString);
     } else {
         NuStrCpyW(buffer, NuStringTableGetByName(tableString));
     }
     stringLength = NuStrLenW(buffer);
-    i = 0;
-    while (i < stringLength) {
+    for (i = 0; i < stringLength; i++) {
         if (buffer[i] == '^') {
             if (buffer[i + 1] == 'L') {
                 buffer[i] = 0;
@@ -6823,11 +6814,13 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                 stringLength = NuStrLenW(buffer);
             } else if (buffer[i + 1] == 'S' || buffer[i + 1] == 'T' || buffer[i + 1] == 'U' || buffer[i + 1] == 'V' ||
                        buffer[i + 1] == 'W' || buffer[i + 1] == 'X' || buffer[i + 1] == 'Y' || buffer[i + 1] == 'Z') {
+                NUWCHAR *tempBuff;
                 if (buffer[i + 1] == 'S') {
                     GUI_GetStatusLevel(NULL, &tempBuff, 0);
                 } else if (buffer[i + 1] == 'T') {
                     GUI_GetStatusComplete(NULL, &tempBuff, 0);
                 } else if (buffer[i + 1] == 'U') {
+                    NUWCHAR wCharBuff[20];
                     tempBuff = wCharBuff;
                     GUI_SPrintInt(wCharBuff, (int)LegoLastScore);
                 } else if (buffer[i + 1] == 'V') {
@@ -6845,26 +6838,25 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                 stringLength = NuStrLenW(buffer);
             }
         }
-        i++;
     }
-    if ((int)(int)param == 7 || (int)(int)param == 1 || (int)(int)param == 9 || (int)(int)param == 10) {
+    if ((int)param == 7 || (int)param == 1 || (int)param == 9 || (int)param == 10) {
         scrollText = 1;
     }
-    if ((int)(int)param == 0) {
+    if ((int)param == 0) {
         age = PREPRINTWAIT * 0.33333334f;
         if (top->age < age) {
             memset(CurrentUnlockTimer, 0, sizeof(CurrentUnlockTimer));
             teleMoveY = 0.0f;
         }
         age = top->age - age;
-    } else if ((int)(int)param == 11) {
+    } else if ((int)param == 11) {
         age = PREPRINTWAIT * 0.33333334f;
         if (top->age < age) {
             memset(CurrentUnlockTimer, 0, sizeof(CurrentUnlockTimer));
             teleMoveY = 0.0f;
         }
         age = top->age - age;
-    } else if ((int)(int)param != -1) {
+    } else if ((int)param != -1) {
         if (top->age < PREPRINTWAIT) {
             memset(CurrentUnlockTimer, 0, sizeof(CurrentUnlockTimer));
             teleMoveY = 0.0f;
@@ -6888,10 +6880,9 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
             iProgress = (int)(fProgress * 1024.0f);
             x = 0.0f;
             y = 0.0f;
-            i = 0;
-            if (iProgress >= 0) {
-                for (;;) {
-                    isEnd = 0;
+            {
+                for (i = 0; i <= iProgress; i++) {
+                    int isEnd = 0;
                     if (iProgress == i) {
                         isEnd = 1;
                     }
@@ -6902,16 +6893,17 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                         break;
                     }
                     if (buffer[i] == '~') {
-                        n = NuAToIW(&buffer[i + 1]);
-                        if ((float)i + (float)n / TELEPRINTSPEEDPERCHAR > (float)iProgress) {
+                        int n = NuAToIW(&buffer[i + 1]);
+                        float fadeOff = (float)n / TELEPRINTSPEEDPERCHAR;
+                        if ((float)iProgress < (float)i + fadeOff) {
                             isEnd = 1;
                         } else {
-                            fProgress = fProgress - ((float)n / TELEPRINTSPEEDPERCHAR) * 0.0009765625f;
+                            fProgress = fProgress - fadeOff * 0.0009765625f;
                             iProgress = (int)(fProgress * 1024.0f);
                             i = i + 2;
                         }
                     }
-                    individualProg = fProgress * 1024.0f - (float)i;
+                    float individualProg = fProgress * 1024.0f - (float)i;
                     if (fProgress * 1024.0f > CHARSTRANSLETTERS && firstPass == 1) {
                         individualProg = individualProg - CHARSTRANSLETTERS;
                         if (individualProg < 0.0f) {
@@ -6921,12 +6913,12 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                         } else {
                             CurrentUnlockTimer[i] = 1.0f - individualProg / CHARSTRANSALPHA;
                         }
-                    } else if (0.0f > individualProg || individualProg > CHARSTRANSALPHA) {
+                    } else if (individualProg < 0.0f || individualProg > CHARSTRANSALPHA) {
                         CurrentUnlockTimer[i] = 1.0f;
                     } else {
                         CurrentUnlockTimer[i] = individualProg / CHARSTRANSALPHA;
                     }
-                    nextSpace = 0;
+                    int nextSpace = 0;
                     SearchDist = 20;
                     if (stringLength - i < SearchDist) {
                         SearchDist = stringLength - i;
@@ -6943,16 +6935,16 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                         y = y + LINEDISTAPART;
                         x = 0.0f;
                     } else if (nextSpace != 0 && (float)(nextSpace + 1) * CHARDISTAPART + x > 0.95f * caller->parent->w) {
-                        x = 0.0f;
                         y = y + LINEDISTAPART;
+                        x = 0.0f;
                     } else if (buffer[i] == '@') {
                         x = 0.0f;
                         y = LINEDISTAPART * 0.5f + y;
                     } else if (buffer[i] == '^') {
+                        int id;
                         if (firstPass != 1 && (id = NuAToIW(&buffer[i + 1])) != 0) {
-                            barProgress = (fProgress - (float)i * 0.0009765625f) * 3.0f;
-                            timerD = (float)stringLength * 0.0009765625f;
-                            barProgress = SafeDivInline(barProgress, timerD);
+                            float timerD = (float)stringLength * 0.0009765625f;
+                            float barProgress = SafeDivInline((fProgress - (float)i * 0.0009765625f) * 3.0f, timerD);
                             if (barProgress > 1.0f) {
                                 barProgress = 1.0f;
                             }
@@ -6964,14 +6956,13 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                         if (isEnd == 0 && i != iProgress) {
                             letter[0] = buffer[i];
                             alpha = caller->alpha * CurrentUnlockTimer[i];
-                        } else if ((int)(int)param == 0
-                                       ? (float)stringLength * 0.0009765625f > fProgress
-                                       : ((int)(int)param > 0 &&
-                                          ((top->age - 0.33333334f * PREPRINTWAIT) / TELEPRINTSPEEDPERCHAR) * 0.0009765625f >
-                                              0.01171875f) ||
-                                             ((int)(int)param == -1 && isEnd != 0)) {
+                        } else if ((int)param == 0 ? (float)stringLength * 0.0009765625f > fProgress
+                                                   : ((int)param > 0 &&
+                                                      ((top->age - 0.33333334f * PREPRINTWAIT) / TELEPRINTSPEEDPERCHAR) * 0.0009765625f >
+                                                          0.01171875f) ||
+                                                         ((int)param == -1 && isEnd != 0)) {
                             letter[0] = 0xa3;
-                            cycle = NuFmod(top->age, 1.0f);
+                            float cycle = NuFmod(top->age, 1.0f);
                             if (i == iProgress && age != 0.0f) {
                                 alpha = caller->alpha;
                             } else if (isEnd == 0 && age != 0.0f) {
@@ -6986,26 +6977,26 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                             alpha = caller->alpha * CurrentUnlockTimer[i];
                         }
                         if ((firstPass != 1 && letter[0] != 0xa3) || (firstPass != 0 && letter[0] == 0xa3)) {
-                            colB = ((unsigned char *)&Style[0].fontColour)[2];
                             colR = Style[0].fontColour & 0xff;
-                            colG = ((unsigned char *)&Style[0].fontColour)[1];
+                            colG = (Style[0].fontColour >> 8) & 0xff;
+                            colB = (Style[0].fontColour >> 16) & 0xff;
                             col = ((((int)(128.0f * alpha) << 8 | (colB & 0xff)) << 8 | (colG & 0xff)) << 8) | (colR & 0xff);
-                            scrollY = 0.0f;
+                            float scrollOffset = 0.0f;
+                            float centreOffset = 0.0f;
                             if (scrollText != 0) {
-                                scrollY = teleMoveY;
+                                scrollOffset = teleMoveY;
                             }
-                            centreOffset = 0.0f;
                             if (centered != 0) {
                                 centreOffset = (float)stringLength * CHARDISTAPART * -0.5f;
                             }
-                            if (scrollText == 0 || scrollY + y >= 0.0f) {
-                                theGuiMaker->DrawChar(centreOffset + x, scrollY + y, 2, col, letter, &Style[0]);
+                            if (scrollText == 0 || scrollOffset + y >= 0.0f) {
+                                theGuiMaker->DrawChar(centreOffset + x, scrollOffset + y, 2, col, letter, &Style[0]);
                             }
                             x = x + CHARDISTAPART;
                         } else {
-                            colB = ((unsigned char *)&Style[1].fontColour)[2];
                             colR = Style[1].fontColour & 0xff;
-                            colG = ((unsigned char *)&Style[1].fontColour)[1];
+                            colG = (Style[1].fontColour >> 8) & 0xff;
+                            colB = (Style[1].fontColour >> 16) & 0xff;
                             col = ((((int)(128.0f * alpha) << 8 | (colB & 0xff)) << 8 | (colG & 0xff)) << 8) | (colR & 0xff);
                             if (letter[0] != ' ' && letter[0] != 0xa3) {
                                 lower = NuToLower(letter[0]);
@@ -7013,38 +7004,32 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                                     lower = letter[0] % 26 + 'a';
                                 }
                                 letter[0] = lower;
-                                scrollY = 0.0f;
+                                float scrollOffset = 0.0f;
+                                float centreOffset = 0.0f;
                                 if (scrollText != 0) {
-                                    scrollY = teleMoveY;
+                                    scrollOffset = teleMoveY;
                                 }
-                                centreOffset = 0.0f;
                                 if (centered != 0) {
                                     centreOffset = (float)stringLength * CHARDISTAPART * -0.5f;
                                 }
-                                if (scrollText == 0 || scrollY + y >= 0.0f) {
-                                    theGuiMaker->DrawChar(centreOffset + x, (Style[1].fontScale[1] * 0.5f + scrollY) + y, 2, col, letter,
-                                                          &Style[1]);
+                                if (scrollText == 0 || scrollOffset + y >= 0.0f) {
+                                    theGuiMaker->DrawChar(centreOffset + x, (Style[1].fontScale[1] * 0.5f + scrollOffset) + y, 2, col,
+                                                          letter, &Style[1]);
                                 }
                             }
                             x = x + CHARDISTAPART;
                         }
                     }
                     if (isEnd != 0 && scrollText != 0) {
-                        centreOffset = caller->parent->h * 0.9f;
-                        if (y > centreOffset) {
-                            NewSeekHalfLife(&teleMoveY, -(y - centreOffset), CALCPOW_0_1f);
+                        float maxY = caller->parent->h * 0.9f;
+                        if (y > maxY) {
+                            NewSeekHalfLife(&teleMoveY, -(y - maxY), CALCPOW_0_1f);
                         }
                         break;
                     }
-                    i++;
-                    if (!(i > iProgress)) {
-                        continue;
-                    }
-                    break;
                 }
             }
             if (1 != firstPass) {
-            done:
                 return;
             }
             firstPass = 0;

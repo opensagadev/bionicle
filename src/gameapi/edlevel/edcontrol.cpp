@@ -13,12 +13,6 @@ extern "C" {
 /* The level editor's controls: the input context the editor hands them, and one control
  * class per kind of member (bit flags, int, float, vector, matrix, string, ...). */
 
-/* Moves the editor's cursor, and the editor camera with it (name ours). */
-void LevelEditor::SetCursorPos(VuVec &pos) {
-    edCursorPos = pos;
-    edcamSetPos((NUVEC *)&edCursorPos);
-}
-
 EdInputContext::EdInputContext() {
     repeat = 0;
     released = 0;
@@ -490,8 +484,7 @@ void EdSpecialObjectControl::Process(EdInputContext &Input) {
         if (Input.pressed & 0x140) {
             Input.Remove(0x40);
             pRef->SetMemberData(pObject, EdType_NuHSpecial, &min_obj, 0);
-            theLevelEditor.edCursorPos = min_pos;
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+            theLevelEditor.SetCursorPos(min_pos);
         }
         sprintf(text, "special : %s", NuSpecialGetName(&nearestsph));
         theLevelEditor.AddInfoText(text);
@@ -690,8 +683,7 @@ void EdSpecialObjectNameControl::Process(EdInputContext &Input) {
         if (Input.pressed & 0x140) {
             Input.Remove(0x40);
             SetVal(NuSpecialGetName(&min_obj));
-            theLevelEditor.edCursorPos = min_pos;
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+            theLevelEditor.SetCursorPos(min_pos);
         }
         sprintf(text, "special : %s", NuSpecialGetName(&nearestsph));
         theLevelEditor.AddInfoText(text);

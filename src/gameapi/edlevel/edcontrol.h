@@ -6,6 +6,7 @@ extern "C" {
 #include "nu2api/nucore/nupad.h"
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuspecial.h"
+#include "gameapi/edtools/edcam.h"
 #include "gameapi/edtools/edui.h"
 }
 #include "gameapi/DynoSDK/VuVec.h"
@@ -249,7 +250,13 @@ class LevelEditor {
 
     LevelEditor();
     ~LevelEditor();
-    void SetCursorPos(VuVec &pos);
+
+    /* Moves the editor's cursor, and the editor camera with it (name ours). */
+    void SetCursorPos(VuVec &pos) {
+        edCursorPos = pos;
+        edcamSetPos((NUVEC *)&edCursorPos);
+    }
+
     void SetPadText(int bits, char *text);
     void DrawInfoText(char **text, int lines, int sx, int sy, int sw, int sh, int fntcol, int bkgcol);
     void DrawButtonText(char **text, int lines, int sx, int sy, int sw, int sh, int fntcol, int bkgcol);

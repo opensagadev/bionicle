@@ -150,30 +150,32 @@ int KdTerrain::GetTrisNearVerticalLine(VuVec &Point, DynoTri *TriList, int MaxTr
     NodeStack.Push(0);
     do {
         int NodeIndex = NodeStack.Pop();
-        KdNode *n = &Nodes[NodeIndex];
-        if (n->Norm_Index != 3) {
-            if (AXIS(Point, n->Norm_Index) >= n->Back_Plane) {
+        KdNode &N = Nodes[NodeIndex];
+        if (N.Norm_Index != 3) {
+            if (AXIS(Point, N.Norm_Index) >= N.Back_Plane) {
                 NodeStack.Push(NodeIndex + 1);
             }
-            if (AXIS(Point, n->Norm_Index) <= n->Front_Plane) {
-                NodeStack.Push(n->Back_Index);
+            if (AXIS(Point, N.Norm_Index) <= N.Front_Plane) {
+                NodeStack.Push(N.Back_Index);
             }
         } else {
-            KdBucket *b = &Buckets[n->Back_Index];
-            if (Point.x >= b->Min.x && Point.x <= b->Max.x && Point.z >= b->Min.z && Point.z <= b->Max.z) {
-                for (u16 i = 0; i < b->NumTris(); i++) {
-                    KdQuad *q = &Quads[b->TriIndex() + i];
-                    if (q->TerrainExtra == 0 || (FilterMask & q->TerrainExtra) == 0) {
-                        if (Point.x >= CORNER(q, 0)->x && Point.z >= CORNER(q, 4)->z && Point.x <= CORNER(q, 6)->x &&
-                            Point.z <= CORNER(q, 10)->z) {
-                            VuVec *V0 = &Verts[q->Indeces[0]];
-                            VuVec *V2 = &Verts[q->Indeces[2]];
-                            VuVec *V3 = &Verts[q->Indeces[3]];
+            KdBucket &Leaves = Buckets[N.Back_Index];
+            if (Point.x >= Leaves.Min.x && Point.x <= Leaves.Max.x && Point.z >= Leaves.Min.z && Point.z <= Leaves.Max.z) {
+                for (u16 i = 0; i < Leaves.NumTris(); i++) {
+                    int PolyIndex = Leaves.TriIndex() + i;
+                    KdQuad &Poly = Quads[PolyIndex];
+                    if (Poly.TerrainExtra == 0 || (FilterMask & Poly.TerrainExtra) == 0) {
+                        if (Point.x >= CORNER(&Poly, 0)->x && Point.z >= CORNER(&Poly, 4)->z && Point.x <= CORNER(&Poly, 6)->x &&
+                            Point.z <= CORNER(&Poly, 10)->z) {
+                            VuVec &A = Verts[Poly.Indeces[0]];
+                            VuVec &B = Verts[Poly.Indeces[1]];
+                            VuVec &C = Verts[Poly.Indeces[2]];
+                            VuVec &D = Verts[Poly.Indeces[3]];
                             if (NumTris < MaxTris) {
-                                TriList[NumTris++].Init(*V2, Verts[q->Indeces[1]], *V0, q->Material, q->TerrainExtra);
+                                TriList[NumTris++].Init(C, B, A, Poly.Material, Poly.TerrainExtra);
                             }
-                            if (q->Indeces[2] != q->Indeces[3] && NumTris < MaxTris) {
-                                TriList[NumTris++].Init(*V0, *V3, *V2, q->Material, q->TerrainExtra);
+                            if (Poly.Indeces[2] != Poly.Indeces[3] && NumTris < MaxTris) {
+                                TriList[NumTris++].Init(A, D, C, Poly.Material, Poly.TerrainExtra);
                             }
                         }
                     }

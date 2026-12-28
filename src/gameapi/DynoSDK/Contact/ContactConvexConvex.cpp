@@ -65,26 +65,6 @@ int ClipPolyToPlanes(int NumPlanes, int NumPoints, VuVec *Poly, VuVec *Planes, V
     return InSetSize;
 }
 
-static VuVec NegFwd(const VuVec &v) {
-    VuVec r;
-    r.x = -v.x;
-    r.y = -v.y;
-    r.z = -v.z;
-    return r;
-}
-
-/* The point's constructor, expanded in place here (it is out of line for the other sites). */
-static __forceinline void InitContact(ContactPoint2 *C, VuVec &P, VuVec &N, float D, unsigned int H, Material *A, Material *B) {
-    C->Point = P;
-    C->Normal = N;
-    C->Depth = D;
-    C->Hash = H;
-    C->Next = 0;
-    C->MaterialA = A;
-    C->MaterialB = B;
-    C->TerrainType = 0;
-}
-
 /* The clipped corners' store: the original's guard for it has no constructor loop, so its
  * type's constructor is empty. */
 struct __declspec(align(16)) ContactsHolder {
@@ -123,33 +103,27 @@ void ClipFeatures(ContactPoint2 *&Manifold, GjkFeature *Fa, GjkFeature *Fb, VuVe
         Manifold = Cp;
     } else {
         static VuVec Planes[20];
-        for (int i = 0; i < Fb->NumPoints;) {
-            i++;
-            int j = i % Fb->NumPoints;
-            VuVec Edge = SubFwd(Fb->Points[j], Fb->Points[i - 1]);
-            NuVecCross((NUVEC *)&Planes[i - 1], (NUVEC *)&Normal, (NUVEC *)&Edge);
+        for (int i = 0; i < Fb->NumPoints; i++) {
+            VuVec Edge = Fb->Points[(i + 1) % Fb->NumPoints] - Fb->Points[i];
+            NuVecCross((NUVEC *)&Planes[i], (NUVEC *)&Normal, (NUVEC *)&Edge);
             if (!Fb->ReverseWinding) {
-                Planes[i - 1] = NegFwd(Planes[i - 1]);
+                Planes[i] = -Planes[i];
             }
-            float wzx = Planes[i - 1].z * Fb->Points[i - 1].z + Planes[i - 1].x * Fb->Points[i - 1].x;
-            Planes[i - 1].w = wzx + Fb->Points[i - 1].y * Planes[i - 1].y;
+            Planes[i].w = Planes[i].Dot(Fb->Points[i]);
         }
         static ContactsHolder Contacts;
         int NumContacts = ClipPolyToPlanes(Fb->NumPoints, Fa->NumPoints, Fa->Points, Planes, Contacts);
         float RadSum = Fb->Radius + Fa->Radius;
         for (int i = 0; i < NumContacts; i++) {
-            VuVec d = SubFwd(Contacts[i], Fb->Points[0]);
-            float fDot = (Normal.y * Fb->Normal.y + Fb->Normal.x * Normal.x) + Fb->Normal.z * Normal.z;
+            VuVec Delta = SubFwd(((VuVec *)Contacts)[i], Fb->Points[0]);
+            float PDepth = ClipDot(Delta, Fb->Normal);
+            float fDot = ClipDot(Fb->Normal, Normal);
             if (fDot != 0.0f) {
-                float dzy = d.z * Fb->Normal.z + d.y * Fb->Normal.y;
-                float depth = (dzy + d.x * Fb->Normal.x) / fDot + RadSum;
+                float depth = PDepth / fDot + RadSum;
                 if (depth > 0.0f) {
-                    VuVec Point = Contacts[i];
-                    Point += ScaleFwd(Fa->Radius, OrigonalNorm);
-                    ContactPoint2 *Cq = (ContactPoint2 *)DynoMemBase::operator new(sizeof(ContactPoint2), 0);
-                    if (Cq) {
-                        InitContact(Cq, Point, OrigonalNorm, depth, i + 1, 0, 0);
-                    }
+                    VuVec Point = ((VuVec *)Contacts)[i];
+                    Point += OrigonalNorm * Fa->Radius;
+                    ContactPoint2 *Cq = new (0) ContactPoint2(Point, OrigonalNorm, depth, i + 1, 0, 0, 0);
                     Cq->Next = Manifold;
                     Manifold = Cq;
                 }

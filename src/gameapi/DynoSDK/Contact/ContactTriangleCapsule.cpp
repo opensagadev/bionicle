@@ -4,14 +4,6 @@
 
 #include "gameapi/DynoSDK/Geoms/TriangleGeom.h"
 
-static __inline VuVec ScaleBackI(const VuVec &v, float s) {
-    VuVec r;
-    r.x = v.x * s;
-    r.y = v.y * s;
-    r.z = v.z * s;
-    return r;
-}
-
 void TriangleGeom::UpdateMinMax() {
     Min.Set(3.4028235e38f, 3.4028235e38f, 3.4028235e38f);
     Max.x = -3.4028235e38f;
@@ -29,59 +21,55 @@ void TriangleGeom::UpdateMinMax() {
 }
 
 float ClosestPointOnTriangle(VuVec *P, VuVec *Out, VuVec *A, VuVec *B, VuVec *C) {
-    VuVec ab = SubFwd(*B, *A);
-    VuVec ac = SubFwd(*C, *A);
-    VuVec v = SubFwd(*P, *A);
-    float d1 = v.Dot(ab);
-    float d2 = v.Dot(ac);
+    VuVec ab = *B - *A;
+    VuVec ac = *C - *A;
+    VuVec ap = *P - *A;
+    float d1 = ab.Dot(ap);
+    float d2 = ac.Dot(ap);
     if (d1 <= 0.0f && d2 <= 0.0f) {
         *Out = *A;
-        return v.x * v.x + v.y * v.y + v.z * v.z;
+        return ap.Dot(ap);
     }
-    v = SubFwd(*P, *B);
-    float d3;
-    d3 = v.Dot(ab);
-    float d4 = v.Dot(ac);
+    VuVec bp = *P - *B;
+    float d3 = ab.Dot(bp);
+    float d4 = ac.Dot(bp);
     if (d3 >= 0.0f && d4 <= d3) {
         *Out = *B;
-        return v.x * v.x + v.z * v.z + v.y * v.y;
+        return bp.Dot(bp);
     }
-    v = SubFwd(*P, *C);
-    float d5 = v.Dot(ab);
-    float d6 = v.Dot(ac);
+    VuVec cp = *P - *C;
+    float d5 = ab.Dot(cp);
+    float d6 = ac.Dot(cp);
     if (d6 >= 0.0f && d5 <= d6) {
         *Out = *C;
-        return v.x * v.x + v.y * v.y + v.z * v.z;
+        return cp.Dot(cp);
     }
 
     float vc = d4 * d1 - d3 * d2;
     if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f) {
         *Out = *A + ab * (d1 / (d1 - d3));
         VuVec D = *P - *Out;
-        return D.x * D.x + D.y * D.y + D.z * D.z;
+        return D.Dot(D);
     }
     float vb = d5 * d2 - d6 * d1;
     if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f) {
         *Out = *A + ac * (d2 / (d2 - d6));
         VuVec D = *P - *Out;
-        return D.x * D.x + D.y * D.y + D.z * D.z;
+        return D.Dot(D);
     }
-    float va;
-    va = d6 * d3 - d5 * d4;
-    VuVec bc = SubFwd(*C, *B);
+    float va = d6 * d3 - d5 * d4;
+    VuVec bc = *C - *B;
     if (va <= 0.0f && (d4 - d3) >= 0.0f && (d5 - d6) >= 0.0f) {
         *Out = *B + bc * ((d4 - d3) / ((d4 - d3) + (d5 - d6)));
         VuVec D = *P - *Out;
-        return D.x * D.x + D.y * D.y + D.z * D.z;
+        return D.Dot(D);
     }
     float denom = 1.0f / (va + vb + vc);
     float vv = vb * denom;
     float ww = denom * vc;
-    ac = ScaleBackI(ac, ww);
-    VuVec Q = ScaleBackI(ab, vv);
-    Q = Q.AddFwd(*A);
-    Q = ac.AddFwd(Q);
-    *Out = Q;
+    VuVec W = ac * ww;
+    VuVec Q = ab * vv + *A;
+    *Out = W + Q;
     VuVec D = *P - *Out;
-    return D.x * D.x + D.y * D.y + D.z * D.z;
+    return D.Dot(D);
 }
