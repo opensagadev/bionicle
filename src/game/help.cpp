@@ -282,7 +282,7 @@ void Help::Process(gamepad_s *GamePad, NUPAD **Pad) {
     float TargetX;
     float TargetY;
     int Colour;
-    int UpgradeAbilityNeeded;
+    int UpgradeAbility;
     int DoAbilityStuff;
     int GotToa;
     int GotAbilityLevel;
@@ -301,7 +301,7 @@ void Help::Process(gamepad_s *GamePad, NUPAD **Pad) {
     if (Target != NULL && Target->Constraction != NULL) {
         Colour = Target->Constraction->SegColour;
         SuggestedConstractToa = Target->Constraction->SegColour;
-        UpgradeAbilityNeeded = Target->Constraction->SegColourUpgrade;
+        UpgradeAbility = Target->Constraction->SegColourUpgrade;
         IdealToa = Target->Constraction->SegColour;
     }
     if (Prompt_ConstractAbility != NULL && Prompt_ConstractToa_Upgrade != NULL && Prompt_ConstractToa != NULL &&
@@ -321,28 +321,30 @@ void Help::Process(gamepad_s *GamePad, NUPAD **Pad) {
             }
             if (Colour < 7) {
                 GotToa = DAT_00652cbc->CurrentCharacterSlot == Colour;
-                GotAbilityLevel = (Colour == 4 && UpgradeAbilityNeeded == 0) || TheProfile.GetToaAbilityLevel(Colour) != 0 ? 1 : 0;
+                GotAbilityLevel = (Colour == 4 && UpgradeAbility == 0) || TheProfile.GetToaAbilityLevel(Colour) != 0 ? 1 : 0;
                 CouldChange = DAT_00652cbc->CharacterDeathTime[Colour] == 0.0f && GotAbilityLevel != 0 ? 1 : 0;
             } else {
                 if (Colour == 7) {
-                    if (DAT_00652cbc->CanGoGold == 0 && DAT_00652cbc->GoldMode == 0) {
-                        CouldChange = 0;
-                        GotToa = DAT_00652cbc->GoldMode;
-                    } else {
-                        GotToa = DAT_00652cbc->GoldMode;
-                        CouldChange = 1;
-                    }
+                    CouldChange = DAT_00652cbc->CanGoGold != 0 || DAT_00652cbc->GoldMode != 0;
+                    GotToa = DAT_00652cbc->GoldMode;
+                    GotAbilityLevel = 1;
                 } else {
-                    if (Colour == 14 && TheDownloadManager->Toy.PirakaCharacterIndx != 12) {
-                        CouldChange = 0;
-                        GotToa = 0;
+                    if (Colour == 14) {
+                        if (TheDownloadManager->Toy.PirakaCharacterIndx == 12) {
+                            CouldChange = DAT_00652cbc->CharacterDeathTime[6] == 0.0f;
+                            GotToa = DAT_00652cbc->CurrentCharacterSlot == 6;
+                            GotAbilityLevel = 1;
+                        } else {
+                            CouldChange = 0;
+                            GotToa = 0;
+                            GotAbilityLevel = 1;
+                        }
+                    } else {
+                        CouldChange = DAT_00652cbc->CharacterDeathTime[6] == 0.0f;
+                        GotToa = DAT_00652cbc->CurrentCharacterSlot == 6;
                         GotAbilityLevel = 1;
-                        goto Prompts;
                     }
-                    CouldChange = DAT_00652cbc->CharacterDeathTime[6] == 0.0f;
-                    GotToa = DAT_00652cbc->CurrentCharacterSlot == 6;
                 }
-                GotAbilityLevel = 1;
             }
             if (GotToa != 0) {
                 if (GotAbilityLevel != 0) {
@@ -351,13 +353,10 @@ void Help::Process(gamepad_s *GamePad, NUPAD **Pad) {
                     }
                 }
             }
-            if (GotAbilityLevel == 0) {
-                if (GamePad->SpecialAbility) {
-                    ForceConstractionHint[Colour] = 1;
-                }
+            if (GotAbilityLevel == 0 && GamePad->SpecialAbility) {
+                ForceConstractionHint[Colour] = 1;
             }
         }
-    Prompts:
         if (ConstractPromptLocationActive != 0) {
             TheTargetManager->GenerateTargetScreenCoordsFromLoc(&ConstractPromptLocation, &DAT_00652cbc->UseCamMtx, &TargetX, &TargetY);
             Prompt_ConstractToa_Upgrade->SetCurrentPos(TargetX, TargetY);
@@ -371,17 +370,13 @@ void Help::Process(gamepad_s *GamePad, NUPAD **Pad) {
         }
         if (DoAbilityStuff != 0) {
             if (CouldChange == 0) {
-                if (UpgradeAbilityNeeded == 0 && (GotAbilityLevel != 0 || switchAbility != 0)) {
-                    AlternateFlashGuiWindows(Prompt_ConstractToa, NULL, ConstractAbilityToggle);
-                } else {
-                    AlternateFlashGuiWindows(Prompt_ConstractToa_Upgrade, NULL, ConstractAbilityToggle);
-                }
+                AlternateFlashGuiWindows(UpgradeAbility == 0 && (GotAbilityLevel != 0 || switchAbility != 0) ? Prompt_ConstractToa
+                                                                                                             : Prompt_ConstractToa_Upgrade,
+                                         NULL, ConstractAbilityToggle);
             } else if (GotToa == 0) {
-                if (UpgradeAbilityNeeded == 0 && (GotAbilityLevel != 0 || switchAbility != 0)) {
-                    AlternateFlashGuiWindows(Prompt_ConstractToa, Prompt_ConstractChange, ConstractAbilityToggle);
-                } else {
-                    AlternateFlashGuiWindows(Prompt_ConstractToa_Upgrade, Prompt_ConstractChange, ConstractAbilityToggle);
-                }
+                AlternateFlashGuiWindows(UpgradeAbility == 0 && (GotAbilityLevel != 0 || switchAbility != 0) ? Prompt_ConstractToa
+                                                                                                             : Prompt_ConstractToa_Upgrade,
+                                         Prompt_ConstractChange, ConstractAbilityToggle);
             } else {
                 AlternateFlashGuiWindows(Prompt_ConstractAbility, NULL, ConstractAbilityToggle);
             }
@@ -505,7 +500,8 @@ Level:
                 CurrentHintText = "HINT_LOSTMASK";
                 CurrentHintTargetId = -1;
                 Prompt_GenHint1->Activate(1);
-                TheProfile.ToolTips[19] = HintActive;
+                TheProfile.ToolTips[19] = 0;
+                HintActive = 1;
             } else {
                 if (TheProfile.ToolTips[6] != 0 && PickedMask != -1) {
                     if (TheProfile.ToolTips[6] == 1000) {
@@ -530,15 +526,16 @@ Level:
                 CurrentHintText = "HINT_WHITEMASK";
                 Prompt_GenHint1->Activate(1);
                 CurrentHintTargetId = -1;
-                TheProfile.ToolTips[4] = HintActive;
+                TheProfile.ToolTips[4] = 0;
+                HintActive = 1;
             }
         } else {
             CurrentHintText = "HINT_LOWHEALTH";
             CurrentHintTargetId = -1;
             Prompt_GenHint1->Activate(1);
-            TheProfile.ToolTips[18] = HintActive;
+            TheProfile.ToolTips[18] = 0;
+            HintActive = 1;
         }
-        HintActive = 1;
     }
 Hero:
     if (DAT_00652cbc->CanGoGold != 0) {
@@ -562,7 +559,7 @@ Hero:
         CurrentHintText = "HINT_GONEHERO";
         Prompt_GenHint1->Activate(1);
         CurrentHintTargetId = -1;
-        TheProfile.ToolTips[8] = HintActive;
+        TheProfile.ToolTips[8] = 0;
         HintActive = 1;
     } else {
         if (TheProfile.ToolTips[40] != 0 || ForceConstractionHint[2] != 0) {
@@ -611,7 +608,6 @@ Clear:
     for (i = 0; i < 16; i++) {
         ForceConstractionHint[i] = 0;
     }
-    State = TheProfile.ToolTips[50];
     if (HintActive == 0) {
         if (TheProfile.ToolTips[26] != 0 || ForceConstractionHint[6] != 0) {
             if (!(DAT_00652cbc->AbilityTargetId == 0 || (Seg = ((TargetInfo *)DAT_00652cbc->AbilityTargetId)->Constraction) == NULL ||
@@ -1222,9 +1218,10 @@ Clear:
                 return;
             }
         }
-        State = TheProfile.ToolTips[50];
         if (TheProfile.ToolTips[50] != 0) {
-            if (!(DAT_00652cbc->AbilityTargetId == 0 || !((TargetInfo *)DAT_00652cbc->AbilityTargetId)->Critter)) {
+            if (DAT_00652cbc->AbilityTargetId == 0 || !((TargetInfo *)DAT_00652cbc->AbilityTargetId)->Critter) {
+                State = 1000;
+            } else {
                 if (TheProfile.ToolTips[50] == 1000) {
                     CritterTimer1 = CritterTime1;
                 }
@@ -1234,15 +1231,13 @@ Clear:
                     NullCurTargTimer = NullCurTargTime;
                     CurrentHintText = "HINT_CRITTER";
                     Prompt_GenHint1->Activate(1);
-                    TheProfile.ToolTips[50] = 0;
-                    return;
+                    HintActive = 1;
+                    State = 0;
                 }
-            } else {
-                State = 1000;
             }
+            TheProfile.ToolTips[50] = State;
         }
     }
-    TheProfile.ToolTips[50] = State;
 }
 
 void Help::GenAbility(VuVec *TargetPos, int Colour, int CorrectType, int InRange) {

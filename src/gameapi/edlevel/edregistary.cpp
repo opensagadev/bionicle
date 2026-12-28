@@ -343,9 +343,9 @@ void EdRef::SetMemberData(void *Object, int TypeId, void *Data, int DataSize) {
 
 void EdRegistary::RegisterBaseTypes() {
     EdType_Char = RegisterType("Char", 1, SerialiseChar);
-    EdType_Short = RegisterType("Short", 2, SerialiseInt);
+    EdType_Short = RegisterType("Short", 2, SerialiseShort);
     EdType_Int = RegisterType("Int", 4, SerialiseInt);
-    EdType_Float = RegisterType("Float", 4, SerialiseInt);
+    EdType_Float = RegisterType("Float", 4, SerialiseFloat);
     EdType_VuVec = RegisterType("VuVec", 0x10, SerialiseVuVec);
     EdType_VuMtx = RegisterType("VuMtx", 0x40, SerialiseVuMtx);
     EdType_Enumeration = RegisterType("Enum", 4, SerialiseInt);

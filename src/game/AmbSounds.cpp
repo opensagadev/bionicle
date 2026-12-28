@@ -115,7 +115,6 @@ void AmbSfxMgr::FindSplines(VARIPTR *Buffer, VARIPTR *BufferEnd) {
 }
 
 void AmbSfxMgr::CheckSplines() {
-    VuVec DistFromInPoint;
     int insideNumOutSplines;
     VuVec Vec;
     VuVec DistApart;
@@ -159,6 +158,7 @@ void AmbSfxMgr::CheckSplines() {
                     LEV->AmbArea[i].Transition = 1.0f;
                 } else {
                     if (InsideSpline(LEV->AmbArea[i].OutSpline, &Vec) != 0) {
+                        VuVec DistFromInPoint;
                         insideNumOutSplines++;
                         KOut = FindBestSplineKVal(LEV->AmbArea[i].OutSpline, &Vec, 1);
                         KIn = FindBestSplineKVal(LEV->AmbArea[i].InSpline, &Vec, 1);

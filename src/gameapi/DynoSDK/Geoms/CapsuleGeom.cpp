@@ -92,9 +92,8 @@ bool CapsuleGeom::RayCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
     VuVec OminusC0 = Ray.Origin - C0;
     VuVec OminusC1;
     OminusC1 = Ray.Origin - C1;
-    VuVec Diff = C1 - C0;
     float D;
-    D = VuVecMagnitude(&Diff);
+    D = VuVecMagnitude(&(C1 - C0));
     float a = Ray.Length * Ray.Length;
     a = a + a;
     VuVec Sum;

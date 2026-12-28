@@ -1376,28 +1376,30 @@ void cbPtlChangeZ(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 /* The cut-off sliders keep cuton <= cutoff. */
 void cbPtlChangeCutOff(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     debinftype *dt;
-    float *val = (float *)&item;
+    EDUIITEM_SLIDER *sl = (EDUIITEM_SLIDER *)item;
+    float val;
 
     if (edpp_curr != -1 && edpp_ptls[edpp_curr].handle != -1) {
         dt = CURR_DEBINFO;
-        *val = ((EDUIITEM_SLIDER *)item)->actval;
-        dt->cutoff = *val;
-        if (*val < dt->cuton) {
-            dt->cuton = *val;
+        val = sl->actval;
+        dt->cutoff = val;
+        if (val < dt->cuton) {
+            dt->cuton = val;
         }
     }
 }
 
 void cbPtlChangeCutOn(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     debinftype *dt;
-    float *val = (float *)&item;
+    EDUIITEM_SLIDER *sl = (EDUIITEM_SLIDER *)item;
+    float val;
 
     if (edpp_curr != -1 && edpp_ptls[edpp_curr].handle != -1) {
         dt = CURR_DEBINFO;
-        *val = ((EDUIITEM_SLIDER *)item)->actval;
-        dt->cuton = *val;
-        if (*val > dt->cutoff) {
-            dt->cutoff = *val;
+        val = sl->actval;
+        dt->cuton = val;
+        if (val > dt->cutoff) {
+            dt->cutoff = val;
         }
     }
 }
@@ -1427,18 +1429,19 @@ static void UpdateTotalPtls(debinftype *dt) {
     float elapsed_time;
     float remaining_time;
     float ratio;
+    float total_on;
     int i;
 
-    ratio = 0.0f;
+    total_on = 0.0f;
     elapsed_time = 0.0f;
     while (elapsed_time < dt->etime) {
         on_time = dt->ival_on_ran + dt->ival_on;
         remaining_time = dt->etime - elapsed_time;
         if (remaining_time < on_time) {
-            ratio += remaining_time;
+            total_on += remaining_time;
             elapsed_time += remaining_time;
         } else {
-            ratio += on_time;
+            total_on += on_time;
             elapsed_time += on_time;
         }
         remaining_time = dt->etime - elapsed_time;
@@ -1448,7 +1451,7 @@ static void UpdateTotalPtls(debinftype *dt) {
             elapsed_time += dt->ival_off;
         }
     }
-    ratio = ratio / elapsed_time;
+    ratio = total_on / elapsed_time;
     dt->debnum = (short)((float)dt->partspersec * ratio * dt->etime);
     if (dt->debnum < 1) {
         dt->debnum = 1;
@@ -3838,19 +3841,17 @@ void FileLoadSingleEffectType(debinftype *effect, int version, char list) {
 
     EdFileRead(effect, 16);
     effect->listid = list;
-    temp = EdFileReadShort();
     if (version < 28) {
+        temp = EdFileReadShort();
         if (temp > 0) {
-            temp = temp * 60;
-            effect->partspersec = temp;
+            effect->partspersec = temp * 60;
         } else if (temp < 0) {
-            temp = (short)(-60 / temp);
-            effect->partspersec = temp;
+            effect->partspersec = -60 / temp;
         } else {
             effect->partspersec = 0;
         }
     } else {
-        effect->partspersec = temp;
+        effect->partspersec = EdFileReadShort();
     }
     effect->debnum = EdFileReadShort();
     if (version < 28) {

@@ -300,6 +300,7 @@ struct ToyResidentManager {
     /* 0x2ff4 */ int AllLoaded;
     /* 0x2ff8 */ int ConsoleId;
     char pad_2ffc[0x4];
+
     /* 0x3000 */ VuVec RootMove;
     /* 0x3010 */ VuVec RootOldPos[2];
     /* 0x3030 */ float RootAnimTime[2];
@@ -309,6 +310,12 @@ struct ToyResidentManager {
     /* 0x3048 */ float CurTurnSpeed;
     /* 0x304c */ int JumpSfxId[3];
     /* 0x3058 */ int Anim_State;
+
+    ToyResidentManager() {
+        ConsoleId = -1;
+        CurrentSelectedAnimState = -1;
+        CurrentSelectedAnimBody = -1;
+    }
 
     void InitialiseOnce(VARIPTR *Buffer, VARIPTR End, DownloadManager *_Parent);
     void ResetIdleTimer();

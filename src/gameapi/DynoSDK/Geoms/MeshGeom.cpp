@@ -20,10 +20,7 @@ static __inline float AbsF(float f) {
 
 MeshGeom::MeshGeom(int numVerts, VuVec *verts, int numTris, u16 *indeces) {
     Type = MESH;
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    Extents.w = 1.0f;
+    Extents.Set(0.0f, 0.0f, 0.0f);
     NumVerts = numVerts;
     Verts = verts;
     NumTris = numTris;
@@ -32,10 +29,7 @@ MeshGeom::MeshGeom(int numVerts, VuVec *verts, int numTris, u16 *indeces) {
 }
 
 void MeshGeom::CalculateExtents() {
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    Extents.w = 1.0f;
+    Extents.Set(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < NumVerts; i++) {
         for (int j = 0; j < 3; j++) {
             ((float *)&Extents)[j] =
@@ -75,21 +69,21 @@ void MeshGeom::GetMinMax(VuVec &min, VuVec &max) {
     float a21;
     float a22;
     T = Transform;
-    FabsTransform.m[0][0] = AbsF(T->m[0][0]);
-    a01 = AbsF(T->m[0][1]);
-    a02 = AbsF(T->m[0][2]);
-    FabsTransform.m[1][0] = AbsF(T->m[1][0]);
-    a11 = AbsF(T->m[1][1]);
-    a12 = AbsF(T->m[1][2]);
-    FabsTransform.m[2][0] = AbsF(T->m[2][0]);
-    a21 = AbsF(T->m[2][1]);
-    a22 = AbsF(T->m[2][2]);
+    FabsTransform[0][0] = AbsF((*T)[0][0]);
+    a01 = AbsF((*T)[0][1]);
+    a02 = AbsF((*T)[0][2]);
+    FabsTransform[1][0] = AbsF((*T)[1][0]);
+    a11 = AbsF((*T)[1][1]);
+    a12 = AbsF((*T)[1][2]);
+    FabsTransform[2][0] = AbsF((*T)[2][0]);
+    a21 = AbsF((*T)[2][1]);
+    a22 = AbsF((*T)[2][2]);
     VuVec Rad;
-    Rad.x = (FabsTransform.m[0][0] * Extents.x + FabsTransform.m[1][0] * Extents.y) + FabsTransform.m[2][0] * Extents.z;
-    Rad.y = (a01 * Extents.x + a21 * Extents.z) + a11 * Extents.y;
-    Rad.z = (a02 * Extents.x + a22 * Extents.z) + a12 * Extents.y;
-    min = SubFwd(*(VuVec *)&T->m[3][0], Rad);
-    max = Rad.AddFwd(*(VuVec *)&Transform->m[3][0]);
+    Rad.x = ((FabsTransform[0][0] * Extents.x) + FabsTransform[1][0] * Extents.y) + FabsTransform[2][0] * Extents.z;
+    Rad.y = ((a01 * Extents.x) + (a21 * Extents.z)) + (a11 * Extents.y);
+    Rad.z = ((a02 * Extents.x) + (a22 * Extents.z)) + (a12 * Extents.y);
+    min = SubFwd(*(VuVec *)&(*T)[3][0], Rad);
+    max = Rad.AddFwd(*(VuVec *)&(*Transform)[3][0]);
     for (int i = 0; i < 3; i++) {
         if ((&min.x)[i] > (&max.x)[i]) {
             DbgFileLine(".\\Geoms\\MeshGeom.cpp", 0x68)("Extents(%f,%f,%f)", Extents.x, Extents.y, Extents.z);
@@ -149,12 +143,12 @@ bool MeshGeom::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
         return false;
     }
     VuMtx *M = Transform;
-    float nx = M->m[2][0] * Result.HitNormal.z + M->m[1][0] * Result.HitNormal.y;
-    nx = nx + M->m[0][0] * Result.HitNormal.x;
-    float ny = M->m[2][1] * Result.HitNormal.z + M->m[1][1] * Result.HitNormal.y;
-    ny = ny + M->m[0][1] * Result.HitNormal.x;
-    float nz = M->m[2][2] * Result.HitNormal.z + M->m[1][2] * Result.HitNormal.y;
-    nz = nz + M->m[0][2] * Result.HitNormal.x;
+    float nx = (M->m[2][0] * Result.HitNormal.z) + (M->m[1][0] * Result.HitNormal.y);
+    nx = nx + (M->m[0][0] * Result.HitNormal.x);
+    float ny = (M->m[2][1] * Result.HitNormal.z) + (M->m[1][1] * Result.HitNormal.y);
+    ny = ny + (M->m[0][1] * Result.HitNormal.x);
+    float nz = (M->m[2][2] * Result.HitNormal.z) + (M->m[1][2] * Result.HitNormal.y);
+    nz = nz + (M->m[0][2] * Result.HitNormal.x);
     Result.HitNormal.z = nz;
     Result.HitNormal.x = nx;
     Result.HitNormal.y = ny;

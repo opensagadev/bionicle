@@ -125,9 +125,9 @@ void Brutaka_AttackOpponent(int shots_requested) {
     if (!(fDot < 0.9f) && Timer == 0.0f) {
         CurrentBoss->AttackMode = 1;
         if (ShotCount >= shots_requested) {
+            ShotCount = 0;
             SubPhase++;
             CurrentBoss->AllowedToTurnWhilstAnimLocked = 0;
-            ShotCount = 0;
             Timer = -1.0f;
             return;
         }
@@ -272,12 +272,12 @@ int Creature::BrutakaProcess(AISYS_s *ai_system, AIPACKET_s *ai_packet) {
     if (CurrentBoss != this) {
         AiSys = ai_system;
         AiPacket = ai_packet;
+        CurrentBoss = this;
         Difficulty = TheProfile.LevelsCompleted[1] + TheProfile.LevelsCompleted[5] + TheProfile.LevelsCompleted[9] +
                      TheProfile.LevelsCompleted[13] + TheProfile.LevelsCompleted[17] + TheProfile.LevelsCompleted[21];
         Phase = 0;
         SubPhase = 0;
         BossWave = 1;
-        CurrentBoss = this;
         BossWaveOffset = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWaveOffset", NULL);
         BossLocators = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossLocators", NULL);
         DeathState = charbaseFindAnimStateByDef(cdata->CharDef, "death");

@@ -59,7 +59,7 @@ ContactPoint2 *GetManifoldTerrainBox(Geom *terrain, Geom *box) {
     }
     for (ContactPoint2 *Cp = Manifold; Cp; Cp = Cp->Next) {
         Cp->MaterialA = 0;
-        Cp->MaterialB = box->MyMaterial;
+        Cp->MaterialB = box->GetMaterial();
     }
     return Manifold;
 }

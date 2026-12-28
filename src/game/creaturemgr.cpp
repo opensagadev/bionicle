@@ -156,15 +156,13 @@ void CreatureManager::ProcessNodeLOS() {
                     dv = SubRaised(p, cr0->GetPos());
                     VuVec v;
                     v = dv;
-                    float fMagSqr = dv.x * dv.x + (dv.y * dv.y + dv.z * dv.z);
+                    float fMagSqr = (dv.z * dv.z) + (dv.y * dv.y) + (dv.x * dv.x);
                     if (fMagSqr < 10000.0f) {
                         float fMag;
 
-                        VuVec *pv = &v;
-                        fMag = VuVecMagnitude(pv);
-                        float Tofi = fMag;
-                        dir = *pv * (1.0f / fMag);
-                        if (SceneMgr->RayCast(cr0->GetPos(), dir, Tofi, 6, NULL) != NULL) {
+                        fMag = VuVecMagnitude(&v);
+                        dir = v * (1.0f / fMag);
+                        if (SceneMgr->RayCast(cr0->GetPos(), dir, fMag, 6, NULL) != NULL) {
                             node->appflags |= 2;
                         } else {
                             node->appflags &= ~2;
@@ -220,7 +218,7 @@ void CreatureManager::ProcessLocatorLOS() {
                     dv = SubRaised(p, cr0->GetPos());
                     VuVec v;
                     v = dv;
-                    float fMagSqr = dv.z * dv.z + dv.y * dv.y + dv.x * dv.x;
+                    float fMagSqr = (dv.z * dv.z) + (dv.y * dv.y) + (dv.x * dv.x);
                     if (fMagSqr < 10000.0f) {
                         float fMag;
                         fMag = VuVecMagnitude(&v);
@@ -772,7 +770,7 @@ void SpawnList::Add(AICREATURE *creat, CREATUREINFO *info, int ix) {
 
 /* The creature counts ManageAICreatures keeps (names ours): the creatures managed, and the
  * ones whose target flag at Target + 0x25 bit 1 is set. */
-int NumCreatures;
+static int NumCreatures;
 int NumTargetFlagCreatures;
 
 #define CREATURE_TARGET_FLAG(cr) (*(unsigned int *)((cr)->Target + 0x24) & 0x200)
@@ -847,9 +845,6 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
     int clipremove;
     float d2_spawn;
     VuVec vPos;
-    VuVec vMax;
-    VuMtx Mtx;
-    VuVec vMin;
 
     for (i = 0; i < 33; i++) {
         m_CreatureSets[i].NumAlive = 0;
@@ -899,7 +894,8 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
         d2 = VuVecDistSqr(&cr->GetPos(), &DAT_00652cbc->GetPos());
         if (aicreat != NULL) {
             vPos = VuVec(&aicreat->pos.x);
-            d2_spawn = VuVecDistSqr(&vPos, &DAT_00652cbc->GetPos());
+            VuVec PlayerPos = DAT_00652cbc->GetPos();
+            d2_spawn = VuVecDistSqr(&vPos, &PlayerPos);
             if (d2_spawn < d2) {
                 d2 = d2_spawn;
             }
@@ -1013,11 +1009,15 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
                 spawnlist.Add(aicreat, cinfo, i);
             } else {
                 float d2xz;
-                float dx = aicreat->pos.x - DAT_00652cbc->GetPos().x;
+                VuVec Player = DAT_00652cbc->GetPos();
+                float dx = aicreat->pos.x - Player.x;
                 float dz = aicreat->pos.z - DAT_00652cbc->GetPos().z;
                 d2xz = dx * dx + dz * dz;
                 float range = SetRespawnOffScreenRangeXZ(this, aicreat->set);
                 if (!(d2xz < range * range)) {
+                    VuVec vMax;
+                    VuMtx Mtx;
+                    VuVec vMin;
                     float r = CData.GetCData(aicreat->aitype)->RADIUS;
                     vMax = VuVec(r, r, r);
                     Mtx.m[3][0] = aicreat->pos.x;
@@ -1047,8 +1047,8 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
         }
     }
     for (i = 0; i < spawnlist.count; i++) {
-        aicreat = spawnlist.entries[i].creat;
         cinfo = spawnlist.entries[i].info;
+        aicreat = spawnlist.entries[i].creat;
         add = 1;
         if (m_CreatureSets[aicreat->set].MaxAlive > 0 && m_CreatureSets[aicreat->set].NumAlive >= m_CreatureSets[aicreat->set].MaxAlive) {
             add = 0;
@@ -1061,10 +1061,10 @@ void CreatureManager::ManageAICreatures(AISYS_s *aisys) {
         cr->AiIndex = (unsigned char)spawnlist.entries[i].ix;
         cr->ApiFlags0 |= 0x400;
 
-        cr->ai_area = aicreat->area;
         cr->ai_locator = aicreat->locator;
         cr->ai_respawn_locator = aicreat->respawn_locator;
         cr->ai_n_times_spawned = cinfo->NumRespawn;
+        cr->ai_area = aicreat->area;
         cr->ResetAICreature(aisys);
         if (cinfo->Suspended) {
             cr->Health = cinfo->Health;
@@ -1413,8 +1413,8 @@ void CreatureManager::ProcessPush() {
 static __forceinline VuVec SubOffsY(const VuVec &a, const VuVec &b, float off) {
     VuVec r;
     float ty = a.y + off;
-    r.x = b.x - a.x;
     r.y = b.y - ty;
+    r.x = b.x - a.x;
     r.z = b.z - a.z;
     return r;
 }
@@ -1423,8 +1423,7 @@ void CreatureManager::ProcessCreatureLOS() {
     Creature *cr0;
     Creature *cr1;
     int num_checks = LOSChecksPerFrame;
-    int cr0_inviewrange;
-    int cr1_inviewrange;
+    int inviewrange[2];
     float cr0_viewdistance;
     float cr1_viewdistance;
     VuVec dv;
@@ -1444,25 +1443,23 @@ void CreatureManager::ProcessCreatureLOS() {
             }
             if (cr0->TeamId != cr1->TeamId) {
                 VuVec vStart = cr0->GetPos();
-                VuVec r = SubOffsY(vStart, cr1->GetPos(), CREATURE_TERRCHAR(cr0)->RadiusVec.y);
-                dv = r;
                 VuVec v;
-                v = dv;
-                v.y = v.y + CREATURE_TERRCHAR(cr1)->RadiusVec.y;
-                cr0_viewdistance = cr0->cdata->VIEWDISTANCE;
-                cr1_viewdistance = cr1->cdata->VIEWDISTANCE;
-                float fMagSqr = v.y * v.y + v.z * v.z + v.x * v.x;
-                if (fMagSqr < cr0_viewdistance * cr0_viewdistance && v.y < cr0->cdata->MAX_VIEWHEIGHT && v.y > cr0->cdata->MIN_VIEWHEIGHT) {
-                    cr0_inviewrange = 1;
+                v = SubOffsY(vStart, cr1->GetPos(), CREATURE_TERRCHAR(cr0)->RadiusVec.y);
+                v.y = v.y + CREATURE_TERRCHAR(m_LOSCreatures[1])->RadiusVec.y;
+                cr0_viewdistance = m_LOSCreatures[0]->cdata->VIEWDISTANCE;
+                if (v.Dot(v) < cr0_viewdistance * cr0_viewdistance && v.y < cr0->cdata->MAX_VIEWHEIGHT &&
+                    v.y > cr0->cdata->MIN_VIEWHEIGHT) {
+                    inviewrange[0] = 1;
                 } else {
-                    cr0_inviewrange = 0;
+                    inviewrange[0] = 0;
                 }
-                if (fMagSqr < cr1_viewdistance * cr1_viewdistance && v.y < cr1->cdata->MAX_VIEWHEIGHT && v.y > cr1->cdata->MIN_VIEWHEIGHT) {
-                    cr1_inviewrange = 1;
+                if (v.Dot(v) < cr1->cdata->VIEWDISTANCE * cr1->cdata->VIEWDISTANCE && v.y < cr1->cdata->MAX_VIEWHEIGHT &&
+                    v.y > cr1->cdata->MIN_VIEWHEIGHT) {
+                    inviewrange[1] = 1;
                 } else {
-                    cr1_inviewrange = 0;
+                    inviewrange[1] = 0;
                 }
-                if (cr0_inviewrange == 0 && cr1_inviewrange == 0) {
+                if (inviewrange[0] == 0 && inviewrange[1] == 0) {
                     m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
                     m_LOSTable[cr1->m_id] &= ~((u64)1 << cr0->m_id);
                 } else {
@@ -1480,8 +1477,8 @@ void CreatureManager::ProcessCreatureLOS() {
                         m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
                         m_LOSTable[cr1->m_id] &= ~((u64)1 << cr0->m_id);
                     } else {
-                        SetLOS(cr0, cr1, cr0_inviewrange);
-                        SetLOS(cr1, cr0, cr1_inviewrange);
+                        SetLOS(cr0, cr1, inviewrange[0]);
+                        SetLOS(cr1, cr0, inviewrange[1]);
                     }
                     num_checks--;
                 }

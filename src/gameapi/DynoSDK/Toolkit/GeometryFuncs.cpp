@@ -71,22 +71,22 @@ float RayCastTri(VuVec &A, VuVec &B, VuVec &C, VuVec &Origin, VuVec &Dir, VuVec 
     e2.y = C.y - A.y;
     e2.z = C.z - A.z;
     NuVecCross((NUVEC *)&Normal, (NUVEC *)&e1, (NUVEC *)&e2);
-    if (!(Dir.x * Normal.x + Normal.y * Dir.y + Normal.z * Dir.z > 0.0f)) {
+    if (!((Dir.x * Normal.x) + (Normal.y * Dir.y) + (Normal.z * Dir.z) > 0.0f)) {
         VuVec p;
         NuVecCross((NUVEC *)&p, (NUVEC *)&Dir, (NUVEC *)&e2);
-        float det = p.x * e1.x + p.y * e1.y + p.z * e1.z;
+        float det = (p.x * e1.x) + (p.y * e1.y) + (p.z * e1.z);
         if (!(det < 1e-7f)) {
             VuVec s;
             s.x = Origin.x - A.x;
             s.y = Origin.y - A.y;
             s.z = Origin.z - A.z;
-            float u = p.x * s.x + s.y * p.y + s.z * p.z;
+            float u = (p.x * s.x) + (s.y * p.y) + (s.z * p.z);
             if (!(u < 0.0f) && !(u > det)) {
                 VuVec q;
                 NuVecCross((NUVEC *)&q, (NUVEC *)&s, (NUVEC *)&e1);
-                float v = q.x * Dir.x + q.y * Dir.y + q.z * Dir.z;
+                float v = (q.x * Dir.x) + (q.y * Dir.y) + (q.z * Dir.z);
                 if (!(v < 0.0f) && !(u + v > det)) {
-                    return (1.0f / det) * (q.x * e2.x + q.y * e2.y + q.z * e2.z);
+                    return (1.0f / det) * ((q.x * e2.x) + (q.y * e2.y) + (q.z * e2.z));
                 }
             }
         }
@@ -134,7 +134,7 @@ float RayCastAABB(VuVec &Min, VuVec &Max, VuVec &Origin, VuVec &Dir) {
 void ClosestPointOnLine(VuVec &P, VuVec &A, VuVec &B, VuVec &Out) {
     VuVec AB = B - A;
     VuVec AP = P - A;
-    float t = AP.Dot(AB) / AB.Dot(AB);
+    float t = (AB.x * AP.x + AP.y * AB.y + AP.z * AB.z) / AB.Dot(AB);
     if (t < 0.0f) {
         t = 0.0f;
     } else if (t > 1.0f) {

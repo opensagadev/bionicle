@@ -202,11 +202,11 @@ static void NewCast(DynoTri *tri_list, int tri_cnt, VuVec &pos, float ytol, floa
 
 /* The reflection of L about N, into R. */
 void FullReflect(NUVEC *N, NUVEC *L, NUVEC *R) {
-    float dotp = -(N->x * L->x) - N->z * L->z - N->y * L->y;
+    float dotp = (-N->x * L->x) + (-N->y * L->y) + (-N->z * L->z);
 
-    R->x = N->x * dotp * 2.0f + L->x;
-    R->y = N->y * dotp * 2.0f + L->y;
-    R->z = N->z * dotp * 2.0f + L->z;
+    R->x = (N->x * dotp * 2.0f) + L->x;
+    R->y = (N->y * dotp * 2.0f) + L->y;
+    R->z = (N->z * dotp * 2.0f) + L->z;
 }
 
 void TerrainSetCur(void *CurrentScene) {

@@ -163,9 +163,10 @@ void WaterArc::Render() {
         }
         return;
     }
-    mtx.m[3][0] = m_VisiblePoints[0].x;
-    mtx.m[3][1] = m_VisiblePoints[0].y;
-    mtx.m[3][2] = m_VisiblePoints[0].z;
+    VuVec *VisiblePoints = &m_VisiblePoints[0];
+    mtx.m[3][0] = VisiblePoints->x;
+    mtx.m[3][1] = VisiblePoints->y;
+    mtx.m[3][2] = VisiblePoints->z;
     mtx.m[0][0] = 1.0f;
     mtx.m[0][1] = 0.0f;
     mtx.m[0][2] = 0.0f;
@@ -179,7 +180,7 @@ void WaterArc::Render() {
     mtx.m[2][2] = 1.0f;
     mtx.m[2][3] = 0.0f;
     mtx.m[3][3] = 1.0f;
-    VuVec look = m_VisiblePoints[m_VisibleCount - 1] - m_VisiblePoints[0];
+    VuVec look = m_VisiblePoints[m_VisibleCount - 1] - *VisiblePoints;
     NuVecNorm((NUVEC *)&look, (NUVEC *)&look);
     look.w = 1.0f;
     *(V128 *)&mtx.m[2][0] = *(V128 *)&look;
@@ -191,14 +192,13 @@ void WaterArc::Render() {
     NuVecNorm((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[1][0]);
     mtx.m[0][3] = 0.0f;
     mtx.m[1][3] = 0.0f;
-    mtx.m[2][3] = 0.0f;
     mtx.m[3][3] = 1.0f;
     if (m_Timeout > 1.0f) {
         m_Timeout = 1.0f;
     }
-    traverse_beam = m_BackEdge;
     offset = 0.0f;
     seg_length = 0.0f;
+    traverse_beam = m_BackEdge;
     particle_step = 0;
     if (0.0f < m_FrontEdge) {
         segment = 1;
@@ -237,6 +237,7 @@ void WaterArc::Render() {
             }
         } while (offset < m_FrontEdge);
     }
+    mtx.m[2][3] = 0.0f;
 }
 
 int WaterArc::Process() {
@@ -257,7 +258,7 @@ int WaterArc::Process() {
         m_Decaying = 1;
     }
     FindTargets();
-    m_Timeout = m_Timeout - FRAMETIME * 0.5f;
+    m_Timeout = m_Timeout - (FRAMETIME * 0.5f);
     if (m_Timeout <= 0.0f) {
         m_Timeout = 0.0f;
         m_Locked = 0;
@@ -271,10 +272,10 @@ int WaterArc::Process() {
     }
     m_DamageTime = FRAMETIME + m_DamageTime;
     if (m_FrontEdge < m_Bullet->Range) {
-        m_FrontEdge = FRAMETIME * m_Speed + m_FrontEdge;
+        m_FrontEdge = (FRAMETIME * m_Speed) + m_FrontEdge;
     }
     if (m_BackEdge < m_Bullet->Range) {
-        m_BackEdge = FRAMETIME * m_Speed + m_BackEdge;
+        m_BackEdge = (FRAMETIME * m_Speed) + m_BackEdge;
     }
     if (active) {
         while (m_BackEdge > m_Spacing) {
@@ -305,7 +306,7 @@ int WaterArc::Process() {
                 to_insert = max_insert - tempcount;
             }
             for (n = 0; n < to_insert; n++) {
-                tempvec[tempcount++] = m_ReferencePoints[i] + ray * ((float)(n + 1) * length / (float)(to_insert + 1));
+                tempvec[tempcount++] = m_ReferencePoints[i] + (ray * ((float)(n + 1) * length / (float)(to_insert + 1)));
             }
         }
         if (tempcount < 2) {
@@ -316,7 +317,7 @@ int WaterArc::Process() {
             m_ReferencePoints[i] = tempvec[i];
         }
         for (i = tempcount; i < 25; i++) {
-            m_ReferencePoints[i] = tempvec[tempcount - 1] + ray * ((float)(i - tempcount + 1) * m_PointSpacing);
+            m_ReferencePoints[i] = tempvec[tempcount - 1] + (ray * ((float)(i - tempcount + 1) * m_PointSpacing));
         }
         m_ReferenceCount = (char)tempcount;
     }
@@ -334,7 +335,7 @@ int WaterArc::Process() {
     for (i = 1; i < 25; i++) {
         NewSeekHalfLife(&m_VisiblePoints[i], &m_ReferencePoints[i], m_Parent->m_JointMoveSpeed[i]);
         if (active) {
-            m_VisiblePoints[i].y = m_Parent->m_SineWobble[i & 7] * m_Bullet->BeamAmp + m_VisiblePoints[i].y;
+            m_VisiblePoints[i].y = (m_Parent->m_SineWobble[i & 7] * m_Bullet->BeamAmp) + m_VisiblePoints[i].y;
             m_VisiblePoints[i] += sideways * m_Parent->m_SineWobble[(i + 3) % 8] * m_Bullet->BeamAmp;
         }
     }
@@ -350,12 +351,12 @@ int WaterArc::Process() {
         for (i = 0; i < m_TargetCount; i++) {
             pos = *(VuVec *)m_TargetArray[i]->Mtx->m[3];
             ray = pos - m_ReferencePoints[0];
-            fMagSqr = (ray.x * ray.x + ray.z * ray.z) + ray.y * ray.y;
-            if (fMagSqr < m_FrontEdge * m_FrontEdge && fMagSqr > m_BackEdge * m_BackEdge - water_damage_min) {
+            fMagSqr = (ray.x * ray.x) + ray.z * ray.z + ray.y * ray.y;
+            if (fMagSqr < m_FrontEdge * m_FrontEdge && fMagSqr > (m_BackEdge * m_BackEdge) - water_damage_min) {
                 fMin = fMagSqr;
                 for (j = 0; j < m_VisibleCount; j++) {
                     rel = pos - m_VisiblePoints[j];
-                    fDist = (rel.x * rel.x + rel.z * rel.z) + rel.y * rel.y;
+                    fDist = ((rel.x * rel.x) + rel.z * rel.z) + (rel.y * rel.y);
                     if (fDist < fMin) {
                         fMin = fDist;
                     }

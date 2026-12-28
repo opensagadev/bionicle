@@ -1,11 +1,4 @@
 // from matohero src/gameapi/DynoSDK/Agents/Agent.cpp
-#include "gameapi/DynoSDK/Toolkit/Memory.h"
-struct ContactJoint;
-
-template <> struct DynoEarlyNew<ContactJoint> {
-    enum { value = 1 };
-};
-
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
 #include "gameapi/DynoSDK/Contact/ContactPoint.h"
 #include "gameapi/DynoSDK/Joints/Constraint.h"

@@ -735,8 +735,8 @@ void GUIMaker::SetStringTable(int lang, char *fname, char *label, char *language
 void GUIMaker::LoadStrings() {
     char *label = string_table_files[current_language].label;
     char *filename = string_table_files[current_language].filename;
-    char *language = string_table_files[current_language].language;
     int isCSV = 0;
+    char *language = string_table_files[current_language].language;
     char *c = NuStrRChr(filename, '.');
 
     if (c != NULL) {
@@ -1301,22 +1301,10 @@ void GUIWindow::SetState(STATE newState) {
 }
 
 void GUIWindow::OnActivate() {
-    if (bolt_on_interaction != NULL) {
-        for (int i = 0; i < 3; i++) {
-            if (bolt_on_interaction->query[i] == NULL) {
-                break;
-            }
-            if (bolt_on_interaction->querytype[i] == Q_ICON) {
-                if (bolt_on_interaction->query[i] != NULL) {
-                    icon = NULL;
-                    icon_prev = NULL;
-                    goto styles;
-                }
-                break;
-            }
-        }
-    }
-    if (icon != NULL) {
+    if (FindQueryInline(Q_ICON) != NULL) {
+        icon = NULL;
+        icon_prev = NULL;
+    } else if (icon != NULL) {
         GUIImage *img = icon->image;
         GUIMovie *mov;
 
@@ -1328,7 +1316,6 @@ void GUIWindow::OnActivate() {
             mov->refcount++;
         }
     }
-styles:
     for (int i = 0; i < 6; i++) {
         if (style[i] != NULL && style[i]->bkgIcon != NULL && style[i]->bkgIcon->image != NULL) {
             style[i]->bkgIcon->image->IncRef();
@@ -1338,19 +1325,9 @@ styles:
 }
 
 void GUIWindow::OnDeactivate() {
-    if (bolt_on_interaction != NULL) {
-        for (int i = 0; i < 3; i++) {
-            if (bolt_on_interaction->query[i] == NULL) {
-                break;
-            }
-            if (bolt_on_interaction->querytype[i] == Q_ICON) {
-                if (bolt_on_interaction->query[i] != NULL) {
-                    icon = NULL;
-                    icon_prev = NULL;
-                }
-                break;
-            }
-        }
+    if (FindQueryInline(Q_ICON) != NULL) {
+        icon = NULL;
+        icon_prev = NULL;
     }
     if (icon != NULL) {
         GUIImage *img = icon->image;
@@ -2431,8 +2408,10 @@ float GUIWindow::GetAbsoluteY() {
             GUIList *list = (GUIList *)par;
 
             if (p->depth < 0) {
+                GUINamed *n = p;
+
                 p->depth = 0;
-                for (GUINamed *n = p->prev; n != NULL; n = n->prev) {
+                while ((n = n->prev) != NULL) {
                     p->depth++;
                 }
             }
@@ -2852,7 +2831,7 @@ void GUIWindow::Animate(float dt) {
         if (alen <= 0.0f) {
             icon_blend = 1.0f;
         } else {
-            icon_blend = dt / alen + icon_blend;
+            icon_blend = (dt / alen) + icon_blend;
         }
     }
     dt = dt * animdir;
@@ -2896,16 +2875,16 @@ void GUIWindow::Animate(float dt) {
             end = 2;
         }
         if (animtype == JUDDER) {
-            x = NuRandFloat() * (1.0f - t) * 40.0f + ((1.0f - t) * ax[end] + t * ax[start]);
-            y = NuRandFloat() * (1.0f - t) * 40.0f + ((1.0f - t) * ay[end] + t * ay[start]);
+            x = (NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ax[end]) + (t * ax[start]));
+            y = (NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ay[end]) + (t * ay[start]));
         } else {
-            x = (1.0f - t) * ax[end] + t * ax[start];
-            y = (1.0f - t) * ay[end] + t * ay[start];
+            x = ((1.0f - t) * ax[end]) + (t * ax[start]);
+            y = ((1.0f - t) * ay[end]) + (t * ay[start]);
         }
-        w = (1.0f - t) * aw[end] + t * aw[start];
-        h = (1.0f - t) * ah[end] + t * ah[start];
-        alpha = (1.0f - t) * aalpha[end] + t * aalpha[start];
-        angle = (1.0f - t) * aangle[end] + t * aangle[start];
+        w = ((1.0f - t) * aw[end]) + (t * aw[start]);
+        h = ((1.0f - t) * ah[end]) + (t * ah[start]);
+        alpha = ((1.0f - t) * aalpha[end]) + (t * aalpha[start]);
+        angle = ((1.0f - t) * aangle[end]) + (t * aangle[start]);
     } else if (animdir < 0.0f) {
         dt = dt + time;
         time = dt;
@@ -2929,12 +2908,12 @@ void GUIWindow::Animate(float dt) {
         if (theGuiMaker->m_Backing_Out) {
             end = 1;
         }
-        x = (1.0f - t) * ax[end] + t * ax[0];
-        y = (1.0f - t) * ay[end] + t * ay[0];
-        w = (1.0f - t) * aw[end] + t * aw[0];
-        h = (1.0f - t) * ah[end] + t * ah[0];
-        alpha = (1.0f - t) * aalpha[end] + t * aalpha[0];
-        angle = (1.0f - t) * aangle[end] + t * aangle[0];
+        x = ((1.0f - t) * ax[end]) + (t * ax[0]);
+        y = ((1.0f - t) * ay[end]) + (t * ay[0]);
+        w = ((1.0f - t) * aw[end]) + (t * aw[0]);
+        h = ((1.0f - t) * ah[end]) + (t * ah[0]);
+        alpha = ((1.0f - t) * aalpha[end]) + (t * aalpha[0]);
+        angle = ((1.0f - t) * aangle[end]) + (t * aangle[0]);
     } else {
         x = ax[0];
         y = ay[0];
@@ -2954,9 +2933,10 @@ void GUIWindow::Render() {
             theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
             theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70;
         } else if (flags & FLAG_WIDESCREEN_RIGHT) {
-            theGuiMaker->m_CurrentWidescreenMode = 3;
-            theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
-            theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70 + theGuiMaker->PhysToVirtualOffset_16_9 * 2.0f;
+            GUIMaker *pTheGuiMaker = theGuiMaker;
+            pTheGuiMaker->m_CurrentWidescreenMode = 3;
+            pTheGuiMaker->PhysToVirtualRatioWidth = pTheGuiMaker->PhysToVirtualRatioWidth_16_9;
+            pTheGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70 + pTheGuiMaker->PhysToVirtualOffset_16_9 * 2.0f;
         } else if (flags & FLAG_WIDESCREEN_CENTRE) {
             theGuiMaker->m_CurrentWidescreenMode = 1;
             theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
@@ -3009,7 +2989,8 @@ void GUIWindow::Render() {
                     }
                     if (old != icon_prev) {
                         if (old != NULL && old->image != NULL) {
-                            old->image->refcount--;
+                            GUIImage *pImage = old->image;
+                            pImage->refcount--;
                         }
                     }
                 }
@@ -3019,7 +3000,8 @@ void GUIWindow::Render() {
             }
             if (icon_blend > 1.0f) {
                 if (icon_prev != NULL && icon_prev->image != NULL) {
-                    icon_prev->image->refcount--;
+                    GUIImage *pImage = icon_prev->image;
+                    pImage->refcount--;
                 }
                 icon_blend = 1.0f;
                 icon_prev = icon;
@@ -3193,11 +3175,11 @@ void GUIIcon::Draw(float sx, float sy, float sw, float sh, float angle, float px
     if (movie != NULL) {
         movie->visible = 1;
         if (movie->fmvmtl != NULL) {
-            mtl = ((NUFMVMTL *)movie->fmvmtl)->mtl;
             u0 = ((NUFMVMTL *)movie->fmvmtl)->uv_left;
             u1 = ((NUFMVMTL *)movie->fmvmtl)->uv_right;
             v0 = ((NUFMVMTL *)movie->fmvmtl)->uv_top;
             v1 = ((NUFMVMTL *)movie->fmvmtl)->uv_bottom;
+            mtl = ((NUFMVMTL *)movie->fmvmtl)->mtl;
         }
     }
     if (mtl == NULL && !theGuiMaker->editmode) {
@@ -3301,7 +3283,7 @@ void GUIText::Draw() {
     float mw;
     float mh;
     float x;
-    float y;
+    float y = 0.0f;
     float lineH;
     float baseline;
     float lineStep;
@@ -3316,10 +3298,10 @@ void GUIText::Draw() {
 
     param = 0;
     q = owner->GetQueryForType(Q_TEXT, &param);
+    mw = owner->w;
     if (q != NULL) {
         q->fn(owner, &wtext, param);
     }
-    mw = owner->w;
     txt = wtext;
     mh = owner->h;
     s = owner->style[owner->state];
@@ -3673,14 +3655,14 @@ void GUIMaker::DrawText(float x, float y, int origin, NUCOLOUR32 c, NUWCHAR *fmt
     }
     fh = GuiFabs(NuQFntHeight((NUQFNT *)s->font->qfnt));
     if (max_height > 0.0f && fh > max_height) {
+        squash_it = 1;
         fontscaley = max_height / fh * fontscaley;
-    } else if (!squash_it) {
-        goto no_rescale;
     }
-    NuQFntSetScale((NUQFNT *)s->font->qfnt, fontscalex, fontscaley);
-    len = NuQFntPrintLenW((NUQFNT *)s->font->qfnt, gui_text_buf_6a7348);
-    y = (fh - GuiFabs(NuQFntHeight((NUQFNT *)s->font->qfnt))) * 0.5f + y;
-no_rescale:
+    if (squash_it) {
+        NuQFntSetScale((NUQFNT *)s->font->qfnt, fontscalex, fontscaley);
+        len = NuQFntPrintLenW((NUQFNT *)s->font->qfnt, gui_text_buf_6a7348);
+        y = (fh - GuiFabs(NuQFntHeight((NUQFNT *)s->font->qfnt))) * 0.5f + y;
+    }
     if (pixels_wide != NULL) {
         *pixels_wide = len * virtualDisplay.w * 0.5f;
     }
@@ -4033,11 +4015,7 @@ void GUIMaker::Create(int NumDataBanks) {
     if (theGuiMaker == NULL) {
         theGuiMaker = ::CreateObject<GUIMaker>(BigBuffer);
     }
-    GUIMaker *g = theGuiMaker;
-
-    g->m_DataBankCount = NumDataBanks;
-    g->m_DataBankCurrent = 0;
-    g->m_DataBank = InitDataBanks(&BigBuffer, NumDataBanks);
+    theGuiMaker->CreateDataBanks(NumDataBanks);
     GUI_AddGenericActions(theGuiMaker);
     GUI_AddGenericQueries(theGuiMaker);
 }
@@ -4079,12 +4057,12 @@ GUIWindow *GUIWindow::ContainsRotRectPoint(float px, float py, int *depth) {
     for (i = 0; i < 4; i++) {
         tx = points[i][0] - pivx;
         ty = points[i][1] - pivy;
-        points[i][0] = tx * cos_a - ty * sin_a;
-        points[i][1] = ty * cos_a + tx * sin_a;
+        points[i][0] = (tx * cos_a) - (ty * sin_a);
+        points[i][1] = (ty * cos_a) + (tx * sin_a);
         points[i][0] = points[i][0] + pivx + x;
         points[i][1] = points[i][1] + pivy + y;
         gui_rotrect_corners_6a7b50[i * 2] = points[i][0];
-        gui_rotrect_corners_6a7b50[i * 2 + 1] = points[i][1];
+        gui_rotrect_corners_6a7b50[(i * 2) + 1] = points[i][1];
     }
     for (i = 0; i < 4; i++) {
         sides[i][0] = points[(i + 1) % 4][0] - points[i][0];
@@ -4099,7 +4077,7 @@ GUIWindow *GUIWindow::ContainsRotRectPoint(float px, float py, int *depth) {
         corners[i][1] = py - points[i][1];
     }
     for (i = 0; i < 4; i++) {
-        result[i] = normals[i][0] * corners[i][0] + normals[i][1] * corners[i][1];
+        result[i] = (normals[i][0] * corners[i][0]) + (normals[i][1] * corners[i][1]);
     }
     if (result[0] < 0.0f && result[1] < 0.0f && result[2] < 0.0f && result[3] < 0.0f) {
         if (*depth == 0) {

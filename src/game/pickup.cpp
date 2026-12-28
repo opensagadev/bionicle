@@ -957,81 +957,25 @@ void LegoPickupScreen::Process() {
 
 /* The PS2's VuMtx product, out of line (A in eax, B in ecx, the destination on the stack). */
 static void VuMtxMul(VuMtx *Dest, VuMtx *B, VuMtx *A) {
-    VuMtx T;
-    T.m[0][3] = 0.0f;
-    T.m[1][3] = 0.0f;
-    {
-        float x = B->m[0][0] * A->m[0][0];
-        float y = B->m[0][2] * A->m[2][0];
-        T.m[0][0] = (x + y) + A->m[1][0] * B->m[0][1];
-    }
-    {
-        float x = B->m[0][2] * A->m[2][1];
-        float y = A->m[1][1] * B->m[0][1];
-        float z = A->m[0][1] * B->m[0][0];
-        T.m[0][1] = x + y + z;
-    }
-    {
-        float x = A->m[2][2] * B->m[0][2];
-        float y = A->m[1][2] * B->m[0][1];
-        float z = B->m[0][0] * A->m[0][2];
-        T.m[0][2] = x + y + z;
-    }
-    {
-        float x = B->m[1][2] * A->m[2][0];
-        float y = B->m[1][0] * A->m[0][0];
-        float z = B->m[1][1] * A->m[1][0];
-        T.m[1][0] = x + y + z;
-    }
-    {
-        float x = B->m[1][2] * A->m[2][1];
-        float y = B->m[1][1] * A->m[1][1];
-        float z = A->m[0][1] * B->m[1][0];
-        T.m[1][1] = x + y + z;
-    }
-    {
-        float x = B->m[1][1] * A->m[1][2];
-        float y = B->m[1][0] * A->m[0][2];
-        float z = B->m[1][2] * A->m[2][2];
-        T.m[1][2] = x + y + z;
-    }
-    {
-        float x = B->m[2][2] * A->m[2][0];
-        float y = B->m[2][0] * A->m[0][0];
-        T.m[2][0] = (x + y) + A->m[1][0] * B->m[2][1];
-    }
-    {
-        float x = B->m[2][2] * A->m[2][1];
-        float y = A->m[0][1] * B->m[2][0];
-        float z = A->m[1][1] * B->m[2][1];
-        T.m[2][1] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][1];
-        float y = B->m[2][0] * A->m[0][2];
-        T.m[2][2] = (x + y) + B->m[2][2] * A->m[2][2];
-    }
-    {
-        float x = B->m[3][1] * A->m[1][0];
-        float y = B->m[3][2] * A->m[2][0];
-        float z = B->m[3][0] * A->m[0][0];
-        T.m[3][0] = x + y + z + A->m[3][0];
-    }
-    {
-        float x = B->m[3][1] * A->m[1][1];
-        float y = B->m[3][0] * A->m[0][1];
-        float z = B->m[3][2] * A->m[2][1];
-        T.m[3][1] = x + y + z + A->m[3][1];
-    }
-    {
-        float x = B->m[3][0] * A->m[0][2];
-        float y = A->m[2][2] * B->m[3][2];
-        float z = A->m[1][2] * B->m[3][1];
-        T.m[3][2] = x + y + z + A->m[3][2];
-    }
-    T.m[2][3] = 0.0f;
-    T.m[3][3] = 1.0f;
-    NuMtxCopy((NUMTX *)Dest, (NUMTX *)&T);
+    VuMtx r;
+
+    r.m[0][0] = (B->m[0][0] * A->m[0][0]) + (B->m[0][1] * A->m[1][0]) + (B->m[0][2] * A->m[2][0]);
+    r.m[0][1] = (B->m[0][0] * A->m[0][1]) + (B->m[0][1] * A->m[1][1]) + (B->m[0][2] * A->m[2][1]);
+    r.m[0][2] = (B->m[0][0] * A->m[0][2]) + (B->m[0][1] * A->m[1][2]) + (B->m[0][2] * A->m[2][2]);
+    r.m[0][3] = 0.0f;
+    r.m[1][0] = (B->m[1][0] * A->m[0][0]) + (B->m[1][1] * A->m[1][0]) + (B->m[1][2] * A->m[2][0]);
+    r.m[1][1] = (B->m[1][0] * A->m[0][1]) + (B->m[1][1] * A->m[1][1]) + (B->m[1][2] * A->m[2][1]);
+    r.m[1][2] = (B->m[1][0] * A->m[0][2]) + (B->m[1][1] * A->m[1][2]) + (B->m[1][2] * A->m[2][2]);
+    r.m[1][3] = 0.0f;
+    r.m[2][0] = (B->m[2][0] * A->m[0][0]) + (B->m[2][1] * A->m[1][0]) + (B->m[2][2] * A->m[2][0]);
+    r.m[2][1] = (B->m[2][0] * A->m[0][1]) + (B->m[2][1] * A->m[1][1]) + (B->m[2][2] * A->m[2][1]);
+    r.m[2][2] = (B->m[2][0] * A->m[0][2]) + (B->m[2][1] * A->m[1][2]) + (B->m[2][2] * A->m[2][2]);
+    r.m[2][3] = 0.0f;
+    r.m[3][0] = (B->m[3][0] * A->m[0][0]) + (B->m[3][1] * A->m[1][0]) + (B->m[3][2] * A->m[2][0]) + A->m[3][0];
+    r.m[3][1] = (B->m[3][0] * A->m[0][1]) + (B->m[3][1] * A->m[1][1]) + (B->m[3][2] * A->m[2][1]) + A->m[3][1];
+    r.m[3][2] = (B->m[3][0] * A->m[0][2]) + (B->m[3][1] * A->m[1][2]) + (B->m[3][2] * A->m[2][2]) + A->m[3][2];
+    r.m[3][3] = 1.0f;
+    NuMtxCopy((NUMTX *)Dest, (NUMTX *)&r);
 }
 
 Geom *SceneManager::SphereCast(VuVec &Origin, VuVec &Dir, float Radius, float &Tofi, int GroupMask, RayResult *Result) {
@@ -1565,7 +1509,7 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     int j;
     NUHSPECIAL *Obj = TheEffectsManager->LegoObj;
     int BounceValIndx;
-    char *SplineName;
+    char *SplineName = NULL;
     NUMTL *ForceMtl;
     int UnlockId;
     PUZZLE *RegenPuzzle;
@@ -1660,11 +1604,10 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                     Game.LevelsAvailable->OriginalGoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound] = UnlockId;
                     if (Game.GenFlags[0x90] != 0) {
                         Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound] = UnlockId;
-                        NumGoldMasksFound++;
                     } else {
                         UnlockId = Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound];
-                        NumGoldMasksFound++;
                     }
+                    NumGoldMasksFound++;
                 }
             } else {
                 ObjType = 0x12;
@@ -2094,13 +2037,13 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
             }
         }
     }
-    p = DynamicList.Head;
+    p = Next = DynamicList.Head;
     TimeBasePickupTime = FRAMETIME;
     if (((CutCameraActive(theCutSceneManager) != 0) && theCutSceneManager->m_CamPanning != 0) || FREEZEDYNTIME != 0) {
         TimeBasePickupTime = 0.0f;
     }
-    for (; p != NULL; p = Next) {
-        Next = p->next;
+    while (p != NULL) {
+        Next = Next->next;
         if (p->Type < 100) {
             p->Time = p->Time - TimeBasePickupTime;
         }
@@ -2113,10 +2056,10 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
             if (Game.LevelTime >= p->NextCollisionTime) {
                 ToFi = p->Type >= 0x12 ? FRAMETIME : LOWTYPECASTTIME;
                 Vel = &p->Velocity;
-                RayDir.x = ToFi * Vel->x;
+                RayDir[0] = ToFi * Vel->x;
                 RayDir.y = ToFi * Vel->y;
-                RayDir.z = ToFi * Vel->z;
-                RayDir.y = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + RayDir.y;
+                RayDir[2] = ToFi * Vel->z;
+                RayDir[1] = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + RayDir[1];
                 p->NextCollisionTime = (Game.LevelTime - FRAMETIME) + ToFi;
                 fMag = VuVecMagnitude(&RayDir);
                 OrigToFi = fMag;
@@ -2135,9 +2078,9 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                                 if (Result.HitNormal.y > FLOORNORMALY) {
                                     Normal = (VuVec *)&v010;
                                 }
-                                fDot = (Vel->z * Normal->z + Vel->y * Normal->y) + Vel->x * Normal->x;
+                                fDot = p->Velocity.Dot(*Normal);
                                 if (fDot > 0.0f) {
-                                    Mag = VuVecMagnitude(Vel);
+                                    Mag = VuVecMagnitude(&p->Velocity);
                                 } else {
                                     VuVecScaleAccum(&p->Velocity, Normal, -((BOUNCEDAMP[p->BounceIndx] + 1.0f) * fDot));
                                     if (p->BounceIndx > 2) {
@@ -2151,7 +2094,7 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                                         p->BounceIndx = p->BounceIndx + 1;
                                     }
                                     if (p->Type >= 100) {
-                                        p->Mtx.m[3][1] = OrigToFi * RayDir.y + p->Mtx.m[3][1];
+                                        p->Mtx.m[3][1] = OrigToFi * RayDir[1] + p->Mtx.m[3][1];
                                     } else {
                                         VuVecScaleAccum((VuVec *)&p->Mtx.m[3][0], &RayDir, OrigToFi);
                                     }
@@ -2178,17 +2121,14 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
             VuMtxMul(&p->Mtx, &PickupAngDeltaMtx[p->UniqueIndx][p->BounceIndx], &p->Mtx);
         }
         if (p->AutoPickupTime != 0.0f && ProcessTimer(p->AutoPickupTime) != 0) {
-            if (p->Type != 0x6a) {
-                PickBlock(p);
-            } else {
-                char *fenrahk = "FenrahkComing";
-                SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "MaskCollected", GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), fenrahk, NULL) + 1.0f,
-                             NULL);
+            if (p->Type == 0x6a) {
+                SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "MaskCollected",
+                             GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "FenrahkComing", NULL) + 1.0f, NULL);
                 DestroyDynLegoBlock(p);
+            } else {
+                PickBlock(p);
             }
-        } else if (!(p->Time > 0.0f)) {
-            goto destroy;
-        } else {
+        } else if (p->Time > 0.0f) {
             if (p->Type >= 100 && theRadar != NULL) {
                 theRadar->AddBlip(p);
             }
@@ -2197,16 +2137,18 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
             }
             if (p->CanBePicked != 0 && CanPickup != 0 && p->CanPickupTime <= 0.0f &&
                 VuVecDistSqr((VuVec *)&p->Mtx.m[3][0], PlayerPos) < PICKUPDISTSQR) {
-                if (p->Type != 0x6a) {
-                    PickBlock(p);
-                } else {
+                if (p->Type == 0x6a) {
                     SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "MaskCollected",
                                  GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "FenrahkComing", NULL) + 1.0f, NULL);
-                destroy:
                     DestroyDynLegoBlock(p);
+                } else {
+                    PickBlock(p);
                 }
             }
+        } else {
+            DestroyDynLegoBlock(p);
         }
+        p = Next;
     }
     MaskPickupPntr = MaskStaticPickups;
     {

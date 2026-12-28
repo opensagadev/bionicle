@@ -210,10 +210,11 @@ int KdTerrain::GetTrisInAABB(VuVec &Min, VuVec &Max, int MaxTris, DynoTri *TriLi
                         if (CORNER(q, 0)->x <= Max.x && CORNER(q, 2)->y <= Max.y && CORNER(q, 4)->z <= Max.z && CORNER(q, 6)->x >= Min.x &&
                             CORNER(q, 8)->y >= Min.y && CORNER(q, 10)->z >= Min.z) {
                             VuVec *V0 = &Verts[q->Indeces[0]];
+                            VuVec *V1 = &Verts[q->Indeces[1]];
                             VuVec *V2 = &Verts[q->Indeces[2]];
                             VuVec *V3 = &Verts[q->Indeces[3]];
                             if (NumTris < MaxTris) {
-                                TriList[NumTris++].Init(*V2, Verts[q->Indeces[1]], *V0, q->Material, q->TerrainExtra);
+                                TriList[NumTris++].Init(*V2, *V1, *V0, q->Material, q->TerrainExtra);
                             }
                             if (q->Indeces[2] != q->Indeces[3] && NumTris < MaxTris) {
                                 TriList[NumTris++].Init(*V0, *V3, *V2, q->Material, q->TerrainExtra);
@@ -320,9 +321,8 @@ bool KdTerrain::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
         KdNode *n = &Nodes[NodeIndex];
         float *Nrm = &R.Normal.x;
         if (!(t > Result.Tofi)) {
-            unsigned char axis = n->Norm_Index;
-            if (axis != 3) {
-                float p = t * Nrm[axis] + AXIS(R.Origin, axis);
+            if (n->Norm_Index != 3) {
+                float p = t * Nrm[n->Norm_Index] + AXIS(R.Origin, n->Norm_Index);
                 if (p < n->Back_Plane) {
                     NearStack.Push(n->Back_Index);
                     NearMinStack.Push(t);
@@ -476,7 +476,8 @@ bool KdTerrain::EllipseCast(DynoRay &ray, RayResult &Result, int NumTris, DynoTr
     EllipseRay.Origin.y = EllipseRay.Origin.y * InvScale;
     EllipseRay.Normal.y = EllipseRay.Normal.y * InvScale;
     for (int i = 0; i < NumTris; i++) {
-        memcpy(&Tri, &TriList[i], sizeof(DynoTri));
+        unsigned int Size = sizeof(DynoTri);
+        memcpy(&Tri, &TriList[i], Size);
         Tri.Verts[0].y = Tri.Verts[0].y * InvScale;
         Tri.Verts[1].y = Tri.Verts[1].y * InvScale;
         Tri.Verts[2].y = Tri.Verts[2].y * InvScale;
@@ -522,7 +523,8 @@ bool KdTerrain::BionicleCast(DynoRay &ray, RayResult &Result, int NumTris, DynoT
     EllipseRay.Origin.y = EllipseRay.Origin.y * InvScale;
     EllipseRay.Normal.y = EllipseRay.Normal.y * InvScale;
     for (int i = 0; i < NumTris; i++) {
-        memcpy(&Tri, &TriList[i], sizeof(DynoTri));
+        unsigned int Size = sizeof(DynoTri);
+        memcpy(&Tri, &TriList[i], Size);
         Tri.Verts[0].y = Tri.Verts[0].y * InvScale;
         Tri.Verts[1].y = Tri.Verts[1].y * InvScale;
         Tri.Verts[2].y = Tri.Verts[2].y * InvScale;
@@ -575,19 +577,19 @@ bool KdTerrain::SphereCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
     VuVec min = SubFwd(R.Origin, Rad);
     VuVec max = R.Origin.AddFwd(Rad);
     if (R.Normal.x > 0.0f) {
-        max.x = max.x + Velocity.x;
+        max.x += Velocity.x;
     } else {
-        min.x = min.x + Velocity.x;
+        min.x += Velocity.x;
     }
     if (R.Normal.y > 0.0f) {
-        max.y = max.y + Velocity.y;
+        max.y += Velocity.y;
     } else {
-        min.y = min.y + Velocity.y;
+        min.y += Velocity.y;
     }
     if (R.Normal.z > 0.0f) {
-        max.z = max.z + Velocity.z;
+        max.z += Velocity.z;
     } else {
-        min.z = min.z + Velocity.z;
+        min.z += Velocity.z;
     }
     int NumTris = GetTrisInAABB(min, max, 500, TriList);
     return SphereCast(R, Result, NumTris, TriList, Flags);

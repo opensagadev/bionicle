@@ -147,10 +147,6 @@ void TextDecode(unsigned char *txtin, unsigned char *txtout) {
     txtout[j] = 0;
 }
 
-#define MAKE_RGBA(r, g, b, a)                                                                                                              \
-    (apitext_half_rgb != 0 ? (((((((b) & ~1) << 8) | (g)) & ~1) | (((a) << 8) << 9)) << 7) | ((r) >> 1)                                    \
-                           : ((((((a) << 8) | (b)) << 8) | (g)) << 8) | (r))
-
 void Text3DEx(unsigned char *txtin, float x, float y, float z, float scalex, float scaley, float scalez, int align, unsigned char r,
               unsigned char g, unsigned char b, unsigned char a) {
     unsigned char substr[8][512];
@@ -201,10 +197,14 @@ void Text3DEx(unsigned char *txtin, float x, float y, float z, float scalex, flo
             }
         }
         newcolour = 0;
-        currentsubstr = 0;
-        j = 0;
         i = 0;
-        rgba[0] = MAKE_RGBA(r, g, b, a);
+        j = 0;
+        currentsubstr = 0;
+        if (apitext_half_rgb != 0) {
+            rgba[0] = (((((a << 8) | (b >> 1)) << 8) | (g >> 1)) << 8) | (r >> 1);
+        } else {
+            rgba[0] = (((((a << 8) | b) << 8) | g) << 8) | r;
+        }
         if (txt[0] != 0) {
             unsigned char *p = txt;
             do {
@@ -215,7 +215,11 @@ void Text3DEx(unsigned char *txtin, float x, float y, float z, float scalex, flo
                     if (currentsubstr < 8) {
                         j = 0;
                         if (*p == '~') {
-                            rgba[currentsubstr] = MAKE_RGBA(r, g, b, a);
+                            if (apitext_half_rgb != 0) {
+                                rgba[currentsubstr] = (((((a << 8) | (b >> 1)) << 8) | (g >> 1)) << 8) | (r >> 1);
+                            } else {
+                                rgba[currentsubstr] = (((((a << 8) | b) << 8) | g) << 8) | r;
+                            }
                         } else {
                             int c = *p - '0';
                             if (r == 0 && g == 0 && b == 0) {
@@ -327,32 +331,32 @@ int FindNextBreak(unsigned char *txt, int start) {
 }
 
 int FindNearestBreak(unsigned char *txt, int start) {
-    int after;
-    int before;
-    int distance;
-    int len;
     int english;
     int ascii;
-    unsigned char c;
+    int len;
+    int before;
+    int after;
+    int distance;
 
     english = 0;
     if (NuLanguageGet() == 0) {
         english = 1;
     }
-    c = txt[start];
-    while (IS_CONT(c)) {
+    while (IS_CONT(txt[start])) {
         start--;
-        c = txt[start];
     }
-    c = txt[start];
-    if ((c == ' ' && txt[start + 1] != '!' && txt[start + 1] != '?' && txt[start + 1] != ';' && txt[start + 1] != ':') ||
-        (c == '.' && txt[start + 1] != '.') || txt[start] == ',') {
+    if (txt[start] == ' ' && txt[start + 1] != '!' && txt[start + 1] != '?' && txt[start + 1] != ';' && txt[start + 1] != ':') {
         return start;
     }
-    before = start;
-    after = start;
+    if (txt[start] == '.' && txt[start + 1] != '.') {
+        return start;
+    }
+    if (txt[start] == ',') {
+        return start;
+    }
+    after = before = start;
     distance = 0;
-    ascii = c <= 0x7f;
+    ascii = txt[start] <= 0x7f;
     len = NuStrLen((char *)txt);
     for (;;) {
         distance++;
@@ -362,25 +366,25 @@ int FindNearestBreak(unsigned char *txt, int start) {
         if (before < len - 1) {
             before++;
         }
-        c = txt[before];
-        while (IS_CONT(c)) {
+        while (IS_CONT(txt[before])) {
             before++;
-            c = txt[before];
         }
         if (after > 0) {
             after--;
         }
-        c = txt[after];
-        while (IS_CONT(c)) {
+        while (IS_CONT(txt[after])) {
             after--;
-            c = txt[after];
         }
-        c = txt[before];
-        if ((c == ' ' && txt[before + 1] != '!' && txt[before + 1] != '?' && txt[before + 1] != ';' && txt[before + 1] != ':') ||
-            (c == '.' && txt[before + 1] != '.') || c == ',') {
+        if (txt[before] == ' ' && txt[before + 1] != '!' && txt[before + 1] != '?' && txt[before + 1] != ';' && txt[before + 1] != ':') {
             return before;
         }
-        if (english && ((c <= 0x7f && !ascii) || (c >= 0x80 && ascii))) {
+        if (txt[before] == '.' && txt[before + 1] != '.') {
+            return before;
+        }
+        if (txt[before] == ',') {
+            return before;
+        }
+        if (english && ((txt[before] <= 0x7f && !ascii) || (txt[before] >= 0x80 && ascii))) {
             if (txt[before] == '~') {
                 if (before > 0 && txt[before - 1] == '~') {
                     before--;
@@ -390,12 +394,16 @@ int FindNearestBreak(unsigned char *txt, int start) {
             }
             return before;
         }
-        c = txt[after];
-        if ((c == ' ' && txt[after + 1] != '!' && txt[after + 1] != '?' && txt[after + 1] != ';' && txt[after + 1] != ':') ||
-            (c == '.' && txt[after + 1] != '.') || c == ',') {
+        if (txt[after] == ' ' && txt[after + 1] != '!' && txt[after + 1] != '?' && txt[after + 1] != ';' && txt[after + 1] != ':') {
             return after;
         }
-        if (english && ((c <= 0x7f && !ascii) || (c >= 0x80 && ascii))) {
+        if (txt[after] == '.' && txt[after + 1] != '.') {
+            return after;
+        }
+        if (txt[after] == ',') {
+            return after;
+        }
+        if (english && ((txt[after] <= 0x7f && !ascii) || (txt[after] >= 0x80 && ascii))) {
             if (txt[after] == '~') {
                 if (after > 0 && txt[after - 1] == '~') {
                     after--;
@@ -483,9 +491,8 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
     ulen = TextStrLen(txt);
     len = NuStrLen((char *)txt);
     longestwidth = 0.0f;
-    if (0 < newlines) {
-        rbreak = 0;
-        for (i = 0; i <= newlines; i++) {
+    if (newlines > 0) {
+        for (i = 0, rbreak = 0; i <= newlines; i++) {
             if (i == 0) {
                 lbreak = 0;
             } else {
@@ -522,8 +529,9 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
                     } else {
                         lbreak = FindNearestBreak(txt, TextFindStrPos(txt, (ulen / (splits + 1)) * i));
                     }
-                    rbreak = len;
-                    if (i != splits) {
+                    if (i == splits) {
+                        rbreak = len;
+                    } else {
                         rbreak = FindNearestBreak(txt, TextFindStrPos(txt, (ulen / (splits + 1)) * (i + 1)));
                     }
                     if (txt[rbreak] != '-' && txt[rbreak] != '.' && txt[rbreak] != ',') {
@@ -548,8 +556,7 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
                     }
                 }
             } else {
-                rbreak = 0;
-                for (i = 0; i <= splits; i++) {
+                for (i = 0, rbreak = 0; i <= splits; i++) {
                     lbreak = i == 0 ? 0 : rbreak + 1;
                     while (txt[lbreak] == ' ') {
                         lbreak++;
@@ -616,10 +623,11 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
     }
     if (messagebox != NULL) {
         NuQFntSetScale(CURFONT(), newscalex, scaley);
-        width = longestwidth;
         if (longestline > -1) {
             Text3DStringEncode(array[longestline], wtxt);
             width = NuQFntPrintLenW(CURFONT(), wtxt);
+        } else {
+            width = longestwidth;
         }
         messagebox->pos.x = x;
         messagebox->pos.y = y;

@@ -55,7 +55,7 @@ NULSTHDR *NuLstCreate(int elcnt, int elsize) {
 NULSTHDR *NuLstCreateBuff(int elcnt, int elsize, VARIPTR *ptr, VARIPTR end, int align) {
     NULSTHDR *list;
     unsigned int eltotsize;
-    unsigned int buffsize;
+    unsigned int buffsize = 0;
     int n;
     NULNKHDR *curr;
     NULNKHDR *next;

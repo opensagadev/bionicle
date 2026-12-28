@@ -9,33 +9,39 @@
  * free list. Freed blocks are filled with 0xfe, allocated ones with 0xff. Names and
  * locals from the PS2 prototype; the PC exe only has CreateEx, Size, Alloc and Free. */
 
+typedef struct NUMEMBLKLINK {
+    struct NUMEMBLKLINK *next;
+} NUMEMBLKLINK;
+
 NUMEMBLK *NuMemBlkCreateEx(int size, int cnt, int mask, void *buff) {
-    NUMEMBLK *memblk;
-    void **ptr;
+    NUMEMBLKLINK *link;
     int i;
+    int hdrsize;
     int step;
     int blksize;
-    int addr;
+    NUMEMBLK *memblk;
+    unsigned int addr;
 
-    if (size < sizeof(void *)) {
-        size = sizeof(void *);
+    if (size < sizeof(NUMEMBLKLINK)) {
+        size = sizeof(NUMEMBLKLINK);
     }
     blksize = (size + mask) & ~mask;
     memblk = (NUMEMBLK *)buff;
+    addr = (unsigned int)memblk;
+    addr += ((sizeof(NUMEMBLK) + mask) & ~mask);
     memblk->blksize = blksize;
     memblk->blkcnt = cnt;
     memblk->blkfree = cnt;
     memblk->flags = 1;
     if (cnt != 0) {
-        addr = (sizeof(NUMEMBLK) + mask) & ~mask;
+        memblk->free = (void **)addr;
         step = blksize / sizeof(void *);
-        ptr = (void **)((char *)memblk + addr);
-        memblk->free = ptr;
+        link = (NUMEMBLKLINK *)memblk->free;
         for (i = 0; i < cnt - 1; i++) {
-            *ptr = ptr + step;
-            ptr += step;
+            link->next = (NUMEMBLKLINK *)((void **)link + step);
+            link = link->next;
         }
-        *ptr = NULL;
+        link->next = NULL;
     } else {
         memblk->free = NULL;
     }

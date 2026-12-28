@@ -159,7 +159,7 @@ void SplineEditor::ShuffleKnots(int ix, int kx, int dist) {
 
 /* Aims the handles of a knot along the line between its neighbours. */
 void SplineEditor::SmoothKnot(int ix, int kx) {
-    EdBSpline *spline;
+    EdBSpline *spline = NULL;
     VuVec prev;
     VuVec next;
     VuVec pos;
@@ -233,7 +233,8 @@ void SplineEditor::DeletePoint(int ix, int kx) {
     int i;
     if (kx >= 0 && kx < Splines[ix].numKnots) {
         for (i = kx + 1; i < spline->numKnots; i++) {
-            NuMemMove(&spline->knots[i - 1], &spline->knots[i], sizeof(EdKnot));
+            EdKnot *dest = &spline->knots[i - 1];
+            NuMemMove(dest, &spline->knots[i], sizeof(EdKnot));
         }
         spline->numKnots--;
     }
@@ -685,7 +686,8 @@ int SplineEditor::BezierLinePos(VuVec *pos, VuVec *p1, VuVec *c1, VuVec *p2, VuV
         }
         {
             VuVec sd;
-            VuVec sc = ScaleFwd(1.0f - t, pnts[4]);
+            float s = 1.0f - t;
+            VuVec sc = ScaleFwd(s, pnts[4]);
             sd = ScaleFwd(t, pnts[3]);
             pnts[5] = sc.AddFwd(sd);
         }
@@ -706,10 +708,7 @@ int SplineEditor::BezierLinePos(VuVec *pos, VuVec *p1, VuVec *c1, VuVec *p2, VuV
         i++;
         dt = dt * 0.5f;
     } while (i < 256);
-    pos->y = pnts[5].y;
-    pos->x = pnts[5].x;
-    pos->w = pnts[5].w;
-    pos->z = pnts[5].z;
+    *pos = pnts[5];
     return 1;
 }
 
@@ -771,7 +770,9 @@ void SplineEditor::GenBezierPoints(int ix) {
         pnts[b][1].y = Splines[ix].knots[kx].cp[1].y;
         pnts[b][1].z = Splines[ix].knots[kx].cp[1].z;
         pnts[b][1].w = Splines[ix].knots[kx].cp[1].w;
-        pnts[b][2] = Splines[ix].knots[kx].cp[2];
+        pnts[b][2].x = Splines[ix].knots[kx].cp[2].x;
+        pnts[b][2].y = Splines[ix].knots[kx].cp[2].y;
+        pnts[b][2].z = Splines[ix].knots[kx].cp[2].z;
         len = BezierLineLength(&pnts[b ^ 1][0], &pnts[b ^ 1][2], &pnts[b][0], &pnts[b][1]);
         while (dist < len) {
             BezierLinePos(&Pnts[px].pos, &pnts[b ^ 1][0], &pnts[b ^ 1][2], &pnts[b][0], &pnts[b][1], dist);
@@ -899,25 +900,29 @@ void SplineEditor::DrawBezierSpline(int sx, float h, int hilight) {
 
     spline = &Splines[sx];
     a = 0;
-    for (i = 0; i < 3; i++) {
+    i = 0;
+    do {
         src = &Splines[sx].knots[0].cp[i];
         *(VuVec *)&pnts[0][i] = *src;
         pnts[0][i].y += h;
         if (hilight && i != 1 && (spline->numKnots != 1 || i != 2)) {
             EdDrawCircle((VuVec &)pnts[0][i], 0.2f, cols[i]);
         }
-    }
+        i++;
+    } while (i < 3);
     EdDrawCross((VuVec &)pnts[0][0], 0.5f, NuRandInt());
     for (k = 1; k < spline->numKnots; k++) {
         a ^= 1;
-        for (i = 0; i < 3; i++) {
+        i = 0;
+        do {
             src = &Splines[sx].knots[k].cp[i];
             *(VuVec *)&pnts[a][i] = *src;
             pnts[a][i].y += h;
             if (hilight && (k != spline->numKnots - 1 || i != 2)) {
                 EdDrawCircle((VuVec &)pnts[a][i], 0.2f, cols[i]);
             }
-        }
+            i++;
+        } while (i < 3);
         if (hilight) {
             DrawBezierLine((VuVec *)&pnts[a ^ 1][0], (VuVec *)&pnts[a ^ 1][2], (VuVec *)&pnts[a][0], (VuVec *)&pnts[a][1], edLevel3dMtl,
                            0x80008080);
@@ -949,8 +954,8 @@ void SplineEditor::DrawLinearSpline(int sx, float h, int hilight) {
     EdDrawCross((VuVec &)pnts[0][0], 0.5f, NuRandInt());
     for (k = 1; k < spline->numKnots; k++) {
         a ^= 1;
-        pnts[a][0] = *(Pt4 *)&Splines[sx].knots[k].cp[0];
         pnts[a][0].y += h;
+        pnts[a][0] = *(Pt4 *)&Splines[sx].knots[k].cp[0];
         if (hilight) {
             EdDrawCircle((VuVec &)pnts[a][0], 0.2f, 0x80008000);
             EdDrawLine((VuVec &)pnts[a ^ 1][0], (VuVec &)pnts[a][0], 0x80008080);
@@ -1046,14 +1051,14 @@ void SplineEditor::Serialise(EdStream &Stream) {
 static __forceinline void ShiftKnots(SplineEditor *ed, VuVec *cps, VuVec &delta) {
     EdBSpline *spline;
     EdKnot *knot;
-    int kx;
+    u8 kx;
     int i;
 
     spline = &ed->Splines[splineIx];
     for (kx = 0; kx < spline->numKnots; kx++) {
+        cps[0] = spline->knots[kx].cp[0];
         cps[1] = spline->knots[kx].cp[1];
         cps[2] = spline->knots[kx].cp[2];
-        cps[0] = spline->knots[kx].cp[0];
         knot = &spline->knots[kx];
         for (i = 0; i < 3; i++) {
             cps[i].x += delta.x;
@@ -1094,7 +1099,9 @@ void SplineEditor::Process(EdInputContext &Input) {
                 knotIx = 0;
             }
             pos = Splines[splineIx].knots[knotIx].cp[0];
-            theLevelEditor.edCursorPos = pos;
+            theLevelEditor.edCursorPos.x = pos[0];
+            theLevelEditor.edCursorPos.y = pos[1];
+            theLevelEditor.edCursorPos.z = pos[2];
             edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
             knotIx = 0;
         }
@@ -1106,8 +1113,12 @@ void SplineEditor::Process(EdInputContext &Input) {
             if (knotIx < 0 || knotIx >= Splines[splineIx].numKnots) {
                 knotIx = 0;
             }
-            pos = Splines[splineIx].knots[knotIx].cp[0];
-            theLevelEditor.edCursorPos = pos;
+            pos[0] = Splines[splineIx].knots[knotIx].cp[0].x;
+            pos[1] = Splines[splineIx].knots[knotIx].cp[0].y;
+            pos[2] = Splines[splineIx].knots[knotIx].cp[0].z;
+            theLevelEditor.edCursorPos.x = pos[0];
+            theLevelEditor.edCursorPos.y = pos[1];
+            theLevelEditor.edCursorPos.z = pos[2];
             edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
             knotIx = 0;
         }
@@ -1132,7 +1143,9 @@ void SplineEditor::Process(EdInputContext &Input) {
                 knotIx = Splines[splineIx].numKnots - 1;
             }
             pos = Splines[splineIx].knots[knotIx].cp[0];
-            theLevelEditor.edCursorPos = pos;
+            theLevelEditor.edCursorPos.x = pos[0];
+            theLevelEditor.edCursorPos.y = pos[1];
+            theLevelEditor.edCursorPos.z = pos[2];
             edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
         }
     }
@@ -1142,11 +1155,11 @@ void SplineEditor::Process(EdInputContext &Input) {
         int snapped;
 
         snapped = SnapTerrainHeight(&pos, NULL);
-        cy = pos.y;
+        cy = pos[1];
         if (snapped) {
-            cy = pos.y + splineHeight;
+            cy = pos[1] + splineHeight;
         }
-        theLevelEditor.edCursorPos.Set(pos.x, cy, pos.z);
+        theLevelEditor.edCursorPos.Set(pos[0], cy, pos[2]);
         edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
     }
     probe = pos;
@@ -1154,7 +1167,7 @@ void SplineEditor::Process(EdInputContext &Input) {
     if (pressed & 0xc0) {
         SelectPoint(&probe);
         if (GetSelectedPos(&pos)) {
-            theLevelEditor.edCursorPos.Set(pos.x, pos.y + splineHeight, pos.z);
+            theLevelEditor.edCursorPos.Set(pos[0], pos[1] + splineHeight, pos[2]);
             edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
             probe = pos;
             probe.y = 0.0f;
@@ -1165,9 +1178,9 @@ void SplineEditor::Process(EdInputContext &Input) {
             spline = &Splines[splineIx];
             knot = &spline->knots[knotIx];
             if (cpIx == 0) {
-                cps[0] = spline->knots[knotIx].cp[0];
-                cps[1] = spline->knots[knotIx].cp[1];
-                cps[2] = spline->knots[knotIx].cp[2];
+                for (i = 0; i < 3; i++) {
+                    cps[i] = spline->knots[knotIx].cp[i];
+                }
                 delta = pos - cps[0];
                 for (i = 0; i < 3; i++) {
                     cps[i].x += delta.x;

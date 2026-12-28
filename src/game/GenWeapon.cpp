@@ -270,9 +270,9 @@ int GenWeapon::AddPoiTrackingEffect(int fx_id, int type, int poi_id, int looping
         }
     }
     if (empty_slot >= 0) {
+        poiTrackingFx[empty_slot].type = type;
         poiTrackingFx[empty_slot].fx_id = fx_id;
         poiTrackingFx[empty_slot].poi_id = poi_id;
-        poiTrackingFx[empty_slot].type = type;
         poiTrackingFx[empty_slot].looping = looping;
         poiTrackingFx[empty_slot].first_frame = 1;
         poiTrackingFx[empty_slot].duration = 0;
@@ -397,82 +397,25 @@ void GenWeapon::ProcessPoiTrackingEffects() {
 }
 
 static void MtxMul(VuMtx *dst, VuMtx *A, VuMtx *B) {
-    VuMtx R;
+    VuMtx r;
 
-    R.m[0][3] = 0.0f;
-    R.m[1][3] = 0.0f;
-    {
-        float x = A->m[0][0] * B->m[0][0];
-        float y = A->m[0][2] * B->m[2][0];
-        R.m[0][0] = (x + y) + B->m[1][0] * A->m[0][1];
-    }
-    {
-        float x = A->m[0][2] * B->m[2][1];
-        float y = B->m[1][1] * A->m[0][1];
-        float z = B->m[0][1] * A->m[0][0];
-        R.m[0][1] = x + y + z;
-    }
-    {
-        float x = B->m[2][2] * A->m[0][2];
-        float y = B->m[1][2] * A->m[0][1];
-        float z = A->m[0][0] * B->m[0][2];
-        R.m[0][2] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][0];
-        float y = A->m[1][0] * B->m[0][0];
-        float z = A->m[1][1] * B->m[1][0];
-        R.m[1][0] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][1];
-        float y = A->m[1][1] * B->m[1][1];
-        float z = B->m[0][1] * A->m[1][0];
-        R.m[1][1] = x + y + z;
-    }
-    {
-        float x = A->m[1][1] * B->m[1][2];
-        float y = A->m[1][0] * B->m[0][2];
-        float z = A->m[1][2] * B->m[2][2];
-        R.m[1][2] = x + y + z;
-    }
-    {
-        float x = A->m[2][2] * B->m[2][0];
-        float y = A->m[2][0] * B->m[0][0];
-        R.m[2][0] = (x + y) + B->m[1][0] * A->m[2][1];
-    }
-    {
-        float x = A->m[2][2] * B->m[2][1];
-        float y = B->m[0][1] * A->m[2][0];
-        float z = B->m[1][1] * A->m[2][1];
-        R.m[2][1] = x + y + z;
-    }
-    {
-        float x = B->m[1][2] * A->m[2][1];
-        float y = A->m[2][0] * B->m[0][2];
-        R.m[2][2] = (x + y) + A->m[2][2] * B->m[2][2];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][0];
-        float y = A->m[3][2] * B->m[2][0];
-        float z = A->m[3][0] * B->m[0][0];
-        R.m[3][0] = x + y + z + B->m[3][0];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][1];
-        float y = A->m[3][0] * B->m[0][1];
-        float z = A->m[3][2] * B->m[2][1];
-        R.m[3][1] = x + y + z + B->m[3][1];
-    }
-    {
-        float x = A->m[3][0] * B->m[0][2];
-        float y = B->m[2][2] * A->m[3][2];
-        float z = B->m[1][2] * A->m[3][1];
-        R.m[3][2] = x + y + z + B->m[3][2];
-    }
-    R.m[2][3] = 0.0f;
-    R.m[3][3] = 1.0f;
-    NuMtxCopy((NUMTX *)dst, (NUMTX *)&R);
+    r.m[0][0] = (A->m[0][0] * B->m[0][0]) + (A->m[0][1] * B->m[1][0]) + (A->m[0][2] * B->m[2][0]);
+    r.m[0][1] = (A->m[0][0] * B->m[0][1]) + (A->m[0][1] * B->m[1][1]) + (A->m[0][2] * B->m[2][1]);
+    r.m[0][2] = (A->m[0][0] * B->m[0][2]) + (A->m[0][1] * B->m[1][2]) + (A->m[0][2] * B->m[2][2]);
+    r.m[0][3] = 0.0f;
+    r.m[1][0] = (A->m[1][0] * B->m[0][0]) + (A->m[1][1] * B->m[1][0]) + (A->m[1][2] * B->m[2][0]);
+    r.m[1][1] = (A->m[1][0] * B->m[0][1]) + (A->m[1][1] * B->m[1][1]) + (A->m[1][2] * B->m[2][1]);
+    r.m[1][2] = (A->m[1][0] * B->m[0][2]) + (A->m[1][1] * B->m[1][2]) + (A->m[1][2] * B->m[2][2]);
+    r.m[1][3] = 0.0f;
+    r.m[2][0] = (A->m[2][0] * B->m[0][0]) + (A->m[2][1] * B->m[1][0]) + (A->m[2][2] * B->m[2][0]);
+    r.m[2][1] = (A->m[2][0] * B->m[0][1]) + (A->m[2][1] * B->m[1][1]) + (A->m[2][2] * B->m[2][1]);
+    r.m[2][2] = (A->m[2][0] * B->m[0][2]) + (A->m[2][1] * B->m[1][2]) + (A->m[2][2] * B->m[2][2]);
+    r.m[2][3] = 0.0f;
+    r.m[3][0] = (A->m[3][0] * B->m[0][0]) + (A->m[3][1] * B->m[1][0]) + (A->m[3][2] * B->m[2][0]) + B->m[3][0];
+    r.m[3][1] = (A->m[3][0] * B->m[0][1]) + (A->m[3][1] * B->m[1][1]) + (A->m[3][2] * B->m[2][1]) + B->m[3][1];
+    r.m[3][2] = (A->m[3][0] * B->m[0][2]) + (A->m[3][1] * B->m[1][2]) + (A->m[3][2] * B->m[2][2]) + B->m[3][2];
+    r.m[3][3] = 1.0f;
+    NuMtxCopy((NUMTX *)dst, (NUMTX *)&r);
 }
 
 /* A jump to NuSpecialDrawAtAlpha, with its one caller (Render). */
@@ -577,7 +520,7 @@ void GenWeapon::ProcessFire() {
                 TPos = (VuVec *)&Target->Mtx->m[3];
                 Rel.x = TPos->x - TargetMtx->m[3][0];
                 Rel.y = TPos->y - TargetMtx->m[3][1];
-                Rel.z = TPos->z - TargetMtx->m[3][2];
+                Rel[2] = TPos->z - TargetMtx->m[3][2];
                 Dist = VuVecMagnitude(&Rel);
                 if (Dist != 0.0f) {
                     float Inv = 1.0f / Dist;

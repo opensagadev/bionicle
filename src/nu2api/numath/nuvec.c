@@ -118,10 +118,12 @@ void NuVecAddScale(NUVEC *v, NUVEC *v0, NUVEC *v1, float k) {
 }
 
 __inline void NuVecCross(NUVEC *v, NUVEC *v0, NUVEC *v1) {
-    float y = v0->z * v1->x - v0->x * v1->z;
-    float z = v0->x * v1->y - v0->y * v1->x;
+    float y;
+    float z;
 
-    v->x = v0->y * v1->z - v0->z * v1->y;
+    y = (v0->z * v1->x) - (v0->x * v1->z);
+    z = (v0->x * v1->y) - (v0->y * v1->x);
+    v->x = (v0->y * v1->z) - (v0->z * v1->y);
     v->y = y;
     v->z = z;
 }
@@ -225,29 +227,35 @@ __inline float NuVecMag(NUVEC *v0) {
 
 float NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
     NUVEC dist;
+    float mag;
 
     if (d != NULL) {
         NuVecSub(d, v0, v1);
-        return NuVecMag(d);
+        mag = NuVecMag(d);
+        return mag;
     } else {
         NuVecSub(&dist, v0, v1);
-        return NuVecMag(&dist);
+        mag = NuVecMag(&dist);
+        return mag;
     }
 }
 
 float NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
     NUVEC dist;
+    float mag;
 
     if (d != NULL) {
         d->x = v0->x - v1->x;
         d->y = 0.0f;
         d->z = v0->z - v1->z;
-        return NuVecMag(d);
+        mag = NuVecMag(d);
+        return mag;
     } else {
         dist.x = v0->x - v1->x;
         dist.y = 0.0f;
         dist.z = v0->z - v1->z;
-        return NuVecMag(&dist);
+        mag = NuVecMag(&dist);
+        return mag;
     }
 }
 

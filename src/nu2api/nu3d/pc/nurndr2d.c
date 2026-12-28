@@ -290,6 +290,7 @@ void NuRndrSphereMtx(NUMTX *mtx, NUCOLOUR32 col, int segs, NUMTL *mtl) {
     float ca;
     float sb;
     float cb;
+    float y;
     int i;
     int j;
 
@@ -303,8 +304,8 @@ void NuRndrSphereMtx(NUMTX *mtx, NUCOLOUR32 col, int segs, NUMTL *mtl) {
         for (j = 0; j <= segs; j++) {
             sb = SPHERE_SIN(b);
             NuRndrVtxCol3d(col);
-            cb = SPHERE_SIN(b + 16384.0f);
-            NuRndrAddVtx3dInline(sb * sa, cb, sb * ca);
+            y = SPHERE_SIN(b + 16384.0f);
+            NuRndrAddVtx3dInline(sb * sa, y, sb * ca);
             b += step;
         }
         a += step;

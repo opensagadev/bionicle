@@ -40,8 +40,8 @@ void Creature::RoodakaMove() {
         if (ai_action_pos.z != 0.0f) {
             fJumpEnd = ai_action_pos.z;
         }
-        float fStart = fJumpStart;
         float fJumpDelay = ai_action_pos.y;
+        float fStart = fJumpStart;
         float fEnd = fJumpEnd;
         AimUp.x = 0.0f;
         AimUp.y = 1.0f;
@@ -54,10 +54,11 @@ void Creature::RoodakaMove() {
         } else if (fEnd - fStart <= fJumpTime) {
             AIGravityAccel = -19.6f;
             *(VuVec *)&NewMtx.m[3][0] = TERRCHAR(this).OldPos;
-            TERRCHAR(this).Velocity.x = 0.0f;
-            TERRCHAR(this).Velocity.y = 0.0f;
-            TERRCHAR(this).Velocity.z = 0.0f;
-            TERRCHAR(this).Velocity.w = 1.0f;
+            TerrainCharacter *Terr = &TERRCHAR(this);
+            Terr->Velocity.x = 0.0f;
+            Terr->Velocity.y = 0.0f;
+            Terr->Velocity.z = 0.0f;
+            Terr->Velocity.w = 1.0f;
         } else {
             fJumpTime = fJumpTime + FRAMETIME;
             TERRCHAR(this).Velocity += ((*(VuVec *)&v010) * AIGravityAccel) * FRAMETIME;

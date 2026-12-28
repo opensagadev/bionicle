@@ -21,10 +21,7 @@ ContactPoint2 *GetManifoldSphereEllipse(Geom *sphere, Geom *ellipse) {
         VuVec Point = v + sphere->Position();
         float Depth = RadSum - fMag;
         Norm = -Norm;
-        Manifold = (ContactPoint2 *)Memory::Alloc(sizeof(ContactPoint2));
-        if (Manifold) {
-            Manifold = new (Manifold) ContactPoint2(Point, Norm, Depth, 1, sphere->MyMaterial, ellipse->MyMaterial, 0);
-        }
+        Manifold = new ContactPoint2(Point, Norm, Depth, 1, sphere->GetMaterial(), ellipse->GetMaterial(), 0);
     }
     return Manifold;
 }

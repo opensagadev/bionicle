@@ -265,8 +265,11 @@ float NuAtan2(float dx, float dy) {
 }
 
 float NuPowFast(float x, float y) {
+    float r;
+
     if (x == 0.0f) {
         return 0.0f;
     }
-    return NuExp10(NuLog10(x) * y);
+    r = NuExp10(NuLog10(x) * y);
+    return r;
 }

@@ -46,7 +46,7 @@ struct CutMemBuf {
         MemPtr = ptr;
         MemEnd = end;
         Allocated = 0;
-        Remaining = (int)(end->intaddr - ptr->intaddr);
+        Remaining = (int)(end->intaddr - MemPtr->intaddr);
     }
 
     VARIPTR *GetMemPtr() {

@@ -1,8 +1,6 @@
 // from matohero src/gameapi/edlevel/edpropertytool.cpp
 #include "gameapi/edlevel/edclass.h"
 
-#include <stdio.h>
-
 extern "C" {
 #include "nu2api/nucore/folded.h"
 #include "gameapi/edtools/edui.h"
@@ -126,8 +124,7 @@ void PropertyTool::ProcessMenu(EdInputContext &Input) {
             theClassEditor.SelectedObject.Object != PropertyObject.Object) {
             eduiMenuDestroy(edLevelActiveMenu);
             PropertyMenu = 0;
-            PropertyObject.Class = 0;
-            PropertyObject.Object = 0;
+            PropertyObject.Clear();
         }
     }
     if (theClassEditor.SelectedObject.Object && !PropertyMenu) {
@@ -175,103 +172,4 @@ void PropertyTool::Process(EdInputContext &Input) {
     }
 }
 
-SplineTool theSplineTool;
-
-CursorTool theCursorTool;
-
-SplineTool::SplineTool() {
-}
-
-void SplineTool::Initialise(VARIPTR &mem, VARIPTR &end, int editmode) {
-}
-
-char *SplineTool::GetName() {
-    return "Spline Tool";
-}
-
-void SplineTool::Process(EdInputContext &Input) {
-}
-
-void SplineTool::Render() {
-}
-
-CursorTool::CursorTool() {
-}
-
-char *CursorTool::GetName() {
-    return "Cursor Tool";
-}
-
-void CursorTool::Initialise(VARIPTR &mem, VARIPTR &end, int editmode) {
-}
-
-void CursorTool::Render() {
-    PropertyTool::Render();
-}
-
-/* Picks, selects, places, copies and deletes objects with the cursor, then runs the property
- * menu of the selection. */
-void CursorTool::Process(EdInputContext &Input) {
-    ClassObject ObjectHndl;
-    VuVec Pos;
-    char name[128];
-    char text[128];
-    int RadiusCheck;
-    EDUIMENU *menu;
-
-    ObjectHndl.Class = 0;
-    ObjectHndl.Object = 0;
-    ProcessControls(Input);
-    if (theLevelEditor.edCursorActive) {
-        RadiusCheck = ~((unsigned int)Input.pressed >> 8) & 1;
-        if (theClassEditor.FindNearestObject(Input.CursorPos, ObjectHndl, RadiusCheck)) {
-            theClassEditor.NearestObject.Class = ObjectHndl.Class;
-            theClassEditor.NearestObject.Object = ObjectHndl.Object;
-            theLevelEditor.AddButtonText(1, 0x40, "Select cursor object");
-            if (Input.pressed & 0x140) {
-                theClassEditor.FindNearbyObject(Input.CursorPos, ObjectHndl, theClassEditor.SelectedObject, RadiusCheck);
-                theClassEditor.SelectedObject.Class = ObjectHndl.Class;
-                theClassEditor.SelectedObject.Object = ObjectHndl.Object;
-                if (ObjectHndl.GetAttributeData(1, EdType_VuVec, &Pos, 0)) {
-                    theLevelEditor.SetCursorPos(Pos);
-                }
-            }
-            if (ObjectHndl.GetAttributeData(4, EdType_String, name, 0x80)) {
-                sprintf(text, "object : %s", name);
-                theLevelEditor.AddInfoText(text);
-            } else {
-                theLevelEditor.AddInfoText("object : no name");
-            }
-        } else {
-            ObjectHndl.Class = 0;
-            theClassEditor.NearestObject.Class = 0;
-            theClassEditor.NearestObject.Object = 0;
-            ObjectHndl.Object = 0;
-            if (Input.pressed & 0x40) {
-                if (theClassEditor.SelectedObject.Object) {
-                    theClassEditor.CreateObject(theClassEditor.SelectedObject);
-                } else {
-                    theClassEditor.CreateObject();
-                }
-            }
-            theLevelEditor.AddButtonText(1, 0x40, "New object");
-        }
-        menu = PropertyMenu;
-        if (!menu || !menu->child) {
-            if (ObjectHndl.Object && ObjectHndl.Object == theClassEditor.SelectedObject.Object) {
-                theLevelEditor.AddButtonText(1, 0x10, "Delete current object");
-                if (Input.pressed & 0x10) {
-                    theClassEditor.DestroyObject(ObjectHndl);
-                }
-            } else {
-                theLevelEditor.AddButtonText(1, 0x10, "Deselect current object");
-                if (Input.pressed & 0x10) {
-                    ObjectHndl.Clear();
-                    theClassEditor.SelectedObject.Clear();
-                }
-            }
-        }
-        theLevelEditor.AddButtonText(1, 0x100, "Select nearest object");
-    }
-    ProcessMenu(Input);
-}
+PropertyTool thePropertyTool;

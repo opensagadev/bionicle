@@ -9,9 +9,8 @@
 // SphereGeom::`scalar deleting destructor'
 
 SphereGeom::SphereGeom(float SphereRadius) {
-    Radius = SphereRadius;
-    SqrRadius = SphereRadius * SphereRadius;
     Type = SPHERE;
+    InitSphere(SphereRadius);
 }
 
 void SphereGeom::InitSphere(float SphereRadius) {

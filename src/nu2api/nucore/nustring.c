@@ -686,18 +686,20 @@ void NuAsciiToUnicode(NUWCHAR16 *dest, char *src) {
 }
 
 void NuUTF8ToUnicode(NUWCHAR16 *dest, NUWCHAR8 *src) {
+    NUWCHAR8 c;
+
     if (src == NULL || dest == NULL) {
         return;
     }
     *dest = 0;
-    while (*src != 0) {
-        if (*src < 0x80) {
-            *dest = *src;
-        } else if (*src < 0xe0) {
+    while ((c = *src) != 0) {
+        if (c < 0x80) {
+            *dest = c;
+        } else if (c < 0xe0) {
             *dest = (*src & 0x1f) << 6;
             src++;
             *dest |= *src & 0x3f;
-        } else if (*src < 0xf0) {
+        } else if (c < 0xf0) {
             *dest = *src << 12;
             src++;
             *dest |= (*src & 0x3f) << 6;

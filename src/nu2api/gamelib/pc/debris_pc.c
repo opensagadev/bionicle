@@ -60,9 +60,9 @@ void DebrisWrapPosition(NUVEC *pos) {
 
 /* Transforms a point by the batch's matrix. */
 void DebrisTransformPoint(NUVEC *out, NUVEC *in) {
-    out->x = ((debris_mtx._10 * in->y + debris_mtx._00 * in->x) + debris_mtx._20 * in->z) + debris_mtx._30;
-    out->y = ((debris_mtx._11 * in->y + debris_mtx._01 * in->x) + debris_mtx._21 * in->z) + debris_mtx._31;
-    out->z = ((debris_mtx._12 * in->y + debris_mtx._02 * in->x) + debris_mtx._22 * in->z) + debris_mtx._32;
+    out->x = (debris_mtx._10 * in->y) + (debris_mtx._00 * in->x) + (debris_mtx._20 * in->z) + debris_mtx._30;
+    out->y = (debris_mtx._11 * in->y) + (debris_mtx._01 * in->x) + (debris_mtx._21 * in->z) + debris_mtx._31;
+    out->z = (debris_mtx._12 * in->y) + (debris_mtx._02 * in->x) + (debris_mtx._22 * in->z) + debris_mtx._32;
 }
 
 /* Builds an empty chunk of 32 particles at addr (the PS2's CreateDmaParticleSet): its
@@ -254,7 +254,7 @@ void GenericDebinfoDmaTypeUpdate(debinftype *debinfo) {
         x0 = vjx - (sb + ca);
         cc = wq * *sinv;
         cd = hq * *cosv;
-        y0 = (cc - cd) + vjy;
+        y0 = cc - cd + vjy;
         x1 = (ca - sb) + vjx;
         y1 = vjy - (cd + cc);
         hh = vh / 2.0f;
@@ -374,7 +374,7 @@ void NuPartSetRepeatBox(NUVEC *box) {
     float z;
     float sx;
     float sy;
-    float sz;
+    float sz = 0.0f;
     int i;
 
     if (debris_box_fixed == 0) {
@@ -398,7 +398,7 @@ void NuPartSetRepeatBox(NUVEC *box) {
         x = debris_cam_mtx._20 * debris_view_corners[i + 1].z * sz + debris_cam_mtx._10 * debris_view_corners[i + 1].y * sy +
             debris_cam_mtx._00 * debris_view_corners[i + 1].x * sx + debris_cam_mtx._30;
         pts[i].x = x;
-        y = debris_cam_mtx._21 * debris_view_corners[i + 1].z * sz + debris_cam_mtx._11 * debris_view_corners[i + 1].y * sy +
+        y = (debris_cam_mtx._21 * debris_view_corners[i + 1].z * sz) + debris_cam_mtx._11 * debris_view_corners[i + 1].y * sy +
             debris_cam_mtx._01 * debris_view_corners[i + 1].x * sx + debris_cam_mtx._31;
         pts[i].y = y;
         z = debris_view_corners[i + 1].z * debris_cam_mtx._22 * sz + debris_cam_mtx._12 * debris_view_corners[i + 1].y * sy +
@@ -425,9 +425,9 @@ void NuPartSetRepeatBox(NUVEC *box) {
         i++;
     } while (i < 7);
     debris_box_size = size;
-    origin.x = (maxx + minx) * 0.5f - sx * 0.5f;
     origin.y = (maxy + miny) * 0.5f - 0.5f * sy;
     origin.z = (maxz + minz) * 0.5f - sz * 0.5f;
+    origin.x = (maxx + minx) * 0.5f - sx * 0.5f;
     debris_box_origin = origin;
     debris_box_invsize.x = 1.0f / debris_box_size.x;
     debris_box_invsize.y = 1.0f / debris_box_size.y;
@@ -504,10 +504,10 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
     g = zclip / debris_zclip_div;
     D3DXMatrixScaling(scale, distortx * 25.0f, distorty * 25.0f, 1.0f);
     NuMtxCalcDebrisFaceOn(&debris_mtx);
-    u0 = hdr->u0;
-    v0 = hdr->v0;
-    u1 = hdr->u1;
     v1 = hdr->v1;
+    u0 = hdr->u0;
+    u1 = hdr->u1;
+    v0 = hdr->v0;
     if (debris_nbatches > 0) {
         same = 1;
         if (debris_batches[debris_nbatches - 1].mtl.tid != mtl->tid) {

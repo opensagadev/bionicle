@@ -20,4 +20,7 @@ project's source, format documentation.
   [fd39233](https://github.com/ChristopherJMiller/matohero/tree/fd3923380cca0e96f50f7a143cdde5741a0cc308). Nearly all
   matched code here is his work. Each file that comes from it says so in its first line.
 - bonkle: opensaga's own decompilation of the PlayStation 2 version (not public).
-- [saga-pc](https://github.com/opensagadev/saga-pc) (GPL-3.0): a later game on the same engine.
+- [saga-pc](https://github.com/opensagadev/saga-pc) (GPL-3.0): a later game on the same engine. Several engine functions here
+  take their exact statements from it.
+- [lsw2](https://github.com/opensagadev/lsw2): LEGO Star Wars II for PC, built with nearly the same compiler. The same
+  applies.

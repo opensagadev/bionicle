@@ -4,7 +4,10 @@
 
 #include "nu2api/nu3d/d3d9_api.h"
 
-typedef D3DMATRIX D3DXMATRIX;
+struct D3DXMATRIX : D3DMATRIX {
+    D3DXMATRIX() {
+    }
+};
 
 /* d3dx9math.h's 4D vector. Its constructors are inline (d3dx9math.inl), so each object that
  * uses one compiles a copy and the linker keeps the first: the exe's 4-float one is from an
@@ -15,6 +18,13 @@ typedef D3DMATRIX D3DXMATRIX;
 // ??0D3DXVECTOR4@@QAE@XZ
 
 // ??0D3DXVECTOR4@@QAE@MMMM@Z
+
+struct D3DXVECTOR2 {
+    D3DXVECTOR2() {
+    }
+
+    float x, y;
+};
 
 struct D3DXVECTOR4 {
     D3DXVECTOR4() {

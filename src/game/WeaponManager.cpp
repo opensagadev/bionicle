@@ -712,21 +712,21 @@ Geom *WeaponManager::BulletComplexMove(BULLET *Bullet, float &ToFi, RayResult &R
     Depth = BulletMaxBounces;
     if (Bullet->Def->Gravity != 0.0f) {
         s = Bullet->Speed;
-        Temp.x = s * Bullet->RayDir.x;
-        Temp.y = s * Bullet->RayDir.y;
-        Temp.z = s * Bullet->RayDir.z;
-        Temp.y = FRAMETIME * Bullet->Def->Gravity + Temp.y;
+        Temp[0] = s * Bullet->RayDir.x;
+        Temp[1] = s * Bullet->RayDir.y;
+        Temp[2] = s * Bullet->RayDir.z;
+        Temp[1] = FRAMETIME * Bullet->Def->Gravity + Temp[1];
         if (Bullet->HitGroundTimer != 0.0f) {
-            NewSeekHalfLife(&Temp.x, 0.0f, CALCPOW_0_2f);
-            NewSeekHalfLife(&Temp.z, 0.0f, CALCPOW_0_2f);
+            NewSeekHalfLife(&Temp[0], 0.0f, CALCPOW_0_2f);
+            NewSeekHalfLife(&Temp[2], 0.0f, CALCPOW_0_2f);
         }
         float fMag = VuVecMagnitude(&Temp);
         Bullet->Speed = fMag;
         if (fMag != 0.0f) {
             s = 1.0f / fMag;
-            Bullet->RayDir.x = Temp.x * s;
-            Bullet->RayDir.y = Temp.y * s;
-            Bullet->RayDir.z = Temp.z * s;
+            Bullet->RayDir.x = Temp[0] * s;
+            Bullet->RayDir.y = Temp[1] * s;
+            Bullet->RayDir.z = Temp[2] * s;
         }
         *(VuVec *)&Bullet->Mtx.m[2][0] = -Bullet->RayDir;
         NuVecCross((NUVEC *)&Bullet->Mtx.m[0][0], (NUVEC *)&Bullet->Mtx.m[1][0], (NUVEC *)&Bullet->Mtx.m[2][0]);
@@ -742,26 +742,25 @@ Geom *WeaponManager::BulletComplexMove(BULLET *Bullet, float &ToFi, RayResult &R
     }
     Bullet->JustHitGround = 0;
     if (BulletSphereRadius != 0.0f) {
-        VuVec *Dir = &Bullet->RayDir;
-
         RemainingToMoveDist = FRAMETIME * Bullet->Speed;
         NewPos = *(VuVec *)&Bullet->Mtx.m[3][0];
         do {
             ToFi = RemainingToMoveDist;
-            C = SceneMgr->SphereCast(NewPos, *Dir, BulletSphereRadius, 1.0f, ToFi, &Result);
+            C = SceneMgr->SphereCast(NewPos, Bullet->RayDir, BulletSphereRadius, 1.0f, ToFi, &Result);
             RemainingToMoveDist = RemainingToMoveDist - ToFi;
-            VuVecScaleAccum(&NewPos, Dir, ToFi);
+            VuVecScaleAccum(&NewPos, &Bullet->RayDir, ToFi);
             if (C != 0) {
                 if (Result.Embedded) {
                     VuVecScaleAccum(&NewPos, &Result.HitNormal, Result.EmbeddedDist + 0.01f);
                 } else {
                     VuVecScaleAccum(&NewPos, &Result.HitNormal, 0.01f);
                 }
-                float fDot = Dir->Dot(Result.HitNormal);
+                float fDot = Result.HitNormal.Dot(Bullet->RayDir);
                 if (fDot < 0.0f) {
-                    VuVecScaleAccum(Dir, &Result.HitNormal, BulletBounceBoost - fDot);
-                    float fMag = VuVecMagnitude(Dir);
+                    VuVecScaleAccum(&Bullet->RayDir, &Result.HitNormal, BulletBounceBoost - fDot);
+                    float fMag = VuVecMagnitude(&Bullet->RayDir);
                     if (fMag != 0.0f) {
+                        VuVec *Dir = &Bullet->RayDir;
                         s = 1.0f / fMag;
                         Dir->x = s * Dir->x;
                         Dir->y = s * Dir->y;
@@ -786,12 +785,13 @@ Geom *WeaponManager::BulletComplexMove(BULLET *Bullet, float &ToFi, RayResult &R
                 }
             }
         }
+        return C;
     } else {
         ToFi = FRAMETIME * Bullet->Speed;
         C = SceneMgr->RayCast(*(VuVec *)&Bullet->Mtx.m[3][0], Bullet->RayDir, ToFi, 6, &Result);
         NewPos = Bullet->RayDir * ToFi + *(VuVec *)&Bullet->Mtx.m[3][0];
+        return C;
     }
-    return C;
 }
 
 Geom *WeaponManager::BulletBrutakaSword(BULLET *Bullet, float &ToFi, RayResult &Result, VuVec &NewPos) {
@@ -941,7 +941,7 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
                 NuVecRotateY(&cntr, (NUVEC *)&RayDir, -Ang);
                 NuMtxSetRotationX((NUMTX *)&Bullet->Mtx, (i16)NuAtan2D(cntr.y, -cntr.z));
                 NuMtxRotateY((NUMTX *)&Bullet->Mtx, Ang);
-                *(NUVEC *)&Bullet->Mtx.m[3][0] = *(NUVEC *)&StartPos;
+                *(NUVEC *)&Bullet->Mtx[3][0] = *(NUVEC *)&StartPos;
                 if (Bullet->Def->AttachedParticle != -1) {
                     AddDebrisEffect(&Bullet->AttachedParticleHandle, BulletDef->AttachedParticle, StartPos.x, StartPos.y, StartPos.z);
                     Ang = Bullet->AttachedParticleHandle;
@@ -952,17 +952,17 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
                         VuVec (VuVec::*Neg)() const = &VuVec::operator-;
                         VuVec (VuVec::*Mul)(float) const = &VuVec::operator*;
                         VuVec &(VuVec::*Add)(const VuVec &) = &VuVec::operator+=;
-                        (((VuVec *)&fxMtx.m[0][0])->*Assign)(*(VuVec *)&Bullet->Mtx.m[0][0]);
-                        (((VuVec *)&fxMtx.m[1][0])->*Assign)(*(VuVec *)&Bullet->Mtx.m[2][0]);
-                        (((VuVec *)&fxMtx.m[2][0])->*Assign)((((VuVec *)&Bullet->Mtx.m[1][0])->*Neg)());
-                        (((VuVec *)&fxMtx.m[3][0])->*Assign)(*(VuVec *)&Bullet->Mtx.m[3][0]);
+                        (((VuVec *)&fxMtx.m[0][0])->*Assign)(*(VuVec *)&Bullet->Mtx[0][0]);
+                        (((VuVec *)&fxMtx.m[1][0])->*Assign)(*(VuVec *)&Bullet->Mtx[2][0]);
+                        (((VuVec *)&fxMtx.m[2][0])->*Assign)((((VuVec *)&Bullet->Mtx[1][0])->*Neg)());
+                        (((VuVec *)&fxMtx.m[3][0])->*Assign)(*(VuVec *)&Bullet->Mtx[3][0]);
                         fxMtx.m[2][3] = 0.0f;
                         if (Bullet->Def->GroundHugging) {
                             fxMtx.m[3][1] = Bullet->GroundY;
                         }
                         if (Bullet->Def->AttachedParticleBehindDist != 0.0f) {
                             drawpos = *(VuVec *)&fxMtx.m[3][0];
-                            (drawpos.*Add)((((VuVec *)&Bullet->Mtx.m[2][0])->*Mul)(Bullet->Def->AttachedParticleBehindDist));
+                            (drawpos.*Add)((((VuVec *)&Bullet->Mtx[2][0])->*Mul)(Bullet->Def->AttachedParticleBehindDist));
                             *(VuVec *)&fxMtx.m[3][0] = drawpos;
                         }
                         DebrisPosOrientationMtx(Ang, (NUMTX *)&fxMtx);
@@ -971,16 +971,16 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
                 if (Bullet->Def->ErraticDist != 0.0f) {
                     if (Target != 0 && (tm = Target->Mtx) != 0) {
                         VuVec *Zt = (VuVec *)&Bullet->ErraticMtx.m[2][0];
-                        Zt->x = Bullet->Mtx.m[3][0] - tm->m[3][0];
-                        Zt->y = Bullet->Mtx.m[3][1] - tm->m[3][1];
-                        Zt->z = Bullet->Mtx.m[3][2] - tm->m[3][2];
+                        Zt->x = Bullet->Mtx[3][0] - tm->m[3][0];
+                        Zt->y = Bullet->Mtx[3][1] - tm->m[3][1];
+                        Zt->z = Bullet->Mtx[3][2] - tm->m[3][2];
                     } else {
                         *(VuVec *)&Bullet->ErraticMtx.m[2][0] = -RayDir;
                     }
                     Z = (VuVec *)&Bullet->ErraticMtx.m[2][0];
                     NuVecNorm((NUVEC *)Z, (NUVEC *)Z);
                     Z->w = 1.0f;
-                    NuVecCross((NUVEC *)&Bullet->ErraticMtx.m[0][0], (NUVEC *)&Bullet->Mtx.m[1][0], (NUVEC *)Z);
+                    NuVecCross((NUVEC *)&Bullet->ErraticMtx.m[0][0], (NUVEC *)&Bullet->Mtx[1][0], (NUVEC *)Z);
                     NuVecNorm((NUVEC *)&Bullet->ErraticMtx.m[0][0], (NUVEC *)&Bullet->ErraticMtx.m[0][0]);
                     Bullet->ErraticMtx.m[0][3] = 1.0f;
                     NuVecCross((NUVEC *)&Bullet->ErraticMtx.m[1][0], (NUVEC *)&Bullet->ErraticMtx.m[2][0],
@@ -1034,9 +1034,14 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
                     TargetSweet = DAT_00652cbc->TargetSweet;
                 }
                 Range = BulletDef->Range;
-                Pos = StartPos;
+                Pos.y = StartPos.y;
+                Pos.z = StartPos.z;
+                Pos.x = StartPos.x;
+                Pos.w = StartPos.w;
                 Dir = RayDir;
-                NextDir = RayDir;
+                NextDir.x = RayDir.x;
+                NextDir.z = RayDir.z;
+                NextDir.y = RayDir.y;
                 do {
                     *(IntVec4 *)&Ray.Origin = *(IntVec4 *)&Pos;
                     *(IntVec4 *)&Ray.Normal = *(IntVec4 *)&Dir;
@@ -1060,7 +1065,7 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
                     if (HitTarget != 0) {
                         if ((HitTarget->ForceWeaponReflect) && Range > 1.0f) {
                             N = HitPos - *(VuVec *)&HitTarget->Mtx->m[3][0];
-                            fMagSqr = N.x * N.x + N.y * N.y + N.z * N.z;
+                            fMagSqr = N.Dot(N);
                             fDot = N.y * Dir.y + N.x * Dir.x + Dir.z * N.z;
                             if (fDot < 0.0f && fMagSqr != 0.0f) {
                                 R = RayDir;
@@ -1118,9 +1123,9 @@ BULLET *WeaponManager::FireBullet(int BulletType, VuVec &StartPos, VuVec &RayDir
             mtx.m[0][3] = 1.0f;
             NuVecCross((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[2][0], (NUVEC *)&mtx.m[0][0]);
             NuVecNorm((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[1][0]);
+            mtx.m[2][3] = 0.0f;
             mtx.m[0][3] = 0.0f;
             mtx.m[1][3] = 0.0f;
-            mtx.m[2][3] = 0.0f;
             mtx.m[3][3] = 1.0f;
             VFX_Trigger(BulletDef->MuzzleVfx, (NUMTX *)&mtx);
         }
@@ -1506,9 +1511,8 @@ void WeaponManager::ProcessBullets() {
                 VuVec v;
 
                 *(VuVec *)&fxMtx.m[0][0] = *(VuVec *)&Bullet->Mtx.m[0][0];
-                v = -*(VuVec *)&Bullet->Mtx.m[1][0];
                 *(VuVec *)&fxMtx.m[1][0] = *(VuVec *)&Bullet->Mtx.m[2][0];
-                *(VuVec *)&fxMtx.m[2][0] = v;
+                *(VuVec *)&fxMtx.m[2][0] = -*(VuVec *)&Bullet->Mtx.m[1][0];
                 *(VuVec *)&fxMtx.m[3][0] = *(VuVec *)&Bullet->Mtx.m[3][0];
                 fxMtx.m[2][3] = 0.0f;
                 if (Bullet->Def->AttachedParticleBehindDist != 0.0f) {

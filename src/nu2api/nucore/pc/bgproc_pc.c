@@ -50,7 +50,7 @@ BGPROCINFO *bgPostRequest(bgprocdofn *dofn, bgprocackfn *ackfn, void *data, int 
 static DWORD WINAPI bgThreadMain(void *arg) {
     WaitForSingleObject(bg_event, INFINITE);
     EnterCriticalSection(&bg_cs);
-    bg_active = (volatile BGPROCINFO *)NuLstGetNext(bg_list, NULL);
+    bg_active = (BGPROCINFO *)NuLstGetNext(bg_list, NULL);
     LeaveCriticalSection(&bg_cs);
     for (;;) {
         do {
@@ -63,13 +63,13 @@ static DWORD WINAPI bgThreadMain(void *arg) {
             }
             EnterCriticalSection(&bg_cs);
             NuLstFree((NULNKHDR *)bg_active);
-            bg_active = (volatile BGPROCINFO *)NuLstGetNext(bg_list, NULL);
+            bg_active = (BGPROCINFO *)NuLstGetNext(bg_list, NULL);
             LeaveCriticalSection(&bg_cs);
         } while (bg_active != NULL);
         do {
             WaitForSingleObject(bg_event, INFINITE);
             EnterCriticalSection(&bg_cs);
-            bg_active = (volatile BGPROCINFO *)NuLstGetNext(bg_list, NULL);
+            bg_active = (BGPROCINFO *)NuLstGetNext(bg_list, NULL);
             LeaveCriticalSection(&bg_cs);
         } while (bg_active == NULL);
     }
@@ -113,8 +113,8 @@ void bgProcAbortAll(void) {
 
 void NuFrameEndBgLoadPS(int min_delay) {
     if (!multithreaded) {
-        for (bg_active = (volatile BGPROCINFO *)NuLstGetNext(bg_list, NULL); bg_active != NULL;
-             bg_active = (volatile BGPROCINFO *)NuLstGetNext(bg_list, NULL)) {
+        for (bg_active = (BGPROCINFO *)NuLstGetNext(bg_list, NULL); bg_active != NULL;
+             bg_active = (BGPROCINFO *)NuLstGetNext(bg_list, NULL)) {
             bg_active->posted = 1;
             if (bg_active->DoFn != NULL) {
                 (*bg_active->DoFn)((BGPROCINFO *)bg_active);

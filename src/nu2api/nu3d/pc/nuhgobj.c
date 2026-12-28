@@ -325,7 +325,7 @@ void NuGHGFixupGobj(VARIPTR start, NUGOBJPC *gobj, NUHGOBJ *hgo) {
                             geom->blend->offsets != NULL ? (int *)((char *)geom->blend->offsets + (int)geom->blend + 4) : NULL;
                         for (i = 0; i < geom->blend->count; i++) {
                             offp = &geom->blend->offsets[i];
-                            if (*offp != 0) {
+                            if (geom->blend->offsets[i] != 0) {
                                 *offp = geom->blend->offsets[i] + (int)geom->blend->offsets + i * 4;
                             }
                         }
@@ -396,7 +396,7 @@ void NuGHGBindLayers(NUHGOBJ *hgobj) {
     NULAYERDATA *layer;
 
     layer = hgobj->layers;
-    for (i = 0; i < hgobj->num_layers; i++, layer++) {
+    for (i = 0; i < hgobj->num_layers; layer++, i++) {
         if (layer->gobjs != NULL) {
             for (j = 0; j < hgobj->num_joints; j++) {
                 if (layer->gobjs[j] != NULL) {
@@ -620,8 +620,8 @@ NUHGOBJ *NuGHGFixup(VARIPTR start, VARIPTR *ptr, VARIPTR end) {
                 shad->cylinders = (NUCYLINDER *)((int)shad->cylinders + base);
             }
             if (shad->nshadow_meshes != 0) {
-                smesh = (NUSHADOWMESH *)((int)shad->shadow_meshes + base);
-                shad->shadow_meshes = smesh;
+                shad->shadow_meshes = (NUSHADOWMESH *)((int)shad->shadow_meshes + base);
+                smesh = shad->shadow_meshes;
                 for (j = 0; j < shad->nshadow_meshes; j++) {
                     smesh->verts = (NUVEC4 *)((int)smesh->verts + base);
                     smesh->normals = (NUVEC4 *)((int)smesh->normals + base);

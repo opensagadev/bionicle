@@ -5,7 +5,7 @@
 #include "nu2api/nu3d/shadercompiler.h"
 
 /* The lexer's character classes (shader_lexical.cpp), read as bytes here. */
-extern "C" unsigned char shader_lexical_table[128];
+extern "C" signed char shader_lexical_table[128];
 #define SHADER_CLASS(c) (shader_lexical_table[(c)])
 
 /* The shader builder's dictionary (names after opensagadev/saga-pc's shader_dictionary.cpp,
@@ -54,7 +54,7 @@ int ShaderLexicalTokenPredicate::IsSpecialToken(const char *token) {
 }
 
 static __inline bool IsDigitChar(char c) {
-    return SHADER_CLASS(c) >> 1 & 1;
+    return ((unsigned)SHADER_CLASS(c) >> 1) & 1;
 }
 
 /* True for a token that is all digits. */
@@ -330,108 +330,106 @@ extern "C" int NuAToI(const char *s);
 
 /* The condition of an #if: false if it isn't something the dictionary can work out. */
 bool ShaderCompilerDictionary::EvaluateCondition(ShaderExprNode *node, int *result) {
-    ShaderMacroDefinition *last;
-    int a;
-    int b;
-    const char *text;
-    const char *value;
-    ShaderMacroDefinition *def;
-
-    while (strcmp(node->text, "defined") != 0) {
+    for (;;) {
+        if (strcmp(node->text, "defined") == 0) {
+            *result = FindDefinition(node->left->left->text) != NULL;
+            return true;
+        }
         if (strcmp(node->text, "\x80") != 0) {
-            goto other;
+            break;
         }
         node = node->left;
     }
-    def = FindDefinition(node->left->left->text);
-    *result = def != NULL;
-    return true;
-
-other:
     if (strcmp(node->text, "!") == 0) {
-        if (EvaluateCondition(node->left, result)) {
-            *result = *result == 0;
-            return true;
+        if (!EvaluateCondition(node->left, result)) {
+            return false;
         }
-        return false;
-    }
-    if (strcmp(node->text, "&&") == 0) {
-        if (EvaluateCondition(node->left, &a) && EvaluateCondition(node->right, &b)) {
-            *result = a != 0 && b != 0;
-            return true;
-        }
-        return false;
-    }
-    if (strcmp(node->text, "||") == 0) {
-        if (EvaluateCondition(node->left, &a) && a != 0) {
-            *result = a;
-            return true;
-        }
-        if (EvaluateCondition(node->right, &b)) {
-            *result = b;
-            return true;
-        }
-        return false;
-    }
-    if (strcmp(node->text, "==") == 0) {
-        if (EvaluateCondition(node->left, &a) && EvaluateCondition(node->right, &b)) {
-            *result = a == b;
-            return true;
-        }
-        return false;
-    }
-    if (strcmp(node->text, "<=") == 0) {
-        if (EvaluateCondition(node->left, &a) && EvaluateCondition(node->right, &b)) {
-            *result = a <= b;
-            return true;
-        }
-        return false;
-    }
-    if (strcmp(node->text, ">=") == 0) {
-        if (EvaluateCondition(node->left, &a) && EvaluateCondition(node->right, &b)) {
-            *result = a >= b;
-            return true;
-        }
-        return false;
-    }
-    if (strcmp(node->text, "<") == 0) {
-        if (EvaluateCondition(node->left, &a) && EvaluateCondition(node->right, &b)) {
-            *result = a < b;
-            return true;
-        }
-        return false;
-    }
-    if (strcmp(node->text, ">") == 0) {
-        if (EvaluateCondition(node->left, &a) && EvaluateCondition(node->right, &b)) {
-            *result = a > b;
-            return true;
-        }
-        return false;
-    }
-    if (strcmp(node->text, "!=") == 0) {
-        if (EvaluateCondition(node->left, &a) && EvaluateCondition(node->right, &b)) {
-            *result = a != b;
-            return true;
-        }
-        return false;
-    }
-    ((ShaderLexicalTokenPredicate *)&reader)->IsSpecialToken(node->text);
-    text = node->text;
-    def = FindDefinition(text);
-    if (def != NULL) {
-    again:
-        last = FindDefinition(def->value);
-        while (last != NULL) {
-            def = last;
-            goto again;
-        }
-    }
-    value = def != NULL ? def->value : text;
-    if (value != NULL && IsNumericToken(value)) {
-        *result = NuAToI(value);
+        *result = *result == 0;
         return true;
     }
-    return false;
+    int left;
+    int right;
+    if (strcmp(node->text, "&&") == 0) {
+        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+            return false;
+        }
+        *result = left != 0 && right != 0;
+        return true;
+    }
+    if (strcmp(node->text, "||") == 0) {
+        if (EvaluateCondition(node->left, &left) && left != 0) {
+            *result = left;
+            return true;
+        }
+        if (!EvaluateCondition(node->right, &right)) {
+            return false;
+        }
+        *result = right;
+        return true;
+    }
+    if (strcmp(node->text, "==") == 0) {
+        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+            return false;
+        }
+        *result = left == right;
+        return true;
+    }
+    if (strcmp(node->text, "<=") == 0) {
+        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+            return false;
+        }
+        *result = left <= right;
+        return true;
+    }
+    if (strcmp(node->text, ">=") == 0) {
+        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+            return false;
+        }
+        *result = left >= right;
+        return true;
+    }
+    if (strcmp(node->text, "<") == 0) {
+        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+            return false;
+        }
+        *result = left < right;
+        return true;
+    }
+    if (strcmp(node->text, ">") == 0) {
+        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+            return false;
+        }
+        *result = left > right;
+        return true;
+    }
+    if (strcmp(node->text, "!=") == 0) {
+        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+            return false;
+        }
+        *result = left != right;
+        return true;
+    }
+    ((ShaderLexicalTokenPredicate *)&reader)->IsSpecialToken(node->text);
+    const char *token = node->text;
+    ShaderMacroDefinition *definition = FindDefinition(token);
+    const char *value;
+    if (definition != NULL) {
+        ShaderMacroDefinition *next;
+        do {
+            next = FindDefinition(definition->value);
+            if (next != NULL) {
+                definition = next;
+            }
+        } while (next != NULL);
+        value = definition->value;
+    } else {
+        value = token;
+    }
+    if (value == NULL || !IsNumericToken(value)) {
+        return false;
+    }
+    *result = NuAToI(value);
+    return true;
 }
 
 /* The uniforms (kind 4 and 5) the source uses, as #defines and declarations. */
@@ -590,109 +588,98 @@ void ShaderCompilerDictionary::Expand(ShaderNode *nodes, ShaderCompilerBufferAll
     int depth;
 
     output = out;
-    if (nodes != NULL) {
-        for (n = nodes;;) {
-            switch (n->kind) {
-                case SHNODE_BRANCH: {
-                    ShaderNodeBranch *b = (ShaderNodeBranch *)n;
+    n = nodes;
+    while (n != NULL) {
+        switch (n->kind) {
+            case SHNODE_BRANCH: {
+                ShaderNodeBranch *b = (ShaderNodeBranch *)n;
 
-                    if (!EvaluateCondition(b->condition, &result) || result == 0) {
-                        if (b->if_false != NULL) {
-                            Expand(b->if_false, out);
-                        }
-                    } else {
-                        Expand(b->if_true, out);
-                    }
-                    break;
+                ShaderExprNode *condition = b->condition;
+                if (EvaluateCondition(condition, &result) && result != 0) {
+                    Expand(b->if_true, out);
+                } else if (b->if_false != NULL) {
+                    Expand(b->if_false, out);
                 }
-                case SHNODE_DEFINE: {
-                    ShaderNodeDefine *d = (ShaderNodeDefine *)n;
-
-                    AddDefinition(d->name, d->value, 0);
-                    if (!hide_definitions && out != NULL) {
-                        value = d->value ? d->value : "";
-                        out->AppendText("#define ");
-                        out->AppendText(d->name);
-                        out->AppendText(" ");
-                        out->AppendText(value);
-                        out->AppendText("\r\n");
-                    }
-                    break;
-                }
-                case SHNODE_UNDEF:
-                    if (out != NULL) {
-                        out->AppendText("#undef ");
-                        out->AppendText(((ShaderNodeUndef *)n)->name);
-                        out->AppendText("\r\n");
-                    }
-                    break;
-                case SHNODE_DECLARE: {
-                    ShaderNodeDeclare *d = (ShaderNodeDeclare *)n;
-
-                    if (FindASTExact(d->name, d->var_kind) == NULL) {
-                        char *copy_name = ArenaCopyString(d->name, &arena_b);
-                        char *copy_sem;
-
-                        if (d->semantic != NULL) {
-                            copy_sem = ArenaCopyString(d->semantic, &arena_b);
-                        } else {
-                            copy_sem = NULL;
-                        }
-                        ShaderSourceNode *fresh = new (arena_b)
-                            ShaderSourceNode(d->var_kind, d->type, d->array_size, copy_name, d->semantic_id, copy_sem, d->unknown_20);
-
-                        AddASTDefinition(fresh);
-                    }
-                    break;
-                }
-                case SHNODE_USE: {
-                    ShaderNodeUse *u = (ShaderNodeUse *)n;
-
-                    name = u->name;
-                    for (depth = u->depth; depth > 0; depth--) {
-                        def = FindDefinition(name);
-                        name = def->value;
-                    }
-                    ast = FindASTExact(name, u->flags);
-                    if (ast == NULL && u->flags == 4) {
-                        ast = FindASTExact(name, 5);
-                    }
-                    if (ast != NULL) {
-                        ast->uses++;
-                        const char *rendered = RenderASTName(ast);
-                        AddDefinition(rendered, 0, 0);
-                    }
-                    break;
-                }
-                case SHNODE_SHOW:
-                    hide_definitions = ((ShaderNodeShow *)n)->show == 0;
-                    break;
-                case SHNODE_EMIT:
-                    if (out != NULL) {
-                        if (((ShaderNodeEmit *)n)->flags == 4) {
-                            EmitProgram(out);
-                        } else if (((ShaderNodeEmit *)n)->flags == 3) {
-                            EmitVertexInput(out);
-                        } else if (((ShaderNodeEmit *)n)->flags == 2) {
-                            EmitAttribute(out);
-                        } else if (((ShaderNodeEmit *)n)->flags == 0) {
-                            EmitType(out);
-                        } else if (((ShaderNodeEmit *)n)->flags == 1) {
-                            EmitRegister(out);
-                        }
-                    }
-                    break;
-                case SHNODE_TEXT:
-                    if (out != NULL) {
-                        out->AppendBytes(((ShaderNodeText *)n)->text, ((ShaderNodeText *)n)->length);
-                    }
-                    break;
-            }
-            n = n->next;
-            if (n == NULL) {
                 break;
             }
+            case SHNODE_DEFINE: {
+                ShaderNodeDefine *d = (ShaderNodeDefine *)n;
+
+                AddDefinition(d->name, d->value, 0);
+                if (!hide_definitions && out != NULL) {
+                    value = d->value ? d->value : "";
+                    out->AppendText("#define ");
+                    out->AppendText(d->name);
+                    out->AppendText(" ");
+                    out->AppendText(value);
+                    out->AppendText("\r\n");
+                }
+                break;
+            }
+            case SHNODE_UNDEF:
+                if (out != NULL) {
+                    out->AppendText("#undef ");
+                    out->AppendText(((ShaderNodeUndef *)n)->name);
+                    out->AppendText("\r\n");
+                }
+                break;
+            case SHNODE_DECLARE: {
+                ShaderNodeDeclare *d = (ShaderNodeDeclare *)n;
+
+                if (FindASTExact(d->name, d->var_kind) == NULL) {
+                    VirtualStackAllocator *arena = &arena_b;
+                    char *copy_name = ArenaCopyString(d->name, arena);
+                    char *copy_sem = d->semantic != NULL ? ArenaCopyString(d->semantic, arena) : NULL;
+                    ShaderSourceNode *fresh = new (*arena)
+                        ShaderSourceNode(d->var_kind, d->type, d->array_size, copy_name, d->semantic_id, copy_sem, d->unknown_20);
+
+                    AddASTDefinition(fresh);
+                }
+                break;
+            }
+            case SHNODE_USE: {
+                ShaderNodeUse *u = (ShaderNodeUse *)n;
+
+                name = u->name;
+                for (depth = 0; depth < u->depth; depth++) {
+                    name = FindDefinition(name)->value;
+                }
+                ast = FindASTExact(name, u->flags);
+                if (ast == NULL && u->flags == 4) {
+                    ast = FindASTExact(name, 5);
+                }
+                if (ast != NULL) {
+                    ast->uses++;
+                    const char *rendered = RenderASTName(ast);
+                    AddDefinition(rendered, 0, 0);
+                }
+                break;
+            }
+            case SHNODE_SHOW:
+                hide_definitions = ((ShaderNodeShow *)n)->show == 0;
+                break;
+            case SHNODE_EMIT:
+                if (out != NULL) {
+                    if (((ShaderNodeEmit *)n)->flags == 4) {
+                        EmitProgram(out);
+                    } else if (((ShaderNodeEmit *)n)->flags == 3) {
+                        EmitVertexInput(out);
+                    } else if (((ShaderNodeEmit *)n)->flags == 2) {
+                        EmitAttribute(out);
+                    } else if (((ShaderNodeEmit *)n)->flags == 0) {
+                        EmitType(out);
+                    } else if (((ShaderNodeEmit *)n)->flags == 1) {
+                        EmitRegister(out);
+                    }
+                }
+                break;
+            case SHNODE_TEXT:
+                if (out != NULL) {
+                    out->AppendBytes(((ShaderNodeText *)n)->text, ((ShaderNodeText *)n)->length);
+                }
+                break;
         }
+        n = n->next;
     }
     output = saved;
 }
@@ -729,12 +716,11 @@ void ShaderCompilerDictionary::EmitDeclarations(ShaderCompilerBufferAllocator *o
 /* The vertex shader's output structure: position, colours, fog and the texture coordinate
  * registers the variables are packed into. */
 void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *out) {
-    int slots[16] = {0};
     const char *texcoord[16];
     const char *floats[4];
-    int colour;
-    int count;
-    bool wrapped;
+    int colour = 0;
+    int count = 0;
+    bool wrapped = false;
     int i;
     int j;
     int slot;
@@ -742,10 +728,8 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *out)
     ShaderSourceNode *n;
     const char *name;
     const char *tname;
+    int slots[16] = {0};
 
-    colour = 0;
-    count = 0;
-    wrapped = false;
     texcoord[0] = "texcoord0";
     texcoord[1] = "texcoord1";
     texcoord[2] = "texcoord2";

@@ -1708,17 +1708,17 @@ void xLevel(NUFPAR *Fp) {
                         Indx--;
                     } while (Indx > LevelsAvail->LevelSet[Pos].Indx);
                 }
-                LevelsAvail->LevelName[Indx] = Name;
                 LevelsAvail->RemapName[Indx] = RemapName;
                 LevelsAvail->LevelCFGPath[Indx] = CFGPath;
                 LevelsAvail->Status[Indx] = Status;
+                LevelsAvail->LevelName[Indx] = Name;
                 for (Pos++; Pos < LevelsAvail->NumLevelSets; Pos++) {
                     LevelsAvail->LevelSet[Pos].Indx++;
                 }
                 LevelsAvail->NumLevelsAvail++;
             } else {
-                LevelsAvail->LevelName[Indx] = Name;
                 LevelsAvail->RemapName[LevelsAvail->NumLevelsAvail] = RemapName;
+                LevelsAvail->LevelName[Indx] = Name;
                 if (UnlockName != 0) {
                     LevelsAvail->UnlockBonusId[Indx] = ConvertNameToId(BossCDataNameList, UnlockName);
                 } else {
@@ -2476,7 +2476,8 @@ void xPuzzle(NUFPAR *Fp) {
     }
     Control->PuzzleInit = PuzzleInit;
     if (NuStrNICmp("Boss_Head_", PuzzleInit->Name, -1) == 0) {
-        PuzzleInit->LevelAccessId = FindLevelSlotByName(PuzzleInit->Name + 10);
+        char *BossName = PuzzleInit->Name + 10;
+        PuzzleInit->LevelAccessId = FindLevelSlotByName(BossName);
     }
     NuFParPushCom(Fp, cfgtab_Puzzle);
     NuFParGetWord(Fp);

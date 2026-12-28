@@ -110,7 +110,6 @@ int FindBestSplineIndxForwards(BIOSPLINE *Spline, VuVec *Pos, int Indx) {
     VuVec SegDir;
     int Last;
     VuVec *Dirs;
-    VuVec *Points;
 
     Count = 4;
     if (Spline == NULL) {
@@ -123,11 +122,10 @@ int FindBestSplineIndxForwards(BIOSPLINE *Spline, VuVec *Pos, int Indx) {
     Last = Spline->NumPoints - 1;
     if (Indx < Last) {
         Dirs = Spline->SegDir;
-        Points = Spline->Points;
         while (Indx < Last) {
-            AP.x = Pos->x - Points[Indx].x;
-            AP.y = Pos->y - Points[Indx].y;
-            AP.z = Pos->z - Points[Indx].z;
+            AP.x = Pos->x - Spline->Points[Indx].x;
+            AP.y = Pos->y - Spline->Points[Indx].y;
+            AP.z = Pos->z - Spline->Points[Indx].z;
             if (Dirs != NULL && Spline->SegMagSqr != NULL) {
                 ABdotAP = AP.x * Dirs[Indx].x + AP.y * Dirs[Indx].y + AP.z * Dirs[Indx].z;
                 SegMagSqr = Spline->SegMagSqr[Indx];
@@ -728,8 +726,8 @@ float VuVecDotXZNormFirst(VuVec *NormA, VuVec *NormB) {
     VuVec A = *NormA;
     VuVec B = *NormB;
 
-    A.y = 0.0f;
     B.y = 0.0f;
+    A.y = 0.0f;
     VuVecNormalise(&A);
     VuVecNormalise(&B);
     return A.x * B.x + A.y * B.y + A.z * B.z;
@@ -761,9 +759,9 @@ void VuVecWorldSpaceExtents(VuVec *wmin, VuVec *wmax, VuMtx *wm, VuVec *Range) {
     absmtx.m[2][0] = FabsBits(wm->m[2][0]);
     a21 = FabsBits(wm->m[2][1]);
     a22 = FabsBits(wm->m[2][2]);
-    Ext.z = (a12 * Range->y + a02 * Range->x) + a22 * Range->z;
-    Ext.x = (absmtx.m[1][0] * Range->y + absmtx.m[0][0] * Range->x) + absmtx.m[2][0] * Range->z;
-    Ext.y = (a11 * Range->y + a01 * Range->x) + a21 * Range->z;
+    Ext.z = (a12 * Range->y) + a02 * Range->x + a22 * Range->z;
+    Ext.x = ((absmtx.m[1][0] * Range->y) + (absmtx.m[0][0] * Range->x)) + (absmtx.m[2][0] * Range->z);
+    Ext.y = ((a11 * Range->y) + (a01 * Range->x)) + (a21 * Range->z);
     wmin->x = wm->m[3][0] - Ext.x;
     wmin->y = wm->m[3][1] - Ext.y;
     wmin->z = wm->m[3][2] - Ext.z;
@@ -841,18 +839,18 @@ void VuVecSplinePoint(VuVec *Dest, VuVec *P, float TLocal, int Linear) {
         V2.x = P[0].x + P[0].x;
         V2.y = P[0].y + P[0].y;
         V2.z = P[0].z + P[0].z;
-        V1.x = P[1].x * 5.0f;
-        V1.y = P[1].y * 5.0f;
-        V1.z = P[1].z * 5.0f;
+        V1[0] = P[1].x * 5.0f;
+        V1[1] = P[1].y * 5.0f;
+        V1[2] = P[1].z * 5.0f;
         V2.x -= V1.x;
-        V2.y -= V1.y;
-        V2.z -= V1.z;
-        V1.x = P[2].x * 4.0f;
-        V1.y = P[2].y * 4.0f;
-        V1.z = P[2].z * 4.0f;
-        V2.x += V1.x;
-        V2.y += V1.y;
-        V2.z += V1.z;
+        V2.y -= V1[1];
+        V2.z -= V1[2];
+        V1[0] = P[2].x * 4.0f;
+        V1[1] = P[2].y * 4.0f;
+        V1[2] = P[2].z * 4.0f;
+        V2.x += V1[0];
+        V2.y += V1[1];
+        V2.z += V1[2];
         V2.x -= P[3].x;
         V2.y -= P[3].y;
         V2.z -= P[3].z;
@@ -861,23 +859,23 @@ void VuVecSplinePoint(VuVec *Dest, VuVec *P, float TLocal, int Linear) {
         V2.x *= s;
         V2.y *= s;
         V2.z *= s;
-        V1.x = P[1].x - P[2].x;
-        V1.y = P[1].y - P[2].y;
-        V1.z = P[1].z - P[2].z;
-        V1.x *= 3.0f;
-        V1.y *= 3.0f;
-        V1.z *= 3.0f;
-        V1.x -= P[0].x;
-        V1.y -= P[0].y;
-        V1.z -= P[0].z;
-        V1.x += P[3].x;
-        V1.y += P[3].y;
-        V1.z += P[3].z;
+        V1[0] = P[1].x - P[2].x;
+        V1[1] = P[1].y - P[2].y;
+        V1[2] = P[1].z - P[2].z;
+        V1[0] *= 3.0f;
+        V1[1] *= 3.0f;
+        V1[2] *= 3.0f;
+        V1[0] -= P[0].x;
+        V1[1] -= P[0].y;
+        V1[2] -= P[0].z;
+        V1[0] += P[3].x;
+        V1[1] += P[3].y;
+        V1[2] += P[3].z;
         Dest->w = 1.0f;
         VecScaleInl(&V1, T2 * TLocal);
-        Dest->x = (((V1.x + V2.x) + V3.x) + Temp.x) * 0.5f;
-        Dest->y = (((V1.y + V2.y) + V3.y) + Temp.y) * 0.5f;
-        Dest->z = (((V1.z + V2.z) + V3.z) + Temp.z) * 0.5f;
+        Dest->x = (((V1[0] + V2.x) + V3.x) + Temp.x) * 0.5f;
+        Dest->y = (((V1[1] + V2.y) + V3.y) + Temp.y) * 0.5f;
+        Dest->z = (((V1[2] + V2.z) + V3.z) + Temp.z) * 0.5f;
     }
 }
 
@@ -1692,8 +1690,8 @@ COLLSPLINE *GenerateCollSpline(SPLINEHOLDER *Holder, SPLINEHOLDER *MatchHolder, 
         A = &Dest->Points[i];
         VuVec *B;
         B = &Dest->Points[i + 1];
-        SegDir.x = B->x - A->x;
         SegDir.y = B->y - A->y;
+        SegDir.x = B->x - A->x;
         SegDir.z = B->z - A->z;
         NuVecMin((NUVEC *)&Dest->SegMin[i], (NUVEC *)A, (NUVEC *)B);
         NuVecMax((NUVEC *)&Dest->SegMax[i], (NUVEC *)A, (NUVEC *)B);
@@ -1781,24 +1779,25 @@ void DrawSpline(COLLSPLINE *Spline, float Radius, int ColA, int ColB, int DrawNo
             } else {
                 DrawDebugQuad(&Spline->Points[j], &Spline->Points[j + 1], &C, &D, ColA, DrawNow, DrawFlags, CollDrawViewDistSqr);
             }
-            Mid.x = Spline->Points[j].x + Spline->Points[j + 1].x;
-            Mid.y = Spline->Points[j].y + Spline->Points[j + 1].y;
-            Mid.z = Spline->Points[j].z + Spline->Points[j + 1].z;
-            Mid.x += C.x;
-            Mid.y += C.y;
-            Mid.z += C.z;
-            Mid.x += D.x;
-            Mid.y += D.y;
-            Mid.z += D.z;
-            Mid.x *= 0.25f;
-            Mid.y *= 0.25f;
-            Mid.z *= 0.25f;
+            Mid[0] = Spline->Points[j].x + Spline->Points[j + 1].x;
+            Mid[1] = Spline->Points[j].y + Spline->Points[j + 1].y;
+            Mid[2] = Spline->Points[j].z + Spline->Points[j + 1].z;
+            Mid[0] += C.x;
+            Mid[1] += C.y;
+            Mid[2] += C.z;
+            Mid[0] += D.x;
+            Mid[1] += D.y;
+            Mid[2] += D.z;
+            Mid[0] *= 0.25f;
+            Mid[1] *= 0.25f;
+            Mid[2] *= 0.25f;
             DrawDebugArrow(&Mid, &Spline->SegTan[j], -0.5f, ColB, DrawNow, DrawFlags, CollDrawViewDistSqr);
         }
     }
 }
 
 float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYDist, int Linear, int Style) {
+    float result;
     VuVec AP;
     float KVal[100];
     float YDist[100];
@@ -1809,11 +1808,11 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
     int BestIndx;
     float BestDist;
     float BestK;
-    float AlongZ;
+    float AlongZ = 0.0f;
     float AlongX;
     float dx;
     float dy;
-    float dz;
+    float dz = 0.0f;
     float Dist;
     float fDot;
     float fAbs;
@@ -1842,9 +1841,9 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
         i = 0;
         while (i < NumSegs) {
             if (PerpDist[i] < BestDist && KVal[i] >= 0.0f && KVal[i] <= 1.0f && YDist[i] <= MaxYDist) {
-                BestK = KVal[i];
                 BestDist = PerpDist[i];
                 BestIndx = i;
+                BestK = KVal[i];
             }
             i++;
         }
@@ -1853,9 +1852,9 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
         BestDist = BestDist * BestDist;
         for (i = 0; i < NumSegs; i++) {
             if (PlaneDistSqr[i] < BestDist && KVal[i] >= 0.0f && KVal[i] <= 1.0f && YDist[i] <= MaxYDist) {
-                BestK = KVal[i];
                 BestDist = PlaneDistSqr[i];
                 BestIndx = i;
+                BestK = KVal[i];
             }
         }
         BestDist = NuFsqrt(BestDist);
@@ -1868,15 +1867,16 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
             AP.z = Spline->Points[i].z - Pos->z;
             Dist = VuVecMagnitude(&AP);
             if (Dist < BestDist) {
+                BestDist = Dist;
                 BestK = 0.0f;
                 BestIndx = i;
-                BestDist = Dist;
             }
         }
         i++;
     }
     if (BestIndx != -1) {
-        return (float)BestIndx + BestK;
+        result = (float)BestIndx + BestK;
+        return result;
     }
     BestIndx = -1;
     BestDist = 10000.0f;
@@ -1891,14 +1891,15 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
         BestIndx = i;
         BestDist = Dist;
     }
-    if (BestIndx == -1) {
-        return -10000.0f;
+    if (BestIndx != -1) {
+        result = (float)BestIndx;
+        return result;
     }
-    return (float)BestIndx;
+    return -10000.0f;
 }
 
 static __forceinline float SplineDotXYZ(float x, float y, float z, VuVec *v1) {
-    return x * v1->x + y * v1->y + z * v1->z;
+    return (x * v1->x) + (y * v1->y) + (z * v1->z);
 }
 
 float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, int Linear) {
@@ -1945,9 +1946,9 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, int Linear) {
             AP.z = Spline->Points[i].z - Pos->z;
             Dist = VuVecMagnitude(&AP);
             if (Dist < BestDist) {
-                BestSegmentFraction = 0.0f;
                 BestDist = Dist;
                 BestSegment = i;
+                BestSegmentFraction = 0.0f;
             }
         }
     }

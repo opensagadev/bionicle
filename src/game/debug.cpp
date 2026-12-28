@@ -167,10 +167,11 @@ static void DrawSphere_Now(VuVec *pos, float radius, float y_scale, int Colour, 
         }
         if (i > 0x4000) {
             tr2 = radius * NU_SIN_LUT(xrot + 0x1000);
+            ty = NuFsqrt(radius * radius - tr * tr) * y_scale;
         } else {
             tr2 = radius * NU_SIN_LUT(i);
+            ty = NuFsqrt(radius * radius - tr * tr) * y_scale;
         }
-        ty = NuFsqrt(radius * radius - tr * tr) * y_scale;
         ty2 = NuFsqrt(radius * radius - tr2 * tr2) * y_scale;
         if (i < 0x3000) {
             ty = -ty;
@@ -184,18 +185,18 @@ static void DrawSphere_Now(VuVec *pos, float radius, float y_scale, int Colour, 
             CosXRot = NU_COS_LUT(j);
             SinXRot = NU_SIN_LUT(j);
             P0.y = ty;
-            P0.z = tr * SinXRot + pos->z;
-            P0.x = tr * CosXRot + pos->x;
+            P0.z = (tr * SinXRot) + pos->z;
             P0.w = 1.0f;
             P1.x = tr2 * CosXRot + pos->x;
+            P0.x = tr * CosXRot + pos->x;
             P1.y = ty2;
             P1.z = tr2 * SinXRot + pos->z;
             P1.w = 1.0f;
             DrawLine_Now(&P0, &P1, Colour, DrawRegardless, View, DrawDistSqr);
             if (i != 0x7000) {
                 P1.x = tr * NU_COS_LUT(j + 0x2000) + pos->x;
-                P1.y = ty;
                 P1.z = tr * NU_SIN_LUT(j + 0x2000) + pos->z;
+                P1.y = ty;
                 P1.w = 1.0f;
                 DrawLine_Now(&P0, &P1, Colour, DrawRegardless, View, DrawDistSqr);
             }

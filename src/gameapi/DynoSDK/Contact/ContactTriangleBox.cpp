@@ -91,13 +91,13 @@ void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVe
     }
 
     /* The triangle's face normal. */
-    FabsFaceNorm.x = FabsBits(FaceNorm.x);
+    FabsFaceNorm[0] = FabsBits(FaceNorm[0]);
     FabsFaceNorm.y = FabsBits(FaceNorm.y);
     FabsFaceNorm.z = FabsBits(FaceNorm.z);
     float BoxRad;
     float BoxRadPart = FabsFaceNorm.z * (&Db->Extents.x)[2] + FabsFaceNorm.y * (&Db->Extents.x)[1];
     BoxRad = BoxRadPart + FabsFaceNorm.x * (&Db->Extents.x)[0];
-    float TriDPart = FaceNorm.z * Tri[0].z + FaceNorm.x * Tri[0].x;
+    float TriDPart = FaceNorm[2] * Tri[0].z + FaceNorm[0] * Tri[0].x;
     float TriD = TriDPart + FaceNorm.y * Tri[0].y;
     if (TriD < -BoxRad || TriD > BoxRad) {
         return;
@@ -138,8 +138,8 @@ void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVe
 
                 TestAxis.w = 1.0f;
                 VuVec FabsTestAxis;
-                FabsTestAxis.y = FabsBits(TestAxis.y);
                 FabsTestAxis.x = FabsBits(TestAxis.x);
+                FabsTestAxis.y = FabsBits(TestAxis.y);
                 FabsTestAxis.z = FabsBits(TestAxis.z);
                 float d0p = TestAxis.x * Tri[0].x + TestAxis.z * Tri[0].z;
                 float d0 = d0p + TestAxis.y * Tri[0].y;
@@ -179,9 +179,9 @@ void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVe
     VuVec MinusNormal = -Normal;
     TriF.Points[1] = vB;
     TriF.Points[2] = vC;
-    TriF.Radius = 0.0f;
     TriF.NumPoints = 3;
     TriF.ReverseWinding = true;
+    TriF.Radius = 0.0f;
     ClipFeatures(Manifold, &TriF, &BoxF, MinusNormal, MinDepth);
 }
 

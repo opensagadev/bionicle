@@ -18,7 +18,7 @@ bool GjkFacet::link(int edge0, GjkFacet *facet, int edge1) {
 
 void GjkFacet::silhouette(int index, VuVec &w, DT_Edge *EdgeBuffer, int &NumEdges) {
     if (!m_obsolete) {
-        if (w.x * m_closest.x + m_closest.y * w.y + m_closest.z * w.z < m_dist2) {
+        if (m_dist2 > m_closest.Dot(w)) {
             EdgeBuffer[NumEdges] = DT_Edge(this, index);
             NumEdges++;
         } else {

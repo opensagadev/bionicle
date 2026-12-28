@@ -578,11 +578,11 @@ void FogPalCalc() {
 
     if (0 != FogPalTo) {
         rf = FogPalFrom & 0xff;
-        gf = (FogPalFrom >> 8) & 0xff;
-        bf = (unsigned char)(FogPalFrom >> 16);
         af = (unsigned char)(FogPalFrom >> 24);
+        gf = (FogPalFrom >> 8) & 0xff;
         rn = FogPalTo & 0xff;
         gn = (FogPalTo >> 8) & 0xff;
+        bf = (unsigned char)(FogPalFrom >> 16);
         bn = (unsigned char)(FogPalTo >> 16);
         an = (unsigned char)(FogPalTo >> 24);
         lp = 0;
@@ -614,7 +614,7 @@ static void PadRecordInit(VARIPTR *Mem) {
         Base = (Mem->intaddr + 15) & ~15;
         pads = PadRecPads;
         n = PadRecLength * pads;
-        Mem->intaddr = (((Mem->intaddr + 15) & ~15) + n * 0x4b0 + 0x10 + 15) & ~15;
+        Mem->intaddr = (((Mem->intaddr + 15) & ~15) + PadRecLength * pads * 0x4b0 + 0x10 + 15) & ~15;
         ((void (*)(char *, int, int, int, int))NuPCEmptyFolded)(DAT_0060526c, DAT_00652450, n * 0x3c, Base, pads);
     }
 }

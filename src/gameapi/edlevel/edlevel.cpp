@@ -530,10 +530,10 @@ int LevelEditor::Load(char *filename, VARIPTR *mem, VARIPTR *end) {
         FileBufferStart.s8 = end->s8 - 0x10000;
     }
 
+    FileBufferPtr = FileBufferStart;
+    TempMem.Initialise(&FileBufferPtr, &FileBufferEnd);
     VARIPTR &Mem = FileBufferPtr;
     VARIPTR &End = FileBufferEnd;
-    Mem = FileBufferStart;
-    TempMem.Initialise(&Mem, &End);
     if (filename) {
         NuStrCpy(Filename, filename);
     }
@@ -546,7 +546,8 @@ int LevelEditor::Load(char *filename, VARIPTR *mem, VARIPTR *end) {
     ok = ReadStream(Streamname, &EdMem, &TempMem);
     if (!ok) {
         void *buff_ptr = Mem.voidptr;
-        bytes = NuFileLoadBuffer(Filename, buff_ptr, (int)(End.s8 - (char *)buff_ptr));
+        int Size = (int)(End.s8 - (char *)buff_ptr);
+        bytes = NuFileLoadBuffer(Filename, buff_ptr, Size);
         if (bytes > 0) {
             data_ptr.voidptr = buff_ptr;
             Mem.s8 += bytes;
@@ -627,6 +628,15 @@ void edLevelEnter() {
         edit->Enter();
     }
     edLevelActiveMenu = NULL;
+}
+
+/* The editor module's leave function. */
+void edLevelLeave() {
+    BaseEditor *edit;
+
+    for (edit = theLevelEditor.Editors.head; edit != NULL; edit = edit->next) {
+        edit->Exit();
+    }
 }
 
 /* One frame of the editor: opens the menu on request, and otherwise moves the cursor and

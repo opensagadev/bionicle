@@ -31,9 +31,9 @@ static inline float Clamp01In(float x) {
  * are parallel and overlap along their length (the second pair is s2, t2). */
 int ClosestPointsLineLine(VuVec *P1, VuVec *D1, VuVec *P2, VuVec *D2, float *s, float *t, float *s2, float *t2) {
     VuVec BminusA = SubFwd(*P1, *P2);
-    float a = D1->z * D1->z + D1->y * D1->y + D1->x * D1->x;
-    float e = D2->y * D2->y + D2->z * D2->z + D2->x * D2->x;
-    float f = BminusA.y * D2->y + BminusA.x * D2->x + BminusA.z * D2->z;
+    float a = (D1->z * D1->z) + (D1->y * D1->y) + (D1->x * D1->x);
+    float e = (D2->y * D2->y) + (D2->z * D2->z) + (D2->x * D2->x);
+    float f = (BminusA.y * D2->y) + (BminusA.x * D2->x) + (BminusA.z * D2->z);
     if (a <= 0.0001f) {
         if (e <= 0.0001f) {
             *t = 0.0f;
@@ -45,21 +45,21 @@ int ClosestPointsLineLine(VuVec *P1, VuVec *D1, VuVec *P2, VuVec *D2, float *s, 
         *t = Clamp01In(f);
         return 1;
     }
-    float c = BminusA.y * D1->y + BminusA.z * D1->z + BminusA.x * D1->x;
+    float c = (BminusA.y * D1->y) + (BminusA.z * D1->z) + (BminusA.x * D1->x);
     if (e <= 0.0001f) {
         *t = 0.0f;
         *s = Clamp01(-(c / a));
         return 1;
     }
-    float b = (D1->z * D2->z + D2->x * D1->x) + D1->y * D2->y;
-    float denom = e * a - b * b;
+    float b = ((D1->z * D2->z) + (D2->x * D1->x)) + (D1->y * D2->y);
+    float denom = (e * a) - (b * b);
     if (denom != 0.0f) {
-        *s = Clamp01((b * f - c * e) / denom);
+        *s = Clamp01(((b * f) - (c * e)) / denom);
     } else {
         *s = 0.0f;
     }
     e = 1.0f / e;
-    float tt = (b * *s + f) * e;
+    float tt = ((b * *s) + f) * e;
     *t = tt;
     if (tt < 0.0f) {
         *t = 0.0f;
@@ -126,7 +126,7 @@ ContactPoint2 *GetManifoldCapsuleCapsule(Geom *CapsuleA, Geom *CapsuleB) {
         Normal[2] = Normal[2] * inv;
         VuVec Point = ScaleFwd(A->Radius, Normal);
         VuVec Point1 = SubFwd(PointA, Point);
-        ContactPoint2 *Cp = new ContactPoint2(Point1, Normal, Depth, 0, CapsuleA->MyMaterial, CapsuleB->MyMaterial, 0);
+        ContactPoint2 *Cp = new ContactPoint2(Point1, Normal, Depth, 0, CapsuleA->GetMaterial(), CapsuleB->GetMaterial(), 0);
         if (Cp) {
             Cp->Next = 0;
             Manifold = Cp;
@@ -134,7 +134,7 @@ ContactPoint2 *GetManifoldCapsuleCapsule(Geom *CapsuleA, Geom *CapsuleB) {
         if (NumPoints == 2) {
             VuVec (VuVec::*Mul)(float) const = &VuVec::operator*;
             VuVec Point2 = P0 + (Pn.*Mul)(Alpha2);
-            Cp = new ContactPoint2(Point2, Normal, Depth, 0, CapsuleA->MyMaterial, CapsuleB->MyMaterial, 0);
+            Cp = new ContactPoint2(Point2, Normal, Depth, 0, CapsuleA->GetMaterial(), CapsuleB->GetMaterial(), 0);
             if (Cp) {
                 Cp->Next = Manifold;
                 Manifold = Cp;

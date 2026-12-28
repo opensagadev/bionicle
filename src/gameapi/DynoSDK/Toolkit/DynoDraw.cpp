@@ -66,9 +66,9 @@ static __forceinline void RenderLineInl(VuVec &A, VuVec &B, int Colour) {
     NUVTX_TC1 Vtx[2];
     Vtx[0].pnt = *(NUVEC *)&A;
     Vtx[1].pnt = *(NUVEC *)&B;
-    Vtx[0].diffuse = Colour;
     Vtx[1].diffuse = Colour;
     NuRndrLine3d(Vtx, 0, 0);
+    Vtx[0].diffuse = Colour;
 }
 
 void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
@@ -100,19 +100,19 @@ void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
             VuVec Pa;
             VuVec Qa;
             float *Cs = &NuTrigTable[((lp2 + 0x4000) >> 1) & 0x7fff];
+            Pa.y = h0;
+            Pb.y = h1;
             float *Sn = &NuTrigTable[(lp2 >> 1) & 0x7fff];
             Pa.x = s0 * *Cs + Pos.x;
             Pa.z = s0 * *Sn + Pos.z;
             Pb.x = s1 * *Cs + Pos.x;
-            Pb.z = s1 * *Sn + Pos.z;
-            Pa.y = h0;
-            Pb.y = h1;
+            Pb.z = (s1 * *Sn) + Pos.z;
             RenderLineInl(Pa, Pb, Colour);
             Qa.x = s0 * *Cs + Pos.x;
             Qa.z = s0 * *Sn + Pos.z;
             Qb.x = s0 * NuTrigTable[((lp2 + 0x5000) >> 1) & 0x7fff] + Pos.x;
-            Qb.z = s0 * NuTrigTable[((lp2 + 0x1000) >> 1) & 0x7fff] + Pos.z;
             Qa.y = h0;
+            Qb.z = s0 * NuTrigTable[((lp2 + 0x1000) >> 1) & 0x7fff] + Pos.z;
             Qb.y = h0;
             RenderLineInl(Qa, Qb, Colour);
         }
@@ -122,10 +122,10 @@ void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
 static __forceinline void RenderLineMtx(VuVec &A, VuVec &B, int Colour, VuMtx *Mtx) {
     NUVTX_TC1 Vtx[2];
     Vtx[0].pnt = *(NUVEC *)&A;
-    Vtx[1].pnt = *(NUVEC *)&B;
     Vtx[0].diffuse = Colour;
     Vtx[1].diffuse = Colour;
     NuRndrLine3d(Vtx, 0, (NUMTX *)Mtx);
+    Vtx[1].pnt = *(NUVEC *)&B;
 }
 
 static __forceinline VuVec Mk3(float x, float y, float z) {

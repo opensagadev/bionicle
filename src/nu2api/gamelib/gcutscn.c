@@ -236,9 +236,9 @@ void NewCopyAnims(instNUGCUTSCENE *icutscene) {
     NUGCUTRIGIDSYS *firstrigidsys;
     NUGCUTCHARSYS *charsys;
     NUGCUTCHARSYS *firstcharsys;
-    NUGCUTTRIGGERSYS *triggersys;
+    NUGCUTTRIGGERSYS *triggersys = NULL;
     NUANIMDATA2 *anim;
-    NUANIMDATA2 *anim2;
+    NUANIMDATA2 *anim2 = NULL;
     NUANIMDATA2 *anim3;
     NUSTATEANIM *stateanim;
     NUGCUTLOCATOR *locators;
@@ -1687,19 +1687,19 @@ static instNUGCUTTRIGGERSYS *instNuCGutTriggerSysCreate(NUGCUTSCENE *cutscene, s
 static int StateAnimEvaluate(NUSTATEANIM *stateanim, unsigned char *lastix, unsigned char *newstate, float frame) {
     int statechanged;
 
-    /* The forward loop is entered through its own test and the backward search is its else
-     * arm: the flag is known at each exit (the original returns a register holding 1, or the
-     * zero from the entry). Written as one loop and a later test on the flag, the original's
-     * registers move (57.8% against 69.4%). */
     statechanged = 0;
-    if (*lastix < stateanim->nchanges && frame >= stateanim->frames[*lastix]) {
-        while (*lastix < stateanim->nchanges && frame >= stateanim->frames[*lastix]) {
+    if (*lastix < stateanim->nchanges) {
+        while (frame >= stateanim->frames[*lastix]) {
             *newstate = stateanim->states[*lastix];
             (*lastix)++;
             statechanged = 1;
+            if (*lastix >= stateanim->nchanges) {
+                break;
+            }
         }
-    } else if (*lastix != 0 && frame < stateanim->frames[*lastix - 1]) {
-        do {
+    }
+    if (statechanged == 0 && *lastix != 0) {
+        while (frame < stateanim->frames[*lastix - 1]) {
             (*lastix)--;
             if (*lastix != 0) {
                 *newstate = stateanim->states[*lastix - 1];
@@ -1707,7 +1707,10 @@ static int StateAnimEvaluate(NUSTATEANIM *stateanim, unsigned char *lastix, unsi
                 *newstate = stateanim->states[0];
             }
             statechanged = 1;
-        } while (*lastix != 0 && frame < stateanim->frames[*lastix - 1]);
+            if (*lastix == 0) {
+                break;
+            }
+        }
     }
     return statechanged;
 }
@@ -2195,8 +2198,8 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE *icutscene, float current_fra
     NUMTX tmtx;
     float f;
 
-    camsys = icutscene->cutscene->cameras;
     icamsys = icutscene->icameras;
+    camsys = icutscene->cutscene->cameras;
     cutscenecam_focalLength = 0.0f;
     cutscenecam_focusDistance = 0.0f;
     cutscenecam_fstop = 0.0f;

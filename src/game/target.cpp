@@ -401,8 +401,8 @@ void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, flo
     VuVec targetPos;
     GUIWindow *healthWin;
     int i;
-    float TargetX = 0.0f;
     float TargetY = 0.0f;
+    float TargetX = 0.0f;
 
     if (Target != NULL) {
         for (i = 0; i < 10; i++) {
@@ -423,7 +423,9 @@ void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, flo
             }
             targetPos = *(VuVec *)&Target->Mtx->m[3][0];
             targetPos.y = targetPos.y - Target->Radius;
-            TargetHealthBars[i].LastPosition = targetPos;
+            TargetHealthBars[i].LastPosition.x = targetPos.x;
+            TargetHealthBars[i].LastPosition.y = targetPos.y;
+            TargetHealthBars[i].LastPosition.z = targetPos.z;
             TargetManager::GenerateTargetScreenCoordsFromLoc((VuVec *)&Target->Mtx->m[3][0], &DAT_00652cbc->CameraMtx, &TargetX, &TargetY);
             TargetX = TargetX - healthWin->w * 0.5f;
             TargetY = TargetY - healthWin->h * 0.5f;
@@ -536,7 +538,7 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
     float Time;
     float TotalPriorityCount;
     float TotalPriority2DY;
-    float Look2DY;
+    float Look2DY = 0.0f;
     float LookPriority;
     float LookScale;
     float TempPriority;
@@ -643,7 +645,8 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
             if (FabsDist2DX < WidthCheck + TargetList[i]->ExtraWidth && FabsDist2DY < HeightCheck) {
                 TempList[NumValidTargets] = TargetList[i];
                 TempPosList[NumValidTargets] = *(VuVec *)&TargetList[i]->Mtx->m[3][0];
-                TempVals[NumValidTargets] = AbsCopy(LocalPos.y) * 0.5f + FabsDistX;
+                float AbsY = AbsCopy(LocalPos.y);
+                TempVals[NumValidTargets] = AbsY * 0.5f + FabsDistX;
                 TempListFabs2DX[NumValidTargets] = FabsDist2DX;
                 TempList2DY[NumValidTargets] = Dist2DY;
                 NumValidTargets++;
@@ -1181,7 +1184,8 @@ TargetInfo *TargetManager::HitTargetElectric(VuVec &Start, VuVec &Dir, float &To
             if (fDot > 0.0f) {
                 if (VuVecMagnitude(&AP) < ToFi + Target->Radius) {
                     VuVecAddScale(&PX, &Start, &Dir, fDot);
-                    float d = VuVecDistSqr((VuVec *)&Target->Mtx->m[3][0], &PX);
+                    VuVec *TargetPos = (VuVec *)&Target->Mtx->m[3][0];
+                    float d = VuVecDistSqr(TargetPos, &PX);
                     if (d < fWidthSq + Target->RadiusSqr && fMagSqr > fMaxSrcOffSqr) {
                         fMaxSrcOffSqr = fMagSqr;
                         NewToFi = NuFsqrt(fMagSqr);
@@ -1198,22 +1202,22 @@ TargetInfo *TargetManager::HitTargetElectric(VuVec &Start, VuVec &Dir, float &To
 int TargetManager::CollideContactDamageTargets(VuMtx &Mtx, VuVec &_Radius) {
     TargetInfo **TargetList;
     TargetInfo *Target;
-    VuVec Min;
-    VuVec Max;
+    VuVec Bounds[2];
     int i;
 
     TargetList = Targets[1 - CurrentTargetList];
-    Min.x = Mtx.m[3][0] - _Radius.x;
-    Min.y = Mtx.m[3][1] - _Radius.y;
-    Min.z = Mtx.m[3][2] - _Radius.z;
-    Max.x = _Radius.x + Mtx.m[3][0];
-    Max.y = _Radius.y + Mtx.m[3][1];
-    Max.z = _Radius.z + Mtx.m[3][2];
+    Bounds[0].x = Mtx.m[3][0] - _Radius.x;
+    Bounds[0].y = Mtx.m[3][1] - _Radius.y;
+    Bounds[0].z = Mtx.m[3][2] - _Radius.z;
+    Bounds[1].x = _Radius.x + Mtx.m[3][0];
+    Bounds[1].y = _Radius.y + Mtx.m[3][1];
+    Bounds[1].z = _Radius.z + Mtx.m[3][2];
     for (i = 0; i < NumTargets[1 - CurrentTargetList]; i++) {
         Target = TargetList[i];
         if (Target->ContactDamage) {
-            if (Target->Min == NULL || (!(Target->Max->x < Min.x) && !(Target->Max->y < Min.y) && !(Target->Max->z < Min.z) &&
-                                        !(Max.x < Target->Min->x) && !(Max.y < Target->Min->y) && !(Max.z < Target->Min->z))) {
+            if (Target->Min == NULL ||
+                (!(Target->Max->x < Bounds[0].x) && !(Target->Max->y < Bounds[0].y) && !(Target->Max->z < Bounds[0].z) &&
+                 !(Bounds[1].x < Target->Min->x) && !(Bounds[1].y < Target->Min->y) && !(Bounds[1].z < Target->Min->z))) {
                 if (Target->DamageFn != NULL) {
                     Target->DamageFn(Target, 1000, 0x40000, -1, 0, 0, 0);
                 }
@@ -1365,10 +1369,9 @@ void TargetManager::Render(int Flags) {
                     NuQFntSetColour(NULL, col);
                     GenerateTargetScreenCoordsFromLoc((VuVec *)&Target->Mtx->m[3][0], &DAT_00652cbc->CameraMtx, &x, &y);
                     x = x * 0.0015625f;
-                    x = x + x - 1.0f;
                     y = y * 0.0020833334f;
                     y = -(y + y - 1.0f);
-                    NuQFntMove(NULL, x, y, 0.0f);
+                    NuQFntMove(NULL, (x + x - 1.0f), y, 0.0f);
                     NuQFntPrintU(NULL, Text);
                     NuQFntSetScale(NULL, 1.0f, 1.0f);
                     NuQFntPopPrintMode();

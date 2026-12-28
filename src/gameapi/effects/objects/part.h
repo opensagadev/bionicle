@@ -273,7 +273,6 @@ extern int MAXPARTS;
 extern float PARTSCALEUPTIME;
 extern void *PartRTL;
 extern unsigned int partseed;
-extern float partglobaltime;
 extern int part_types_used;
 extern int part_emits_used;
 extern int part_page_used[8];

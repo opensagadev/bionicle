@@ -25,10 +25,7 @@ ContactPoint2 *GetManifoldSphereCapsule(Geom *sphere, Geom *capsule) {
         Norm[2] = Norm[2] * inv;
         VuVec r = Norm * ((SphereGeom *)sphere)->Radius;
         ClosestPoint = sphere->Position() - r;
-        void *mem = Memory::Alloc(sizeof(ContactPoint2));
-        if (mem) {
-            return new (mem) ContactPoint2(ClosestPoint, Norm, Depth, 0, sphere->MyMaterial, capsule->MyMaterial, 0);
-        }
+        return new ContactPoint2(ClosestPoint, Norm, Depth, 0, sphere->GetMaterial(), capsule->GetMaterial(), 0);
     }
     return 0;
 }

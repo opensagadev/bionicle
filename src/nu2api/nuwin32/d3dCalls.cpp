@@ -427,6 +427,7 @@ D3DDISPLAYMODE *pc_mode_list[256];
 
 int pc_mode_format[256];
 
+extern "C" int pc_mode_count;
 int pc_mode_count;
 
 /* The mode FindRefreshRate found (width, height, refresh rate, format). */
@@ -465,6 +466,10 @@ unsigned int pc_frame_counter;
 /* The ten effect slots. */
 PCEFFECT pc_effects[10];
 
+/* The identity matrix the draw calls give as the world transform (name ours). */
+extern "C" D3DXMATRIX pc_unknown_351a510;
+D3DXMATRIX pc_unknown_351a510;
+
 /* The embedded compiled effects (.rdata) and two PC functions PCCreateEffects calls. */
 extern "C" {
     int ShaderGenCompile(char *file, const void *info, char *buffer, int size);
@@ -476,7 +481,6 @@ extern "C" {
     extern const unsigned char pc_effect_4_data[];
     extern const unsigned char pc_effect_5_data[];
     extern const unsigned char pc_effect_6_data[];
-    extern D3DMATRIX pc_unknown_351a510;
     void PCUnknown558090(void *matrix);
     void PCUnknown558510(void);
 }
@@ -1820,7 +1824,7 @@ PCEFFECT::PCEFFECT(void) {
 }
 
 /* Releases the effect (not for type 9). */
-void PCEFFECT::Release(void) {
+PCEFFECT::~PCEFFECT(void) {
     if (type != 9 && effect != NULL) {
         effect->Release();
         effect = NULL;

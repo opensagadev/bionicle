@@ -127,7 +127,7 @@ class SoundQueue {
     int head;                    /* +0xd8 */
     int tail;                    /* +0xdc */
     int unknown_e0;              /* +0xe0 */
-    int read_position;           /* +0xe4 bytes of the file consumed */
+    volatile int read_position;  /* +0xe4 bytes of the file consumed */
     int write_position;          /* +0xe8 where the next block goes in the ring */
     int flags;                   /* +0xec */
     int unknown_f0;              /* +0xf0 */
@@ -174,11 +174,15 @@ struct SoundVoicePC {
 };
 
 struct SoundSamplePC {
-    IDirectSoundBuffer *buffer; /* +0x000 */
-    char file_name[0x400];      /* +0x004 */
-    unsigned char valid_byte;   /* +0x404 loaded */
-    unsigned char failed_byte;  /* +0x405 */
+    IDirectSoundBuffer *buffer;         /* +0x000 */
+    char file_name[0x400];              /* +0x004 */
+    volatile unsigned char valid_byte;  /* +0x404 loaded */
+    volatile unsigned char failed_byte; /* +0x405 */
 };
+
+/* Set up by the voice manager's constructor, and not used after that (names ours). */
+CRITICAL_SECTION ManagerSection;
+int ManagerSectionReady;
 
 class SoundVoiceManagerPC {
   public:
@@ -200,6 +204,11 @@ class SoundVoiceManagerPC {
     IUnknown *unknown_cac;              /* +0xcac */
     IUnknown *unknown_cb0;              /* +0xcb0 */
 
+    SoundVoiceManagerPC() {
+        InitializeCriticalSection(&ManagerSection);
+        ManagerSectionReady = 1;
+    }
+
     ~SoundVoiceManagerPC();
     void UnloadSample(int index);
     void Init(int unused, char option5_value, char option6_value);
@@ -208,6 +217,14 @@ class SoundVoiceManagerPC {
     void ClearSamples(void);
     int AllocateVoice(int sample_id, int bank);
     void SetVoice(int voice_id, bool spatial, float volume, int parameter);
+
+    unsigned char IsSampleValid(int index) {
+        return samples[index].valid_byte;
+    }
+
+    unsigned char IsSampleFailed(int index) {
+        return samples[index].failed_byte;
+    }
 
     void StopVoice(int voice_id) {
         if (voices[voice_id].voice != NULL) {
@@ -259,7 +276,7 @@ static int SoundSampleCount;
 /* The request bits the game fills (one per sample) and their copy the loader thread reads. */
 i16 *PCSoundMixSource;
 int PCSoundMixSampleCount;
-u16 *PCSoundMixDestination;
+volatile u16 *PCSoundMixDestination; /* the worker thread reads it */
 int PCSoundSampleLimit;
 SoundQueue *NuSound3StereoStreams[2];
 int PCSoundStartedOneShotCount;
@@ -271,7 +288,7 @@ int PCSoundLoopVoiceCount;
 static int PCSoundOneShotVoiceCount;
 HANDLE PCSoundMixEvent;
 HANDLE PCSoundSampleWorkerHandle;
-char PCSoundSampleWorkerStop;
+volatile char PCSoundSampleWorkerStop;
 IDirectSound3DListener *PCSoundCommitTarget;
 NUMTX *NuSound3Listener;
 float NuSound3VolumeTable[0x4000];
@@ -367,14 +384,19 @@ void SoundVoiceManagerPC::LoadSample(const char *name, int index) {
     int start;
     int len;
     DWORD got;
-    DWORD header[4];
+
+    struct {
+        char id[4];
+        int rate;
+        int nsamples;
+        signed char bytes;
+        signed char channels;
+    } header;
+
     WAVEFORMATEX wf;
     DSBUFFERDESC desc;
-    void *p1;
-    void *p2;
-    DWORD n2;
-    DWORD n1;
-    int bytes_per_sample;
+    void *ptr[2];
+    DWORD size[2];
 
     if (PCSampleLoadEnabled == 0) {
         return;
@@ -398,39 +420,38 @@ void SoundVoiceManagerPC::LoadSample(const char *name, int index) {
         return;
     }
 opened:
-    if (!ReadFile(h, header, 0x10, &got, NULL) || got != 0x10) {
+    if (!ReadFile(h, &header, sizeof(header), &got, NULL) || got != 0x10) {
         CloseHandle(h);
         samples[index].failed_byte = 1;
         return;
     }
     wf.wFormatTag = 1;
-    wf.nChannels = (signed char)(header[3] >> 8);
-    wf.nSamplesPerSec = header[1];
-    bytes_per_sample = ((signed char)header[3]) * ((signed char)(header[3] >> 8));
-    wf.nAvgBytesPerSec = bytes_per_sample * header[1];
-    wf.nBlockAlign = (WORD)bytes_per_sample;
-    wf.wBitsPerSample = (WORD)(((signed char)header[3]) << 3);
+    wf.nChannels = header.channels;
+    wf.nSamplesPerSec = header.rate;
+    wf.nAvgBytesPerSec = header.bytes * header.channels * header.rate;
+    wf.nBlockAlign = header.bytes * header.channels;
+    wf.wBitsPerSample = header.bytes * 8;
     wf.cbSize = 0;
     memset(&desc, 0, sizeof(desc));
-    desc.guid3DAlgorithm = PCDS3DAlgorithmDefault;
-    desc.dwBufferBytes = bytes_per_sample * header[2];
-    desc.lpwfxFormat = &wf;
     desc.dwSize = sizeof(desc);
     desc.dwFlags = 0xb8;
+    desc.guid3DAlgorithm = PCDS3DAlgorithmDefault;
+    desc.dwBufferBytes = header.bytes * header.channels * header.nsamples;
+    desc.lpwfxFormat = &wf;
     if (factory->CreateSoundBuffer(&desc, &samples[index].buffer, NULL) < 0) {
         CloseHandle(h);
         samples[index].failed_byte = 1;
         return;
     }
-    if (samples[index].buffer->Lock(0, desc.dwBufferBytes, &p1, &n1, &p2, &n2, 0) < 0) {
+    if (samples[index].buffer->Lock(0, desc.dwBufferBytes, &ptr[0], &size[0], &ptr[1], &size[1], 0) < 0) {
         CloseHandle(h);
         samples[index].failed_byte = 1;
         return;
     }
-    if (!ReadFile(h, p1, n1, &got, NULL) || got != desc.dwBufferBytes) {
+    if (!ReadFile(h, ptr[0], size[0], &got, NULL) || got != desc.dwBufferBytes) {
         samples[index].failed_byte = 1;
     }
-    samples[index].buffer->Unlock(p1, n1, p2, n2);
+    samples[index].buffer->Unlock(ptr[0], size[0], ptr[1], size[1]);
     CloseHandle(h);
     samples[index].valid_byte = 1;
 }
@@ -700,18 +721,20 @@ static DWORD WINAPI PCSoundSampleWorker(void *unused) {
                 if (PCSoundSampleWorkerStop != 0) {
                     break;
                 }
-                bool loaded = SoundVoiceManager.samples[i].valid_byte;
-                u16 bits = PCSoundMixDestination[i / 16] & (1 << (i & 15));
-                bool requested = bits != 0;
+                unsigned char requested = (PCSoundMixDestination[i / 16] & (u16)(1 << (i & 15))) != 0;
+                unsigned char loaded = SoundVoiceManager.IsSampleValid(i);
                 if (requested != loaded) {
                     if (requested) {
-                        if (SoundVoiceManager.samples[i].failed_byte == 0) {
+                        if (!SoundVoiceManager.IsSampleFailed(i)) {
                             NuFileGetCurrentDirectory(dir);
                             sprintf(filename, "%s%s", dir, PCSoundSampleTable[i].Filename);
                             if (PCSoundSampleTable[i].ID < 0x1000) {
                                 SoundVoiceManager.SetSampleName(filename, i);
                             } else {
                                 SoundVoiceManager.LoadSample(PCSoundSampleTable[i].Filename, i);
+                                if (SoundVoiceManager.IsSampleFailed(i)) {
+                                    /* the exe reads the flag and does nothing; probably a debug message */
+                                }
                             }
                         }
                     } else {
@@ -924,7 +947,7 @@ extern "C" void NuSoundPlayStereoPS(NUSOUNDPLAYSTEREOINFO *i) {
 extern "C" void NuSoundSetRequestTable(i16 *tab, int shortcount) {
     if (PCSoundMixSampleCount != shortcount) {
         PCSoundMixDestination = (u16 *)NuMemAllocAt(shortcount * 2, 0x73b);
-        memset(PCSoundMixDestination, 0, shortcount * 2);
+        memset((void *)PCSoundMixDestination, 0, shortcount * 2);
     }
     PCSoundMixSampleCount = shortcount;
     PCSoundMixSource = tab;
@@ -1028,7 +1051,7 @@ extern "C" void NuSoundClose(void) {
             PCSoundSampleWorkerHandle = NULL;
         }
         if (PCSoundMixDestination != NULL) {
-            NuMemFreeAt(PCSoundMixDestination, 0x5d4);
+            NuMemFreeAt((void *)PCSoundMixDestination, 0x5d4);
         }
         PCSoundMixDestination = NULL;
         NuSound3Initialized = 0;
@@ -1040,7 +1063,7 @@ extern "C" void NuSoundClose(void) {
 extern "C" void NuSoundUpdate(void) {
     if (PCSoundMixDestination != NULL) {
         if (PCSoundMixSource != NULL && PCSoundMixSampleCount != 0) {
-            memcpy(PCSoundMixDestination, PCSoundMixSource, PCSoundMixSampleCount * 2);
+            memcpy((void *)PCSoundMixDestination, PCSoundMixSource, PCSoundMixSampleCount * 2);
         }
         if (PCSoundMixEvent != NULL) {
             SetEvent(PCSoundMixEvent);
@@ -1406,10 +1429,9 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
     done = PCMIN(bytes, reader->GetSize() - read_position);
     hr = buffer->Lock(write_position, bytes, &p1, &n1, &p2, &n2, 0);
     if (hr == DSERR_BUFFERLOST) {
-        if (buffer->Restore() < 0) {
-            return bytes;
+        if (buffer->Restore() >= 0) {
+            hr = buffer->Lock(write_position, bytes, &p1, &n1, &p2, &n2, 0);
         }
-        hr = buffer->Lock(write_position, bytes, &p1, &n1, &p2, &n2, 0);
     }
     if (hr >= 0) {
         if (n1 < (DWORD)bytes) {
@@ -1418,47 +1440,39 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
             if ((flags & 1) != 0) {
                 done = 0;
             } else if (done != 0) {
-                hr = reader->Read(p1, done, &got);
-                if (hr < 0) {
+                if (reader->Read(p1, done, &got) < 0) {
                     read_position = reader->GetSize();
                     done = 0;
-                    hr = buffer->Stop();
-                    if (hr >= 0) {
+                    if (buffer->Stop() >= 0) {
                         state = 0;
                     }
                 } else if (got != (DWORD)done) {
                     read_position = reader->GetSize();
                     done = 0;
-                    hr = buffer->Stop();
-                    if (hr >= 0) {
+                    if (buffer->Stop() >= 0) {
                         state = 0;
                     }
                 }
             }
             if ((this->flags & 1) != 0) {
                 if (done < bytes) {
-                    do {
+                    while (done < bytes) {
                         if (reader->file != NULL) {
                             reader->current_sample = reader->start_sample;
                         }
                         read_position = 0;
                         chunk = PCMIN(reader->GetSize() - read_position, bytes - done);
-                        hr = reader->Read((char *)p1 + done, chunk, &got);
-                        if (hr < 0 || got != (DWORD)chunk) {
+                        if (reader->Read((char *)p1 + done, chunk, &got) < 0 || got != (DWORD)chunk) {
                             read_position = reader->GetSize();
                             memset(p1, 0, bytes);
                             if (buffer->Stop() >= 0) {
                                 state = 0;
                             }
-                            done = chunk;
                             break;
                         }
                         done += chunk;
-                        if (done >= bytes) {
-                            done = chunk;
-                            break;
-                        }
-                    } while (1);
+                    }
+                    done = chunk;
                 }
             } else if (done < bytes) {
                 memset((char *)p1 + done, 0, bytes - done);
@@ -1467,7 +1481,7 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
         }
         EnterCriticalSection(&queue_lock);
         read_position += done;
-        write_position = (write_position + bytes) % (sections * (int)format.nAvgBytesPerSec);
+        write_position = (write_position + bytes) % (sections * format.nAvgBytesPerSec);
         LeaveCriticalSection(&queue_lock);
         return 1;
     }
@@ -1651,21 +1665,16 @@ int SoundQueue::SetVolume(int volume) {
 
 /* 0 idle, 1 playing, 2 busy (commands pending or starting). */
 int SoundQueue::GetStatus(void) {
-    if (this != NULL) {
-        if (state == 2) {
-            return 1;
-        }
-        if (count == 0) {
-            if (state == 0) {
-                return 0;
-            }
-            if (state == 3) {
-                return 0;
-            }
-        }
+    if (this == NULL) {
+        return 0;
+    }
+    if (state == 2) {
+        return 1;
+    } else if (count == 0 && (state == 0 || state == 3)) {
+        return 0;
+    } else {
         return 2;
     }
-    return 0;
 }
 
 /* Pauses the buffer for a lost focus; the state lock stays held until CancelPause. */

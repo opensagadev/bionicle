@@ -38,7 +38,7 @@ static CHARANIMNEXT *cur_anim_next;
 
 static int cur_anim_next_auto;
 
-static float cur_character_default_blend_time = 0.1f;
+float cur_character_default_blend_time = 0.1f;
 
 static float cur_character_default_rate = 24.0f;
 
@@ -327,7 +327,7 @@ static i16 FindAnimEntry(CHARDEF *cd, i16 group, i16 name) {
     ag = &cd->anim_groups[group];
     ce = &cd->anim_entries[ag->entries];
     txt = cd->text_base + name;
-    for (n = 0; n < ag->entry_cnt; n++, ce++) {
+    for (n = 0; n < ag->entry_cnt; ce++, n++) {
         if (NuStrICmp(cd->text_base + ce->name, txt) == 0) {
             return (i16)(ag->entries + n);
         }
@@ -454,7 +454,8 @@ static void xAnimEntry(NUFPAR *fp) {
     cur_char_def->anim_entry_cnt++;
     char_anim_entry_cnt++;
     NuFParGetWord(fp);
-    cur_anim_entry->name = (i16)(charbaseStringAlloc(fp->wbuff) - cur_char_def->text_base);
+    char *str = charbaseStringAlloc(fp->wbuff);
+    cur_anim_entry->name = (i16)(str - cur_char_def->text_base);
     cur_anim_entry->rate = cur_character_default_rate;
     cur_anim_entry->anim = -1;
     cur_anim_entry->bsa = -1;
@@ -464,12 +465,12 @@ static void xAnimEntry(NUFPAR *fp) {
     cur_anim_entry->ratecontrol_z = 0;
     cur_anim_entry->speedrate_cycle = 0;
     cur_anim_entry->track_root = 0;
-    cur_anim_entry->blend_time = cur_character_default_blend_time;
     cur_anim_entry->backwards = 0;
-    cur_anim_entry->ratecontrol_min = -3.4028235e+38f;
     cur_anim_entry->ratecontrol_max = 3.4028235e+38f;
     cur_anim_entry->speedrate = 0.0f;
     cur_anim_entry->blend_out_time = -1.0f;
+    cur_anim_entry->blend_time = cur_character_default_blend_time;
+    cur_anim_entry->ratecontrol_min = -3.4028235e+38f;
     cur_anim_entry->lock_before_time = -1.0f;
     cur_anim_entry->blend_vel.x = 0.0f;
     cur_anim_entry->blend_vel.y = 0.0f;
@@ -806,10 +807,11 @@ static void xNextAnim(NUFPAR *fp) {
     NuFParGetWord(fp);
     name = fp->wbuff;
     cd = cur_char_def;
-    cur_anim_next->group_name = (i16)(charbaseStringAlloc(name) - cd->text_base);
+    char *str = charbaseStringAlloc(name);
+    cur_anim_next->group_name = (i16)(str - cd->text_base);
+    cur_anim_next->next_group_name = -1;
     cur_anim_next->blend_time = -1.0f;
     cur_anim_next->lock_before_time = -1.0f;
-    cur_anim_next->next_group_name = -1;
     cur_anim_next->entry_name = -1;
     cur_anim_next->group = -1;
     cur_anim_next->entry = -1;
@@ -1319,7 +1321,8 @@ static void xAnimGroup(NUFPAR *fp) {
     NuFParGetWord(fp);
     name = fp->wbuff;
     cd = cur_char_def;
-    cur_anim_group->name = (i16)(charbaseStringAlloc(name) - cd->text_base);
+    char *str = charbaseStringAlloc(name);
+    cur_anim_group->name = (i16)(str - cd->text_base);
     cur_anim_group->entries = cur_char_def->anim_entry_cnt;
     char_anim_group_cnt++;
     cur_anim_group->entry_cnt = 0;
@@ -1341,14 +1344,16 @@ static void xDefaultTerrInfo(NUFPAR *fp) {
 static void xDefinePOI(NUFPAR *fp) {
     CHARPOIDEF *pd;
     CHARDEF *cd;
+    char *name;
 
     if (char_poi_def_cnt >= maxcharpoidefs) {
         cbError("Too many POI defs");
     }
     NuFParGetWord(fp);
+    pd = &cur_char_def->poidefs[cur_char_def->poi_def_cnt];
+    name = fp->wbuff;
     cd = cur_char_def;
-    pd = &cd->poidefs[cd->poi_def_cnt];
-    pd->name = (i16)(charbaseStringAlloc(fp->wbuff) - cd->text_base);
+    pd->name = (i16)(charbaseStringAlloc(name) - cd->text_base);
     pd->id = (i16)NuFParGetIntRDP(fp);
     char_poi_def_cnt++;
     cur_char_def->poi_def_cnt++;
@@ -1357,14 +1362,16 @@ static void xDefinePOI(NUFPAR *fp) {
 static void xDefineJoint(NUFPAR *fp) {
     CHARJOINTDEF *jd;
     CHARDEF *cd;
+    char *name;
 
     if (char_joint_def_cnt >= maxcharjointdefs) {
         cbError("Too many joint defs");
     }
     NuFParGetWord(fp);
+    jd = &cur_char_def->jointdefs[cur_char_def->joint_def_cnt];
+    name = fp->wbuff;
     cd = cur_char_def;
-    jd = &cd->jointdefs[cd->joint_def_cnt];
-    jd->name = (i16)(charbaseStringAlloc(fp->wbuff) - cd->text_base);
+    jd->name = (i16)(charbaseStringAlloc(name) - cd->text_base);
     jd->id = (i16)NuFParGetIntRDP(fp);
     char_joint_def_cnt++;
     cur_char_def->joint_def_cnt++;
@@ -1876,6 +1883,7 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
     float cycle;
     CHARANIMNEXT *next;
     float endframe;
+    float anim_end;
     float blend_time;
     if (state != i->cur_state.state || (flags & 4) || i->next_state.state != -1) {
         if ((flags & 2) == 0 && i->cur_state.state != -1) {
@@ -1885,8 +1893,8 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
             }
         }
         if (!((flags & 1) == 0 && i->cur_state.state != -1)) {
-            i->blend_val = 0.0f;
             i->next_state.state = -1;
+            i->blend_val = 0.0f;
             i->next_state.group = NULL;
             i->next_state.entry = NULL;
             i->next_state.sem_db = 0;
@@ -2035,10 +2043,9 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                             return i->cur_state.state;
                         }
                     }
-                    entry = cas->entry;
 
-                    cas->rate = entry->rate;
-                    cas->run_vel = entry->run_vel;
+                    cas->rate = cas->entry->rate;
+                    cas->run_vel = cas->entry->run_vel;
                     if (cas->run_vel.x == FLT_MAX) {
                         cas->run_vel.x = i->cur_state.run_vel.x;
                     }
@@ -2061,21 +2068,20 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                         blend_time = cas->entry->blend_time;
                     }
                     cas->blend_vel = cas->entry->blend_vel;
-                    entry = cas->entry;
                     cas->blend_time = blend_time;
 
-                    cas->vel_sin_scale = entry->vel_sin_scale;
-                    cas->vel_sin_offset = entry->vel_sin_offset;
-                    cas->vel_sin_apply = entry->vel_sin_apply;
-                    cas->lock_before_time = entry->lock_before_time;
+                    cas->vel_sin_scale = cas->entry->vel_sin_scale;
+                    cas->vel_sin_offset = cas->entry->vel_sin_offset;
+                    cas->vel_sin_apply = cas->entry->vel_sin_apply;
+                    cas->lock_before_time = cas->entry->lock_before_time;
                     cas->frozen = 0;
                     if (next != NULL) {
-                        endframe = NuAnimEndFrameOld((NUANIMDATA *)cd->anims[entry->anim].anim);
-                        if (endframe <= FLT_EPSILON) {
-                            endframe = 1.0f;
+                        anim_end = NuAnimEndFrameOld((NUANIMDATA *)cd->anims[cas->entry->anim].anim);
+                        if (anim_end <= FLT_EPSILON) {
+                            anim_end = 1.0f;
                         }
                         cas->realtime = cas->time = next->entry_time;
-                        cas->cycle_time = cas->time / endframe;
+                        cas->cycle_time = cas->time / anim_end;
                         if (next->blend_time >= 0.0f) {
                             cas->blend_time = next->blend_time;
                         }
@@ -2093,7 +2099,7 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                         if (next->match_cycle && i->cur_state.entry != NULL) {
                             cas->realtime = i->cur_state.realtime;
                             cas->cycle_time = cycle = i->cur_state.cycle_time;
-                            cas->time = endframe * cycle;
+                            cas->time = anim_end * cycle;
                         }
                         if (cas != &i->cur_state && next->freeze_current) {
                             i->cur_state.rate = 0.0f;
@@ -2105,8 +2111,6 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                             cas->entry = NULL;
                             cas->sem_db = 0;
                             cas->poi_db = 0;
-                            // state before hold_at_end: the original shares this exit with
-
                             cas->state = -1;
                             cas->hold_at_end = 0;
                             return i->cur_state.state;
@@ -2463,9 +2467,9 @@ int charbaseUpdateInst(CHARINST *i, float time_inc) {
                 charbaseProcessSFXs(i, cae[0], cas[0]->cycle_time, oldCycleTime);
                 rs = ratescale;
             }
+            terr_r[0] = cae[0]->terr_r;
             terr_off[0] = cae[0]->terr_off;
             terr_sy[0] = cae[0]->terr_sy;
-            terr_r[0] = cae[0]->terr_r;
             vel[0].x = (cae[0]->ratecontrol_x ? rs : 1.0f) * cas[0]->run_vel.x;
             vel[0].y = (cae[0]->ratecontrol_y ? rs : 1.0f) * cas[0]->run_vel.y;
             vel[0].z = (cae[0]->ratecontrol_z ? rs : 1.0f) * cas[0]->run_vel.z;
@@ -2493,7 +2497,9 @@ int charbaseUpdateInst(CHARINST *i, float time_inc) {
                     vel[0].z = vel[0].z * sinval;
                 }
             }
-            i->anim_vel = vel[0];
+            i->anim_vel.y = vel[0].y;
+            i->anim_vel.x = vel[0].x;
+            i->anim_vel.z = vel[0].z;
             i->terr_sy = terr_sy[0];
             i->terr_off = terr_off[0];
             i->terr_r = terr_r[0];
@@ -2632,10 +2638,10 @@ int charbaseUpdateInst(CHARINST *i, float time_inc) {
         i->lastpos.x = i->mtx._30;
         i->lastpos.y = i->mtx._31;
         if (i->cur_state.state != -1 && i->cur_state.entry != NULL) {
-            if (i->cur_state.entry->tbrscale.z == 0.0f) {
-                i->tbrinfo.scale = i->cd->tbrscale;
-            } else {
+            if (i->cur_state.entry->tbrscale.z != 0.0f) {
                 i->tbrinfo.scale = i->cur_state.entry->tbrscale;
+            } else {
+                i->tbrinfo.scale = i->cd->tbrscale;
             }
         } else {
             i->tbrinfo.scale = i->cd->tbrscale;
@@ -2998,8 +3004,8 @@ static void charbaseDrawCylinder(NUHGOBJ *obj, NUVEC *pos, NUCOLOUR32 col) {
     NUVEC boff;
     NUVEC toff;
 
-    pt[1].diffuse = col;
     pt[0].diffuse = col;
+    pt[1].diffuse = col;
     boff.x = 0.0f;
     boff.y = obj->cylinder_yoff;
     boff.z = obj->cylinder_radius;
@@ -3083,9 +3089,9 @@ int charbaseEvalInst(CHARINST *i, NUMTX *altmtx, NUMTX *mtx_array, u16 *layer_ma
     *layer_mask = 0;
     cas[0] = &i->cur_state;
     cas[1] = &i->next_state;
-    times[0] = cas[0]->time;
     cae[0] = i->cur_state.entry;
     cae[1] = cas[1]->entry;
+    times[0] = cas[0]->time;
     anm[1] = NULL;
     anm[0] = NULL;
     times[1] = cas[1]->time;
@@ -3318,13 +3324,14 @@ int charbaseIteratePOIData(CHARDEF *cd, charpoifn *handler, CHARITERATOR *i, voi
 void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
     int tokid;
     int n;
+    int size;
 
     NuFileExtGetExt(geom_ext, 16, 2);
     NuFileExtGetExt(ani_ext, 16, 0);
     NuFileExtGetExt(bsa_ext, 16, 1);
     maxchardefs = 16;
-    maxcharanims = 64;
     maxcharinsts = 16;
+    maxcharanims = 64;
     maxcharanimnexts = 64;
     maxcharanimsems = 0;
     maxcharanimflags = 64;
@@ -3357,9 +3364,6 @@ void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
             case CB_CHARMAXANIMFLAGS:
                 maxcharanimflags = va_arg(args, int);
                 break;
-            case CB_CHARMAXPOIDEFS:
-                maxcharpoidefs = va_arg(args, int);
-                break;
             case CB_CHARMAXANIMENTRYS:
                 maxcharanimentrys = va_arg(args, int);
                 break;
@@ -3369,11 +3373,14 @@ void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
             case CB_CHARMAXINSTS:
                 maxcharinsts = va_arg(args, int);
                 break;
-            case CB_CHARMAXJOINTDEFS:
-                maxcharjointdefs = va_arg(args, int);
+            case CB_CHARMAXPOIDEFS:
+                maxcharpoidefs = va_arg(args, int);
                 break;
             case CB_CHARMAXPOIREQS:
                 maxpoireqs = va_arg(args, int);
+                break;
+            case CB_CHARMAXJOINTDEFS:
+                maxcharjointdefs = va_arg(args, int);
                 break;
             case CB_CHARMAXJOINTREQS:
                 maxjointreqs = va_arg(args, int);
@@ -3436,69 +3443,77 @@ void charbaseInit(VARIPTR *ptr, VARIPTR end, ...) {
         }
     } while (tokid != 0);
     chardefs_free = (CHARDEF *)ALIGN4(ptr->intaddr);
-    char_anims = (CHARANIM *)ALIGN4((unsigned int)chardefs_free + maxchardefs * sizeof(CHARDEF));
-    char_anim_nexts = (CHARANIMNEXT *)ALIGN4((unsigned int)char_anims + maxcharanims * sizeof(CHARANIM));
-    char_anim_sems = (CHARANIMSEM *)ALIGN4((unsigned int)char_anim_nexts + maxcharanimnexts * sizeof(CHARANIMNEXT));
-    char_anim_flags = (CHARANIMFLAG *)ALIGN4((unsigned int)char_anim_sems + maxcharanimsems * sizeof(CHARANIMSEM));
-    char_anim_entrys = (CHARANIMENTRY *)ALIGN4((unsigned int)char_anim_flags + maxcharanimflags * sizeof(CHARANIMFLAG));
-    char_anim_groups = (CHARANIMGROUP *)ALIGN4((unsigned int)char_anim_entrys + maxcharanimentrys * sizeof(CHARANIMENTRY));
-    char_poi_defs = (CHARPOIDEF *)ALIGN4((unsigned int)char_anim_groups + maxcharanimgroups * sizeof(CHARANIMGROUP));
-    poireqs = (CHARPOIREQ *)ALIGN4((unsigned int)char_poi_defs + maxcharpoidefs * sizeof(CHARPOIDEF));
-    char_joint_defs = (CHARJOINTDEF *)ALIGN4((unsigned int)poireqs + maxpoireqs * sizeof(CHARPOIREQ));
-    jointreqs = (CHARJOINTREQ *)ALIGN4((unsigned int)char_joint_defs + maxcharjointdefs * sizeof(CHARJOINTDEF));
-    char_anim_pois = (CHARANIMPOIINFO *)ALIGN4((unsigned int)jointreqs + maxjointreqs * sizeof(CHARJOINTREQ));
-    char_anim_sfxs = (CHARANIMSFX *)ALIGN4((unsigned int)char_anim_pois + maxanimpois * sizeof(CHARANIMPOIINFO));
-    char_anim_layers = (CHARANIMLAYERINFO *)ALIGN4((unsigned int)char_anim_sfxs + maxcharanimsfxs * sizeof(CHARANIMSFX));
-    char_anim_poidatahandlers =
-        (CHARANIMPOIDATAHANDLER *)ALIGN4((unsigned int)char_anim_layers + maxcharanimlayers * sizeof(CHARANIMLAYERINFO));
-    char_anim_semhandlers =
-        (CHARANIMSEMHANDLER *)ALIGN4((unsigned int)char_anim_poidatahandlers + maxcharanimpoidatahandlers * sizeof(CHARANIMPOIDATAHANDLER));
-    ptr->intaddr = (unsigned int)char_anim_semhandlers + maxcharanimsemhandlers * sizeof(CHARANIMSEMHANDLER);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxchardefs * sizeof(CHARDEF);
     chardefs_used = NULL;
-    n = 0;
-    while (n < maxchardefs) {
+    char_anims = (CHARANIM *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanims * sizeof(CHARANIM);
+    char_anim_nexts = (CHARANIMNEXT *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimnexts * sizeof(CHARANIMNEXT);
+    char_anim_sems = (CHARANIMSEM *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimsems * sizeof(CHARANIMSEM);
+    char_anim_flags = (CHARANIMFLAG *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimflags * sizeof(CHARANIMFLAG);
+    char_anim_entrys = (CHARANIMENTRY *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimentrys * sizeof(CHARANIMENTRY);
+    char_anim_groups = (CHARANIMGROUP *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimgroups * sizeof(CHARANIMGROUP);
+    char_poi_defs = (CHARPOIDEF *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharpoidefs * sizeof(CHARPOIDEF);
+    poireqs = (CHARPOIREQ *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxpoireqs * sizeof(CHARPOIREQ);
+    char_joint_defs = (CHARJOINTDEF *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharjointdefs * sizeof(CHARJOINTDEF);
+    jointreqs = (CHARJOINTREQ *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxjointreqs * sizeof(CHARJOINTREQ);
+    char_anim_pois = (CHARANIMPOIINFO *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxanimpois * sizeof(CHARANIMPOIINFO);
+    char_anim_sfxs = (CHARANIMSFX *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimsfxs * sizeof(CHARANIMSFX);
+    char_anim_layers = (CHARANIMLAYERINFO *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimlayers * sizeof(CHARANIMLAYERINFO);
+    char_anim_poidatahandlers = (CHARANIMPOIDATAHANDLER *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimpoidatahandlers * sizeof(CHARANIMPOIDATAHANDLER);
+    char_anim_semhandlers = (CHARANIMSEMHANDLER *)ALIGN4(ptr->intaddr);
+    ptr->intaddr = ALIGN4(ptr->intaddr) + maxcharanimsemhandlers * sizeof(CHARANIMSEMHANDLER);
+    for (n = 0; n < maxchardefs; n++) {
         chardefs_free[n].prev = &chardefs_free[n - 1];
         chardefs_free[n].succ = &chardefs_free[n + 1];
-        n++;
     }
     chardefs_free[0].prev = NULL;
     chardefs_free[n - 1].succ = NULL;
     if (maxpoireqs != 0) {
         memset(poireqs, 0, maxpoireqs * sizeof(CHARPOIREQ));
-        n = 0;
-        if (n < maxpoireqs - 1) {
-            do {
-                poireqs[n].succ = &poireqs[n + 1];
-                n++;
-            } while (n < maxpoireqs - 1);
+        for (n = 1; n < maxpoireqs; n++) {
+            poireqs[n - 1].succ = &poireqs[n];
         }
         poireqs_free = poireqs;
     } else {
         poireqs_free = NULL;
     }
-    if (maxjointreqs == 0) {
-        jointreqs_free = NULL;
-    } else {
+    if (maxjointreqs != 0) {
         memset(jointreqs, 0, maxjointreqs * sizeof(CHARJOINTREQ));
-        for (n = 0; n < maxjointreqs - 1; n++) {
-            jointreqs[n].succ = &jointreqs[n + 1];
+        for (n = 1; n < maxjointreqs; n++) {
+            jointreqs[n - 1].succ = &jointreqs[n];
         }
         jointreqs_free = jointreqs;
+    } else {
+        jointreqs_free = NULL;
     }
-    charinst_pool = NuLstCreateBuff(maxcharinsts, charbaseGetTotalModuleDataSize() + sizeof(CHARINST), ptr, end, 16);
+    size = charbaseGetTotalModuleDataSize() + sizeof(CHARINST);
+    charinst_pool = NuLstCreateBuff(maxcharinsts, size, ptr, end, 16);
     memset(animattrs, 0, sizeof(animattrs));
     char_anim_poidatahandlers_cnt = 0;
     char_anim_semhandlers_cnt = 0;
     char_anim_flag_name_cnt = 0;
     char_anim_buffer_pos = 0;
     char_def_cnt = 0;
-    char_anim_next_cnt = 0;
     char_anim_cnt = 0;
+    char_anim_next_cnt = 0;
     char_anim_sem_cnt = 0;
     char_anim_flag_cnt = 0;
     char_anim_entry_cnt = 0;
-    char_poi_def_cnt = 0;
     char_anim_group_cnt = 0;
+    char_poi_def_cnt = 0;
     char_joint_def_cnt = 0;
     char_anim_poi_cnt = 0;
     char_anim_sfx_cnt = 0;
@@ -3695,7 +3710,7 @@ static void xEndCharacter(NUFPAR *fp) {
         ae = &cur_char_def->anim_entries[gp->entries];
         for (m = 0; m < gp->entry_cnt; ae++, m++) {
             nxt = &cur_char_def->animnext_base[ae->next];
-            for (o = 0; o < ae->next_cnt; o++, nxt++) {
+            for (o = 0; o < ae->next_cnt; nxt++, o++) {
                 if (nxt->group_name >= 0) {
                     nxt->group = FindAnimGroup(cur_char_def, nxt->group_name);
                     if (nxt->group < 0) {

@@ -109,11 +109,11 @@ __inline LOCKITEM *Profile::GetLockItem(int Indx, int Y, int X) {
         if (Y <= 2) {
             return &CharLocks[Y][X];
         }
-        id = Y * 6 + X;
         LevelIndex = -1;
         DummyLockItem.Locked = 1;
         DummyLockItem.NumRequirementsNeeded = 1;
         DummyLockItem.Requirements[0] = 0;
+        id = Y * 6 + X;
         for (i = 0; i < numLevels; i++) {
             if (Game.LevelsAvailable->UnlockCharId[i] == id) {
                 LevelIndex = i;
@@ -266,8 +266,6 @@ void Profile::ActionPendingBionicle() {
 
     for (i = 0; i < 3; i++) {
         CreatureKills[i] += PendingCreatureKills[i];
-    }
-    for (i = 0; i < 3; i++) {
         PendingCreatureKills[i] = 0;
     }
     TotalCreatureKills += PendingAdditionalCreatureKills;
@@ -799,65 +797,41 @@ void Profile::CalcGameCompletion() {
             }
         }
     }
-    for (i = 0; 10 > i; i++) {
+    for (i = 0; i < 10; i++) {
         for (j = 0; j < 10; j++) {
             progress += (float)(TheProfile.GetLocked(0, i, j) == 0) * 0.15f;
         }
     }
-#define ACH_TERM(j)                                                                                                                        \
-    progress += (float)(TheProfile.GetLocked(2, i, j) == 0) * 0.08163265f;                                                                 \
-    if (TheProfile.GetLocked(2, i, j) != 0) {                                                                                              \
-        is_100_pct = 0;                                                                                                                    \
+    for (i = 0; i < 7; i++) {
+        for (j = 0; j < 7; j++) {
+            progress += (float)(TheProfile.GetLocked(2, i, j) == 0) * 0.08163265f;
+            if (TheProfile.GetLocked(2, i, j) != 0 && (i != 6 || j != 6)) {
+                is_100_pct = 0;
+            }
+        }
     }
     for (i = 0; i < 7; i++) {
-        ACH_TERM(0)
-        ACH_TERM(1)
-        ACH_TERM(2)
-        ACH_TERM(3)
-        ACH_TERM(4)
-        ACH_TERM(5)
-        progress += (float)(TheProfile.GetLocked(2, i, 6) == 0) * 0.08163265f;
-        if (TheProfile.GetLocked(2, i, 6) != 0 && i != 6) {
+        progress += (float)(TheProfile.PirakaUnlocked[i] | TheProfile.PirakaUnlocked[6] | (Game.GenFlags[5] != 0 && i < 6)) * 0.2857143f;
+        if ((TheProfile.PirakaUnlocked[i] | TheProfile.PirakaUnlocked[6] | (Game.GenFlags[5] != 0 && i < 6)) == 0) {
             is_100_pct = 0;
         }
     }
-#undef ACH_TERM
-#define PIRAKA_TERM(k)                                                                                                                     \
-    progress += (float)((char)(TheProfile.PirakaUnlocked[k] | TheProfile.PirakaUnlocked[6]) | (Game.GenFlags[5] != 0)) * 0.2857143f;       \
-    if (((char)(TheProfile.PirakaUnlocked[k] | TheProfile.PirakaUnlocked[6]) | (Game.GenFlags[5] != 0)) == 0) {                            \
-        is_100_pct = 0;                                                                                                                    \
-    }
-    PIRAKA_TERM(0)
-    PIRAKA_TERM(1)
-    PIRAKA_TERM(2)
-    PIRAKA_TERM(3)
-    PIRAKA_TERM(4)
-    PIRAKA_TERM(5)
-#undef PIRAKA_TERM
-    progress += (float)TheProfile.PirakaUnlocked[6] * 0.2857143f;
-    if (TheProfile.PirakaUnlocked[6] == 0) {
-        is_100_pct = 0;
-    }
-#define TOA_TERM(k)                                                                                                                        \
-    progress += (float)TheProfile.ToaAbilityLevel[k] * 0.072222225f;                                                                       \
-    progress += (float)TheProfile.ToaStrengthLevel[k] * 0.072222225f;                                                                      \
-    progress += (float)TheProfile.ToaWeaponLevel[k] * 0.072222225f;                                                                        \
-    if (TheProfile.ToaAbilityLevel[k] < 10 || TheProfile.ToaStrengthLevel[k] < 10 || TheProfile.ToaWeaponLevel[k] < 10) {                  \
-        is_100_pct = 0;                                                                                                                    \
-    }
-    TOA_TERM(0)
-    TOA_TERM(1)
-    TOA_TERM(2)
-    TOA_TERM(3)
-    TOA_TERM(4)
-    TOA_TERM(5)
-#undef TOA_TERM
-
-    mult = 6.0f / (float)NumCheats;
-    for (i = 0; i < NumCheats; i++) {
-        progress = progress + (float)TheProfile.GoodieLocks[1][i] * mult;
-        if (TheProfile.GoodieLocks[1][i] == 0) {
+    for (i = 0; i < 6; i++) {
+        progress += (float)TheProfile.ToaAbilityLevel[i] * 0.072222225f;
+        progress += (float)TheProfile.ToaStrengthLevel[i] * 0.072222225f;
+        progress += (float)TheProfile.ToaWeaponLevel[i] * 0.072222225f;
+        if (TheProfile.ToaAbilityLevel[i] < 10 || TheProfile.ToaStrengthLevel[i] < 10 || TheProfile.ToaWeaponLevel[i] < 10) {
             is_100_pct = 0;
+        }
+    }
+
+    if (NumCheats > 0) {
+        mult = 6.0f / (float)NumCheats;
+        for (i = 0; i < NumCheats; i++) {
+            progress = progress + (float)TheProfile.GoodieLocks[1][i] * mult;
+            if (TheProfile.GoodieLocks[1][i] == 0) {
+                is_100_pct = 0;
+            }
         }
     }
     GameCompletion = is_100_pct != 0 ? 100.0f : progress;
@@ -900,37 +874,31 @@ void Profile::CalcGamePendingCompletion(int use_current_level) {
         }
     }
     int num_collected;
-    num_collected = 0;
     num_unlocked_this_level = 0;
+    num_collected = 0;
     if (ThePickupManager == NULL || DAT_006517c0 == NULL || DAT_0064dc44 != NULL) {
         if (NumPending != 0) {
-            num_unlocked_this_level = 0;
             unlock_character = 0;
-            i = 0;
-            while (i < NumPending) {
-                if (Pending[i].Indx == 0 && GetRequirement(0, Pending[i].Y, Pending[i].X, Pending[i].Requirement) == 0) {
+            for (i = 0; i < NumPending; i++) {
+                if (Pending[i].Indx == 0 && GetRequirement(Pending[i].Indx, Pending[i].Y, Pending[i].X, Pending[i].Requirement) == 0) {
                     GameCompletion = GameCompletion + 0.15f;
                 } else if (Pending[i].Indx == 1) {
                     unlock_character++;
                 }
-                i++;
             }
-            num_collected = 0;
             slot = Game.LevelsAvailable->UnlockBonusId[use_current_level];
             lock = GetLockItem(1, slot / 6, slot - slot / 6 * 6);
             if (lock != NULL) {
-                i = lock->NumRequirementsNeeded;
-                num_unlocked_this_level = i;
                 if (lock->Locked != 0) {
-                    num_unlocked_this_level = num_collected;
-                    for (local = 0; local < i; local++) {
-                        if (lock->Requirements[local] != 0) {
+                    for (i = 0; i < lock->NumRequirementsNeeded; i++) {
+                        if (lock->Requirements[i] != 0) {
                             num_collected++;
                         }
-                        num_unlocked_this_level = num_collected;
                     }
+                } else {
+                    num_collected = lock->NumRequirementsNeeded;
                 }
-                if (num_unlocked_this_level != i && unlock_character == i) {
+                if (num_collected != lock->NumRequirementsNeeded && unlock_character == lock->NumRequirementsNeeded) {
                     GameCompletion = GameCompletion + 0.2777778f;
                 }
             }
@@ -1028,24 +996,23 @@ void Profile::CalcGamePendingCompletion(int use_current_level) {
             } while ((LegoBlock = ThePickupManager->GetNextUnlockPickup(0)) != NULL);
         }
         if (Game.LevelsAvailable->BonusStage[Game.LevelsAvailable->CurrentLevelSlot] != 0) {
-            memset(&DAT_006517c0->CollCannisters, 0, 8);
+            DAT_006517c0->CollCannisters = 0;
+            DAT_006517c0->CollBonCannisters = 0;
         }
         GameCompletion = (float)(DAT_006517c0->CollBonCannisters - num_unlocked_this_level) * 0.15f + GameCompletion;
         slot = Game.LevelsAvailable->UnlockBonusId[Game.LevelsAvailable->CurrentLevelSlot];
         lock = GetLockItem(1, slot / 6, slot - slot / 6 * 6);
         if (lock != NULL) {
-            i = lock->NumRequirementsNeeded;
-            num_unlocked_this_level = i;
-            if (lock->Locked != 0) {
-                num_unlocked_this_level = num_collected;
-                for (local = 0; local < i; local++) {
-                    if (lock->Requirements[local] != 0) {
+            if (lock->Locked == 0) {
+                num_collected = lock->NumRequirementsNeeded;
+            } else {
+                for (i = 0; i < lock->NumRequirementsNeeded; i++) {
+                    if (lock->Requirements[i] != 0) {
                         num_collected++;
                     }
-                    num_unlocked_this_level = num_collected;
                 }
             }
-            if (i != num_unlocked_this_level && DAT_006517c0->CollCannisters == i) {
+            if (lock->NumRequirementsNeeded != num_collected && DAT_006517c0->CollCannisters == lock->NumRequirementsNeeded) {
                 GameCompletion = GameCompletion + 0.2777778f;
             }
         }
@@ -1129,12 +1096,7 @@ void Profile::CalcGamePendingCompletion(int use_current_level) {
             GameCompletion = GameCompletion + 0.08163265f;
         }
     }
-    /* The PS2's loop (`slti i,7`). The original's PC code has it unrolled by MSVC, which
-       `for (i = 0; i < 7; i++)` with `(Game.GenFlags[5] != 0 && i < 6)` reproduces; written
-       `7 > i` it stays rolled and, until the function-wide 0/1 registers (ebx/edi) are
-       solved, scores higher (82.8% against 76.0%). Not the original's shape: switch back
-       then (build/scratch/notes.CalcGamePendingCompletion.md). */
-    for (i = 0; 7 > i; i++) {
+    for (i = 0; i < 7; i++) {
         if ((TheProfile.PirakaUnlocked[i] | TheProfile.PirakaUnlocked[6] | (i != 6 && Game.GenFlags[5] != 0)) != 0) {
             use_current_level = 0;
         } else {
@@ -1275,7 +1237,10 @@ void Profile::FlushPending() {
             int State = Pen->State;
             int Req = Pen->Requirement;
 
-            LockItem = GetLockItem(Pen->Indx, Pen->Y, Pen->X);
+            int X = Pen->X;
+            int Y = Pen->Y;
+            int Indx = Pen->Indx;
+            LockItem = GetLockItem(Indx, Y, X);
             if (LockItem != NULL) {
                 int j;
 

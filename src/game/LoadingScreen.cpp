@@ -142,7 +142,7 @@ static __inline void CopyMtx(VuMtx *Dest, VuMtx *Src) {
 static VuVecData CANTARGSTART = {0.0f, 0.0f, 20.0f, 1.0f};
 static VuVecData CANTARGEND = {0.0f, 0.0f, -2.75f, 1.0f};
 static float GOLDTIMECANWAIT2 = 1.0f;
-static float SUBCANTOSCREENSPEED = 30.0f;
+float SUBCANTOSCREENSPEED = 30.0f;
 static float SUBCANTOGRIDSPEED = 4.0f;
 static float DELTAANGX = 65536.0f;
 static int FORCELOOPGCAN;
@@ -198,82 +198,25 @@ int SfxId5 = -1;
 int SfxId6 = -1;
 
 static void MtxMul(VuMtx *dst, VuMtx *A, VuMtx *B) {
-    VuMtx R;
+    VuMtx r;
 
-    R.m[0][3] = 0.0f;
-    R.m[1][3] = 0.0f;
-    {
-        float x = A->m[0][0] * B->m[0][0];
-        float y = A->m[0][2] * B->m[2][0];
-        R.m[0][0] = (x + y) + B->m[1][0] * A->m[0][1];
-    }
-    {
-        float x = A->m[0][2] * B->m[2][1];
-        float y = B->m[1][1] * A->m[0][1];
-        float z = B->m[0][1] * A->m[0][0];
-        R.m[0][1] = x + y + z;
-    }
-    {
-        float x = B->m[2][2] * A->m[0][2];
-        float y = B->m[1][2] * A->m[0][1];
-        float z = A->m[0][0] * B->m[0][2];
-        R.m[0][2] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][0];
-        float y = A->m[1][0] * B->m[0][0];
-        float z = A->m[1][1] * B->m[1][0];
-        R.m[1][0] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][1];
-        float y = A->m[1][1] * B->m[1][1];
-        float z = B->m[0][1] * A->m[1][0];
-        R.m[1][1] = x + y + z;
-    }
-    {
-        float x = A->m[1][1] * B->m[1][2];
-        float y = A->m[1][0] * B->m[0][2];
-        float z = A->m[1][2] * B->m[2][2];
-        R.m[1][2] = x + y + z;
-    }
-    {
-        float x = A->m[2][2] * B->m[2][0];
-        float y = A->m[2][0] * B->m[0][0];
-        R.m[2][0] = (x + y) + B->m[1][0] * A->m[2][1];
-    }
-    {
-        float x = A->m[2][2] * B->m[2][1];
-        float y = B->m[0][1] * A->m[2][0];
-        float z = B->m[1][1] * A->m[2][1];
-        R.m[2][1] = x + y + z;
-    }
-    {
-        float x = B->m[1][2] * A->m[2][1];
-        float y = A->m[2][0] * B->m[0][2];
-        R.m[2][2] = (x + y) + A->m[2][2] * B->m[2][2];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][0];
-        float y = A->m[3][2] * B->m[2][0];
-        float z = A->m[3][0] * B->m[0][0];
-        R.m[3][0] = x + y + z + B->m[3][0];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][1];
-        float y = A->m[3][0] * B->m[0][1];
-        float z = A->m[3][2] * B->m[2][1];
-        R.m[3][1] = x + y + z + B->m[3][1];
-    }
-    {
-        float x = A->m[3][0] * B->m[0][2];
-        float y = B->m[2][2] * A->m[3][2];
-        float z = B->m[1][2] * A->m[3][1];
-        R.m[3][2] = x + y + z + B->m[3][2];
-    }
-    R.m[2][3] = 0.0f;
-    R.m[3][3] = 1.0f;
-    NuMtxCopy((NUMTX *)dst, (NUMTX *)&R);
+    r.m[0][0] = (A->m[0][0] * B->m[0][0]) + (A->m[0][1] * B->m[1][0]) + (A->m[0][2] * B->m[2][0]);
+    r.m[0][1] = (A->m[0][0] * B->m[0][1]) + (A->m[0][1] * B->m[1][1]) + (A->m[0][2] * B->m[2][1]);
+    r.m[0][2] = (A->m[0][0] * B->m[0][2]) + (A->m[0][1] * B->m[1][2]) + (A->m[0][2] * B->m[2][2]);
+    r.m[0][3] = 0.0f;
+    r.m[1][0] = (A->m[1][0] * B->m[0][0]) + (A->m[1][1] * B->m[1][0]) + (A->m[1][2] * B->m[2][0]);
+    r.m[1][1] = (A->m[1][0] * B->m[0][1]) + (A->m[1][1] * B->m[1][1]) + (A->m[1][2] * B->m[2][1]);
+    r.m[1][2] = (A->m[1][0] * B->m[0][2]) + (A->m[1][1] * B->m[1][2]) + (A->m[1][2] * B->m[2][2]);
+    r.m[1][3] = 0.0f;
+    r.m[2][0] = (A->m[2][0] * B->m[0][0]) + (A->m[2][1] * B->m[1][0]) + (A->m[2][2] * B->m[2][0]);
+    r.m[2][1] = (A->m[2][0] * B->m[0][1]) + (A->m[2][1] * B->m[1][1]) + (A->m[2][2] * B->m[2][1]);
+    r.m[2][2] = (A->m[2][0] * B->m[0][2]) + (A->m[2][1] * B->m[1][2]) + (A->m[2][2] * B->m[2][2]);
+    r.m[2][3] = 0.0f;
+    r.m[3][0] = (A->m[3][0] * B->m[0][0]) + (A->m[3][1] * B->m[1][0]) + (A->m[3][2] * B->m[2][0]) + B->m[3][0];
+    r.m[3][1] = (A->m[3][0] * B->m[0][1]) + (A->m[3][1] * B->m[1][1]) + (A->m[3][2] * B->m[2][1]) + B->m[3][1];
+    r.m[3][2] = (A->m[3][0] * B->m[0][2]) + (A->m[3][1] * B->m[1][2]) + (A->m[3][2] * B->m[2][2]) + B->m[3][2];
+    r.m[3][3] = 1.0f;
+    NuMtxCopy((NUMTX *)dst, (NUMTX *)&r);
 }
 
 /* The PS2's point of interest ids of the loading Piraka's head and weapon, the spine's joint
@@ -520,12 +463,21 @@ static char *LoadScreens[10][6] = {
 };
 static char *PegiScreenName = "gui\\gfx\\splashscreen\\pegi.pnt";
 
-LOADITEM LoadOrder_PC[3] = {{PegiScreenName, 1, 5.0f, 0}, {LoadScreens[0][0], 1, 20.0f, 0}, {NULL, 0, 0.0f, 0}};
+LOADITEM LoadOrder_PC[3] = {{PegiScreenName, 1, 5.0f, 0}, {LoadScreens[0][0], 1, 20.0f, 0}, {NULL}};
+/* The other versions' (nothing uses them on PC; the names of the first three are the PS2 version's). */
+LOADITEM LoadOrder_NGC[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
+LOADITEM LoadOrder_NTSC[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
+LOADITEM LoadOrder_PAL[3] = {{LoadScreens[0][0], 1, 5.0f, 0}, {PegiScreenName, 1, 5.0f, 0}, {NULL}};
+LOADITEM LoadOrder_Logos[5] = {{"gui\\gfx\\splashscreen\\LOADING_EIDOS.pnt", 1, 10.0f, 0},
+                               {"gui\\gfx\\splashscreen\\LOADING_TTGAMES.pnt", 1, 5.0f, 0},
+                               {"gui\\gfx\\splashscreen\\LOADING_LEGO.pnt", 1, 5.0f, 0},
+                               {LoadScreens[0][0], 1, 1.0f, 0},
+                               {NULL}};
 extern LOADITEM *CurrentLoadItem;
 static LOADITEM *LastLoadItem;
 static float LoadItemTimer;
 /* The progress through the intro (PS2 LoadDebug: written at each step of the loop). */
-float LoadDebug;
+static float LoadDebug;
 int DAT_00651918;
 int DAT_00651920;
 int DAT_00652558;
@@ -546,8 +498,8 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
     int WaitHardware;
 
     struct {
-        float AlphaTestVal;
         char *List[8];
+        float AlphaTestVal;
     } Intro;
 
     int NumStaticScreens;
@@ -734,9 +686,9 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
         LoadDebug = 19.0f;
         if (theGuiMaker != NULL) {
             wide = TheProfile.GetPrefWideScreen();
-            gm = theGuiMaker;
-            gm->m_Widescreen = wide;
             gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+            gm->m_Widescreen = wide;
+            gm = theGuiMaker;
             theGuiMaker->Render();
         }
         if (Game.BlockingTrcMenu(0) == 0) {
@@ -972,7 +924,9 @@ int NewStatusBoss3D::Process(int Flags) {
             NewRotationSpeedY = 0.0f;
             NewPirakaTurnStage = 0;
             NewPirakaTurnTimer = 0.0f;
-            NewBasePirakaPos = *(VuVec *)&BOSS3DSTARTPOS;
+            NewBasePirakaPos.x = ((VuVec *)&BOSS3DSTARTPOS)->x;
+            NewBasePirakaPos.y = ((VuVec *)&BOSS3DSTARTPOS)->y;
+            NewBasePirakaPos.z = ((VuVec *)&BOSS3DSTARTPOS)->z;
             NewBasePirakaVel = *(VuVec *)&v000;
             if (Getting == 0) {
                 Ret = 8;
@@ -1007,8 +961,8 @@ int NewStatusBoss3D::Process(int Flags) {
             break;
         case 3:
             if (ProcessTimer(NewPirakaTurnTimer) != 0) {
-                NewPirakaTurnStage = (NewPirakaTurnStage + 1) & 3;
                 NewPirakaTurnTimer = PIRAKAPREVIEWTURNTIME;
+                NewPirakaTurnStage = (NewPirakaTurnStage + 1) & 3;
             }
             if (ProcessTimer(Timer) != 0 || Skipping != 0) {
                 Timer = 1.0f;
@@ -1033,11 +987,14 @@ int NewStatusBoss3D::Process(int Flags) {
             Ret = 1;
             VuVecScaleAccum(&NewBasePirakaPos, &NewBasePirakaVel, FRAMETIME);
             if (NewBasePirakaPos.x < BOSS3DENDPOS.x) {
-                NewBasePirakaPos.w = BOSS3DENDPOS.w;
                 NewBasePirakaPos.x = BOSS3DENDPOS.x;
+                NewBasePirakaPos.w = BOSS3DENDPOS.w;
                 NewBasePirakaPos.y = BOSS3DENDPOS.y;
                 NewBasePirakaPos.z = BOSS3DENDPOS.z;
-                NewBasePirakaVel = *(VuVec *)&v000;
+                NewBasePirakaVel.x = ((VuVec *)&v000)->x;
+                NewBasePirakaVel.y = ((VuVec *)&v000)->y;
+                NewBasePirakaVel.z = ((VuVec *)&v000)->z;
+                NewBasePirakaVel.w = ((VuVec *)&v000)->w;
                 if (LOOPBOSS3D != 0 && Skipping == 0) {
                     Stage = 1;
                     return Ret;
@@ -1446,8 +1403,8 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 int key;
                 *(VuVecData *)&adjusted_pos = *(VuVecData *)pos;
                 adjusted_pos.z = adjusted_pos.z - 0.1f;
-                adjusted_pos.x = adjusted_pos.x * status_debris_fudge;
-                adjusted_pos.y = adjusted_pos.y * status_debris_fudge;
+                adjusted_pos[0] = adjusted_pos[0] * status_debris_fudge;
+                adjusted_pos[1] = adjusted_pos[1] * status_debris_fudge;
                 key = -1;
                 AddFiniteShotDebrisEffect(&key, type, (NUVEC *)&adjusted_pos, 1);
             }
@@ -1480,13 +1437,13 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&CANTARGSTART;
                 SubCanisterVelAngX = 0.0f;
                 SubCanisterAngX = (i16)(int)-DELTAANGX;
-                Rel.x = CANTARGEND.x - CANTARGSTART.x;
-                Rel.y = CANTARGEND.y - CANTARGSTART.y;
-                Rel.z = CANTARGEND.z - CANTARGSTART.z;
+                Rel[0] = CANTARGEND.x - CANTARGSTART.x;
+                Rel[1] = CANTARGEND.y - CANTARGSTART.y;
+                Rel[2] = CANTARGEND.z - CANTARGSTART.z;
                 NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
-                SubCanisterVel.x = Rel.x * SUBCANTOSCREENSPEED;
-                SubCanisterVel.y = Rel.y * SUBCANTOSCREENSPEED;
-                SubCanisterVel.z = Rel.z * SUBCANTOSCREENSPEED;
+                SubCanisterVel[0] = Rel[0] * SUBCANTOSCREENSPEED;
+                SubCanisterVel[1] = Rel[1] * SUBCANTOSCREENSPEED;
+                SubCanisterVel[2] = Rel[2] * SUBCANTOSCREENSPEED;
                 SubStage++;
                 return Ret;
             }
@@ -1494,7 +1451,7 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
             return Ret;
         case 1:
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
-            if (SubCanisterMtx.m[3][2] <= CANTARGEND.z) {
+            if (SubCanisterMtx[3][2] <= CANTARGEND.z) {
                 *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&CANTARGEND;
                 SubTimer = 1.0f;
                 SubStage++;
@@ -1514,19 +1471,19 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 float fMag;
                 float s;
                 float *gp = GridMtx[SubCanisterId].m[3];
-                Rel.x = gp[0] - SubCanisterMtx.m[3][0];
-                Rel.y = gp[1] - SubCanisterMtx.m[3][1];
-                Rel.z = gp[2] - SubCanisterMtx.m[3][2];
+                Rel[0] = gp[0] - SubCanisterMtx[3][0];
+                Rel[1] = gp[1] - SubCanisterMtx[3][1];
+                Rel[2] = gp[2] - SubCanisterMtx[3][2];
                 fMag = VuVecMagnitude(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
-                    Dir.x = Rel.x * s;
-                    Dir.y = Rel.y * s;
-                    Dir.z = s * Rel.z;
+                    Dir.x = Rel[0] * s;
+                    Dir.y = Rel[1] * s;
+                    Dir.z = s * Rel[2];
                 }
-                SubCanisterVel.x = Dir.x * SUBCANTOGRIDSPEED;
-                SubCanisterVel.y = Dir.y * SUBCANTOGRIDSPEED;
-                SubCanisterVel.z = Dir.z * SUBCANTOGRIDSPEED;
+                SubCanisterVel[0] = Dir.x * SUBCANTOGRIDSPEED;
+                SubCanisterVel[1] = Dir.y * SUBCANTOGRIDSPEED;
+                SubCanisterVel[2] = Dir.z * SUBCANTOGRIDSPEED;
                 SubStage++;
                 SubCanisterVelAngX = DELTAANGX / (fMag / SUBCANTOGRIDSPEED);
                 return Ret;
@@ -1535,9 +1492,9 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
         case 3:
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
             SubCanisterAngX += (i16)(int)(FRAMETIME * SubCanisterVelAngX);
-            if (SubCanisterMtx.m[3][2] >= 0.0f) {
+            if (SubCanisterMtx[3][2] >= 0.0f) {
                 GoldCanistersGot[SubCanisterId] = Getting[SubCanisterId];
-                SubCanisterMtx.m[3][2] = 0.0f;
+                SubCanisterMtx[3][2] = 0.0f;
                 SubCanisterId = -1;
                 SubStage++;
                 SubTimer = GOLDTIMECANWAIT2;
@@ -1673,13 +1630,13 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&SCANTARGSTART;
                 SubCanisterVelAngX = 0.0f;
                 SubCanisterAngX = (i16)(int)-DELTAANGX;
-                Rel.x = SCANTARGEND.x - SCANTARGSTART.x;
-                Rel.y = SCANTARGEND.y - SCANTARGSTART.y;
-                Rel.z = SCANTARGEND.z - SCANTARGSTART.z;
+                Rel[0] = SCANTARGEND.x - SCANTARGSTART.x;
+                Rel[1] = SCANTARGEND.y - SCANTARGSTART.y;
+                Rel[2] = SCANTARGEND.z - SCANTARGSTART.z;
                 NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
-                SubCanisterVel.y = Rel.y * SUBCANTOSCREENSPEED;
-                SubCanisterVel.x = SUBCANTOSCREENSPEED * Rel.x;
-                SubCanisterVel.z = Rel.z * SUBCANTOSCREENSPEED;
+                SubCanisterVel[1] = Rel[1] * SUBCANTOSCREENSPEED;
+                SubCanisterVel[0] = SUBCANTOSCREENSPEED * Rel[0];
+                SubCanisterVel[2] = Rel[2] * SUBCANTOSCREENSPEED;
                 SubStage++;
                 return Ret;
             }
@@ -1687,7 +1644,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
             return Ret;
         case 1:
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
-            if (SubCanisterMtx.m[3][2] <= SCANTARGEND.z) {
+            if (SubCanisterMtx[3][2] <= SCANTARGEND.z) {
                 IconCanisterScale = SCREENBLIPSIZE;
                 *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&SCANTARGEND;
                 SubTimer = 1.0f;
@@ -1707,19 +1664,19 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 float fMag;
                 float s;
                 float *gp = GridMtx[SubCanisterId].m[3];
-                Rel.x = gp[0] - SubCanisterMtx.m[3][0];
-                Rel.y = gp[1] - SubCanisterMtx.m[3][1];
-                Rel.z = gp[2] - SubCanisterMtx.m[3][2];
+                Rel[0] = gp[0] - SubCanisterMtx[3][0];
+                Rel[1] = gp[1] - SubCanisterMtx[3][1];
+                Rel[2] = gp[2] - SubCanisterMtx[3][2];
                 fMag = VuVecMagnitude(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
-                    Dir.x = Rel.x * s;
-                    Dir.y = Rel.y * s;
-                    Dir.z = s * Rel.z;
+                    Dir[0] = Rel[0] * s;
+                    Dir[1] = Rel[1] * s;
+                    Dir[2] = s * Rel[2];
                 }
-                SubCanisterVel.x = Dir.x * SUBCANTOGRIDSPEED;
-                SubCanisterVel.y = Dir.y * SUBCANTOGRIDSPEED;
-                SubCanisterVel.z = Dir.z * SUBCANTOGRIDSPEED;
+                SubCanisterVel[0] = Dir[0] * SUBCANTOGRIDSPEED;
+                SubCanisterVel[1] = Dir[1] * SUBCANTOGRIDSPEED;
+                SubCanisterVel[2] = Dir[2] * SUBCANTOGRIDSPEED;
                 fMag /= SUBCANTOGRIDSPEED;
                 SubStage++;
                 SubCanisterVelAngX = DELTAANGX / fMag;
@@ -1729,7 +1686,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
         case 3:
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
             SubCanisterAngX += (i16)(int)(FRAMETIME * SubCanisterVelAngX);
-            if (SubCanisterMtx.m[3][2] >= 0.0f) {
+            if (SubCanisterMtx[3][2] >= 0.0f) {
                 SilverCanistersGot[SubCanisterId] = Getting[SubCanisterId];
                 *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&ICONCANISTERPOS;
                 SubStage++;
@@ -1878,10 +1835,9 @@ void NewStatusGoldCanisters::Render() {
     if (TheEffectsManager != NULL && Stage != 0 && NewStatusAllDone == 0 && SubCanisterId != -1 && Stage != 5) {
         s = GOLDOBJSCALE * SubCanisterScale;
         GridSize = GGRIDSIZE;
-        s = s * GGRIDSIZE;
-        ScaleRow3(Mtx.m[0], SubCanisterMtx.m[0], s);
-        ScaleRow3(Mtx.m[1], SubCanisterMtx.m[1], s);
-        ScaleRow3(Mtx.m[2], SubCanisterMtx.m[2], s);
+        ScaleRow3(Mtx.m[0], SubCanisterMtx.m[0], s * GGRIDSIZE);
+        ScaleRow3(Mtx.m[1], SubCanisterMtx.m[1], s * GGRIDSIZE);
+        ScaleRow3(Mtx.m[2], SubCanisterMtx.m[2], s * GGRIDSIZE);
         NuMtxRotateX((NUMTX *)&Mtx, ICONCANISTERANGX);
         NuMtxRotateY((NUMTX *)&Mtx, IconCanisterAngY);
         NuMtxRotateX((NUMTX *)&Mtx, SubCanisterAngX);
@@ -1901,10 +1857,9 @@ void NewStatusSilverCanisters::Render() {
         if (SubCanisterId != -1 && Stage != 5) {
             s = SILOBJSCALE * SubCanisterScale;
             GridSize = SGRIDSIZE;
-            s = s * SGRIDSIZE;
-            ScaleRow3(Mtx.m[0], SubCanisterMtx.m[0], s);
-            ScaleRow3(Mtx.m[1], SubCanisterMtx.m[1], s);
-            ScaleRow3(Mtx.m[2], SubCanisterMtx.m[2], s);
+            ScaleRow3(Mtx.m[0], SubCanisterMtx.m[0], s * SGRIDSIZE);
+            ScaleRow3(Mtx.m[1], SubCanisterMtx.m[1], s * SGRIDSIZE);
+            ScaleRow3(Mtx.m[2], SubCanisterMtx.m[2], s * SGRIDSIZE);
             NuMtxRotateX((NUMTX *)&Mtx, ICONCANISTERANGX);
             NuMtxRotateY((NUMTX *)&Mtx, IconCanisterAngY);
             NuMtxRotateX((NUMTX *)&Mtx, SubCanisterAngX);
@@ -1996,7 +1951,8 @@ void NewStatusAchievements::Render() {
                 NuMtxRotateY((NUMTX *)&Mtx, GridAngY[i][j]);
                 VuVecAddScale((VuVec *)Mtx.m[3], &TargetBasePos, (VuVec *)GridMtx[i][j].m[3], GridSize);
                 if (VisualAchievements[Indx] == 0) {
-                    Mtx.m[3][2] += QUESTIONOFF;
+                    float *Pos = Mtx.m[3];
+                    Pos[2] += QUESTIONOFF;
                 }
                 TidyMtx(&Mtx);
                 NuSpecialDrawAt(&TheEffectsManager->AchievementObj[VisualAchievements[Indx]], (NUMTX *)&Mtx);
@@ -2178,16 +2134,16 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                 Rel.z = TARGETSCREENPOS.z - STARTSCREENPOS.z;
                 NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
                 Rel.w = 1.0f;
-                SubAchievementVel.x = SUBACHTOSCREENSPEED * Rel.x;
-                SubAchievementVel.y = SUBACHTOSCREENSPEED * Rel.y;
-                SubAchievementVel.z = Rel.z * SUBACHTOSCREENSPEED;
+                SubAchievementVel[0] = SUBACHTOSCREENSPEED * Rel.x;
+                SubAchievementVel[1] = SUBACHTOSCREENSPEED * Rel.y;
+                SubAchievementVel[2] = Rel.z * SUBACHTOSCREENSPEED;
                 theGuiMaker->ActivateWindow("NewAchievement", 1);
             }
             break;
         case 1:
             NewStatus_NewAchievementAlpha = 0.0f;
             VuVecScaleAccum((VuVec *)SubAchievementMtx.m[3], &SubAchievementVel, FRAMETIME);
-            if (SubAchievementMtx.m[3][2] <= TARGETSCREENPOS.z) {
+            if (SubAchievementMtx[3][2] <= TARGETSCREENPOS.z) {
                 *(VuVec *)SubAchievementMtx.m[3] = *(VuVec *)&TARGETSCREENPOS;
                 AddWibble(-1, WIBBLEHITSCREENMINVAL, WIBBLEHITSCREENMAXVAL);
                 SubTimer = 1.0f;
@@ -2206,9 +2162,9 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                 SubAchievementY = SubAchievementId / 7;
                 SubAchievementX = SubAchievementId - SubAchievementY * 7;
                 p = GridMtx[SubAchievementY][SubAchievementX].m[3];
-                Rel.x = p[0] - SubAchievementMtx.m[3][0];
-                Rel.y = p[1] - SubAchievementMtx.m[3][1];
-                Rel.z = p[2] - SubAchievementMtx.m[3][2];
+                Rel.x = p[0] - SubAchievementMtx[3][0];
+                Rel.y = p[1] - SubAchievementMtx[3][1];
+                Rel.z = p[2] - SubAchievementMtx[3][2];
                 fMag = VuVecMagnitude(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
@@ -2216,9 +2172,9 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                     Dir.y = Rel.y * s;
                     Dir.z = s * Rel.z;
                 }
-                SubAchievementVel.x = SUBACHTOGRIDSPEED * Dir.x;
-                SubAchievementVel.y = Dir.y * SUBACHTOGRIDSPEED;
-                SubAchievementVel.z = Dir.z * SUBACHTOGRIDSPEED;
+                SubAchievementVel[0] = SUBACHTOGRIDSPEED * Dir.x;
+                SubAchievementVel[1] = Dir.y * SUBACHTOGRIDSPEED;
+                SubAchievementVel[2] = Dir.z * SUBACHTOGRIDSPEED;
                 SubStage++;
                 SubAchievementVelAngY = 0.0f;
                 SubAchievementVelAngX = DELTAANGX / (fMag / SUBACHTOGRIDSPEED);
@@ -2235,13 +2191,13 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
             if (NewStatus_NewAchievementAlpha > 0.0f) {
                 NewStatus_NewAchievementAlpha = NewStatus_NewAchievementAlpha - FRAMETIME;
             }
-            if (SubAchievementMtx.m[3][2] >= CLOSEZVAL + GridMtx[SubAchievementY][SubAchievementX].m[3][2]) {
+            if (SubAchievementMtx[3][2] >= CLOSEZVAL + GridMtx[SubAchievementY][SubAchievementX].m[3][2]) {
                 VisualAchievements[SubAchievementId] = (char)0xff;
             }
-            if (SubAchievementMtx.m[3][2] >= 0.0f) {
+            if (SubAchievementMtx[3][2] >= 0.0f) {
                 AddWibble(SubAchievementId, WIBBLEHITGRIDMINVAL, WIBBLEHITGRIDMAXVAL);
                 VisualAchievements[SubAchievementId] = NewAchievements[SubAchievementId];
-                SubAchievementMtx.m[3][2] = 0.0f;
+                SubAchievementMtx[3][2] = 0.0f;
                 GridMtx[SubAchievementY][SubAchievementX].m[3][2] = 0.0f;
                 SubAchievementId = -1;
                 SubStage++;
@@ -2559,7 +2515,8 @@ void LoadingScreenLoop_NewStatus(LoadingBgFn *dofn, int total) {
     do {
         NuFrameBegin();
         ProcessTimer(FadeInTimer);
-        if (TheProfile.BlockingMenuInProgress() != 0 || Game.ZeroFolded() != 0) {
+        int Folded = Game.ZeroFolded();
+        if (TheProfile.BlockingMenuInProgress() != 0 || Folded != 0) {
             goto Draw;
         }
         PrevStage = Stage;
@@ -2879,8 +2836,8 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     Exit = 0;
     Done = 0;
     int AlmostFinished;
-    AlmostFinished = 0;
     PendingStage = 0;
+    AlmostFinished = 0;
     UnlockType = 0;
     Outro = 0;
     Hold = 0;
@@ -2967,6 +2924,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
             UnlockType = 1;
             Hold = 1;
         }
+        DAT_00652558 = total;
     } else if (Game.GenFlags[0x57] != 0) {
         DAT_00651918 = 0;
         sprintf(acBuf, "gui\\gfx\\SplashScreen\\outro_splash_%s.pnt", theGuiMaker->GetCurrentLanguageString());
@@ -2974,6 +2932,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         Outro = 1;
         Game.ScriptPrint = 1;
         Hold = 1;
+        DAT_00652558 = total;
     } else {
         char StatusBack[] = "gui\\gfx\\Unlock\\status_back.pnt";
         rnd = NuRandInt() % 6;
@@ -2993,11 +2952,12 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 theSoundManager->ResetLevelMusic();
                 theSoundManager->SetMusicOverride((i16)i);
             }
+            DAT_00652558 = total;
         } else {
             Hold = 0;
+            DAT_00652558 = total;
         }
     }
-    DAT_00652558 = total;
     Game.Field438 = 1;
     RequestedAutoSave = 0;
     WindowsClosed = 0;
@@ -3123,7 +3083,8 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
             Ready = 0;
         }
         CanExit = Ready;
-        if (Game.ZeroFolded() != 0 || TheProfile.BlockingMenuInProgress() != 0) {
+        int Blocked = TheProfile.BlockingMenuInProgress();
+        if (Game.ZeroFolded() != 0 || Blocked != 0) {
             CanExit = 0;
         }
         if (0 == StatusScreenFinished) {
@@ -3367,10 +3328,9 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         NuRndrBeginSceneEx(1, 2, 1);
         NuRndrClear(0xb00, 0, 1.0f);
         if (theGuiMaker != NULL) {
-            wide = TheProfile.GetPrefWideScreen();
             gm = theGuiMaker;
-            gm->m_Widescreen = wide;
-            gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+            gm->m_Widescreen = TheProfile.GetPrefWideScreen();
+            gm->m_WideMultiplier = TheProfile.GetPrefWideScreen() != 0 ? 0.75f : 1.0f;
             theGuiMaker->Render();
         }
         NuRndrEndScene();

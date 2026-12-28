@@ -35,18 +35,16 @@ struct Memory {
     /* DynoMem<T>::operator new for a constant size. */
     static __inline void *Alloc(size_t size) {
         int c = ((int)size - 1) / 16;
-        void *p = Memory_Pools[c];
-        void *r;
-        if (p == 0) {
+        if (Memory_Pools[c] == 0) {
             Memory_MemPool->addr += 0xf;
             Memory_MemPool->addr &= ~0xf;
-            r = (void *)Memory_MemPool->addr;
-            Memory_MemPool->addr = (unsigned int)r + (c + 1) * 16;
-        } else {
-            r = p;
-            Memory_Pools[c] = *(void **)r;
+            unsigned int r = Memory_MemPool->addr;
+            Memory_MemPool->addr = r + (c + 1) * 16;
+            return (void *)r;
         }
-        return r;
+        void *p = Memory_Pools[c];
+        Memory_Pools[c] = *(void **)Memory_Pools[c];
+        return p;
     }
 
     /* `new (0) T`'s allocation: the free-list pop returns early, which leaves the block in

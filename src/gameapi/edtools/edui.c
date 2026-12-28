@@ -641,15 +641,15 @@ static int eduicbRenderCheck(EDUIMENU *menu, EDUIITEM *item, int x, int y, int w
         NuRndrTriStrip2di(pts, 0, 4, item->attr.acol[0], uimtls[0]);
     } else {
         pts[0] = l;
-        pts[2] = (((r + l) >> 1) + l) >> 1;
-        pts[1] = (b + t) >> 1;
-        pts[3] = (pts[1] + b) >> 1;
-        pts[5] = t;
+        pts[1] = (t + b) >> 1;
+        pts[2] = (l + ((l + r) >> 1)) >> 1;
+        pts[3] = (b + pts[1]) >> 1;
         pts[4] = r;
-        pts[6] = pts[2];
+        pts[5] = t;
+        pts[6] = (l + ((l + r) >> 1)) >> 1;
         pts[7] = b;
         pts[8] = l;
-        pts[9] = pts[1];
+        pts[9] = (t + b) >> 1;
         NuRndrLineStrip2di(pts, 0, 5, item->attr.acol[0], uimtls[0]);
     }
     return h;
@@ -1124,9 +1124,9 @@ static int eduicbRenderColourPick(EDUIMENU *menu, EDUIITEM *item, int x, int y, 
     eduiRenderGradBox(x, y, w, h, 0.8333333f, 1.0f, 0x80000000, 0x80000000, 0x80ff00ff, 0x800000ff, 8);
     NuRndrLine2di(x << 4, (int)((float)(int)(float)h * cp->y + (float)y) << 3, ((x + w) << 4) - 16, (int)((float)h * cp->y + (float)y) << 3,
                   0x80ffffff, uimtls[UIMTL_SOLID]);
+    NuRndrLine2di((int)(((float)w * cp->x) + (float)x) << 4, y << 3, (int)(((float)w * cp->x) + (float)x) << 4, ((y + h) << 3) - 8,
+                  0x80ffffff, uimtls[UIMTL_SOLID]);
     h += y;
-    NuRndrLine2di((int)((float)w * cp->x + (float)x) << 4, y << 3, (int)((float)w * cp->x + (float)x) << 4, (h << 3) - 8, 0x80ffffff,
-                  uimtls[UIMTL_SOLID]);
     h8 = w / 8;
     HSVtoRGB(cp->h, 1.0f, cp->v, &r, &g, &bl);
     col1 = ((((((char)0x80 << 8) + (int)(bl * 255.0f)) << 8) + (int)(g * 255.0f)) << 8) + (int)(r * 255.0f);
@@ -1190,7 +1190,6 @@ static unsigned int eduicbProcessTexturePick(EDUIMENU *m, EDUIITEM *item, float 
     int dy;
     int ladj;
     int radj;
-    float v;
 
     dx = pad->l_alg_x - 128;
     if (dx > 0) {
@@ -1235,13 +1234,11 @@ static unsigned int eduicbProcessTexturePick(EDUIMENU *m, EDUIITEM *item, float 
         radj = pad->r1_alg;
     }
     if (ladj) {
-        v = ((EDUIITEM_TEXTUREPICK *)item)->zoom - (float)ladj / 4192.0f;
-        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MAX(1.0f, v);
+        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MAX(1.0f, ((EDUIITEM_TEXTUREPICK *)item)->zoom - (float)ladj / 4192.0f);
         return 1;
     }
     if (radj) {
-        v = (float)radj / 4192.0f + ((EDUIITEM_TEXTUREPICK *)item)->zoom;
-        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MIN(16.0f, v);
+        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MIN(16.0f, ((EDUIITEM_TEXTUREPICK *)item)->zoom + (float)radj / 4192.0f);
         return 1;
     }
     if (pad->paddata_db & 0x100) {

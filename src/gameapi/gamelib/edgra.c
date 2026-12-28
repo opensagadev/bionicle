@@ -179,14 +179,12 @@ void edgraCalculatePage(char pageid, int shadowcast) {
     float r;
     float d;
     int num;
-    NUMTX *mj;
     NUVEC pvec;
     NUVEC svec;
 
     if (edgra_page_used[pageid] != 0 && edgra_page_scene[pageid] != 0 && edgra_page_matrix_stack[pageid] != 0 &&
         edgra_page_on[pageid] == 0) {
         matrix_stack = edgra_page_matrix_stack[pageid];
-        matrix = matrix_stack;
         for (i = 0; i < EDGRA_MAX_CLUMPS; i++) {
             if (GrassClumps[i].num != 0 && GrassClumps[i].pageid == pageid && (num = GrassClumps[i].num) > 0) {
                 terroff = GrassClumps[i].terroff;
@@ -212,7 +210,7 @@ void edgraCalculatePage(char pageid, int shadowcast) {
                                 bpos.x = d * NU_SIN_LUT(nx);
                                 bpos.y = 0.0f;
                                 bpos.z = d * NU_COS_LUT(nx);
-                                d = NuFsqrt(bpos.x * bpos.x + bpos.z * bpos.z);
+                                d = NuFsqrt((bpos.x * bpos.x) + (bpos.z * bpos.z));
                                 pos[j].w = d;
                                 bpos.x = (d + 1.5f) * bpos.x;
                                 bpos.z = (d + 1.5f) * bpos.z;
@@ -228,7 +226,7 @@ void edgraCalculatePage(char pageid, int shadowcast) {
                                 bpos.x = d * NU_SIN_LUT(nx);
                                 bpos.y = 0.0f;
                                 bpos.z = d * NU_COS_LUT(nx);
-                                pos[j].w = NuFsqrt(bpos.z * bpos.z + bpos.x * bpos.x);
+                                pos[j].w = NuFsqrt((bpos.z * bpos.z) + (bpos.x * bpos.x));
                                 NuVecRotateZ(&bpos, &bpos, GrassClumps[i].rotz);
                                 NuVecRotateY(&bpos, &bpos, GrassClumps[i].roty);
                                 pos[j].x = bpos.x;
@@ -236,10 +234,10 @@ void edgraCalculatePage(char pageid, int shadowcast) {
                                 pos[j].z = bpos.z;
                                 break;
                             case 3:
-                                bpos.x = (NuRandFloatSeeded(&seed) * 2.0f - 1.0f) * GrassClumps[i].size;
+                                bpos.x = ((NuRandFloatSeeded(&seed) * 2.0f) - 1.0f) * GrassClumps[i].size;
                                 bpos.y = 0.0f;
-                                bpos.z = (NuRandFloatSeeded(&seed) * 2.0f - 1.0f) * GrassClumps[i].size;
-                                pos[j].w = NuFsqrt(bpos.z * bpos.z + bpos.x * bpos.x);
+                                bpos.z = ((NuRandFloatSeeded(&seed) * 2.0f) - 1.0f) * GrassClumps[i].size;
+                                pos[j].w = NuFsqrt((bpos.z * bpos.z) + (bpos.x * bpos.x));
                                 NuVecRotateZ(&bpos, &bpos, GrassClumps[i].rotz);
                                 NuVecRotateY(&bpos, &bpos, GrassClumps[i].roty);
                                 pos[j].x = bpos.x;
@@ -251,10 +249,10 @@ void edgraCalculatePage(char pageid, int shadowcast) {
                                 nz = (num + nx - 1) / nx;
                                 dx = (GrassClumps[i].size * 2.0f) / (float)(nx - 1);
                                 dz = (GrassClumps[i].size * 2.0f) / (float)(nz - 1);
-                                bpos.x = (float)(j / nz) * dx - GrassClumps[i].size;
+                                bpos.x = ((float)(j / nz) * dx) - GrassClumps[i].size;
                                 bpos.y = 0.0f;
-                                bpos.z = (float)(j % nz) * dz - GrassClumps[i].size;
-                                pos[j].w = NuFsqrt(bpos.z * bpos.z + bpos.x * bpos.x);
+                                bpos.z = ((float)(j % nz) * dz) - GrassClumps[i].size;
+                                pos[j].w = NuFsqrt((bpos.z * bpos.z) + (bpos.x * bpos.x));
                                 NuVecRotateZ(&bpos, &bpos, GrassClumps[i].rotz);
                                 NuVecRotateY(&bpos, &bpos, GrassClumps[i].roty);
                                 pos[j].x = bpos.x;
@@ -267,26 +265,27 @@ void edgraCalculatePage(char pageid, int shadowcast) {
                     pos[j].y += GrassClumps[i].centre.y;
                     pos[j].z += GrassClumps[i].centre.z;
                     if (GrassClumps[i].mode == 3) {
-                        pos[j].w = (GrassClumps[i].maxheight - GrassClumps[i].minheight) * IndGrassClumps[GrassClumps[i].indlist][j].size +
-                                   GrassClumps[i].minheight;
+                        pos[j].w =
+                            ((GrassClumps[i].maxheight - GrassClumps[i].minheight) * IndGrassClumps[GrassClumps[i].indlist][j].size) +
+                            GrassClumps[i].minheight;
                     } else {
                         switch (GrassClumps[i].dist) {
                             case 1:
                                 pos[j].w = pos[j].w * 1.25f;
                                 d = NuRandFloatSeeded(&seed) - 0.25f;
-                                pos[j].w = ((1.2f - pos[j].w) + d * d) / 1.7625f * GrassClumps[i].maxheight;
+                                pos[j].w = ((1.2f - pos[j].w) + (d * d)) / 1.7625f * GrassClumps[i].maxheight;
                                 if (pos[j].w < GrassClumps[i].minheight) {
                                     pos[j].w = GrassClumps[i].minheight;
                                 }
                                 break;
                             case 2:
-                                pos[j].w = NuRandFloatSeeded(&seed) * (GrassClumps[i].maxheight - GrassClumps[i].minheight) +
+                                pos[j].w = (NuRandFloatSeeded(&seed) * (GrassClumps[i].maxheight - GrassClumps[i].minheight)) +
                                            GrassClumps[i].minheight;
                                 break;
                             case 3:
                                 pos[j].w = GrassClumps[i].maxheight -
-                                           (GrassClumps[i].maxheight - GrassClumps[i].minheight) *
-                                               ((pos[j].w < GrassClumps[i].size ? pos[j].w : GrassClumps[i].size) / GrassClumps[i].size);
+                                           ((GrassClumps[i].maxheight - GrassClumps[i].minheight) *
+                                            ((pos[j].w < GrassClumps[i].size ? pos[j].w : GrassClumps[i].size) / GrassClumps[i].size));
                                 break;
                             case 4:
                                 if (pos[j].w < GrassClumps[i].size) {
@@ -295,15 +294,15 @@ void edgraCalculatePage(char pageid, int shadowcast) {
                                     r = GrassClumps[i].size;
                                 }
                                 nx = (int)(r / GrassClumps[i].size * -16384.0f);
-                                pos[j].w = (GrassClumps[i].maxheight - GrassClumps[i].minheight) * NU_SIN_LUT(0x4000 - nx) +
+                                pos[j].w = ((GrassClumps[i].maxheight - GrassClumps[i].minheight) * NU_SIN_LUT(0x4000 - nx)) +
                                            GrassClumps[i].minheight;
                                 break;
                         }
                     }
                 }
+                matrix = matrix_stack;
                 seed = GrassClumps[i].seed;
                 for (j = 0; j < num; j++) {
-                    mj = &matrix[j];
                     svec.x = svec.y = svec.z = pos[j].w;
                     pvec.x = pos[j].x;
                     pvec.y = pos[j].y;
@@ -312,40 +311,41 @@ void edgraCalculatePage(char pageid, int shadowcast) {
                         if (terrflag != 0 && 0 != shadowcast) {
                             GrassClumps[i].vector_stack[j] = NuFadeObjGetAngleTerrainValues(&pvec);
                         }
-                        NuMtxSetIdentity(mj);
-                        NuMtxRotateZ(mj, IndGrassClumps[GrassClumps[i].indlist][j].rotz);
-                        NuMtxRotateY(mj, IndGrassClumps[GrassClumps[i].indlist][j].roty);
+                        NuMtxSetIdentity(matrix);
+                        NuMtxRotateZ(matrix, IndGrassClumps[GrassClumps[i].indlist][j].rotz);
+                        NuMtxRotateY(matrix, IndGrassClumps[GrassClumps[i].indlist][j].roty);
                         if (tiltflag != 0) {
-                            NuMtxRotateZ(mj, (int)GrassClumps[i].vector_stack[j].z);
-                            NuMtxRotateX(mj, (int)GrassClumps[i].vector_stack[j].x);
+                            NuMtxRotateZ(matrix, (int)GrassClumps[i].vector_stack[j].z);
+                            NuMtxRotateX(matrix, (int)GrassClumps[i].vector_stack[j].x);
                         }
-                        NuMtxScale(mj, &svec);
+                        NuMtxScale(matrix, &svec);
                         if (terrflag != 0) {
                             pvec.y = terroff + GrassClumps[i].vector_stack[j].y;
                         }
-                        NuMtxTranslate(mj, &pvec);
+                        NuMtxTranslate(matrix, &pvec);
                     } else {
                         if (terrflag != 0 && shadowcast != 0) {
                             GrassClumps[i].vector_stack[j] = NuFadeObjGetAngleTerrainValues(&pvec);
                         }
-                        NuMtxSetIdentity(mj);
-                        NuMtxPreRotateY(mj, NuRandIntSeeded(&seed) & 0xffff);
+                        NuMtxSetIdentity(matrix);
+                        NuMtxPreRotateY(matrix, NuRandIntSeeded(&seed) & 0xffff);
                         if (tiltflag != 0) {
-                            NuMtxRotateZ(mj, (int)GrassClumps[i].vector_stack[j].z);
-                            NuMtxRotateX(mj, (int)GrassClumps[i].vector_stack[j].x);
+                            NuMtxRotateZ(matrix, (int)GrassClumps[i].vector_stack[j].z);
+                            NuMtxRotateX(matrix, (int)GrassClumps[i].vector_stack[j].x);
                         }
-                        NuMtxScale(mj, &svec);
+                        NuMtxScale(matrix, &svec);
                         if (terrflag != 0) {
                             pvec.y = terroff + GrassClumps[i].vector_stack[j].y;
                         }
-                        NuMtxTranslate(mj, &pvec);
+                        NuMtxTranslate(matrix, &pvec);
                         if (GrassClumps[i].mode == 1) {
-                            mj->_33 = GrassClumps[i].wind * pos[j].w;
+                            matrix->_33 = GrassClumps[i].wind * pos[j].w;
                         }
                     }
+                    matrix++;
                 }
-                GrassClumps[i].matrix_stack = matrix;
-                matrix += num;
+                GrassClumps[i].matrix_stack = matrix_stack;
+                matrix_stack += num;
             }
         }
     }
@@ -650,16 +650,13 @@ static void edgracbClumpDistMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int bu
 
 /* Moves the fade-out slider along when the fade starts after it ends. */
 static void edgracbSetClumpFadeIn(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    EDUIITEM_SLIDER *sl2;
-    float *val = (float *)&item;
+    EDUIITEM_SLIDER *sl = (EDUIITEM_SLIDER *)item;
 
     if (edgra_nearest != -1) {
-        GrassClumps[edgra_nearest].fadein = ((EDUIITEM_SLIDER *)item)->actval;
-        if (((EDUIITEM_SLIDER *)item)->actval > GrassClumps[edgra_nearest].fadeout) {
-            GrassClumps[edgra_nearest].fadeout = ((EDUIITEM_SLIDER *)item)->actval;
-            sl2 = (EDUIITEM_SLIDER *)fadeoutitem;
-            *val = ((EDUIITEM_SLIDER *)item)->actval;
-            sl2->val = ((sl2->actval = *val) - sl2->start) / sl2->rng;
+        GrassClumps[edgra_nearest].fadein = sl->actval;
+        if (sl->actval > GrassClumps[edgra_nearest].fadeout) {
+            GrassClumps[edgra_nearest].fadeout = sl->actval;
+            eduiItemSliderSetVal(fadeoutitem, sl->actval);
         }
     }
     edgraInitAllClumps();
@@ -667,16 +664,13 @@ static void edgracbSetClumpFadeIn(EDUIMENU *menu, EDUIITEM *item, unsigned int b
 
 /* Moves the fade-in slider along when the fade ends before it starts. */
 static void edgracbSetClumpFadeOut(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    EDUIITEM_SLIDER *sl2;
-    float *val = (float *)&item;
+    EDUIITEM_SLIDER *sl = (EDUIITEM_SLIDER *)item;
 
     if (edgra_nearest != -1) {
-        GrassClumps[edgra_nearest].fadeout = ((EDUIITEM_SLIDER *)item)->actval;
-        if (((EDUIITEM_SLIDER *)item)->actval < GrassClumps[edgra_nearest].fadein) {
-            GrassClumps[edgra_nearest].fadein = ((EDUIITEM_SLIDER *)item)->actval;
-            sl2 = (EDUIITEM_SLIDER *)fadeinitem;
-            *val = ((EDUIITEM_SLIDER *)item)->actval;
-            sl2->val = ((sl2->actval = *val) - sl2->start) / sl2->rng;
+        GrassClumps[edgra_nearest].fadeout = sl->actval;
+        if (sl->actval < GrassClumps[edgra_nearest].fadein) {
+            GrassClumps[edgra_nearest].fadein = sl->actval;
+            eduiItemSliderSetVal(fadeinitem, sl->actval);
         }
     }
     edgraInitAllClumps();
@@ -1269,17 +1263,17 @@ void edgraDrawCursor(void) {
     p[0].pnt.z = edgra_cam_pos.z;
     p[1].pnt.x = edgra_cam_pos.x;
     p[1].pnt.y = edgra_cam_pos.y + 0.5f;
-    p[1].pnt.z = edgra_cam_pos.z;
     p[0].diffuse = -1;
+    p[1].pnt.z = edgra_cam_pos.z;
     p[1].diffuse = -1;
     NuRndrLine3d(p, edgra_mtl, NULL);
     p[0].pnt.x = edgra_cam_pos.x;
     p[0].pnt.y = edgra_cam_pos.y;
     p[0].pnt.z = edgra_cam_pos.z - 0.5f;
-    p[1].pnt.x = edgra_cam_pos.x;
     p[1].pnt.y = edgra_cam_pos.y;
     p[1].pnt.z = edgra_cam_pos.z + 0.5f;
     p[0].diffuse = -1;
+    p[1].pnt.x = edgra_cam_pos.x;
     p[1].diffuse = -1;
     NuRndrLine3d(p, edgra_mtl, NULL);
     orient.x = 0.0f;

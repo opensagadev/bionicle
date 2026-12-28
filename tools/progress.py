@@ -59,7 +59,9 @@ EXE = Path(os.environ.get("EXE", ROOT / "res/orig" / settings.EXE))
 SIZES = ROOT / "config/sizes.tsv"
 MANIFEST = ROOT / "config/retail-hashes.csv"
 SYMBOL_FILE = ROOT / "config/symbols.csv"
-LIBRARY = frozenset()  # addresses of library functions in GAME that have no name in functions.tsv
+# Addresses of library functions in GAME that have no name in functions.tsv: the linker's import stubs (`jmp [table]`)
+# for Direct3D, DirectInput, XInput and RtlUnwind, one run each.
+LIBRARY = frozenset((0x587dc2, 0x587de0, 0x5898b0, 0x58b45c, 0x5b4a22, 0x5c51d8))
 
 METHOD = {}                   # addr -> where its name is from: confirmed, saga-pc, saga-pc-guess
 WEAK = ("saga-pc-guess",)

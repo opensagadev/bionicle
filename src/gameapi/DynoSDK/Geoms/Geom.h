@@ -56,6 +56,10 @@ struct Geom {
         return *(VuVec *)&Transform->m[3][0];
     }
 
+    Material *GetMaterial() {
+        return MyMaterial;
+    }
+
     void SetTransform(VuMtx *T) {
         Transform = T;
         UpdateMinMax();

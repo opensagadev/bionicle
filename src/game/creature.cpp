@@ -763,9 +763,10 @@ void Creature::ProcessBegin() {
     AABBMin.y = AABBMin.y - TERRCHAR(this).RadiusVec.y;
     AABBMin.z = AABBMin.z - TERRCHAR(this).RadiusVec.z;
     *(VuVec *)&AABBMax = *(VuVec *)&TERRCHAR(this).Mtx.m[3][0];
-    AABBMax.x = AABBMax.x + TERRCHAR(this).RadiusVec.x;
-    AABBMax.y = TERRCHAR(this).RadiusVec.y + AABBMax.y;
-    AABBMax.z = TERRCHAR(this).RadiusVec.z + AABBMax.z;
+    NUVEC *max = &AABBMax;
+    max->x = max->x + TERRCHAR(this).RadiusVec.x;
+    max->y = TERRCHAR(this).RadiusVec.y + max->y;
+    max->z = TERRCHAR(this).RadiusVec.z + max->z;
     if (ConstractionProgress != 0.0f) {
         amount = 0.0f;
         if (ConstractionProgress > 0.0f) {
@@ -822,7 +823,7 @@ void Creature::UpdateAiJump() {
     VuVec Dest2;
     VuVec Rel;
     VuVec Nrm;
-    float Ratio;
+    float Ratio = 0.0f;
     float Sxz;
     float Jxz;
     float Sy;
@@ -1105,7 +1106,7 @@ void Creature::DefaultAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Fla
         }
         if (Opponent != NULL) {
             Dir = TargetPos - FirePos;
-            if (Dir.x * Dir.x + Dir.y * Dir.y + Dir.z * Dir.z > 1.4210855e-14f) {
+            if ((Dir.x * Dir.x) + (Dir.y * Dir.y) + (Dir.z * Dir.z) > 1.4210855e-14f) {
                 VuVec Up;
                 VuVec Left;
                 float r;
@@ -1120,15 +1121,11 @@ void Creature::DefaultAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Fla
                 Up.w = 1.0f;
                 r = (NuRandFloat() - 0.5f) * Data->Accuracy;
                 r = r + r;
-                Left.x = Left.x * r;
-                Left.y = Left.y * r;
-                Left.z = Left.z * r;
+                Left *= r;
                 r2 = (NuRandFloat() - 0.5f) * Data->Accuracy;
                 r2 = r2 + r2;
-                Up.x = Up.x * r2;
-                Up.y = Up.y * r2;
-                Up.z = Up.z * r2;
-                TargetPos.x = TargetPos.x + Left.x;
+                Up *= r2;
+                TargetPos.x = Left.x + TargetPos.x;
                 TargetPos.y = TargetPos.y + Left.y;
                 TargetPos.z = TargetPos.z + Left.z;
                 TargetPos.x = TargetPos.x + Up.x;
@@ -1163,7 +1160,7 @@ void Creature::SweepAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags
     if (Info->Initialise != 0 && Opponent != NULL) {
         GetPredictedTargetPos(FirePos, Data->BulletType, TargetPos, 0);
         Dir = TargetPos - FirePos;
-        if (Dir.x * Dir.x + Dir.y * Dir.y + Dir.z * Dir.z > 1.4210855e-14f) {
+        if (Dir.Dot(Dir) > 1.4210855e-14f) {
             VuVec Up;
             VuVec Left;
 
@@ -1177,8 +1174,8 @@ void Creature::SweepAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags
             if (NuRandFloat() < 0.5f) {
                 Left = -Left;
             }
-            Info->FireAcc1 = TargetPos + Left * Data->Accuracy;
-            Info->FireAcc2 = TargetPos - Left * Data->Accuracy;
+            Info->FireAcc1 = TargetPos + (Left * Data->Accuracy);
+            Info->FireAcc2 = TargetPos - (Left * Data->Accuracy);
             Info->FireAcc2 = Info->FireAcc2 - Info->FireAcc1;
             Info->StartTime = Game.LevelTime;
             Info->FireTime = 0.0f;
@@ -1204,7 +1201,7 @@ void Creature::SweepAttack(ATTACKINFO *Info, CREATUREATTACKDATA *Data, int Flags
         NuVecNorm((NUVEC *)&v1, (NUVEC *)&v1);
         v1.w = 1.0f;
         NuVecNorm((NUVEC *)&v2, (NUVEC *)&v2);
-        if (v2.x * v1.x + v2.y * v1.y + v2.z * v1.z < 0.8f) {
+        if ((v2.x * v1.x) + (v2.y * v1.y) + (v2.z * v1.z) < 0.8f) {
             behind = 1;
         }
     }
@@ -1277,6 +1274,7 @@ void Creature::GetDeathAnim(int flags, int &deathanim, int &fallanim, float &cyc
     float rnd;
     float val;
     int i;
+    int j;
     int count = 0;
     int add;
 
@@ -1297,16 +1295,16 @@ void Creature::GetDeathAnim(int flags, int &deathanim, int &fallanim, float &cyc
         total = 1.0f / total;
         rnd = NuRandFloat();
         val = 1.0f;
-        for (i = 0; i < count; i++) {
-            val -= total * DeathAnims[i]->Weight;
+        for (j = 0; j < count; j++) {
+            val -= total * DeathAnims[j]->Weight;
             if (rnd > val) {
-                if (DeathAnims[i]->MinTime >= 0.0f && DeathAnims[i]->MaxTime <= 1.0f) {
-                    cycletime = (DeathAnims[i]->MaxTime - DeathAnims[i]->MinTime) * NuRandFloat() + DeathAnims[i]->MinTime;
+                if (DeathAnims[j]->MinTime >= 0.0f && DeathAnims[j]->MaxTime <= 1.0f) {
+                    cycletime = (DeathAnims[j]->MaxTime - DeathAnims[j]->MinTime) * NuRandFloat() + DeathAnims[j]->MinTime;
                 } else {
                     cycletime = 1.0f;
                 }
-                deathanim = DeathAnims[i]->Anim;
-                fallanim = DeathAnims[i]->FallAnim;
+                deathanim = DeathAnims[j]->Anim;
+                fallanim = DeathAnims[j]->FallAnim;
                 return;
             }
         }
@@ -1425,78 +1423,22 @@ float SHOW_HEALTH_TIME = 1.0f;
 
 static void VuMtxMul(VuMtx *out, VuMtx *a, VuMtx *b) {
     VuMtx r;
+
+    r.m[0][0] = (a->m[0][0] * b->m[0][0]) + (a->m[0][1] * b->m[1][0]) + (a->m[0][2] * b->m[2][0]);
+    r.m[0][1] = (a->m[0][0] * b->m[0][1]) + (a->m[0][1] * b->m[1][1]) + (a->m[0][2] * b->m[2][1]);
+    r.m[0][2] = (a->m[0][0] * b->m[0][2]) + (a->m[0][1] * b->m[1][2]) + (a->m[0][2] * b->m[2][2]);
     r.m[0][3] = 0.0f;
+    r.m[1][0] = (a->m[1][0] * b->m[0][0]) + (a->m[1][1] * b->m[1][0]) + (a->m[1][2] * b->m[2][0]);
+    r.m[1][1] = (a->m[1][0] * b->m[0][1]) + (a->m[1][1] * b->m[1][1]) + (a->m[1][2] * b->m[2][1]);
+    r.m[1][2] = (a->m[1][0] * b->m[0][2]) + (a->m[1][1] * b->m[1][2]) + (a->m[1][2] * b->m[2][2]);
     r.m[1][3] = 0.0f;
-    {
-        float x = a->m[0][0] * b->m[0][0];
-        float y = a->m[0][2] * b->m[2][0];
-        r.m[0][0] = (x + y) + b->m[1][0] * a->m[0][1];
-    }
-    {
-        float x = a->m[0][2] * b->m[2][1];
-        float y = b->m[1][1] * a->m[0][1];
-        float z = b->m[0][1] * a->m[0][0];
-        r.m[0][1] = x + y + z;
-    }
-    {
-        float x = b->m[2][2] * a->m[0][2];
-        float y = b->m[1][2] * a->m[0][1];
-        float z = a->m[0][0] * b->m[0][2];
-        r.m[0][2] = x + y + z;
-    }
-    {
-        float x = a->m[1][2] * b->m[2][0];
-        float y = a->m[1][0] * b->m[0][0];
-        float z = a->m[1][1] * b->m[1][0];
-        r.m[1][0] = x + y + z;
-    }
-    {
-        float x = a->m[1][2] * b->m[2][1];
-        float y = a->m[1][1] * b->m[1][1];
-        float z = b->m[0][1] * a->m[1][0];
-        r.m[1][1] = x + y + z;
-    }
-    {
-        float x = a->m[1][1] * b->m[1][2];
-        float y = a->m[1][0] * b->m[0][2];
-        float z = a->m[1][2] * b->m[2][2];
-        r.m[1][2] = x + y + z;
-    }
-    {
-        float x = a->m[2][2] * b->m[2][0];
-        float y = a->m[2][0] * b->m[0][0];
-        r.m[2][0] = (x + y) + b->m[1][0] * a->m[2][1];
-    }
-    {
-        float x = a->m[2][2] * b->m[2][1];
-        float y = b->m[0][1] * a->m[2][0];
-        float z = b->m[1][1] * a->m[2][1];
-        r.m[2][1] = x + y + z;
-    }
-    {
-        float x = b->m[1][2] * a->m[2][1];
-        float y = a->m[2][0] * b->m[0][2];
-        r.m[2][2] = (x + y) + a->m[2][2] * b->m[2][2];
-    }
-    {
-        float x = a->m[3][1] * b->m[1][0];
-        float y = a->m[3][2] * b->m[2][0];
-        float z = a->m[3][0] * b->m[0][0];
-        r.m[3][0] = x + y + z + b->m[3][0];
-    }
-    {
-        float x = a->m[3][1] * b->m[1][1];
-        float y = a->m[3][0] * b->m[0][1];
-        float z = a->m[3][2] * b->m[2][1];
-        r.m[3][1] = x + y + z + b->m[3][1];
-    }
-    {
-        float x = a->m[3][0] * b->m[0][2];
-        float y = b->m[2][2] * a->m[3][2];
-        float z = b->m[1][2] * a->m[3][1];
-        r.m[3][2] = x + y + z + b->m[3][2];
-    }
+    r.m[2][0] = (a->m[2][0] * b->m[0][0]) + (a->m[2][1] * b->m[1][0]) + (a->m[2][2] * b->m[2][0]);
+    r.m[2][1] = (a->m[2][0] * b->m[0][1]) + (a->m[2][1] * b->m[1][1]) + (a->m[2][2] * b->m[2][1]);
+    r.m[2][2] = (a->m[2][0] * b->m[0][2]) + (a->m[2][1] * b->m[1][2]) + (a->m[2][2] * b->m[2][2]);
     r.m[2][3] = 0.0f;
+    r.m[3][0] = (a->m[3][0] * b->m[0][0]) + (a->m[3][1] * b->m[1][0]) + (a->m[3][2] * b->m[2][0]) + b->m[3][0];
+    r.m[3][1] = (a->m[3][0] * b->m[0][1]) + (a->m[3][1] * b->m[1][1]) + (a->m[3][2] * b->m[2][1]) + b->m[3][1];
+    r.m[3][2] = (a->m[3][0] * b->m[0][2]) + (a->m[3][1] * b->m[1][2]) + (a->m[3][2] * b->m[2][2]) + b->m[3][2];
     r.m[3][3] = 1.0f;
     NuMtxCopy((NUMTX *)out, (NUMTX *)&r);
 }
@@ -1677,10 +1619,7 @@ void Creature::EvalAnimRoot(NUMTX *mtx, NUVEC *_t0, NUVEC *_t1, NUVEC *loc_off, 
         RootDelta[1].x = trans[1].x - ro[1].x;
         RootDelta[1].y = 0.0f;
         RootDelta[1].z = trans[1].z - ro[1].z;
-        ro[1].x = trans[1].x;
-        ro[1].y = trans[1].y;
-        ro[1].z = trans[1].z;
-        ro[1].w = 1.0f;
+        ro[1].Set(trans[1].x, trans[1].y, trans[1].z);
         RootAnimTime[1] = CharInst->next_state.time;
     } else {
         RootDelta[1] = nuvec_zero;
@@ -1790,7 +1729,8 @@ void Creature::UpdateHitTargets() {
             ((TargetInfo *)hit->Target)->RadiusYScale = hit->Data->YScale;
             VuMtxMul(&hit->Mtx, &hit->Mtx, &RenderMtx);
             hit->AABBMin = *(VuVec *)hit->Mtx.m[3] - TERRCHAR(this).RadiusVec;
-            hit->AABBMax = TERRCHAR(this).RadiusVec + *(VuVec *)hit->Mtx.m[3];
+            VuVec *Radius = &TERRCHAR(this).RadiusVec;
+            hit->AABBMax = *Radius + *(VuVec *)hit->Mtx.m[3];
             if (TheTargetManager != NULL) {
                 TheTargetManager->RegisterTarget((TargetInfo *)hit->Target);
                 if (0.0f < (float)hit->Data->InitialHealth) {
@@ -2022,7 +1962,7 @@ void Creature::UpdateWeapon() {
                 dv1 = Opponent->GetPos() - GetPos();
                 NuVecNorm((NUVEC *)&dv1, (NUVEC *)&dv1);
                 dv1.w = 1.0f;
-                fDot = dv1.x * dv2.x + dv1.y * dv2.y + dv1.z * dv2.z;
+                fDot = dv1.Dot(dv2);
                 if (fDot < 0.70710677f) {
                     if (Game.GenFlags[0x18] != 0) {
                         CanShoot = 0;
@@ -2358,14 +2298,13 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
-            Align.y = Align.y - sy * 0.5f;
+            Align.y = Align.y - (sy * 0.5f);
             ShieldMtx.m[3][0] = Align.x + ShieldMtx.m[3][0];
             ShieldMtx.m[3][1] = Align.y + ShieldMtx.m[3][1];
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];
         } else {
             sy = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
-            sxz = TERRCHAR(this).Radius;
-            SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
+            SHIELD_SCALE_MTX(ShieldMtx, TERRCHAR(this).Radius, sy)
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
             Align.y = Align.y - sy * 0.5f;
@@ -2374,9 +2313,7 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];
         }
     } else {
-        sxz = TERRCHAR(this).Radius;
-        sy = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
-        SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
+        SHIELD_SCALE_MTX(ShieldMtx, TERRCHAR(this).Radius, (TERRCHAR(this).ScaleY * TERRCHAR(this).Radius))
         if (Dir == NULL) {
             return;
         }
@@ -2466,8 +2403,8 @@ void Creature::CheckFeetInWater(NUMTX *poiMtx) {
 
     *(NUVEC *)&poiPos = *(NUVEC *)&WorldPos._30;
     upOffset = poiPos;
-    upOffset.y += 2.0f;
     tofi = TERRCHAR(this).Radius + 2.5f;
+    upOffset.y += 2.0f;
     scene = SceneMgr->GetTerrain();
     if (scene != NULL) {
         lastMask = scene->GetFilterMask();
@@ -3077,7 +3014,7 @@ void CreatureList::Display() {
 
 int FRAMECREATUREDEATHSTHRESHOLD = 9;
 
-int FRAMECREATUREDEATHSINC = 4;
+static int FRAMECREATUREDEATHSINC = 4;
 
 float DAT_00604a98 = 0.1f;
 
@@ -3105,7 +3042,6 @@ void Creature::GenerateLegoParts() {
     theCreatureManager->FrameCreatureDeaths = theCreatureManager->FrameCreatureDeaths + FRAMECREATUREDEATHSINC;
     PlaySfxById(cdata->DeathSFX.Id, (NUVEC *)&GetPos());
     memset(&InitPickups, 0, sizeof(InitPickups));
-    InitPickups.Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
     InitPickups.ImpScaleXZMin = 2.0f;
     InitPickups.ImpScaleXZMax = 4.0f;
     InitPickups.ImpScaleYMin = 3.0f;
@@ -3114,6 +3050,7 @@ void Creature::GenerateLegoParts() {
     InitPickups.BaseTime = DAT_00604a74;
     InitPickups.Radius = ((TargetInfo *)Target)->Radius;
     InitPickups.RadiusYScale = ((TargetInfo *)Target)->RadiusYScale;
+    InitPickups.Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
     InitPickups.InstantCollect = cdata->InstantCollect;
     if (PickupLocator != NULL) {
         NuMtxCopyInline((NUMTX *)&PickupMtx, &numtx_identity);
@@ -3306,11 +3243,11 @@ void Creature::NewDefaultMove() {
     }
     NuVecCross((NUVEC *)NewMtx.m[0], (NUVEC *)&up, (NUVEC *)TERRCHAR(this).Mtx.m[2]);
     NuVecNorm((NUVEC *)NewMtx.m[0], (NUVEC *)NewMtx.m[0]);
-    NewMtx.m[0][3] = 1.0f;
+    NewMtx[0][3] = 1.0f;
     NuVecCross((NUVEC *)NewMtx.m[2], (NUVEC *)NewMtx.m[0], (NUVEC *)&up);
-    NewMtx.m[0][3] = 0.0f;
+    NewMtx[0][3] = 0.0f;
     up.w = 0.0f;
-    NewMtx.m[2][3] = 0.0f;
+    NewMtx[2][3] = 0.0f;
     NuMtxPreRotateY((NUMTX *)&NewMtx, DeltaY);
     if (0 != Flying && ApiDead == 0 && Constracting == 0) {
         if (((AIPATHINFO_s *)ai_pathinfo)->onpath != 0) {
@@ -3372,17 +3309,17 @@ void Creature::NewDefaultMove() {
             rate = CALCPOW_0_1f;
         }
         NewSeekHalfLife(&LocalVel, &Target2, rate);
-        TERRCHAR(this).Velocity.z = NewMtx.m[1][2] * LocalVel.y + (NewMtx.m[0][2] * LocalVel.x + NewMtx.m[2][2] * LocalVel.z);
-        TERRCHAR(this).Velocity.x = NewMtx.m[1][0] * LocalVel.y + (NewMtx.m[0][0] * LocalVel.x + NewMtx.m[2][0] * LocalVel.z);
-        TERRCHAR(this).Velocity.y = NewMtx.m[1][1] * LocalVel.y + (NewMtx.m[0][1] * LocalVel.x + NewMtx.m[2][1] * LocalVel.z);
+        TERRCHAR(this).Velocity.z = NewMtx[1][2] * LocalVel.y + (NewMtx[0][2] * LocalVel.x + NewMtx[2][2] * LocalVel.z);
+        TERRCHAR(this).Velocity.x = NewMtx[1][0] * LocalVel.y + (NewMtx[0][0] * LocalVel.x + NewMtx[2][0] * LocalVel.z);
+        TERRCHAR(this).Velocity.y = NewMtx[1][1] * LocalVel.y + (NewMtx[0][1] * LocalVel.x + NewMtx[2][1] * LocalVel.z);
     }
     if (FallSpeedCap > 0.0f && TERRCHAR(this).Velocity.y < -FallSpeedCap) {
         TERRCHAR(this).Velocity.y = -FallSpeedCap;
     }
 
-    *(_VUVEC *)TERRCHAR(this).Mtx.m[0] = *(_VUVEC *)NewMtx.m[0];
-    *(_VUVEC *)TERRCHAR(this).Mtx.m[1] = *(_VUVEC *)NewMtx.m[1];
-    *(_VUVEC *)TERRCHAR(this).Mtx.m[2] = *(_VUVEC *)NewMtx.m[2];
+    for (int i = 0; i < 3; i++) {
+        *(_VUVEC *)TERRCHAR(this).Mtx.m[i] = *(_VUVEC *)NewMtx.m[i];
+    }
     VuVec Move;
 
     Move.x = FRAMETIME * TERRCHAR(this).Velocity.x;
@@ -3395,8 +3332,8 @@ void Creature::NewDefaultMove() {
     RootMove.x = 0.0f;
     RootMove.y = 0.0f;
     RootMove.z = 0.0f;
-    Move.x = Move.x + PushVel.x;
-    Move.y = Move.y + PushVel.y;
+    Move[1] = Move[1] + PushVel[1];
+    Move[0] = Move[0] + PushVel[0];
     Move.z = Move.z + PushVel.z;
     PushVel.w = 1.0f;
     PushVel.x = 0.0f;
@@ -3404,15 +3341,13 @@ void Creature::NewDefaultMove() {
     PushVel.z = 0.0f;
     TERRCHAR(this).TargetMove = Move;
     TERRCHAR(this).Move(NULL, NULL);
-    MovePhysicsShadow(GetPos());
+    VuVec CurPos = GetPos();
+    MovePhysicsShadow(CurPos);
     NuMtxCopy((NUMTX *)&TargetMtx, (NUMTX *)&TERRCHAR(this).Mtx);
     if (cdata->TARGETHEIGHT != 0.0f) {
         VuVec t = MTXPOS(TargetMtx);
         t.y = cdata->TARGETHEIGHT + t.y;
-        MTXPOS(TargetMtx).x = t.x;
-        MTXPOS(TargetMtx).y = t.y;
-        MTXPOS(TargetMtx).z = t.z;
-        MTXPOS(TargetMtx).w = t.w;
+        MTXPOS(TargetMtx) = t;
     }
     if (!(JumpFlag != 0 && JumpTime < Game.LevelTime && TERRCHAR(this).OnGround != 0 &&
           Up0.x * TERRCHAR(this).Upwards.x + Up0.y * TERRCHAR(this).Upwards.y + Up0.z * TERRCHAR(this).Upwards.z > 0.9f)) {
@@ -3617,7 +3552,8 @@ void Creature::UpdateTerrChar() {
     *(VuVec *)&RenderMtx.m[0][0] *= cdata->SCALE;
     *(VuVec *)&RenderMtx.m[1][0] *= cdata->SCALE;
     *(VuVec *)&RenderMtx.m[2][0] *= cdata->SCALE;
-    *(VuVec *)&RenderMtx.m[3][0] += JitterVec;
+    VuVec *pos = (VuVec *)&RenderMtx.m[3][0];
+    *pos += JitterVec;
     RenderMtx.m[0][3] = 0.0f;
     RenderMtx.m[1][3] = 0.0f;
     RenderMtx.m[2][3] = 0.0f;
@@ -3967,13 +3903,13 @@ void Creature::TargetDamage(int Damage, int DamageType, int HitLocation, TargetI
             memset(&InitPickups, 0, sizeof(InitPickups));
             InitPickups.Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
             InitPickups.NumRandomLego = iDropAmt;
-            InitPickups.Radius = ((TargetInfo *)Target)->Radius;
-            InitPickups.RadiusYScale = ((TargetInfo *)Target)->RadiusYScale;
-            InitPickups.BaseTime = DAT_00604a74;
             InitPickups.ImpScaleXZMin = 2.0f;
             InitPickups.ImpScaleXZMax = 4.0f;
             InitPickups.ImpScaleYMin = 3.0f;
             InitPickups.ImpScaleYMax = 5.0f;
+            InitPickups.Radius = ((TargetInfo *)Target)->Radius;
+            InitPickups.RadiusYScale = ((TargetInfo *)Target)->RadiusYScale;
+            InitPickups.BaseTime = DAT_00604a74;
             InitPickups.InstantCollect = cdata->InstantCollect;
             ThePickupManager->GenerateDynamicEllipse(&InitPickups);
         }
@@ -4051,10 +3987,6 @@ Creature::Creature(int id, int isplayer) {
     NUVEC startpos;
     int i;
 
-    if (this != NULL) {
-        next = NULL;
-        prev = NULL;
-    }
     CREATURE_TERRCHAR(this)->TerrainCharacter::TerrainCharacter();
     AnimQueue.count = 0;
     startpos.x = 0.0f;
@@ -4130,9 +4062,9 @@ Creature::Creature(int id, int isplayer) {
     LookJoints[1].Owner = this;
     LookJoints[1].Data = &cdata->LookJoints[1];
     LookJoints[0].Data = &cdata->LookJoints[0];
-    LookJoints[2].Owner = this;
     LookJoints[2].Data = &cdata->LookJoints[2];
     LookJoints[3].Owner = this;
+    LookJoints[2].Owner = this;
     LookJoints[3].Data = &cdata->LookJoints[3];
     TargVel = *(VuVec *)&v000;
     ((TargetInfo *)Target)->Velocity = &TargVel;
@@ -4142,10 +4074,11 @@ Creature::Creature(int id, int isplayer) {
     ((TargetInfo *)Target)->Creature = (isplayer == 0);
     if (cdata->TARGETHEIGHT == 0.0f) {
         ((TargetInfo *)Target)->Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
+        ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     } else {
         ((TargetInfo *)Target)->Mtx = (VuMtx *)((char *)this + 0x8e0);
+        ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     }
-    ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     ((TargetInfo *)Target)->Max = (VuVec *)&AABBMax;
     ((TargetInfo *)Target)->Lockable = 1;
     ((TargetInfo *)Target)->Targetable = 1;
@@ -4201,8 +4134,8 @@ Creature::Creature(int id, int isplayer) {
 
     MaxHealth = Health = cdata->HEALTH;
     NoShockwaveImpulse = cdata->NoShockwaveImpulse;
-    DropLegoOnDamage = cdata->DropLegoOnDamage;
     Magnetised = 0;
+    DropLegoOnDamage = cdata->DropLegoOnDamage;
     WasMagnetised = 0;
     Targetable = 1;
     Pushable = 1;

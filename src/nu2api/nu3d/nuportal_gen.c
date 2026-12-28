@@ -136,9 +136,9 @@ static void drawPortal(NUPORTAL *p, NUROOM *room) {
 static void drawSquare(NUVEC *min, NUVEC *max, unsigned int colour) {
     NUVTX_TLTC1 v[8];
 
+    v[1].pnt.x = (min->x + 1.0f) * 0.5f;
     v[0].pnt.z = 1.0f;
     v[0].pnt.x = (min->x + 1.0f) * 0.5f;
-    v[1].pnt.x = (min->x + 1.0f) * 0.5f;
     v[0].diffuse = colour;
     v[0].pnt.y = 0.5f - min->y * 0.5f;
     v[2].pnt.x = (min->x + 1.0f) * 0.5f;
@@ -163,8 +163,8 @@ static void drawSquare(NUVEC *min, NUVEC *max, unsigned int colour) {
     v[6].pnt.y = 0.5f - min->y * 0.5f;
     v[6].pnt.z = 1.0f;
     v[7].pnt.z = 1.0f;
-    v[6].diffuse = colour;
     v[5].diffuse = colour;
+    v[6].diffuse = colour;
     v[7].diffuse = colour;
     v[7].pnt.x = (min->x + 1.0f) * 0.5f;
     v[7].pnt.y = 0.5f - min->y * 0.5f;
@@ -357,16 +357,8 @@ int clipTestSphere(NUVEC4 *sphere, NUFRUSTRUM *frust) {
     return 0;
 }
 
-/* One corner of the box against plane i (PS2 writes the eight tests out). */
-#define CLIPTEST_CORNER(n)                                                                                                                 \
-    dot = frust[i].x * p[n].x + (frust[i].y * p[n].y + frust[i].z * p[n].z) + frust[i].w;                                                  \
-    if (dot < 0.0f) {                                                                                                                      \
-        outside++;                                                                                                                         \
-    } else {                                                                                                                               \
-        inside++;                                                                                                                          \
-    }
-
 int clipTestBox(NUVEC4 *min, NUVEC4 *max, NUVEC4 *frust, int nplanes) {
+    int j;
     int i;
     int inside;
     int outside;
@@ -400,14 +392,14 @@ int clipTestBox(NUVEC4 *min, NUVEC4 *max, NUVEC4 *frust, int nplanes) {
     inside = 0;
     for (i = 0; i < nplanes; i++) {
         outside = 0;
-        CLIPTEST_CORNER(0)
-        CLIPTEST_CORNER(1)
-        CLIPTEST_CORNER(2)
-        CLIPTEST_CORNER(3)
-        CLIPTEST_CORNER(4)
-        CLIPTEST_CORNER(5)
-        CLIPTEST_CORNER(6)
-        CLIPTEST_CORNER(7)
+        for (j = 0; j < 8; j++) {
+            dot = frust[i].x * p[j].x + (frust[i].y * p[j].y + frust[i].z * p[j].z) + frust[i].w;
+            if (dot < 0.0f) {
+                outside++;
+            } else {
+                inside++;
+            }
+        }
         if (outside == 8) {
             return 0;
         }
@@ -540,7 +532,7 @@ static NUFRUSTRUM *buildFrustrum(NUVEC *min, NUVEC *max, short camera_roomid) {
     p.y = local_inv_view_mtx._31;
     p.z = local_inv_view_mtx._32;
     NuVec4MtxTransformH(&f[0], &f[0], &local_inv_view_mtx);
-    f[0].w = -(p.x * f[0].x + p.y * f[0].y + p.z * f[0].z);
+    f[0].w = -(p.x * f[0].x + (p.y * f[0].y) + p.z * f[0].z);
     NuVec4MtxTransformH(&f[1], &f[1], &local_inv_view_mtx);
     f[1].w = -(p.x * f[1].x + p.y * f[1].y + p.z * f[1].z);
     NuVec4MtxTransformH(&f[2], &f[2], &local_inv_view_mtx);
@@ -600,7 +592,7 @@ static int checkPortalVisibility(NUPORTAL *portal, NUFRUSTRUM *frust, NUGSCN *gs
 
 /* The portal's bounding rectangle in clip space, clamped to the screen (name from saga;
  * inlined on PS2). */
-static void computePortalExtents(NUPORTAL *portal, NUVEC *min, NUVEC *max) {
+static void computePortalExtents(NUPORTAL *portal, NUVEC *max, NUVEC *min) {
     static NUMTX inv_clip_mtx;
     static NUMTX clip;
     int i;
@@ -672,7 +664,7 @@ static int clipPortal(NUPORTAL *portal, NUROOM *room, int roomid, NUFRUSTRUM *fr
         if (inside != portal->npoints) {
             return 4;
         }
-        computePortalExtents(portal, &min, &max);
+        computePortalExtents(portal, &max, &min);
         if (!clipExtents(&min, &max, &min, &max, &frust->min, &frust->max)) {
             return 0;
         }
@@ -714,7 +706,7 @@ static NUFRUSTRUM *createPortalFrustrum(NUPORTAL *portal, int room_id) {
             frustrum->planes[i].w = ex.x * p.x + ex.y * p.y + ex.z * p.z;
         }
     }
-    computePortalExtents(portal, &frustrum->min, &frustrum->max);
+    computePortalExtents(portal, &frustrum->max, &frustrum->min);
     transposeClipPlanes(frustrum);
     return frustrum;
 }

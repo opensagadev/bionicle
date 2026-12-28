@@ -245,6 +245,10 @@ void GameSystem::LoadFailed() {
 }
 
 /* Copies a string to base + off (no terminator). Name unknown. */
+static __inline int Max(int a, int b) {
+    return a > b ? a : b;
+}
+
 __inline void CopyStringAt(char *base, char *src, int off) {
     char *d;
 
@@ -1058,10 +1062,7 @@ static void LevelSetSelectedCompletion(EDUIMENU *menu, EDUIITEM *item, unsigned 
     int i;
     int CompId;
     int Count;
-    int MaxA;
-    int MaxB;
     LEVELSAVAIL *la;
-    int *pMax;
     char Name[0x40];
 
     LevelSetFrom = Game.LevelsAvailable->LevelSet[item->uval].Indx;
@@ -2134,7 +2135,7 @@ static GUIWindow *DemoPanScreenWindow3;
 static GUIWindow *DemoPanScreenWindow4;
 static GUIWindow *PCOptionsWindow;
 static GUIWindow *ControlConfigWindow;
-static int qseed = 1;
+int qseed = 1;
 static int ValidFirst;
 
 void GameSystem::Reset() {
@@ -2225,18 +2226,18 @@ void GameSystem::LoadLoadingMasks(int a5, VARIPTR *Pntr, int Size) {
     int i;
     int CannisterChar;
 
+    sprintf(files[4], "unlock\\imgs\\char_%i.pnt", Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed] + 1);
     for (i = 0; i < 4; i++) {
         sprintf(files[i], "unlock\\imgs\\mask_%i.pnt", Game.LevelMaskIds[i] + 1);
         Table[i] = files[i];
     }
-    sprintf(files[4], "unlock\\imgs\\char_%i.pnt", Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed] + 1);
-    Table[4] = files[4];
     CannisterChar = Game.LevelsAvailable->UnlockCharId[Game.LastLevelPlayed];
-    if (CannisterChar != -1) {
-        sprintf(files[5], "unlock\\imgs\\char_%i.pnt", CannisterChar + 1);
+    Table[4] = files[4];
+    if (CannisterChar == -1) {
+        sprintf(files[5], " ");
         Table[5] = files[5];
     } else {
-        sprintf(files[5], " ");
+        sprintf(files[5], "unlock\\imgs\\char_%i.pnt", CannisterChar + 1);
         Table[5] = files[5];
     }
     LoadLoadingScreen(Table, LoadingMasksMtl, LoadingMasksTexId, 6, a5, Pntr, Size, &LoadingMasksStart, &LoadingMasksEnd,
@@ -2517,11 +2518,9 @@ extern "C" float PcInput_GetMouseDeltaY(void);
 
 void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
     float DPad[4];
-    unsigned int Old;
+    int Temp;
     float Sens;
     NUFILE Handle;
-
-    int Temp;
     if (GamePad == NULL) {
         return;
     }
@@ -2563,11 +2562,12 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
             SuppressFireButton = 0;
         }
         GamePad->CrouchAim = 0;
-        Temp = 0 == Game.In3DMenu && (Pad[0]->paddata_db & 0x10) != 0;
-        GamePad->ChangeCharacter = Temp;
+        int changeCharacter = Game.In3DMenu == 0 && (Pad[0]->paddata_db & 0x10) != 0;
+        GamePad->ChangeCharacter = changeCharacter;
         GamePad->NextCharacter = Pad[0]->paddata_db >> 3;
         GamePad->PrevCharacter = Pad[0]->paddata_db >> 2;
-        GamePad->FirePrimary = (Pad[0]->paddata & 0x40) != 0 && !SuppressFireButton;
+        int firePrimary = (Pad[0]->paddata & 0x40) != 0 && SuppressFireButton == 0;
+        GamePad->FirePrimary = firePrimary;
         GamePad->ActivateGoldMode = Pad[0]->paddata_db >> 7;
         GamePad->SpecialAbility = Pad[0]->paddata >> 5;
         GamePad->SpecialAbilityDB = Pad[0]->paddata_db >> 5;
@@ -2575,18 +2575,19 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
                             !(DAT_0064dc44 != NULL && ((FrontEnd *)DAT_0064dc44)->ShopRoom.bActive != 0);
         GamePad->AlterZoom = 0;
         GamePad->MenuActivate = Pad[0]->paddata_db >> 6;
+        if (GamePad->MenuActivate) {
+            GamePad->MenuActivate = GamePad->MenuActivate;
+        }
         GamePad->MenuCancel = Pad[0]->paddata_db >> 4;
         GamePad->MenuCheat = (Pad[0]->paddata_db & 0x80) != 0 && (Pad[0]->paddata & 0x20) != 0;
-        Temp = (Pad[0]->paddata & 0x8000) != 0 || DPad[0] < 0.0f;
-        GamePad->MenuLeftNoDB = Temp;
-        Temp = (Pad[0]->paddata & 0x2000) != 0 || DPad[0] > 0.0f;
-        GamePad->MenuRightNoDB = Temp;
-        Temp = (Pad[0]->paddata_db & 0x1000) != 0 || (DPad[1] < -MenuStickThreshold && OldDPad[1] >= -MenuStickThreshold);
-        GamePad->MenuUp = Temp;
-        Temp = (Pad[0]->paddata_db & 0x4000) != 0 || (DPad[1] > MenuStickThreshold && OldDPad[1] <= MenuStickThreshold);
-        GamePad->MenuDown = Temp;
-        GamePad->MenuRight = (Pad[0]->paddata_db & 0x2000) != 0 || (DPad[0] > MenuStickThreshold && OldDPad[0] <= MenuStickThreshold) ||
-                             (Pad[0]->paddata_db & 0x400) != 0;
+        GamePad->MenuLeftNoDB = (Pad[0]->paddata & 0x8000) != 0 || DPad[0] < 0.0f;
+        GamePad->MenuRightNoDB = (Pad[0]->paddata & 0x2000) != 0 || DPad[0] > 0.0f;
+        GamePad->MenuUp = (Pad[0]->paddata_db & 0x1000) != 0 || (DPad[1] < -MenuStickThreshold && OldDPad[1] >= -MenuStickThreshold);
+        int menuDown = (Pad[0]->paddata_db & 0x4000) != 0 || (DPad[1] > MenuStickThreshold && OldDPad[1] <= MenuStickThreshold);
+        GamePad->MenuDown = menuDown;
+        i16 menuRight = (Pad[0]->paddata_db & 0x2000) != 0 || (DPad[0] > MenuStickThreshold && OldDPad[0] <= MenuStickThreshold) ||
+                        (Pad[0]->paddata_db & 0x400) != 0;
+        GamePad->MenuRight = menuRight;
         GamePad->MenuLeft = (Pad[0]->paddata_db & 0x8000) != 0 || (DPad[0] < -MenuStickThreshold && OldDPad[0] >= -MenuStickThreshold) ||
                             (Pad[0]->paddata_db & 0x200) != 0;
         GamePad->BringOnHud = Pad[0]->paddata_db >> 8;
@@ -2598,18 +2599,16 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
         GAMEPAD_FLAGS |= (PcInput_KeyChanged(0xcd) & 1) << 8;
         GAMEPAD_FLAGS |= (PcInput_KeyChanged(0xd0) & 1) << 9;
         GAMEPAD_FLAGS |= (PcInput_KeyChanged(0xcb) & 1) << 10;
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(0x9c) != 0 || PcInput_KeyChanged(0x1c) != 0) << 11;
+        GAMEPAD_FLAGS |= ((PcInput_KeyChanged(0x9c) != 0 || PcInput_KeyChanged(0x1c) != 0) & 1) << 11;
         GAMEPAD_FLAGS |= (PcInput_KeyChanged(1) & 1) << 12;
         GAMEPAD_FLAGS |= (PcInput_KeyDown(0xcb) & 1) << 16;
-        Temp = PcInput_KeyDown(0xcd);
-        Old = GAMEPAD_FLAGS;
-        GAMEPAD_FLAGS = Old | (Temp & 1) << 17;
-        if ((Old & 0x1000) != 0) {
-            GAMEPAD_FLAGS = Old | (Temp & 1) << 17;
+        GAMEPAD_FLAGS |= (PcInput_KeyDown(0xcd) & 1) << 17;
+        if (GamePad->MenuCancel) {
+            GamePad->MenuCancel = GamePad->MenuCancel;
         }
         if (GenFlags[0x79] == 0) {
             GamePad->Strafe = 0.0f;
-            GamePad->StrafeLock = (Pad[0]->paddata & 3) != 0;
+            GamePad->StrafeLock = ((Pad[0]->paddata & 3) != 0) != 0;
         } else {
             GamePad->Strafe = (float)(Pad[0]->r1_alg - Pad[0]->l1_alg) * TriggerScale * 0.003921569f;
             if (GamePad->Strafe > 1.0f) {
@@ -2684,10 +2683,9 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
     if (RecMode != 0 && RecActive != 0) {
         if (RecMode == 1) {
             if (RecIndx < 0x1518) {
-                memcpy(PadRecBuffer + RecIndx * sizeof(gamepad_s), GamePad, sizeof(gamepad_s));
+                *((gamepad_s *)PadRecBuffer + RecIndx) = *GamePad;
             }
-            Temp = Pad[1]->paddata_db << 5;
-            if (Temp != 0) {
+            if (Pad[1]->paddata_db * 0x20 != 0) {
                 Handle = NuFileOpen("Test.Rec", NUFILE_WRITE);
                 if (Handle != 0) {
                     NuFileWrite(Handle, PadRecBuffer, PadRecBufferSize);
@@ -2739,10 +2737,7 @@ void GameSystem::Process(gamepad_s *GamePad, NUPAD **Pad, int Val) {
     int NextLevelSlot;
     int LastSlot;
     int Count;
-    int MaxA;
-    int MaxB;
     LEVELSAVAIL *la;
-    int *pMax;
     NUFILE FileHandle;
     char String[256];
     char SubString[32];
@@ -2835,7 +2830,7 @@ void GameSystem::Process(gamepad_s *GamePad, NUPAD **Pad, int Val) {
                         for (j = 0; j < 4; j++) {
                             if (LevelsAvailable->GoldCanisterMask[i][j] != -1) {
                                 sprintf(SubString, "[%d]", LevelsAvailable->GoldCanisterMask[i][j]);
-                                CopyStringAt(String, SubString, 0x49 + j * 5);
+                                CopyStringAt(String, SubString, j * 5 + 0x49);
                             }
                         }
                         for (j = 0; j < 4; j++) {
@@ -2851,39 +2846,19 @@ void GameSystem::Process(gamepad_s *GamePad, NUPAD **Pad, int Val) {
                         if (BufferLimit != 0 && LevelsAvailable->BufferSizeUsed[i] >= BufferLimit) {
                             sprintf(SubString, "TOO BIG BY %1.1fK",
                                     (double)((float)(LevelsAvailable->BufferSizeUsed[i] - BufferLimit) * 0.0009765625f));
-                            if (SubString[0] != 0) {
-                                Slot = 0;
-                                Chr = SubString[0];
-                                do {
-                                    String[0x82 + Slot] = Chr;
-                                    Chr = SubString[Slot + 1];
-                                    Slot++;
-                                } while (Chr != 0);
-                            }
+                            CopyStringAt(String, SubString, 0x82);
                         }
                         String[0xa0] = 0;
                         NuFileWriteString(FileHandle, String);
                         NuFileWriteString(FileHandle, "\r\n");
                     }
                 }
-                MaxA = TheDownloadManager->Character.PermCre[0][0].MaxMemUsed;
-                MaxB = TheDownloadManager->Character.PermCre[0][1].MaxMemUsed;
-                MaxMem[0] = MaxA;
-                if (MaxA <= MaxB) {
-                    MaxMem[0] = MaxB;
-                }
-                MaxB = TheDownloadManager->Character.PermCre[1][1].MaxMemUsed;
-                MaxA = TheDownloadManager->Character.PermCre[1][0].MaxMemUsed;
-                MaxMem[1] = MaxB;
-                if (MaxA > MaxB) {
-                    MaxMem[1] = MaxA;
-                }
-                MaxB = TheDownloadManager->Character.PermCre[2][1].MaxMemUsed;
-                MaxA = TheDownloadManager->Character.PermCre[2][0].MaxMemUsed;
-                pMax = &MaxMem[2];
-                *pMax = MaxA;
-                if (MaxA <= MaxB) {
-                    *pMax = MaxB;
+                for (i = 0; i < 3; i++) {
+                    if (TheDownloadManager->Character.PermCre[i][0].MaxMemUsed > TheDownloadManager->Character.PermCre[i][1].MaxMemUsed) {
+                        MaxMem[i] = TheDownloadManager->Character.PermCre[i][0].MaxMemUsed;
+                    } else {
+                        MaxMem[i] = TheDownloadManager->Character.PermCre[i][1].MaxMemUsed;
+                    }
                 }
                 NuFileWriteStringV(FileHandle, "Permcre slots (%d) (%d) (%d)\r\n", MaxMem[0], MaxMem[1], MaxMem[2]);
                 NumMasks = 0;

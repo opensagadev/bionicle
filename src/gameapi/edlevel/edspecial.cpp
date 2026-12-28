@@ -157,6 +157,20 @@ SpecialInstance::SpecialInstance() throw() {
     name[0] = 0;
 }
 
+void SpecialInstance::Render() {
+    if (visible) {
+        NuSpecialDrawAt(&obj, (NUMTX *)&mtx);
+    }
+}
+
+int SpecialInstance::GetNumMtls() {
+    return NuSpecialNumMtls(&obj);
+}
+
+NUMTL *SpecialInstance::GetMtl(int i) {
+    return NuSpecialGetMtl(&obj, i);
+}
+
 /* The one SceneObjectHelper (its constructor is above) and the special object manager, whose
  * subsystem half starts 0x10 before the class interface the object helper's callers see. */
 SceneObjectHelper theSceneObjectHelper;

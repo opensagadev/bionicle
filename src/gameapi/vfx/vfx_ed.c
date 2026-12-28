@@ -63,6 +63,9 @@ static EDUIMENU *vfx_ed_parent;
 
 static EDUIMENU *vfx_ed_menu;
 
+/* Set to close the open menu at the end of the frame. */
+static int vfx_ed_destroy;
+
 static VFX_KEY clipboard_key;
 
 /* The timeline's key-editing matrices (PS2: Rotate_*, Scale_up/down, the axes and v010, all
@@ -148,13 +151,13 @@ static void cbEffectsCreate(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons
         attempt++;
         sprintf(nm, "NEW%d", attempt);
         editing_vfx = VFX_CreateEmpty(nm);
-        if (attempt >= 10) {
-            eduiCreateMessageMenu(vfx_ed_menu, "Unable to create", 0);
-            return;
-        }
-    } while (editing_vfx == NULL);
-    eduiCreateMessageMenu(vfx_ed_menu, "Created OK", 1);
-    editing_vfx_timeline = 1;
+    } while (attempt < 10 && editing_vfx == NULL);
+    if (attempt < 10) {
+        eduiCreateMessageMenu(vfx_ed_menu, "Created OK", 1);
+        editing_vfx_timeline = 1;
+    } else {
+        eduiCreateMessageMenu(vfx_ed_menu, "Unable to create", 0);
+    }
 }
 
 /* A VFX picked from the list: open it in the timeline. */
@@ -1146,32 +1149,33 @@ static void VuMtxSetRotateY2(NUMTX *m, NUANG a) {
 
 /* out = a * b for the rotation and translation parts (VuMtx::Mult; the result goes through a
  * temporary, then NuMtxCopy). */
-static void VuMtxMul(NUMTX *a, NUMTX *b, NUMTX *out) {
-    _VUMTX gm;
+static void VuMtxMul(NUMTX *out, NUMTX *a, NUMTX *b) {
+    _VUMTX r;
 
-    gm.m._00 = (a->_00 * b->_00 + a->_02 * b->_20) + b->_10 * a->_01;
-    gm.m._01 = (a->_02 * b->_21 + b->_11 * a->_01) + b->_01 * a->_00;
-    gm.m._02 = (b->_22 * a->_02 + b->_12 * a->_01) + a->_00 * b->_02;
-    gm.m._03 = 0.0f;
-    gm.m._10 = (a->_12 * b->_20 + a->_10 * b->_00) + a->_11 * b->_10;
-    gm.m._11 = (a->_12 * b->_21 + a->_11 * b->_11) + b->_01 * a->_10;
-    gm.m._12 = (a->_11 * b->_12 + a->_10 * b->_02) + a->_12 * b->_22;
-    gm.m._13 = 0.0f;
-    gm.m._20 = (a->_22 * b->_20 + a->_20 * b->_00) + b->_10 * a->_21;
-    gm.m._21 = (a->_22 * b->_21 + b->_01 * a->_20) + b->_11 * a->_21;
-    gm.m._22 = (b->_12 * a->_21 + a->_20 * b->_02) + a->_22 * b->_22;
-    gm.m._23 = 0.0f;
-    gm.m._30 = ((a->_31 * b->_10 + a->_32 * b->_20) + a->_30 * b->_00) + b->_30;
-    gm.m._31 = ((a->_31 * b->_11 + a->_30 * b->_01) + a->_32 * b->_21) + b->_31;
-    gm.m._32 = a->_30 * b->_02 + b->_12 * a->_31 + b->_22 * a->_32 + b->_32;
-    gm.m._33 = 1.0f;
-    NuMtxCopy(out, &gm.m);
+    r.m._00 = (a->_00 * b->_00) + (a->_01 * b->_10) + (a->_02 * b->_20);
+    r.m._01 = (a->_00 * b->_01) + (a->_01 * b->_11) + (a->_02 * b->_21);
+    r.m._02 = (a->_00 * b->_02) + (a->_01 * b->_12) + (a->_02 * b->_22);
+    r.m._03 = 0.0f;
+    r.m._10 = (a->_10 * b->_00) + (a->_11 * b->_10) + (a->_12 * b->_20);
+    r.m._11 = (a->_10 * b->_01) + (a->_11 * b->_11) + (a->_12 * b->_21);
+    r.m._12 = (a->_10 * b->_02) + (a->_11 * b->_12) + (a->_12 * b->_22);
+    r.m._13 = 0.0f;
+    r.m._20 = (a->_20 * b->_00) + (a->_21 * b->_10) + (a->_22 * b->_20);
+    r.m._21 = (a->_20 * b->_01) + (a->_21 * b->_11) + (a->_22 * b->_21);
+    r.m._22 = (a->_20 * b->_02) + (a->_21 * b->_12) + (a->_22 * b->_22);
+    r.m._23 = 0.0f;
+    r.m._30 = (a->_30 * b->_00) + (a->_31 * b->_10) + (a->_32 * b->_20) + b->_30;
+    r.m._31 = (a->_30 * b->_01) + (a->_31 * b->_11) + (a->_32 * b->_21) + b->_31;
+    r.m._32 = (a->_30 * b->_02) + (a->_31 * b->_12) + (a->_32 * b->_22) + b->_32;
+    r.m._33 = 1.0f;
+    NuMtxCopy(out, &r.m);
 }
 
 /* Draws the timeline panel: the keys as bars (stacked where several share a time), the
  * selected key's description, the time cursor, and the test matrix and selected key's matrix
  * as a cross and a cube. */
 void EffectsEdDrawTimeline(void) {
+    char *keyname;
     int matching;
     _VUVEC pos;
     char text[128];
@@ -1302,7 +1306,8 @@ void EffectsEdDrawTimeline(void) {
                             editing_vfx->key[editing_key].parameter1);
                     break;
                 case VFX_VFX:
-                    sprintf(text, "Key %d: VFX \"%s\"", editing_key, VFX_GetKeyName(&editing_vfx->key[editing_key]));
+                    keyname = VFX_GetKeyName(&editing_vfx->key[editing_key]);
+                    sprintf(text, "Key %d: VFX \"%s\"", editing_key, keyname);
                     break;
                 case VFX_PARAM:
                     sprintf(text, "Key %d: Param \"%s\" = %.02f", editing_key, VFX_GetKeyName(&editing_vfx->key[editing_key]),
@@ -1351,7 +1356,7 @@ void EffectsEdDrawTimeline(void) {
             d[13] = s[13];
             d[14] = s[14];
             d[15] = s[15];
-            VuMtxMul(&mtx.m, &testmtx.m, &mtx.m);
+            VuMtxMul(&mtx.m, &mtx.m, &testmtx.m);
             pos.x = mtx.m._30;
             pos.y = mtx.m._31;
             pos.z = mtx.m._32;
@@ -1618,7 +1623,7 @@ void __fastcall VuVecSubAssign(_VUVEC *self, int unused, _VUVEC *b);
 void __fastcall VuMtxMulAssign(NUMTX *self, int unused, NUMTX *b);
 
 /* (0, 0, 0, 1): the translation a key's matrix is given while it is scaled or rotated. */
-static _VUVEC vec_origin = {{0.0f, 0.0f, 0.0f, 1.0f}};
+_VUVEC vec_origin = {{0.0f, 0.0f, 0.0f, 1.0f}};
 
 /* Which of the keys sharing the selected one's time is selected (the d-pad steps through
  * them). */
@@ -1695,12 +1700,13 @@ void EffectsEdProcessTimeline(NUPAD *pad) {
             }
             if (!(key_cycle < matching)) {
                 key_cycle = 0;
+                cnt = 0;
             } else {
                 if (key_cycle < 0) {
                     key_cycle = (short)(matching - 1);
                 }
+                cnt = 0;
             }
-            cnt = 0;
             best = k;
             for (testing = 0; testing < vfx->key_count; testing++) {
                 if (vfx->key[testing].time == actualtime) {
@@ -1730,12 +1736,13 @@ void EffectsEdProcessTimeline(NUPAD *pad) {
                 }
                 if (!(key_cycle < matching)) {
                     key_cycle = 0;
+                    cnt = 0;
                 } else {
                     if (key_cycle < 0) {
                         key_cycle = (short)(matching - 1);
                     }
+                    cnt = 0;
                 }
-                cnt = 0;
                 best = k;
                 for (testing = 0; testing < vfx->key_count; testing++) {
                     if (vfx->key[testing].time == actualtime) {
@@ -1792,7 +1799,9 @@ void EffectsEdProcessTimeline(NUPAD *pad) {
             } else if ((pad->paddata & 0x4000) != 0) {
                 *(_VUVEC *)&key->mtx._30 = vec_origin;
                 VuMtxMulAssign(&editing_vfx->key[ki].mtx, 0, &Scale_down.m);
-                *(_VUVEC *)&editing_vfx->key[ki].mtx._30 = stored;
+                ((_VUVEC *)&editing_vfx->key[ki].mtx._30)->x = stored.x;
+                ((_VUVEC *)&editing_vfx->key[ki].mtx._30)->z = stored.z;
+                ((_VUVEC *)&editing_vfx->key[ki].mtx._30)->y = stored.y;
             } else {
                 {
                     _VUVEC *sel;
@@ -1830,9 +1839,9 @@ void EffectsEdProcessTimeline(NUPAD *pad) {
             }
             if ((pad->paddata & 2) != 0) {
                 if ((pad->paddata_db & 0x8000) != 0) {
-                    VuMtxMul(&Rotate_90_RollLeft.m, &editing_vfx->key[ki].mtx, &editing_vfx->key[ki].mtx);
+                    VuMtxMul(&editing_vfx->key[ki].mtx, &Rotate_90_RollLeft.m, &editing_vfx->key[ki].mtx);
                 } else if ((pad->paddata_db & 0x2000) != 0) {
-                    VuMtxMul(&Rotate_90_RollRight.m, &editing_vfx->key[ki].mtx, &editing_vfx->key[ki].mtx);
+                    VuMtxMul(&editing_vfx->key[ki].mtx, &Rotate_90_RollRight.m, &editing_vfx->key[ki].mtx);
                 }
             } else if ((pad->paddata_db & 0x8000) != 0) {
                 VuMtxMulAssign(&editing_vfx->key[ki].mtx, 0, &Rotate_90_Left.m);
@@ -1840,15 +1849,15 @@ void EffectsEdProcessTimeline(NUPAD *pad) {
                 VuMtxMulAssign(&editing_vfx->key[ki].mtx, 0, &Rotate_90_Right.m);
             }
             if ((pad->paddata_db & 0x1000) != 0) {
-                VuMtxMul(&Rotate_90_Forward.m, &editing_vfx->key[ki].mtx, &editing_vfx->key[ki].mtx);
+                VuMtxMul(&editing_vfx->key[ki].mtx, &Rotate_90_Forward.m, &editing_vfx->key[ki].mtx);
             } else if ((pad->paddata_db & 0x4000) != 0) {
-                VuMtxMul(&Rotate_90_Back.m, &editing_vfx->key[ki].mtx, &editing_vfx->key[ki].mtx);
+                VuMtxMul(&editing_vfx->key[ki].mtx, &Rotate_90_Back.m, &editing_vfx->key[ki].mtx);
             }
             if ((pad->paddata & 2) != 0) {
                 if (x_move < -0x50) {
-                    VuMtxMul(&Rotate_RollLeft.m, &editing_vfx->key[ki].mtx, &editing_vfx->key[ki].mtx);
+                    VuMtxMul(&editing_vfx->key[ki].mtx, &Rotate_RollLeft.m, &editing_vfx->key[ki].mtx);
                 } else if (x_move > 0x50) {
-                    VuMtxMul(&Rotate_RollRight.m, &editing_vfx->key[ki].mtx, &editing_vfx->key[ki].mtx);
+                    VuMtxMul(&editing_vfx->key[ki].mtx, &Rotate_RollRight.m, &editing_vfx->key[ki].mtx);
                 }
             } else if (x_move < -0x50) {
                 VuMtxMulAssign(&editing_vfx->key[ki].mtx, 0, &Rotate_Left.m);
@@ -1856,9 +1865,9 @@ void EffectsEdProcessTimeline(NUPAD *pad) {
                 VuMtxMulAssign(&editing_vfx->key[ki].mtx, 0, &Rotate_Right.m);
             }
             if (y_move < -0x50) {
-                VuMtxMul(&Rotate_Forward.m, &editing_vfx->key[ki].mtx, &editing_vfx->key[ki].mtx);
+                VuMtxMul(&editing_vfx->key[ki].mtx, &Rotate_Forward.m, &editing_vfx->key[ki].mtx);
             } else if (y_move > 0x50) {
-                VuMtxMul(&Rotate_Back.m, &editing_vfx->key[ki].mtx, &editing_vfx->key[ki].mtx);
+                VuMtxMul(&editing_vfx->key[ki].mtx, &Rotate_Back.m, &editing_vfx->key[ki].mtx);
             }
             *(_VUVEC *)&editing_vfx->key[ki].mtx._30 = stored;
         }
@@ -1891,15 +1900,43 @@ static __inline void VuMtxSetRotateZ(NUMTX *m, NUANG a) {
     float cosx = NU_COS_LUT(a);
     float sinx = NU_SIN_LUT(a);
 
-    m->_01 = sinx;
-    m->_10 = -sinx;
     m->_00 = cosx;
-    m->_11 = cosx;
+    m->_01 = sinx;
     m->_02 = 0.0f;
+    m->_10 = -sinx;
+    m->_11 = cosx;
     m->_12 = 0.0f;
     m->_20 = 0.0f;
     m->_21 = 0.0f;
     m->_22 = 1.0f;
+}
+
+/* One frame of the editor: the timeline while a VFX is open, else its menu. Returns 1 to leave the editor (2 after its menu
+ * was closed). */
+int EdEffectsProc(float frametime, NUPAD *pad) {
+    CreateEffectsEdMenu();
+    NuCameraSet(&vfx_stored_cam);
+    if (vfx_ed_parent == NULL) {
+        vfx_ed_parent = vfx_ed_menu;
+    }
+    if (editing_vfx_timeline != 0) {
+        if (spin_preview != 0) {
+            EdEffectsUpdateTestMtx();
+        }
+        if (key_menu != NULL) {
+            eduiMenuProcess(key_menu, frametime, pad);
+        } else {
+            EffectsEdProcessTimeline(pad);
+        }
+    } else if (vfx_ed_parent != NULL) {
+        eduiMenuProcess(vfx_ed_parent, frametime, pad);
+    }
+    if (vfx_ed_destroy != 0) {
+        eduiMenuDestroy(vfx_ed_parent);
+        vfx_ed_destroy = 0;
+        return 2;
+    }
+    return vfx_ed_parent == NULL;
 }
 
 /* Enters the effects editor: remembers the camera, builds the key-editing matrices and the

@@ -148,9 +148,9 @@ void Rahkshi_AttackOpponent(int shots_requested) {
             CurrentBoss->AttackMode = 2;
         }
         if (ShotCount >= shots_requested) {
+            ShotCount = 0;
             SubPhase++;
             CurrentBoss->AllowedToTurnWhilstAnimLocked = 0;
-            ShotCount = 0;
             Timer = -1.0f;
             return;
         }
@@ -294,12 +294,12 @@ int Creature::RahkshiProcess(AISYS_s *ai_system, AIPACKET_s *ai_packet) {
     if (CurrentBoss != this) {
         AiSys = ai_system;
         AiPacket = ai_packet;
+        CurrentBoss = this;
         Difficulty = TheProfile.LevelsCompleted[1] + TheProfile.LevelsCompleted[5] + TheProfile.LevelsCompleted[9] +
                      TheProfile.LevelsCompleted[13] + TheProfile.LevelsCompleted[17] + TheProfile.LevelsCompleted[21];
         Phase = 0;
         SubPhase = 0;
         BossWave = 1;
-        CurrentBoss = this;
         BossWaveOffset = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWaveOffset", NULL);
         BossWaveCount = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWaveCount", NULL);
         BossFinalWave = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossFinalWave", NULL);
@@ -311,12 +311,12 @@ int Creature::RahkshiProcess(AISYS_s *ai_system, AIPACKET_s *ai_packet) {
         DeathThroesState = charbaseFindAnimStateByDef(cdata->CharDef, "Death_Throes");
         TauntState = charbaseFindAnimStateByDef(cdata->CharDef, "Taunt");
         HitState = charbaseFindAnimStateByDef(cdata->CharDef, "Hit");
+        CutsceneHold = 0;
         Timer = -1.0f;
         CurrentBoss->Health = CurrentBoss->MaxHealth;
         CurrentBoss->MinHealth = CurrentBoss->Health;
         CurrentBoss->IgnoreHitAnim = 1;
         SavedPos = CurrentBoss->GetPos();
-        CutsceneHold = 0;
         theCreatureManager->SetBossCreature(CurrentBoss);
     }
     if (BOSS_CINEMATIC(theCutSceneManager)) {

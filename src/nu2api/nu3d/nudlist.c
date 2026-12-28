@@ -492,9 +492,9 @@ void NuDisplaySceneAdd(NUDISPLAYSCENE *ds) {
         }
         DisplayListAddSortPri(&ds->sort_pris[i]);
     }
-    ds->scene_supports_instancing = 0;
     ds->is_a_clone = 0;
     ds->mtl_anims = NULL;
+    ds->scene_supports_instancing = 0;
     NuDisplaySceneAddPS(ds);
     NuThreadCriticalSectionEnd(global_dlist_manager.loading_critical_section);
 }
@@ -514,7 +514,7 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     float a11;
     float a12;
     float a21;
-    float a22;
+    float a22 = 0.0f;
 
     ds = hspec->scene->display_list;
     spec = hspec->special_obj;
@@ -540,10 +540,10 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     FabsTransform.m._20 = NuFabs(mtx_a.m._20);
     a21 = NuFabs(mtx_a.m._21);
     a22 = NuFabs(mtx_a.m._22);
-    x = FabsTransform.m._00 * extents.v.x + FabsTransform.m._10 * extents.v.y + FabsTransform.m._20 * extents.v.z;
+    x = (FabsTransform.m._00 * extents.v.x) + (FabsTransform.m._10 * extents.v.y) + (FabsTransform.m._20 * extents.v.z);
 
-    y = (FabsTransform.m._01 * extents.v.x + a21 * extents.v.z) + a11 * extents.v.y;
-    extents.v.z = (FabsTransform.m._02 * extents.v.x + a22 * extents.v.z) + a12 * extents.v.y;
+    y = ((FabsTransform.m._01 * extents.v.x) + a21 * extents.v.z) + (a11 * extents.v.y);
+    extents.v.z = (FabsTransform.m._02 * extents.v.x + (a22 * extents.v.z)) + (a12 * extents.v.y);
     extents.v.x = x;
     extents.v.y = y;
     NuVecMtxTransform(&centre.v, &centre.v, &mtx_a.m);
@@ -551,7 +551,7 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     centre.f[3] = result;
     if (ds->bounds_version) {
         ds->bounds.boxes[spec->instance_ix * 2] = centre.v4;
-        ds->bounds.boxes[spec->instance_ix * 2 + 1] = extents.v4;
+        ds->bounds.boxes[(spec->instance_ix * 2) + 1] = extents.v4;
     } else {
         wmax.v.x = centre.v.x + extents.v.x;
         wmax.v.y = centre.v.y + extents.v.y;
@@ -560,7 +560,7 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
         wmin.v.y = centre.v.y - extents.v.y;
         wmin.v.z = centre.v.z - extents.v.z;
         ds->bounds.boxes[spec->instance_ix * 2] = wmin.v4;
-        ds->bounds.boxes[spec->instance_ix * 2 + 1] = wmax.v4;
+        ds->bounds.boxes[(spec->instance_ix * 2) + 1] = wmax.v4;
     }
     DisplayListUpdateSpecialTransformPS(hspec, &mtx_a);
 }
@@ -959,8 +959,8 @@ static void DisplayListMaterialClipUpdate(NUDISPLAYSCENE *ds) {
     dlist_mtls = ds->dlist_mtls;
     buffer[0] = ds->mtl_used[ds->buffer];
     buffer[1] = ds->mtl_used[!ds->buffer];
-    ntests = (ds->nmtls + 7) >> 3;
     k = 0;
+    ntests = (ds->nmtls + 7) >> 3;
     for (i = 0; i < ntests; i++) {
         usedbuffer = buffer[0][i];
         if (usedbuffer == buffer[1][i]) {
@@ -1028,7 +1028,6 @@ static void DisplayListFixMaterials(void) {
                 *dlist_mtl->dyn_geom = *dlist_mtl->first;
                 if (!ds->scene_used_this_frame) {
                     dlist_mtl->mtl_last->next = dlist_mtl->mtl_item->next;
-                    dlist_mtl->mtl_last = dlist_mtl->first;
                 } else {
                     if (dlist_mtl->scene_first[dlist_mtl->scene_buffer] != dlist_mtl->scene_next) {
                         dlist_mtl->mtl_last->next = dlist_mtl->scene_first[dlist_mtl->scene_buffer];
@@ -1036,8 +1035,8 @@ static void DisplayListFixMaterials(void) {
                         dlist_mtl->scene_next->id = 1;
                         dlist_mtl->scene_next->next = dlist_mtl->dyn_geom + 1;
                     }
-                    dlist_mtl->mtl_last = dlist_mtl->first;
                 }
+                dlist_mtl->mtl_last = dlist_mtl->first;
             } else if (dlist_mtl->scene_first[dlist_mtl->scene_buffer] != dlist_mtl->scene_next) {
                 dlist_mtl->dyn_geom->next = dlist_mtl->scene_first[dlist_mtl->scene_buffer];
                 dlist_mtl->scene_next->type = 0x8d;
@@ -1158,9 +1157,9 @@ int NuDisplayListAddRenderScene(void) {
     rs2d = &dlm->dlist_2d;
     display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
     buff = display_list_buffer;
+    nsort_pris = 0;
     sort_pris = (NUSORTPRI **)buff->voidptr;
     buff->voidptr = &sort_pris[dlm->nsort_pris + 1];
-    nsort_pris = 0;
     for (sp = dlm->sort_list; sp != NULL; sp = sp->sys_next) {
         ds = sp->display_scene;
         if (ds != NULL && ds->scene_supports_instancing) {

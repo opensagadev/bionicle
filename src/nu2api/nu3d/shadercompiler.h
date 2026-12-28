@@ -184,9 +184,7 @@ struct ShaderNodeBranch : ShaderNode {
     ShaderNode *if_false;      /* 0x0c */
     ShaderExprNode *condition; /* 0x10 */
 
-    ShaderNodeBranch(ShaderExprNode *cond) : if_true(0), if_false(0), condition(cond) {
-        kind = SHNODE_BRANCH;
-        next = 0;
+    ShaderNodeBranch(ShaderExprNode *cond) : ShaderNode(SHNODE_BRANCH), if_true(0), if_false(0), condition(cond) {
     }
 };
 
@@ -229,9 +227,9 @@ struct ShaderNodeUse : ShaderNode {
 };
 
 struct ShaderNodeShow : ShaderNode {
-    char show; /* 0x08 */
+    bool show; /* 0x08 */
 
-    ShaderNodeShow(char s) : ShaderNode(SHNODE_SHOW), show(s) {
+    ShaderNodeShow(bool s) : ShaderNode(SHNODE_SHOW), show(s) {
     }
 };
 
@@ -246,9 +244,7 @@ struct ShaderNodeText : ShaderNode {
     char *text; /* 0x08 */
     int length; /* 0x0c */
 
-    ShaderNodeText(char *t, int n) : text(t), length(n) {
-        kind = SHNODE_TEXT;
-        next = 0;
+    ShaderNodeText(char *t, int n) : ShaderNode(SHNODE_TEXT), text(t), length(n) {
     }
 };
 
@@ -267,17 +263,17 @@ struct ShaderIncludeFile {
 /* Turns the source (with #define, #if, ... lines and nu2_ declarations) into nodes. */
 struct ShaderCompilerParser {
     char include_dirs[0x100];
-    std::vector<ShaderCompilerBufferAllocator *> includes; /* 0x100 */
-    ShaderLexicalReader reader;                            /* 0x110 */
-    ShaderNode *head;                                      /* 0x114: the first node */
-    ShaderNode **tail;                                     /* 0x118: where the next node's pointer goes */
-    VirtualStackAllocator *arena;                          /* 0x11c */
-    char emit;                                             /* 0x120: copy lines that aren't directives into the text */
-    ShaderCompilerBufferAllocator text;                    /* 0x124: the text since the last node */
-    ShaderNode *branches[100];                             /* 0x134 */
-    int branch_count;                                      /* 0x2c4 */
-    ShaderNode *scopes[100];                               /* 0x2c8 */
-    int scope_count;                                       /* 0x458 */
+    std::vector<ShaderIncludeFile *> includes; /* 0x100 */
+    ShaderLexicalReader reader;                /* 0x110 */
+    ShaderNode *head;                          /* 0x114: the first node */
+    ShaderNode **tail;                         /* 0x118: where the next node's pointer goes */
+    VirtualStackAllocator *arena;              /* 0x11c */
+    char emit;                                 /* 0x120: copy lines that aren't directives into the text */
+    ShaderCompilerBufferAllocator text;        /* 0x124: the text since the last node */
+    ShaderNode *branches[100];                 /* 0x134 */
+    int branch_count;                          /* 0x2c4 */
+    ShaderNode *scopes[100];                   /* 0x2c8 */
+    int scope_count;                           /* 0x458 */
 
     ShaderCompilerParser(void);
     ~ShaderCompilerParser(void);
@@ -292,7 +288,7 @@ struct ShaderCompilerParser {
     void BeginElse(void);
     void BeginElseIf(ShaderExprNode *condition);
     void EndIf(void);
-    void SetShowDefinitions(int show);
+    void SetShowDefinitions(bool show);
     void UseDeclaration(int flags, int depth, const char *name);
     void AddDeclaration(int a, int b, int c, const char *name, int d, const char *semantic, int e);
     void EmitDeclarations(int flags);

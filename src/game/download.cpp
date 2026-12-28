@@ -337,9 +337,6 @@ void DownloadManager::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *Buffer
 }
 
 DownloadManager::DownloadManager(VARIPTR *Buffer, VARIPTR *BufferEnd) {
-    Toy.ConsoleId = -1;
-    Toy.CurrentSelectedAnimState = -1;
-    Toy.CurrentSelectedAnimBody = -1;
     Face.ConsoleId = -1;
     Weapon.ConsoleId = -1;
     Character.ConsoleId = -1;
@@ -539,82 +536,25 @@ void FaceResidentManager::SetCharInst(int Slot) {
 #define CHARATTR_WEAPON(Char, Level) ((WEAPATTRIB *)((char *)(Char) + 0x2b0 + (Level) * 0x130))
 
 static void MtxMul(VuMtx *dst, VuMtx *A, VuMtx *B) {
-    VuMtx R;
+    VuMtx r;
 
-    R.m[0][3] = 0.0f;
-    R.m[1][3] = 0.0f;
-    {
-        float x = A->m[0][0] * B->m[0][0];
-        float y = A->m[0][2] * B->m[2][0];
-        R.m[0][0] = (x + y) + B->m[1][0] * A->m[0][1];
-    }
-    {
-        float x = A->m[0][2] * B->m[2][1];
-        float y = B->m[1][1] * A->m[0][1];
-        float z = B->m[0][1] * A->m[0][0];
-        R.m[0][1] = x + y + z;
-    }
-    {
-        float x = B->m[2][2] * A->m[0][2];
-        float y = B->m[1][2] * A->m[0][1];
-        float z = A->m[0][0] * B->m[0][2];
-        R.m[0][2] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][0];
-        float y = A->m[1][0] * B->m[0][0];
-        float z = A->m[1][1] * B->m[1][0];
-        R.m[1][0] = x + y + z;
-    }
-    {
-        float x = A->m[1][2] * B->m[2][1];
-        float y = A->m[1][1] * B->m[1][1];
-        float z = B->m[0][1] * A->m[1][0];
-        R.m[1][1] = x + y + z;
-    }
-    {
-        float x = A->m[1][1] * B->m[1][2];
-        float y = A->m[1][0] * B->m[0][2];
-        float z = A->m[1][2] * B->m[2][2];
-        R.m[1][2] = x + y + z;
-    }
-    {
-        float x = A->m[2][2] * B->m[2][0];
-        float y = A->m[2][0] * B->m[0][0];
-        R.m[2][0] = (x + y) + B->m[1][0] * A->m[2][1];
-    }
-    {
-        float x = A->m[2][2] * B->m[2][1];
-        float y = B->m[0][1] * A->m[2][0];
-        float z = B->m[1][1] * A->m[2][1];
-        R.m[2][1] = x + y + z;
-    }
-    {
-        float x = B->m[1][2] * A->m[2][1];
-        float y = A->m[2][0] * B->m[0][2];
-        R.m[2][2] = (x + y) + A->m[2][2] * B->m[2][2];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][0];
-        float y = A->m[3][2] * B->m[2][0];
-        float z = A->m[3][0] * B->m[0][0];
-        R.m[3][0] = x + y + z + B->m[3][0];
-    }
-    {
-        float x = A->m[3][1] * B->m[1][1];
-        float y = A->m[3][0] * B->m[0][1];
-        float z = A->m[3][2] * B->m[2][1];
-        R.m[3][1] = x + y + z + B->m[3][1];
-    }
-    {
-        float x = A->m[3][0] * B->m[0][2];
-        float y = B->m[2][2] * A->m[3][2];
-        float z = B->m[1][2] * A->m[3][1];
-        R.m[3][2] = x + y + z + B->m[3][2];
-    }
-    R.m[2][3] = 0.0f;
-    R.m[3][3] = 1.0f;
-    NuMtxCopy((NUMTX *)dst, (NUMTX *)&R);
+    r.m[0][0] = (A->m[0][0] * B->m[0][0]) + (A->m[0][1] * B->m[1][0]) + (A->m[0][2] * B->m[2][0]);
+    r.m[0][1] = (A->m[0][0] * B->m[0][1]) + (A->m[0][1] * B->m[1][1]) + (A->m[0][2] * B->m[2][1]);
+    r.m[0][2] = (A->m[0][0] * B->m[0][2]) + (A->m[0][1] * B->m[1][2]) + (A->m[0][2] * B->m[2][2]);
+    r.m[0][3] = 0.0f;
+    r.m[1][0] = (A->m[1][0] * B->m[0][0]) + (A->m[1][1] * B->m[1][0]) + (A->m[1][2] * B->m[2][0]);
+    r.m[1][1] = (A->m[1][0] * B->m[0][1]) + (A->m[1][1] * B->m[1][1]) + (A->m[1][2] * B->m[2][1]);
+    r.m[1][2] = (A->m[1][0] * B->m[0][2]) + (A->m[1][1] * B->m[1][2]) + (A->m[1][2] * B->m[2][2]);
+    r.m[1][3] = 0.0f;
+    r.m[2][0] = (A->m[2][0] * B->m[0][0]) + (A->m[2][1] * B->m[1][0]) + (A->m[2][2] * B->m[2][0]);
+    r.m[2][1] = (A->m[2][0] * B->m[0][1]) + (A->m[2][1] * B->m[1][1]) + (A->m[2][2] * B->m[2][1]);
+    r.m[2][2] = (A->m[2][0] * B->m[0][2]) + (A->m[2][1] * B->m[1][2]) + (A->m[2][2] * B->m[2][2]);
+    r.m[2][3] = 0.0f;
+    r.m[3][0] = (A->m[3][0] * B->m[0][0]) + (A->m[3][1] * B->m[1][0]) + (A->m[3][2] * B->m[2][0]) + B->m[3][0];
+    r.m[3][1] = (A->m[3][0] * B->m[0][1]) + (A->m[3][1] * B->m[1][1]) + (A->m[3][2] * B->m[2][1]) + B->m[3][1];
+    r.m[3][2] = (A->m[3][0] * B->m[0][2]) + (A->m[3][1] * B->m[1][2]) + (A->m[3][2] * B->m[2][2]) + B->m[3][2];
+    r.m[3][3] = 1.0f;
+    NuMtxCopy((NUMTX *)dst, (NUMTX *)&r);
 }
 
 int WeaponResidentManager::RenderCharInst(NUMTX *FlashMtl, RTLDATA *RtlLights, int PostRender) {
@@ -1361,10 +1301,10 @@ int ToyResidentManager::DirectLoadPiraka(int PirakaId) {
     BgProc(NULL);
     PirakaBufferStage = 1;
     Parent->Weapon.PermWeap[6].RequestAttrib = CHARATTR_WEAPON(&DAT_0063a7c0[RequestPirakaCharacterIndx], 0);
-    DownloadInfo.Func = DownloadManager::BGPostRequestCallback;
     DownloadInfo.BGAction = 4;
     DownloadInfo.BGParamA = 0;
     DownloadInfo.BGParamB = RequestPirakaCharacterIndx;
+    DownloadInfo.Func = DownloadManager::BGPostRequestCallback;
     Parent->Weapon.BgProc(&DownloadInfo);
     PirakaBufferStage = 2;
     Parent->Spine.RequestAttrib = CHARATTR_SPINE(&DAT_0063a7c0[RequestPirakaCharacterIndx]);
@@ -2591,7 +2531,6 @@ void ToyResidentManager::toyAnmBeginVortexJump() {
 }
 
 void ToyResidentManager::toyAnmBeginConstract(int type) {
-    int slot;
     int idx;
     int correct_vfx;
     CHARDEF *cd;
@@ -2621,23 +2560,19 @@ void ToyResidentManager::toyAnmBeginConstract(int type) {
             Anim_State = 0x25;
             break;
     }
-    if (DAT_00652cbc == NULL || (slot = DAT_00652cbc->CurrentCharacterSlot) < 6) {
-        slot = DAT_00652cbc->CurrentCharacterSlot;
-        idx = slot;
-    } else {
-        idx = PirakaCharacterIndx;
-    }
+    idx = GetCurrentBodyInline() ? PirakaCharacterIndx : DAT_00652cbc->CurrentCharacterSlot;
     if (idx >= 6) {
         idx = 6;
     }
     correct_vfx = HandVFX[idx];
     if (CurrentHandVFX != correct_vfx) {
-        cd = BodyCharInst[slot >= 6]->cd;
+        cd = BodyCharInst[GetCurrentBodyInline()]->cd;
         if (cd) {
             CHARITERATOR iterator;
+            CHARVFXPOI *poi;
             memset(&iterator, 0, sizeof(iterator));
-            while (charbaseIteratePOIData(cd, charvfxPoiCB, &iterator, (void **)&type) != 0) {
-                ((CHARVFXPOI *)type)->id = correct_vfx;
+            while (charbaseIteratePOIData(cd, charvfxPoiCB, &iterator, (void **)&poi) != 0) {
+                poi->id = correct_vfx;
             }
         }
         CurrentHandVFX = correct_vfx;
@@ -2973,9 +2908,10 @@ void SpineResidentManager::DrawLinks() {
         MtxMul(&OrigMtx[i], &Parent->Toy.SpineJointsMtx[i], &Parent->Toy.DrawMtx);
         CopyMtx16(&Mtx[i], &Parent->Toy.SpineJointsMtx[i]);
         MtxMul(&Mtx[i], &JointOffsetMtx[i], &Parent->Toy.SpineJointsMtx[i]);
-        Mtx[i].m[3][2] = Parent->Toy.SpineJointsMtx[i].m[3][2] + JointOffsetMtx[i].m[3][2];
-        Mtx[i].m[3][0] = JointOffsetMtx[i].m[3][0] + Parent->Toy.SpineJointsMtx[i].m[3][0];
-        Mtx[i].m[3][1] = JointOffsetMtx[i].m[3][1] + Parent->Toy.SpineJointsMtx[i].m[3][1];
+        VuMtx *pJointOffsetMtx = &JointOffsetMtx[i];
+        Mtx[i].m[3][0] = pJointOffsetMtx->m[3][0] + Parent->Toy.SpineJointsMtx[i].m[3][0];
+        Mtx[i].m[3][1] = pJointOffsetMtx->m[3][1] + Parent->Toy.SpineJointsMtx[i].m[3][1];
+        Mtx[i].m[3][2] = Parent->Toy.SpineJointsMtx[i].m[3][2] + pJointOffsetMtx->m[3][2];
         MtxMul(&Mtx[i], &Mtx[i], &Parent->Toy.DrawMtx);
     }
     if (DRAWLINKSMETHOD == 0) {
@@ -3077,7 +3013,7 @@ void FaceResidentManager::LookAt(VuMtx *target) {
     NuMtxPreRotateY180((NUMTX *)&DrawMtx);
     DrawMtx.m[0][3] = 0.0f;
     DrawMtx.m[1][3] = 0.0f;
-    DrawMtx.m[2][3] = 0.0f;
+    r2->w = 0.0f;
     DrawMtx.m[3][3] = 1.0f;
 }
 
@@ -3353,14 +3289,14 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
         VuVecTween(&ROW(*First, 1), &ROW(*First, 1), (VuVec *)&v010, InitialTween);
         VuVecTween(&ROW(*First, 2), &ROW(*First, 2), (VuVec *)&v001, InitialTween);
         NuVecNorm((NUVEC *)&ROW(*First, 0), (NUVEC *)&ROW(*First, 0));
-        First->m[0][3] = 1.0f;
+        (*First)[0][3] = 1.0f;
         NuVecNorm((NUVEC *)&ROW(*First, 1), (NUVEC *)&ROW(*First, 1));
-        First->m[1][3] = 1.0f;
+        (*First)[1][3] = 1.0f;
         NuVecCross((NUVEC *)&ROW(*First, 2), (NUVEC *)&ROW(*First, 0), (NUVEC *)&ROW(*First, 1));
         NuVecCross((NUVEC *)&ROW(*First, 1), (NUVEC *)&ROW(*First, 2), (NUVEC *)&ROW(*First, 0));
-        First->m[0][3] = 0.0f;
-        First->m[1][3] = 0.0f;
-        First->m[2][3] = 0.0f;
+        for (i = 0; i < 3; i++) {
+            (*First)[i][3] = 0.0f;
+        }
     }
     if (NumLinks < 2) {
         return;
@@ -3377,25 +3313,25 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
             OffsetLast = &JointOffsetMtx[JointIdLast];
             CopyMtx16(&LastJointMtx, LinkMtxLast);
             MtxMul(&LastJointMtx, OffsetLast, LinkMtxLast);
-            LastJointMtx.m[3][0] = OffsetLast->m[3][0] + LinkMtxLast->m[3][0];
-            LastJointMtx.m[3][1] = OffsetLast->m[3][1] + LinkMtxLast->m[3][1];
-            LastJointMtx.m[3][2] = OffsetLast->m[3][2] + LinkMtxLast->m[3][2];
+            for (i = 0; i < 3; i++) {
+                LastJointMtx[3][i] = (*OffsetLast)[3][i] + (*LinkMtxLast)[3][i];
+            }
         }
         OffsetCurrent = &JointOffsetMtx[JointIdCurrent];
         CopyMtx16(&CurrentJointMtx, LinkMtxCurrent);
         MtxMul(&CurrentJointMtx, OffsetCurrent, LinkMtxCurrent);
-        CurrentJointMtx.m[3][0] = OffsetCurrent->m[3][0] + LinkMtxCurrent->m[3][0];
-        CurrentJointMtx.m[3][1] = OffsetCurrent->m[3][1] + LinkMtxCurrent->m[3][1];
-        CurrentJointMtx.m[3][2] = OffsetCurrent->m[3][2] + LinkMtxCurrent->m[3][2];
+        CurrentJointMtx[3][0] = (*OffsetCurrent)[3][0] + (*LinkMtxCurrent)[3][0];
+        CurrentJointMtx[3][1] = (*OffsetCurrent)[3][1] + (*LinkMtxCurrent)[3][1];
+        CurrentJointMtx[3][2] = (*OffsetCurrent)[3][2] + (*LinkMtxCurrent)[3][2];
         NuVecInvMtxTransform((NUVEC *)&DefaultLocalPos[JointIdCurrent], (NUVEC *)&ROW(CurrentJointMtx, 3), (NUMTX *)&LastJointMtx);
         NuVecNorm((NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 2), (NUVEC *)&DefaultLocalPos[JointIdCurrent]);
         DefaultLocalMtx[JointIdCurrent].m[2][3] = 1.0f;
         NuVecCross((NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 0), (NUVEC *)&v010, (NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 2));
         NuVecCross((NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 1), (NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 2),
                    (NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 0));
-        DefaultLocalMtx[JointIdCurrent].m[0][3] = 0.0f;
-        DefaultLocalMtx[JointIdCurrent].m[1][3] = 0.0f;
-        DefaultLocalMtx[JointIdCurrent].m[2][3] = 0.0f;
+        for (i = 0; i < 3; i++) {
+            DefaultLocalMtx[JointIdCurrent].m[i][3] = 0.0f;
+        }
         SetTransInl(&DefaultLocalMtx[JointIdCurrent], *(VuVec *)&v000);
         DefaultLocalMtx[JointIdCurrent].m[3][3] = 1.0f;
     }
@@ -3419,41 +3355,41 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
             LinkMtxLast = &Parent->Toy.SpineJointsMtx[JointIdLast];
             CopyMtx16(&LastJointMtx, LinkMtxLast);
             MtxMul(&LastJointMtx, &JointOffsetMtx[JointIdLast], LinkMtxLast);
-            LastJointMtx.m[3][0] = JointOffsetMtx[JointIdLast].m[3][0] + LinkMtxLast->m[3][0];
-            LastJointMtx.m[3][1] = JointOffsetMtx[JointIdLast].m[3][1] + LinkMtxLast->m[3][1];
-            LastJointMtx.m[3][2] = JointOffsetMtx[JointIdLast].m[3][2] + LinkMtxLast->m[3][2];
+            LastJointMtx[3][0] = JointOffsetMtx[JointIdLast].m[3][0] + (*LinkMtxLast)[3][0];
+            LastJointMtx[3][1] = JointOffsetMtx[JointIdLast].m[3][1] + (*LinkMtxLast)[3][1];
+            LastJointMtx[3][2] = JointOffsetMtx[JointIdLast].m[3][2] + (*LinkMtxLast)[3][2];
             CopyMtx16(&CurrentJointMtx, LinkMtxCurrent);
             OffsetCurrent = &JointOffsetMtx[JointIdCurrent];
             MtxMul(&CurrentJointMtx, OffsetCurrent, LinkMtxCurrent);
-            CurrentJointMtx.m[3][0] = OffsetCurrent->m[3][0] + LinkMtxCurrent->m[3][0];
-            CurrentJointMtx.m[3][2] = OffsetCurrent->m[3][2] + LinkMtxCurrent->m[3][2];
-            CurrentJointMtx.m[3][1] = OffsetCurrent->m[3][1] + LinkMtxCurrent->m[3][1];
+            CurrentJointMtx[3][0] = (*OffsetCurrent)[3][0] + (*LinkMtxCurrent)[3][0];
+            CurrentJointMtx[3][1] = (*OffsetCurrent)[3][1] + (*LinkMtxCurrent)[3][1];
+            CurrentJointMtx[3][2] = (*OffsetCurrent)[3][2] + (*LinkMtxCurrent)[3][2];
             NuVecMtxTransform((NUVEC *)&TempVec, (NUVEC *)&DefaultLocalPos[JointIdCurrent], (NUMTX *)&LastJointMtx);
             VuVecTween(&TweenVec, &TempVec, &ROW(CurrentJointMtx, 3), BaseTweenVal);
             MtxMul(&DMtx, &DefaultLocalMtx[JointIdCurrent], &LastJointMtx);
-            DMtx.m[0][3] = 0.0f;
-            DMtx.m[1][3] = 0.0f;
-            DMtx.m[2][3] = 0.0f;
-            DMtx.m[3][3] = 1.0f;
+            DMtx[0][3] = 0.0f;
+            DMtx[1][3] = 0.0f;
+            DMtx[2][3] = 0.0f;
+            DMtx[3][3] = 1.0f;
             NuVecInvMtxTransform((NUVEC *)&TempVec2, (NUVEC *)&TweenVec, (NUMTX *)&DMtx);
             NuVecNorm((NUVEC *)&ROW(TempMtx, 2), (NUVEC *)&TempVec2);
-            TempMtx.m[2][3] = 1.0f;
+            TempMtx[2][3] = 1.0f;
             NuVecCross((NUVEC *)&ROW(TempMtx, 0), (NUVEC *)&v010, (NUVEC *)&ROW(TempMtx, 2));
             NuVecCross((NUVEC *)&ROW(TempMtx, 1), (NUVEC *)&ROW(TempMtx, 2), (NUVEC *)&ROW(TempMtx, 0));
             ROW(TempMtx, 3) = *(VuVec *)&v000;
-            TempMtx.m[0][3] = 0.0f;
-            TempMtx.m[1][3] = 0.0f;
-            TempMtx.m[2][3] = 0.0f;
-            NewTempVec.x = TweenVec.x - LinkMtxCurrent->m[3][0];
-            NewTempVec.y = TweenVec.y - LinkMtxCurrent->m[3][1];
-            NewTempVec.z = TweenVec.z - LinkMtxCurrent->m[3][2];
+            TempMtx[0][3] = 0.0f;
+            TempMtx[1][3] = 0.0f;
+            TempMtx[2][3] = 0.0f;
+            NewTempVec.x = TweenVec.x - (*LinkMtxCurrent)[3][0];
+            NewTempVec.y = TweenVec.y - (*LinkMtxCurrent)[3][1];
+            NewTempVec.z = TweenVec.z - (*LinkMtxCurrent)[3][2];
             SetMtxIdentityInl(OffsetCurrent);
             CopyMtx16(OffsetCurrent, &TempMtx);
             *(_VUVEC *)&ROW(*OffsetCurrent, 3) = *(_VUVEC *)&NewTempVec;
-            OffsetCurrent->m[0][3] = 0.0f;
-            OffsetCurrent->m[1][3] = 0.0f;
-            OffsetCurrent->m[2][3] = 0.0f;
-            OffsetCurrent->m[3][3] = 1.0f;
+            (*OffsetCurrent)[0][3] = 0.0f;
+            (*OffsetCurrent)[1][3] = 0.0f;
+            (*OffsetCurrent)[2][3] = 0.0f;
+            (*OffsetCurrent)[3][3] = 1.0f;
         }
         BaseTweenVal = BaseTweenVal * TweenMultDelta;
     }
@@ -3550,9 +3486,10 @@ int ToyResidentManager::RenderCharInst(NUMTX *MtlOveride, RTLDATA *UseRtlLights,
             dl->w = 1.0f;
         } else {
             NuMtxSetRotationX((NUMTX *)&Mtx, -LookAngX);
-            WeaponAimDirLoc.x = -Mtx.m[2][0];
-            WeaponAimDirLoc.y = -Mtx.m[2][1];
-            WeaponAimDirLoc.z = -Mtx.m[2][2];
+            VuVec *dir = &WeaponAimDirLoc;
+            dir->x = -Mtx.m[2][0];
+            dir->y = -Mtx.m[2][1];
+            dir->z = -Mtx.m[2][2];
             if (WeaponAimOff == 0) {
                 float TempF;
                 float TempAbs;
@@ -3643,14 +3580,15 @@ void ToyResidentManager::WeaponJointFunc(CHARINST *Inst, VuMtx *Mtx, void *Data)
 
     Indx = (int)(int)Data;
     Joint = &NewWeaponJoint[CurrentWeaponAimType][Indx];
-    UseSeekSpeedRatio = (1.0f - WeaponAimQuickSeekVal) * Joint->SeekSpeedRatio + WeaponAimQuickSeekVal;
+    UseSeekSpeedRatio = ((1.0f - WeaponAimQuickSeekVal) * Joint->SeekSpeedRatio) + WeaponAimQuickSeekVal;
     if (UseSeekSpeedRatio < Joint->SeekSpeedRatio) {
         UseSeekSpeedRatio = Joint->SeekSpeedRatio;
     }
+    VuVec *pRatioVec = &Joint->RatioVec;
     s = WeaponAimScale;
     // Set, not three field stores: the group itself compiles the same (MSVC drops Set's dead w store; the
 
-    ScaleVec.Set(s * Joint->RatioVec.x, s * Joint->RatioVec.y, s * Joint->RatioVec.z);
+    ScaleVec.Set(s * pRatioVec->x, s * pRatioVec->y, s * pRatioVec->z);
     Joint->JointMtx = Mtx;
     if (RECALCJOINTS != 0) {
         NuMtxSetRotationY((NUMTX *)&Joint->DirMtx, Joint->BaseAngY);
@@ -3665,21 +3603,22 @@ void ToyResidentManager::WeaponJointFunc(CHARINST *Inst, VuMtx *Mtx, void *Data)
         DrawDebugSphere2(&OriginalMtx, 0.5f, 0xff0000, 1, 2, 2500.0f);
     }
     if (ALLOWIT != 0) {
-        NewSeekHalfLife(&Joint->TargetVec, &WeaponAimDirLoc, CALCPOW_0_05f * UseSeekSpeedRatio + (1.0f - UseSeekSpeedRatio) * CALCPOW_1_0f);
+        NewSeekHalfLife(&Joint->TargetVec, &WeaponAimDirLoc,
+                        (CALCPOW_0_05f * UseSeekSpeedRatio) + ((1.0f - UseSeekSpeedRatio) * CALCPOW_1_0f));
         RegenVecB.x = JointDot(ROW(TempMtx, 0), ROW(TempMtx, 2));
         RegenVecB.y = JointDot(ROW(TempMtx, 1), ROW(TempMtx, 2));
         RegenVecB.z = JointDot(ROW(TempMtx, 2), ROW(TempMtx, 2));
         RegenVecA.x = JointDot(ROW(TempMtx, 0), Joint->TargetVec);
         RegenVecA.y = JointDot(ROW(TempMtx, 1), Joint->TargetVec);
         RegenVecA.z = JointDot(ROW(TempMtx, 2), Joint->TargetVec);
-        s = ((1.0f - ScaleVec.z) * RegenVecB.z + Joint->RecoilVec.z * RecoilScale) + ScaleVec.z * RegenVecA.z;
+        s = (((1.0f - ScaleVec.z) * RegenVecB.z) + (Joint->RecoilVec.z * RecoilScale)) + (ScaleVec.z * RegenVecA.z);
         ROW(TempMtx, 2).x = ROW(TempMtx, 2).x * s;
-        ROW(TempMtx, 2).y = ROW(TempMtx, 2).y * s;
         ROW(TempMtx, 2).z = ROW(TempMtx, 2).z * s;
+        ROW(TempMtx, 2).y = ROW(TempMtx, 2).y * s;
         VuVecScaleAccum(&ROW(TempMtx, 2), &ROW(TempMtx, 1),
-                        (1.0f - ScaleVec.y) * RegenVecB.y + Joint->RecoilVec.y * RecoilScale + ScaleVec.y * RegenVecA.y);
+                        ((1.0f - ScaleVec.y) * RegenVecB.y) + (Joint->RecoilVec.y * RecoilScale) + (ScaleVec.y * RegenVecA.y));
         VuVecScaleAccum(&ROW(TempMtx, 2), &ROW(TempMtx, 0),
-                        (1.0f - ScaleVec.x) * RegenVecB.x + Joint->RecoilVec.x * RecoilScale + ScaleVec.x * RegenVecA.x);
+                        ((1.0f - ScaleVec.x) * RegenVecB.x) + (Joint->RecoilVec.x * RecoilScale) + (ScaleVec.x * RegenVecA.x));
         NuVecCross((NUVEC *)&ROW(TempMtx, 0), (NUVEC *)&ROW(TempMtx, 1), (NUVEC *)&ROW(TempMtx, 2));
         NuVecCross((NUVEC *)&ROW(TempMtx, 1), (NUVEC *)&ROW(TempMtx, 2), (NUVEC *)&ROW(TempMtx, 0));
         MtxMul(Mtx, &Joint->InvDirMtx, &TempMtx);

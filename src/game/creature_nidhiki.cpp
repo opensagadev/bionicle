@@ -121,8 +121,8 @@ int Nidhiki_Summon() {
         Timer = 0.0f;
     }
     if (CurrentBoss->CharInst->cur_state.cycle_time > 0.99f) {
-        SubPhase++;
         Timer = -1.0f;
+        SubPhase++;
         SetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWave", 0.0f, NULL);
         CurrentBoss->Invulnerable = 1;
         CurrentBoss->AllowedToTurnWhilstAnimLocked = 0;
@@ -221,12 +221,12 @@ int Creature::NidhikiProcess(AISYS_s *ai_system, AIPACKET_s *ai_packet) {
     if (CurrentBoss != this) {
         AiSys = ai_system;
         AiPacket = ai_packet;
+        CurrentBoss = this;
         Difficulty = TheProfile.LevelsCompleted[1] + TheProfile.LevelsCompleted[5] + TheProfile.LevelsCompleted[9] +
                      TheProfile.LevelsCompleted[13] + TheProfile.LevelsCompleted[17] + TheProfile.LevelsCompleted[21];
         Phase = 0;
         SubPhase = 0;
         BossWave = 1;
-        CurrentBoss = this;
         BossWaveOffset = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWaveOffset", NULL);
         BossWaveCount = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossWaveCount", NULL);
         BossFinalWave = (int)GetAIMessage(GAMEAI_MSGSYS(DAT_0064dc80), "BossFinalWave", NULL);

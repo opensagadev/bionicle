@@ -219,7 +219,7 @@ struct PCEFFECT {
     PCEFFECTINFO default_info; /* +0x2cc */
 
     PCEFFECT(void);
-    void Release(void);
+    ~PCEFFECT(void);
     void SetVector(int index, const void *vector);
     int Create(const void *data, UINT size, int type, void *pool, const PCEFFECTINFO *info);
     int ReturnOne(struct nurndritem_s *item, void *arg);

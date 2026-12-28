@@ -19,21 +19,11 @@ static __inline float AbsF(float f) {
     return r;
 }
 
-ConvexMesh::ConvexMesh(dynoConvexMesh &Mesh) {
-    Type = CONVEXMESH;
-    Extents.w = 1.0f;
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    int np = Mesh.NumPolys;
-    int ni = Mesh.NumIndecies;
-    u16 *ix = Mesh.Indecies;
-    dynoPolygon *po = Mesh.Polys;
-    VuVec *v = Mesh.Verts;
-    u16 nv = Mesh.NumVerts;
+/* What both constructors do with the mesh's data (name ours). */
+inline void ConvexMesh::Set(u16 nv, VuVec *v, dynoPolygon *po, u16 *ix, int ni, int np) {
+    NumVerts = nv;
     NumTris = np;
     NumPolys = np;
-    NumVerts = nv;
     Verts = v;
     NumIndecies = ni;
     Indeces = ix;
@@ -41,32 +31,19 @@ ConvexMesh::ConvexMesh(dynoConvexMesh &Mesh) {
     CalculateExtents();
     ComputeNormals();
     Initialise();
-    ((Geom *)this)->UpdateMinMax();
+    UpdateMinMax();
+}
+
+ConvexMesh::ConvexMesh(dynoConvexMesh &Mesh) {
+    Type = CONVEXMESH;
+    Extents.Set(0.0f, 0.0f, 0.0f);
+    Set(Mesh.NumVerts, Mesh.Verts, Mesh.Polys, Mesh.Indecies, Mesh.NumIndecies, Mesh.NumPolys);
 }
 
 ConvexMesh::ConvexMesh(ConvexMesh &Other) { // NOLINT(bugprone-copy-constructor-init)
     Type = CONVEXMESH;
-    Extents.w = 1.0f;
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    int np = Other.NumPolys;
-    int ni = Other.NumIndecies;
-    u16 *ix = Other.Indeces;
-    dynoPolygon *po = Other.Polys;
-    VuVec *v = Other.Verts;
-    u16 nv = Other.NumVerts;
-    NumTris = np;
-    NumPolys = np;
-    NumVerts = nv;
-    Verts = v;
-    NumIndecies = ni;
-    Indeces = ix;
-    Polys = po;
-    CalculateExtents();
-    ComputeNormals();
-    Initialise();
-    ((Geom *)this)->UpdateMinMax();
+    Extents.Set(0.0f, 0.0f, 0.0f);
+    Set(Other.NumVerts, Other.Verts, Other.Polys, Other.Indeces, Other.NumIndecies, Other.NumPolys);
 }
 
 Geom *ConvexMesh::Clone() {
@@ -81,10 +58,7 @@ void ConvexMesh::CalculateExtents() {
     int i;
     int j;
 
-    Extents.x = 0.0f;
-    Extents.y = 0.0f;
-    Extents.z = 0.0f;
-    Extents.w = 1.0f;
+    Extents.Set(0.0f, 0.0f, 0.0f);
     for (i = 0; i < NumVerts; i++) {
         for (j = 0; j < 3; j++) {
             float f = AbsF(((float *)&Verts[i])[j]);
@@ -113,24 +87,25 @@ void ConvexMesh::UpdateMinMax() {
 
 void ConvexMesh::GetMinMax(VuVec &min, VuVec &max) {
     VuMtx FabsTransform;
-    float a01;
-    float a02;
+    double a01;
+    double a02;
     float a11;
     float a12;
     float a21;
     float a22;
     VuVec Rad;
-    FabsTransform.m[0][0] = AbsF(Transform->m[0][0]);
+    FabsTransform[0][0] = AbsF((*Transform)[0][0]);
     a01 = AbsF(Transform->m[0][1]);
     a02 = AbsF(Transform->m[0][2]);
-    FabsTransform.m[1][0] = AbsF(Transform->m[1][0]);
+    float *Row = FabsTransform.m[1];
+    Row[0] = AbsF(Transform->m[1][0]);
     a11 = AbsF(Transform->m[1][1]);
     a12 = AbsF(Transform->m[1][2]);
     FabsTransform.m[2][0] = AbsF(Transform->m[2][0]);
     a21 = AbsF(Transform->m[2][1]);
     a22 = AbsF(Transform->m[2][2]);
-    Rad.x = (FabsTransform.m[0][0] * Extents.x + FabsTransform.m[1][0] * Extents.y) + FabsTransform.m[2][0] * Extents.z;
-    Rad.y = (a01 * Extents.x + a21 * Extents.z) + a11 * Extents.y;
+    Rad.x = ((FabsTransform.m[0][0] * Extents.x) + (Row[0] * Extents.y)) + (FabsTransform.m[2][0] * Extents.z);
+    Rad.y = (a11 * Extents.y) + (a01 * Extents.x + a21 * Extents.z);
     Rad.z = (a02 * Extents.x + a22 * Extents.z) + a12 * Extents.y;
     min = Position() - Rad;
     max = Rad + Position();
@@ -185,9 +160,9 @@ void ConvexMesh::ComputeNormals() {
 }
 
 static __forceinline void InlineMtxRotate(VuVec &r, VuVec &v, VuMtx &m) {
-    r.z = (m.m[0][2] * v.x + m.m[2][2] * v.z) + m.m[1][2] * v.y;
-    r.x = (m.m[2][0] * v.z + m.m[1][0] * v.y) + v.x * m.m[0][0];
-    r.y = (m.m[0][1] * v.x + m.m[2][1] * v.z) + m.m[1][1] * v.y;
+    r.z = (m.m[0][2] * v.x) + m.m[2][2] * v.z + m.m[1][2] * v.y;
+    r.x = ((m.m[2][0] * v.z) + (m.m[1][0] * v.y)) + (v.x * m.m[0][0]);
+    r.y = ((m.m[0][1] * v.x) + (m.m[2][1] * v.z)) + (m.m[1][1] * v.y);
 }
 
 void ConvexMesh::Render() {
@@ -217,9 +192,9 @@ void ConvexMesh::Render() {
 static __forceinline VuVec InlineMtxTransform(VuVec &v, VuMtx &m) {
     VuVec r;
 
-    r.z = (m.m[0][2] * v.x + m.m[2][2] * v.z) + m.m[1][2] * v.y;
+    r.z = ((m.m[0][2] * v.x) + m.m[2][2] * v.z) + m.m[1][2] * v.y;
     r.x = m.m[2][0] * v.z + m.m[1][0] * v.y + m.m[0][0] * v.x;
-    r.y = (m.m[0][1] * v.x + m.m[2][1] * v.z) + m.m[1][1] * v.y;
+    r.y = ((m.m[0][1] * v.x) + m.m[2][1] * v.z) + m.m[1][1] * v.y;
     r += *(VuVec *)m.m[3];
     return r;
 }
@@ -262,11 +237,10 @@ void ConvexMesh::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
     VuMtx *T = Transform;
     VuVec &Nb = Normals[Best];
     float nx = T->m[0][0] * Nb.x + T->m[1][0] * Nb.y + T->m[2][0] * Nb.z;
-    float ny = (T->m[0][1] * Nb.x + T->m[2][1] * Nb.z) + T->m[1][1] * Nb.y;
-    float nz = (T->m[0][2] * Nb.x + T->m[2][2] * Nb.z) + T->m[1][2] * Nb.y;
-    Feature.Normal.z = nz;
-    Feature.Normal.x = nx;
-    Feature.Normal.y = ny;
+    float ny = (Transform->m[0][1] * Nb.x + Transform->m[2][1] * Nb.z) + Transform->m[1][1] * Nb.y;
+    Feature.Normal[2] = ((Transform->m[0][2] * Nb.x + Transform->m[2][2] * Nb.z) + Transform->m[1][2] * Nb.y);
+    Feature.Normal[0] = nx;
+    Feature.Normal[1] = ny;
     Feature.ReverseWinding = false;
     dynoPolygon *P = &Polys[Best];
     for (int j = 0; j < P->NumPoints; j++) {
@@ -275,8 +249,7 @@ void ConvexMesh::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
         VuVec &Out = Feature.Points[Feature.NumPoints];
         float px = T->m[0][0] * V.x + T->m[1][0] * V.y + T->m[2][0] * V.z;
         float py = (T->m[0][1] * V.x + T->m[2][1] * V.z) + T->m[1][1] * V.y;
-        float pz = (T->m[0][2] * V.x + T->m[2][2] * V.z) + T->m[1][2] * V.y;
-        Out.z = pz;
+        Out.z = ((T->m[0][2] * V.x + T->m[2][2] * V.z) + T->m[1][2] * V.y);
         Out.x = px;
         Out.y = py;
         Feature.Points[Feature.NumPoints] += *(VuVec *)Transform->m[3];

@@ -21,6 +21,9 @@ extern "C" {
 extern HWND pc_hwnd;
 
 /* The line the printers write out, and the formatted message. */
+/* Nothing uses these (name ours). */
+D3DXVECTOR2 PCNativeDebugVectors[16];
+
 char PCNativeDebugOutputBuffer[2048];
 
 char PCNativeDebugFormatBuffer[2048];

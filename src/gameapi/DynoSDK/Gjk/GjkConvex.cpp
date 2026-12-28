@@ -113,11 +113,12 @@ inline void GjkSimplex::ComputeDeterminants() {
     for (i = 0, b = 1; i < 4; i++, b <<= 1) {
         if (SimplexMap & b) {
             char si = LastPoint | b;
-            DetCache[si][i] = Simplex[LastPointIndex].Dot(EdgeCache[LastPointIndex][i]);
-            DetCache[si][LastPointIndex] = Simplex[i].Dot(EdgeCache[i][LastPointIndex]);
+            DetCache[si][i] = EdgeCache[LastPointIndex][i].Dot(Simplex[LastPointIndex]);
+            DetCache[si][LastPointIndex] = (Simplex[i].x * EdgeCache[i][LastPointIndex].x + Simplex[i].y * EdgeCache[i][LastPointIndex].y +
+                                            Simplex[i].z * EdgeCache[i][LastPointIndex].z);
             char j;
             char bj;
-            for (j = 0, bj = 1; j < i; j++, bj <<= 1) {
+            for (j = 0, bj = 1; j < i; bj <<= 1, j++) {
                 if (SimplexMap & bj) {
                     char k = i;
                     char s2 = bj | si;
@@ -264,7 +265,7 @@ inline void GjkSimplex::UpdateEdgeCache() {
             EdgeCache[i][LastPointIndex] = Simplex[i] - Simplex[LastPointIndex];
             EdgeCache[LastPointIndex][i] = -EdgeCache[i][LastPointIndex];
             VuVec &e = EdgeCache[i][LastPointIndex];
-            NormCache[LastPointIndex][i] = e.x * e.x + e.y * e.y + e.z * e.z;
+            NormCache[LastPointIndex][i] = (e.x * e.x) + (e.y * e.y) + (e.z * e.z);
             NormCache[i][LastPointIndex] = NormCache[LastPointIndex][i];
         }
     }
@@ -337,8 +338,8 @@ bool GjkConvex::GjkRayCast(const VuVec &Origin, const VuVec &Direction, float &T
 
     Tofi = 0.0f;
     VuVec x = Origin;
+    float r = (Direction.x * Direction.x) + (Direction.y * Direction.y) + (Direction.z * Direction.z);
     VuVec v = Direction;
-    float r = Direction.Dot(Direction);
 
     while (Tofi < 1.0f) {
         d = SqrDistance(x, v);
@@ -348,14 +349,15 @@ bool GjkConvex::GjkRayCast(const VuVec &Origin, const VuVec &Direction, float &T
         if (d > r) {
             return false;
         }
-        vd = (v.y * Direction.y + v.x * Direction.x) + v.z * Direction.z;
+        float vz = v.z;
+        vd = ((v.y * Direction.y) + (v.x * Direction.x)) + (vz * Direction.z);
         if (vd > 0.0f) {
             return false;
         }
         a = x - v;
         w = a - Origin;
-        Tofi = ((w.y * v.y + w.z * v.z) + w.x * v.x) / vd;
-        x = Origin + Direction * Tofi;
+        Tofi = ((w.y * v.y + w.z * vz) + (w.x * v.x)) / vd;
+        x = Origin + (Direction * Tofi);
     }
     return false;
 }

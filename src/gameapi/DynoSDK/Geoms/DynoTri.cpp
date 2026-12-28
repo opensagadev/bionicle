@@ -16,34 +16,34 @@ float DynoTri::SqrDistance(VuVec &P, VuVec &ClosestPoint) {
     VuVec ab = SubFwd(B, A);
     VuVec ac = SubFwd(C, A);
     VuVec ap = SubFwd(P, A);
-    float d1 = ab.x * ap.x + ab.y * ap.y + ab.z * ap.z;
-    float d2 = ac.x * ap.x + (ac.y * ap.y + ac.z * ap.z);
+    float d1 = ab[0] * ap[0] + ab[1] * ap[1] + ab[2] * ap[2];
+    float d2 = ac[0] * ap[0] + (ac[1] * ap[1] + ac[2] * ap[2]);
     if (d1 <= 0.0f && d2 <= 0.0f) {
-        ClosestPoint.x = A.x;
-        ClosestPoint.y = A.y;
-        ClosestPoint.z = A.z;
-        ClosestPoint.w = A.w;
-        return ap.x * ap.x + ap.z * ap.z + ap.y * ap.y;
+        ClosestPoint[0] = A[0];
+        ClosestPoint[1] = A[1];
+        ClosestPoint[2] = A[2];
+        ClosestPoint[3] = A[3];
+        return ap[0] * ap[0] + ap[2] * ap[2] + ap[1] * ap[1];
     }
     VuVec bp = SubFwd(P, B);
-    float d3 = bp.x * ab.x + bp.y * ab.y + ab.z * bp.z;
-    float d4 = bp.x * ac.x + bp.y * ac.y + bp.z * ac.z;
+    float d3 = bp[0] * ab[0] + bp[1] * ab[1] + ab[2] * bp[2];
+    float d4 = bp[0] * ac[0] + bp[1] * ac[1] + bp[2] * ac[2];
     if (d3 >= 0.0f && d4 <= d3) {
-        ClosestPoint.x = B.x;
-        ClosestPoint.y = B.y;
-        ClosestPoint.z = B.z;
-        ClosestPoint.w = B.w;
-        return bp.x * bp.x + bp.z * bp.z + bp.y * bp.y;
+        ClosestPoint[0] = B[0];
+        ClosestPoint[1] = B[1];
+        ClosestPoint[2] = B[2];
+        ClosestPoint[3] = B[3];
+        return bp[0] * bp[0] + bp[2] * bp[2] + bp[1] * bp[1];
     }
     VuVec cp = SubFwd(P, C);
-    float d5 = cp.x * ab.x + ab.y * cp.y + cp.z * ab.z;
-    float d6 = cp.x * ac.x + cp.y * ac.y + ac.z * cp.z;
+    float d5 = cp[0] * ab[0] + ab[1] * cp[1] + cp[2] * ab[2];
+    float d6 = cp[0] * ac[0] + cp[1] * ac[1] + ac[2] * cp[2];
     if (d6 >= 0.0f && d5 <= d6) {
-        ClosestPoint.x = C.x;
-        ClosestPoint.y = C.y;
-        ClosestPoint.z = C.z;
-        ClosestPoint.w = C.w;
-        return cp.x * cp.x + cp.y * cp.y + cp.z * cp.z;
+        ClosestPoint[0] = C[0];
+        ClosestPoint[1] = C[1];
+        ClosestPoint[2] = C[2];
+        ClosestPoint[3] = C[3];
+        return cp[0] * cp[0] + cp[1] * cp[1] + cp[2] * cp[2];
     }
 
     float vc = d4 * d1 - d3 * d2;
@@ -51,14 +51,14 @@ float DynoTri::SqrDistance(VuVec &P, VuVec &ClosestPoint) {
         float v = d1 / (d1 - d3);
         ClosestPoint = A + ab * v;
         VuVec D = P - ClosestPoint;
-        return D.x * D.x + D.y * D.y + D.z * D.z;
+        return D[0] * D[0] + D[1] * D[1] + D[2] * D[2];
     }
     vb = d5 * d2 - d6 * d1;
     if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f) {
         float w = d2 / (d2 - d6);
         ClosestPoint = A + ac * w;
         VuVec D = P - ClosestPoint;
-        return D.x * D.x + D.y * D.y + D.z * D.z;
+        return D[0] * D[0] + D[1] * D[1] + D[2] * D[2];
     }
     va = d3 * d6 - d4 * d5;
     VuVec bc = SubFwd(C, B);
@@ -66,7 +66,7 @@ float DynoTri::SqrDistance(VuVec &P, VuVec &ClosestPoint) {
         float w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
         ClosestPoint = B + bc * w;
         VuVec D = P - ClosestPoint;
-        return D.x * D.x + D.y * D.y + D.z * D.z;
+        return D[0] * D[0] + D[1] * D[1] + D[2] * D[2];
     }
     float denom = 1.0f / (va + vb + vc);
     float v = vb * denom;
@@ -75,7 +75,7 @@ float DynoTri::SqrDistance(VuVec &P, VuVec &ClosestPoint) {
     VuVec Q = (A + ab * v).AddFwd(ac * w);
     ClosestPoint = Q;
     VuVec D = P - ClosestPoint;
-    return D.y * D.y + D.z * D.z + D.x * D.x;
+    return D[1] * D[1] + D[2] * D[2] + D[0] * D[0];
 }
 
 bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
@@ -105,7 +105,7 @@ bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
         return false;
     }
     VuVec ap = SubFwd(P, A);
-    float d1 = ap.Dot(ab);
+    float d1 = (ap.x * ab.x + ap.y * ab.y + ap.z * ab.z);
     float d2 = ac.Dot(ap);
     if (!(d1 <= 0.0f && d2 <= 0.0f)) {
         VuVec bp = SubFwd(P, B);
@@ -113,10 +113,12 @@ bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
         float d4 = ac.Dot(bp);
         if (d3 >= 0.0f && d4 <= d3) {
             toi = RayCastSphere(Ray.Origin, Dir, B, Ray.Radius);
+            Result.Tofi = toi;
         } else {
             float vc = d4 * d1 - d2 * d3;
             if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f) {
                 toi = RayCastCapsule(Ray.Origin, Dir, A, B, Ray.Radius);
+                Result.Tofi = toi;
             } else {
                 const VuVec &cp = P - C;
                 float d5 = cp.Dot(ab);
@@ -131,6 +133,7 @@ bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
                     float va = d6 * d3 - d5 * d4;
                     if (va <= 0.0f && d4 - d3 >= 0.0f && d5 - d6 >= 0.0f) {
                         toi = RayCastCapsule(Ray.Origin, Dir, B, C, Ray.Radius);
+                        Result.Tofi = toi;
                     } else {
                         return true;
                     }
@@ -140,16 +143,16 @@ bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
     } else {
         /* The original passes Verts[1] here, not Verts[0] (the vertex-A region casts at B). */
         toi = RayCastSphere(Ray.Origin, Dir, B, Ray.Radius);
+        Result.Tofi = toi;
     }
-    Result.Tofi = toi;
     return toi <= Ray.Length;
 }
 
 bool DynoTri::RayCast(DynoRay &ray, RayResult &result, RayFlags flags) {
     VuVec e1;
     e1.x = Verts[1].x - Verts[0].x;
+    e1[1] = Verts[1].y - Verts[0].y;
     e1.z = Verts[1].z - Verts[0].z;
-    e1.y = Verts[1].y - Verts[0].y;
     VuVec e2;
     e2.x = Verts[2].x - Verts[0].x;
     e2.y = Verts[2].y - Verts[0].y;
@@ -159,7 +162,7 @@ bool DynoTri::RayCast(DynoRay &ray, RayResult &result, RayFlags flags) {
     }
     VuVec p;
     NuVecCross((NUVEC *)&p, (NUVEC *)&ray.Normal, (NUVEC *)&e2);
-    float det = p.x * e1.x + p.z * e1.z + p.y * e1.y;
+    float det = p.x * e1.x + p.z * e1.z + e1.y * p.y;
     if (!(det < 1e-7f)) {
         VuVec s;
         s.x = ray.Origin.x - Verts[0].x;

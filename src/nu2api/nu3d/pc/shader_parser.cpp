@@ -26,7 +26,10 @@ static __forceinline ShaderExprNode *AppendOperandInline(ShaderExprNode *node, S
     return operand;
 }
 
-#define SHADER_IS_SPECIAL(s) ((SHADER_CLASS(*(s)) & 4) || strcmp((s), "defined") == 0)
+/* True for an operator or `defined`. */
+static __inline bool IsSpecialToken(const char *token) {
+    return (SHADER_CLASS(*token) & 4) || strcmp(token, "defined") == 0;
+}
 
 /* The shader builder's parser (names after opensagadev/saga-pc's shader_parser.cpp, written
  * from our own assembly). */
@@ -174,11 +177,11 @@ void ShaderCompilerParser::SetIncludeDirectories(const char *dirs) {
 
 /* Frees the files #include has read. */
 void ShaderCompilerParser::ClearIncludes(void) {
-    typedef std::vector<ShaderCompilerBufferAllocator *> IncludeList;
+    typedef std::vector<ShaderIncludeFile *> IncludeList;
     IncludeList::iterator it;
 
     for (it = includes.begin(); it < includes.end(); it++) {
-        ShaderIncludeFile *file = (ShaderIncludeFile *)*it;
+        ShaderIncludeFile *file = *it;
         if (file != NULL) {
             file->Release();
             operator delete(file);
@@ -242,51 +245,50 @@ ShaderNode *ShaderCompilerParser::Parse(ShaderCompilerBufferAllocator *source, i
 }
 
 /* Reads the source a line at a time: directives are handled, the rest is text. */
+static __inline bool ReadLine(const ShaderCompilerBufferAllocator *text, int *position, ShaderCompilerBufferAllocator *line) {
+    if (*position >= text->length) {
+        return false;
+    }
+    const char *buf = text->buffer;
+    const char *c = buf + *position;
+    const char *end = buf + text->length;
+    int count = 0;
+    while (c < end) {
+        ++count;
+        if (*c == '\n') {
+            break;
+        }
+        ++c;
+    }
+    line->AppendBytes(text->buffer + *position, count);
+    *position += count;
+    return true;
+}
+
+static __inline bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line, int *position) {
+    for (int i = 0; i < line->length; ++i) {
+        char c = line->buffer[i];
+        if (c != ' ' && c != '\t') {
+            if (c == '#') {
+                *position = i;
+                return true;
+            }
+            return false;
+        }
+    }
+    return false;
+}
+
 void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *source, int pos) {
-    const char *end;
     char block[300];
     VirtualStackAllocator scratch(block, 300);
     ShaderCompilerBufferAllocator line(scratch, 300);
-    const char *p;
-    int n;
-    int i;
-    int hash;
-    char c;
-
-top:
-    for (;;) {
-        if (pos >= source->length) {
-            break;
-        }
-        p = source->buffer;
-        end = p + source->length;
-        p += pos;
-        n = 0;
-        while (p < end) {
-            n++;
-            if (*p == '\n') {
-                break;
-            }
-            p++;
-        }
-        line.AppendBytes(source->buffer + pos, n);
-        pos = pos + n;
-        hash = 0;
-        c = 0;
-        for (i = 0; i < line.length; i++) {
-            c = line.buffer[i];
-
-            if (c != ' ' && c != '\t') {
-                break;
-            }
-        }
-        if (c == '#') {
-            hash = i + 1;
-            ProcessDirective(&line, &hash);
-            line.length = 0;
-            goto top;
-        }
-        if (emit) {
+    while (ReadLine(source, &pos, &line)) {
+        int cursor = 0;
+        if (ShaderLineIsDirective(&line, &cursor)) {
+            ++cursor;
+            ProcessDirective(&line, &cursor);
+        } else if (emit) {
             text.AppendBytes(line.buffer, line.length);
         }
         line.length = 0;
@@ -393,7 +395,7 @@ void ShaderCompilerParser::EndIf(void) {
     scope_count--;
 }
 
-void ShaderCompilerParser::SetShowDefinitions(int show) {
+void ShaderCompilerParser::SetShowDefinitions(bool show) {
     ShaderNodeShow *node;
 
     FlushText();
@@ -464,89 +466,66 @@ void ShaderCompilerParser::EmitDeclarations(int flags) {
 ShaderExprNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *line, int *pos) {
     ShaderExprNode *stack[100];
     int count = 0;
+    ShaderExprNode *current = NULL;
     ShaderLexicalSlice token;
-    ShaderExprNode *prev = NULL;
-    ShaderExprNode *cur;
-    ShaderExprNode *q;
-    char *text;
 
     token.text = NULL;
     token.length = 0;
     while (reader.Next((ShaderLexicalSlice *)line, pos, &token)) {
-        text = token.ArenaCopy(arena);
-        cur = new (*arena) ShaderExprNode(text);
-        if (prev == NULL) {
-            goto assign;
-        }
-        if (strcmp(text, "(") == 0) {
-            stack[count++] = prev;
-            prev = AppendOperandInline(prev, cur);
-            continue;
+        char *text = token.ArenaCopy(arena);
+        ShaderExprNode *node = new (*arena) ShaderExprNode(text);
+        if (current == NULL) {
+            current = node;
+        } else if (strcmp(text, "(") == 0) {
+            stack[count++] = current;
+            current = AppendOperandInline(current, node);
         } else if (strcmp(text, ")") == 0) {
             do {
-                if (strcmp(prev->text, "(") == 0) {
+                if (strcmp(current->text, "(") == 0) {
                     break;
                 }
                 if (count == 0) {
-                    prev = NULL;
+                    current = NULL;
                     break;
                 }
-                prev = stack[--count];
-            } while (prev != NULL);
-            prev->text[0] = '\x80';
-            continue;
-        } else if (SHADER_IS_SPECIAL(text)) {
-            if (strcmp(prev->text, "(") == 0) {
-                stack[count++] = prev;
-                continue;
-            }
-            if (SHADER_IS_SPECIAL(prev->text) && ShaderConditionPrecedence(text) > ShaderConditionPrecedence(prev->text)) {
-                stack[count++] = prev;
-                prev = prev->AppendOperand(cur);
-                continue;
-            }
-            while (count != 0) {
-                q = stack[count - 1];
-                if (strcmp(q->text, "(") == 0) {
-                    cur->left = prev;
-                    q->left = cur;
-                    goto assign;
+                current = stack[--count];
+            } while (current != NULL);
+            current->text[0] = '\x80';
+        } else if (IsSpecialToken(text)) {
+            if (strcmp(current->text, "(") == 0) {
+                stack[count++] = current;
+            } else if (IsSpecialToken(current->text) && ShaderConditionPrecedence(text) > ShaderConditionPrecedence(current->text)) {
+                stack[count++] = current;
+                current = current->AppendOperand(node);
+            } else {
+                bool attached = false;
+                while (count != 0) {
+                    ShaderExprNode *parent = stack[count - 1];
+                    if (strcmp(parent->text, "(") == 0) {
+                        node->left = current;
+                        parent->left = node;
+                        current = node;
+                        attached = true;
+                        break;
+                    }
+                    if (ShaderConditionPrecedence(text) > ShaderConditionPrecedence(parent->text)) {
+                        node->left = current;
+                        parent->right = node;
+                        current = node;
+                        attached = true;
+                        break;
+                    }
+                    current = stack[--count];
                 }
-                if (ShaderConditionPrecedence(text) > ShaderConditionPrecedence(q->text)) {
-                    cur->left = prev;
-                    q->right = cur;
-                    goto assign;
+                if (!attached) {
+                    node->left = current;
+                    current = node;
                 }
-                prev = stack[--count];
             }
-            cur->left = prev;
-            goto assign;
-        } else if (strcmp(prev->text, "(") == 0) {
-            stack[count++] = prev;
-            if (prev->left == NULL) {
-                prev->left = cur;
-                goto assign;
-            }
-            if (prev->right == NULL) {
-                prev->right = cur;
-                goto assign;
-            }
-            prev = NULL;
-        } else if (SHADER_IS_SPECIAL(prev->text)) {
-            stack[count++] = prev;
-            if (prev->left == NULL) {
-                prev->left = cur;
-                goto assign;
-            }
-            if (prev->right == NULL) {
-                prev->right = cur;
-                goto assign;
-            }
-            prev = NULL;
+        } else if (strcmp(current->text, "(") == 0 || IsSpecialToken(current->text)) {
+            stack[count++] = current;
+            current = AppendOperandInline(current, node);
         }
-        continue;
-    assign:
-        prev = cur;
     }
     return stack[0];
 }
@@ -558,92 +537,75 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
     char block[200];
     VirtualStackAllocator scratch(block, 200);
     char buf[16];
-    ShaderLexicalSlice token;
-    int state = 0;
+    bool show;
     int type = 0;
-    int kind;
-    int depth = 0;
+    int kind = 4;
     int array_size = -1;
-    int semantic_id = 1;
-    int unknown = -1;
+    int depth = 0;
     char *name = NULL;
     char *semantic = NULL;
-
+    int semantic_id = 1;
+    int unknown = -1;
+    int state = 0;
+    ShaderLexicalSlice token;
     token.text = NULL;
     token.length = 0;
-    kind = 4;
-    do {
-        if (!reader.Next((ShaderLexicalSlice *)line, pos, &token)) {
-            return;
-        }
+    while (state != 0x1a && reader.Next((ShaderLexicalSlice *)line, pos, &token)) {
         switch (state) {
             case 0:
                 if (token.Equals("nu2_use")) {
                     state = 2;
-                    continue;
-                }
-                if (token.Equals("nu2_declare")) {
+                } else if (token.Equals("nu2_declare")) {
                     state = 7;
-                    continue;
-                }
-                if (token.Equals("nu2_anchorPoint")) {
+                } else if (token.Equals("nu2_anchorPoint")) {
                     state = 0x16;
-                    continue;
-                }
-                if (token.Equals("nu2_showDefine")) {
+                } else if (token.Equals("nu2_showDefine")) {
                     state = 1;
-                    continue;
+                } else {
+                    token.Equals("nu2_debug");
+                    state = 0x1a;
                 }
-                token.Equals("nu2_debug");
-                return;
+                break;
             case 1:
                 if (token.Equals("true")) {
-                    *(char *)&array_size = 1;
-                    SetShowDefinitions(array_size);
-                } else {
-                    if (token.Equals("false")) {
-                        *(char *)&array_size = 0;
-                    }
-                    SetShowDefinitions(array_size);
+                    show = true;
+                } else if (token.Equals("false")) {
+                    show = false;
                 }
-                return;
+                SetShowDefinitions(show);
+                state = 0x1a;
+                break;
             case 2:
-                if (!token.Equals("(")) {
-                    return;
+                if (token.Equals("(")) {
+                    state = 3;
+                } else {
+                    state = 0x1a;
                 }
-                state = 3;
-                continue;
+                break;
             case 3:
                 if (token.Equals("vs_local")) {
                     kind = 0;
                     state = 4;
-                    continue;
-                }
-                if (token.Equals("fs_local")) {
+                } else if (token.Equals("fs_local")) {
                     kind = 1;
                     state = 4;
-                    continue;
-                }
-                if (token.Equals("varying")) {
+                } else if (token.Equals("varying")) {
                     kind = 2;
                     state = 4;
-                    continue;
-                }
-                if (token.Equals("attribute")) {
+                } else if (token.Equals("attribute")) {
                     kind = 3;
                     state = 4;
-                    continue;
+                } else if (token.Equals("uniform")) {
+                    kind = 4;
+                    state = 4;
+                } else {
+                    state = 0x1a;
                 }
-                if (!token.Equals("uniform")) {
-                    return;
-                }
-                state = 4;
-                kind = 4;
-                continue;
+                break;
             case 4:
                 token.Equals(",");
                 state = 5;
-                continue;
+                break;
             case 5:
                 if (token.Equals("*")) {
                     depth++;
@@ -651,16 +613,17 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
                     name = token.ArenaCopy(&scratch);
                     state = 6;
                 }
-                continue;
+                break;
             case 6:
                 if (token.Equals(")")) {
                     UseDeclaration(kind, depth, name);
                 }
-                return;
+                state = 0x1a;
+                break;
             case 7:
                 token.Equals("(");
                 state = 8;
-                continue;
+                break;
             case 8:
                 if (token.Equals("vs_local")) {
                     kind = 0;
@@ -675,27 +638,26 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
                     kind = 3;
                     state = 10;
                 } else if (token.Equals("uniform")) {
-                    state = 10;
                     kind = 4;
-                    continue;
-                } else {
-                    if (!token.Equals("shared")) {
-                        return;
-                    }
+                    state = 10;
+                } else if (token.Equals("shared")) {
                     state = 9;
+                } else {
+                    state = 0x1a;
                 }
-                continue;
+                break;
             case 9:
-                if (!token.Equals("uniform")) {
-                    return;
+                if (token.Equals("uniform")) {
+                    kind = 5;
+                    state = 10;
+                } else {
+                    state = 0x1a;
                 }
-                kind = 5;
-                state = 10;
-                continue;
+                break;
             case 10:
                 token.Equals(",");
                 state = 11;
-                continue;
+                break;
             case 11:
                 type = 0;
                 if (token.Equals("1")) {
@@ -738,77 +700,83 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
                     type = 0xd;
                 }
                 state = (type != 0) ? 12 : 0x1a;
-                continue;
+                break;
             case 12:
                 if (token.Equals("[")) {
                     state = 13;
-                    continue;
+                } else if (token.Equals(",")) {
+                    state = 16;
+                } else {
+                    state = 0x1a;
                 }
-                goto after_array;
+                break;
             case 13:
                 array_size = token.AsInteger();
                 state = 14;
-                continue;
+                break;
             case 14:
-                if (!token.Equals("]")) {
-                    return;
+                if (token.Equals("]")) {
+                    state = 15;
+                } else {
+                    state = 0x1a;
                 }
-                state = 15;
-                continue;
+                break;
             case 15:
-            after_array:
-                if (!token.Equals(",")) {
-                    return;
+                if (token.Equals(",")) {
+                    state = 16;
+                } else {
+                    state = 0x1a;
                 }
-                state = 16;
-                continue;
+                break;
             case 16:
                 name = token.ArenaCopy(&scratch);
                 state = 17;
-                continue;
+                break;
             case 17:
                 token.Equals(",");
                 state = 18;
-                continue;
+                break;
             case 18:
                 semantic_id = ShaderDeclarationSemantic(&token);
                 if (semantic_id == 0) {
                     semantic = token.ArenaCopy(&scratch);
                 }
                 state = 19;
-                continue;
+                break;
             case 19:
                 if (!token.Equals(",")) {
                     if (token.Equals(")")) {
                         AddDeclaration(kind, type, array_size, name, semantic_id, semantic, unknown);
                     }
-                    return;
+                    state = 0x1a;
+                    break;
                 }
                 state = 20;
-                continue;
+                break;
             case 20:
                 if (token.length < 2 || (token.text[0] & 0x7f) != 'c') {
-                    return;
+                    state = 0x1a;
+                    break;
                 }
                 strncpy(buf, token.text + 1, token.length - 1);
                 buf[token.length - 1] = 0;
                 unknown = NuAToI(buf);
                 state = 21;
-                continue;
+                break;
             case 21:
                 if (token.Equals(")")) {
                     AddDeclaration(kind, type, array_size, name, semantic_id, semantic, unknown);
                 }
-                return;
+                state = 0x1a;
+                break;
             case 22:
                 token.Equals("(");
                 state = 23;
-                continue;
+                break;
             case 23:
                 if (token.Equals("uniform")) {
-                    state = 24;
                     kind = 4;
-                    continue;
+                    state = 24;
                 } else if (token.Equals("attribute")) {
                     kind = 3;
                     state = 24;
@@ -818,83 +786,77 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
                 } else if (token.Equals("vs_local")) {
                     kind = 0;
                     state = 24;
-                } else {
-                    if (!token.Equals("fs_local")) {
-                        return;
-                    }
+                } else if (token.Equals("fs_local")) {
                     kind = 1;
                     state = 24;
+                } else {
+                    state = 0x1a;
                 }
-                continue;
+                break;
             case 24:
                 if (token.Equals(")")) {
                     EmitDeclarations(kind);
                 }
-                return;
+                state = 0x1a;
+                break;
         }
-    } while (state != 0x1a);
+    }
+}
+
+/* Copies the next directory of a list with semicolons; false at the end. */
+static __inline bool NextIncludeDirectory(const char *paths, int *cursor, char *directory) {
+    if (*cursor >= (int)strlen(paths)) {
+        return false;
+    }
+    paths += *cursor;
+    while (*paths != 0 && *paths != ';') {
+        *directory = *paths;
+        directory++;
+        paths++;
+        (*cursor)++;
+    }
+    *directory = 0;
+    if (*paths == ';') {
+        (*cursor)++;
+    }
+    return true;
 }
 
 /* The text of an #include'd file: one already read, or the first of the include directories
  * (separated by ';') that has it. NULL if it isn't found. */
 ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *name) {
-    std::vector<ShaderCompilerBufferAllocator *>::iterator it;
-    char dir[256];
-    char path[256];
-    char *d;
-    const char *p;
-    int i;
-    int size;
-    NUFILE file;
-    ShaderIncludeFile *entry;
-    ShaderCompilerBufferAllocator *data;
-
-    for (it = includes.begin(); it < includes.end(); it++) {
-        entry = (ShaderIncludeFile *)*it;
-        if (strcmp(entry->name, name) == 0) {
-            return &entry->data;
+    for (std::vector<ShaderIncludeFile *>::iterator i = includes.begin(); i < includes.end(); i++) {
+        ShaderIncludeFile *include = *i;
+        if (strcmp(include->name, name) == 0) {
+            return &include->data;
         }
     }
-    file = 0;
-    i = 0;
-top:
-    for (;;) {
-        d = dir;
-        if (i >= (int)strlen(include_dirs)) {
-            break;
-        }
-        p = include_dirs + i;
-        while (*p != 0 && *p != ';') {
-            *d = *p;
-            d++;
-            p++;
-            i++;
-        }
-        *d = 0;
-        if (*p == ';') {
-            i++;
-        }
+    char directory[256];
+    char path[256];
+    NUFILE file = 0;
+    int cursor = 0;
+
+    while (NextIncludeDirectory(include_dirs, &cursor, directory)) {
         if (file != 0) {
             break;
         }
-        sprintf(path, "%s\\%s", dir, name);
+        sprintf(path, "%s\\%s", directory, name);
         file = NuFileOpen(path, NUFILE_READ);
-        goto top;
     }
-    size = NuFileOpenSize(file);
+    int size = NuFileOpenSize(file);
     if (size <= 0) {
         return NULL;
     }
-    entry = new ShaderIncludeFile(name, size);
-    data = &entry->data;
-    if (entry->data.capacity < size) {
-        entry->data.Resize(size);
+    ShaderIncludeFile *include = new ShaderIncludeFile(name, size);
+    ShaderCompilerBufferAllocator *buffer = &include->data;
+    if (buffer->capacity < size) {
+        buffer->Resize(size);
     }
-    entry->data.length = size;
-    includes.push_back((ShaderCompilerBufferAllocator *)entry);
-    NuFileRead(file, entry->data.buffer, entry->data.length);
+    buffer->length = size;
+    includes.push_back(include);
+    NuFileRead(file, buffer->buffer, include->data.length);
     NuFileClose(file);
-    return data;
+    return buffer;
 }
 
 /* Handles a # line: the keyword is the first token, then #define's name and value, #undef's

@@ -122,7 +122,7 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_ANIMHEADER *AHdr, float Frame, float *Res
     FrameFrac = Frame - IFrame;
     ISubKey = IFrame & 3;
     CurveSize = AHdr->CurveGroupSize;
-    CurveFlags = (unsigned char *)(ANI3_PTR(AHdr, KeyTypes, unsigned short *) + AHdr->NumNodes * NumCurves);
+    CurveFlags = (unsigned char *)(ANI3_PTR(AHdr, KeyTypes, unsigned short *) + AHdr->NumNodes * AHdr->NumCurves);
     KeyTypes = ANI3_PTR(AHdr, KeyTypes, unsigned short *);
     CurveScalesMins = ANI3_PTR(AHdr, CurveScalesMins, ANI3_SCALEMIN *);
     ShortArray = (short *)ANI3_PTR(AHdr, Constants, unsigned short *);
@@ -482,10 +482,10 @@ int ANI_SimpleAni3PlayerV4Joint_Blend(ANI3_ANIMHEADER *AHdr, float Frame, NUANIM
                     Results[1] = InvBlend * Results[1];
                     Results[2] = InvBlend * Results[2];
                     if (Trans1 != NULL) {
+                        Trans1 = NULL;
                         Trans1->z = 0.0f;
                         Trans1->y = 0.0f;
                         Trans1->x = 0.0f;
-                        Trans1 = NULL;
                         Results += 3;
                         KeyTypes += 3;
                         continue;

@@ -609,11 +609,11 @@ int NuRndrGScnObjClipFlag(NUGOBJ *gobj, NUMTX *wm, int outcode) {
     mtx = &nurndr_mtx_pool[nurndr_unk_616a30];
     *mtx = *wm;
     for (geom = gobj->geom; geom != NULL; geom = geom->next) {
-        mtl = geom->mtl;
-        if (!(mtl->unknown_b4 == 0 ||
-              (1 == shader_model ? (((char *)mtl)[0xfc] == -1 ||
-                                    ((unsigned char *)mtl)[0xfe] + ((unsigned char *)mtl)[0xfd] + (unsigned char)((char *)mtl)[0xfc] == 0)
-                                 : (((char *)mtl)[0xfc] != -1)))) {
+        if (!(geom->mtl->unknown_b4 == 0 || (1 == shader_model ? (((char *)geom->mtl)[0xfc] == -1 ||
+                                                                  ((unsigned char *)geom->mtl)[0xfe] + ((unsigned char *)geom->mtl)[0xfd] +
+                                                                          (unsigned char)((char *)geom->mtl)[0xfc] ==
+                                                                      0)
+                                                               : (((char *)geom->mtl)[0xfc] != -1)))) {
             continue;
         }
         if (geom->vbset != NULL) {
@@ -752,7 +752,7 @@ void NuRndrBurstObjEnd(void) {
     NUFACEONGEOM *fgeom;
     NURNDRITEM *item;
     NUMTX *mtxs;
-    float *alphas;
+    float *alphas = NULL;
     int idx;
     int i;
 
@@ -770,11 +770,11 @@ void NuRndrBurstObjEnd(void) {
                 nurndr_unk_616a34--;
                 idx = nurndr_unk_616a34;
                 item = &nurndr_items[idx];
-                item->flags = nurndr_unk_337a294 | 1;
                 item->unknown_0c = nurndr_unk_337a288;
-                item->unknown_1c = mtxs;
                 item->type = 5;
                 item->unknown_10 = nurndr_unk_2cb9f18;
+                item->unknown_1c = mtxs;
+                item->flags = nurndr_unk_337a294 | 1;
                 item->unknown_14 = 1;
                 item->unknown_28 = alphas;
                 item->unknown_20 = geom;
@@ -790,11 +790,11 @@ void NuRndrBurstObjEnd(void) {
                 nurndr_unk_616a34--;
                 idx = nurndr_unk_616a34;
                 item = &nurndr_items[idx];
-                item->flags = nurndr_unk_337a294 | 1;
                 item->unknown_0c = nurndr_unk_337a288;
+                item->type = 6;
+                item->flags = nurndr_unk_337a294 | 1;
                 item->unknown_28 = NULL;
                 item->unknown_20 = NULL;
-                item->type = 6;
                 item->unknown_10 = nurndr_unk_2cb9f18;
                 item->unknown_14 = 1;
                 item->unknown_1c = mtxs;
@@ -1138,13 +1138,13 @@ void NuVecMtxTransformArrayPC(float *dst, float *src, float *m, int n) {
         blocks = ((unsigned int)(n - 4) >> 2) + 1;
         i = blocks * 4;
         do {
-            dst[0] = ((src[0] * m[0] + m[8] * src[2]) + src[1] * m[4]) + m[0xc];
-            dst[1] = ((src[0] * m[1] + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
-            dst[2] = ((src[0] * m[2] + m[10] * src[2]) + m[6] * src[1]) + m[0xe];
+            dst[0] = (((src[0] * m[0]) + (m[8] * src[2])) + (src[1] * m[4])) + m[0xc];
+            dst[1] = (((src[0] * m[1]) + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
+            dst[2] = (((src[0] * m[2]) + (m[10] * src[2])) + (m[6] * src[1])) + m[0xe];
             dst[3] = ((m[8] * src[5] + src[4] * m[4]) + src[3] * m[0]) + m[0xc];
             dst[4] = ((m[9] * src[5] + m[5] * src[4]) + src[3] * m[1]) + m[0xd];
             dst[5] = ((src[3] * m[2] + m[10] * src[5]) + m[6] * src[4]) + m[0xe];
-            dst[6] = ((src[7] * m[4] + src[6] * m[0]) + src[8] * m[8]) + m[0xc];
+            dst[6] = (((src[7] * m[4]) + (src[6] * m[0])) + (src[8] * m[8])) + m[0xc];
             dst[7] = ((src[6] * m[1] + src[8] * m[9]) + src[7] * m[5]) + m[0xd];
             dst[8] = ((src[7] * m[6] + src[6] * m[2]) + src[8] * m[10]) + m[0xe];
             dst[9] = ((m[8] * src[11] + src[10] * m[4]) + src[9] * m[0]) + m[0xc];
@@ -1158,8 +1158,8 @@ void NuVecMtxTransformArrayPC(float *dst, float *src, float *m, int n) {
         rest = n - i;
         do {
             dst[0] = ((src[0] * m[0] + m[8] * src[2]) + src[1] * m[4]) + m[0xc];
-            dst[1] = ((src[0] * m[1] + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
-            dst[2] = ((src[0] * m[2] + m[10] * src[2]) + m[6] * src[1]) + m[0xe];
+            dst[1] = (((src[0] * m[1]) + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
+            dst[2] = (((src[0] * m[2]) + m[10] * src[2]) + m[6] * src[1]) + m[0xe];
             dst += 3;
             src += 3;
         } while (--rest != 0);
@@ -1333,30 +1333,11 @@ PCVU4 pc_clip_src[6];
 
 unsigned int pc_clip_oc[8];
 
-#define PC_CLIP_OUTCODE(i)                                                                                                                 \
-    if (dest[i].z < global_camera.nearclip) {                                                                                              \
-        oc[i] |= NUCAMERA_OUT_NEAR;                                                                                                        \
-    }                                                                                                                                      \
-    if (dest[i].z > farclip) {                                                                                                             \
-        oc[i] |= NUCAMERA_OUT_FAR;                                                                                                         \
-    }                                                                                                                                      \
-    if (dest[i].x < -(dest[i].z * zx)) {                                                                                                   \
-        oc[i] |= NUCAMERA_OUT_LEFT;                                                                                                        \
-    }                                                                                                                                      \
-    if (dest[i].x > dest[i].z * zx) {                                                                                                      \
-        oc[i] |= NUCAMERA_OUT_RIGHT;                                                                                                       \
-    }                                                                                                                                      \
-    if (dest[i].y < -(dest[i].z * zy)) {                                                                                                   \
-        oc[i] |= NUCAMERA_OUT_TOP;                                                                                                         \
-    }                                                                                                                                      \
-    if (dest[i].y > dest[i].z * zy) {                                                                                                      \
-        oc[i] |= NUCAMERA_OUT_BOTTOM;                                                                                                      \
-    }
-
 int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, int clip_to_screen) {
     NUVEC src[8];
     NUVEC dest[8];
     unsigned char oc[8];
+    int i;
 
     if (!pc_clip_test_enabled) {
         return 1;
@@ -1407,18 +1388,30 @@ int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, in
         NuVecMtxTransformArrayPC((float *)dest, (float *)src, (float *)&pc_clip_mtx, 8);
 
         memset(oc, 0, sizeof(oc));
-        PC_CLIP_OUTCODE(0)
-        PC_CLIP_OUTCODE(1)
-        PC_CLIP_OUTCODE(2)
-        PC_CLIP_OUTCODE(3)
-        PC_CLIP_OUTCODE(4)
-        PC_CLIP_OUTCODE(5)
-        PC_CLIP_OUTCODE(6)
-        PC_CLIP_OUTCODE(7)
-        if (oc[7] & oc[6] & oc[5] & oc[4] & oc[3] & oc[2] & oc[1] & oc[0]) {
+        for (i = 0; i < 8; i++) {
+            if (dest[i].z < global_camera.nearclip) {
+                oc[i] |= NUCAMERA_OUT_NEAR;
+            }
+            if (dest[i].z > farclip) {
+                oc[i] |= NUCAMERA_OUT_FAR;
+            }
+            if (dest[i].x < -(dest[i].z * zx)) {
+                oc[i] |= NUCAMERA_OUT_LEFT;
+            }
+            if (dest[i].x > dest[i].z * zx) {
+                oc[i] |= NUCAMERA_OUT_RIGHT;
+            }
+            if (dest[i].y < -(dest[i].z * zy)) {
+                oc[i] |= NUCAMERA_OUT_TOP;
+            }
+            if (dest[i].y > dest[i].z * zy) {
+                oc[i] |= NUCAMERA_OUT_BOTTOM;
+            }
+        }
+        if (oc[0] & oc[1] & oc[2] & oc[3] & oc[4] & oc[5] & oc[6] & oc[7]) {
             return 0;
         }
-        return (oc[7] | oc[6] | oc[5] | oc[4] | oc[3] | oc[2] | oc[1] | oc[0]) ? 2 : 1;
+        return (oc[0] | oc[1] | oc[2] | oc[3] | oc[4] | oc[5] | oc[6] | oc[7]) ? 2 : 1;
     }
 
     pc_clip_src[0].f[0] = min->x;

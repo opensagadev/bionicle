@@ -3373,7 +3373,7 @@ void GUI_DrawVorticesCount(GUIWindow *caller, GUINamed *param) {
             scale = DAT_00652cbc->GetHealthNormalised(-1);
             barsize = scale * caller->h;
             uvsize = caller->icon->h;
-            theGuiMaker->DrawBox(0.0f, caller->h - barsize, caller->w, barsize, 0.0f, uvsize - uvsize * scale, caller->icon->w,
+            theGuiMaker->DrawBox(0.0f, caller->h - barsize, caller->w, barsize, 0.0f, uvsize - (uvsize * scale), caller->icon->w,
                                  caller->icon->h, 0.0f, 0.0f, 0.0f, col, caller->icon->image->mtl);
         }
     }
@@ -3393,7 +3393,7 @@ void GUI_DrawMaskBounce(GUIWindow *caller, GUINamed *param) {
                 if (lastSelected != Slot) {
                     MemFlash = 0.0f;
                 }
-                scale = NU_SIN_LUT((int)(MemFlash * 65536.0f)) * 0.18f + 1.0f;
+                scale = (NU_SIN_LUT((int)(MemFlash * 65536.0f)) * 0.18f) + 1.0f;
                 theGuiMaker->DrawBox(-((scale - 1.0f) * caller->w * 0.5f), -((scale - 1.0f) * caller->h * 0.5f), scale * caller->w,
                                      scale * caller->h, caller->icon->u, caller->icon->v, caller->icon->u + caller->icon->w,
                                      caller->icon->v + caller->icon->h, 0.0f, 0.0f, 0.0f, caller->icon->col, caller->icon->image->mtl);
@@ -3480,7 +3480,6 @@ extern "C" int freedebkeyptr;
 
 void GUI_GetLegoCount(GUIWindow *caller, void *destination, int param) {
     int legoCount;
-    float seekcur;
 
     *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
     if (Game.GenFlags[0x12] != 0) {
@@ -3488,6 +3487,7 @@ void GUI_GetLegoCount(GUIWindow *caller, void *destination, int param) {
         return;
     }
     if (Game.Paused() == 0) {
+        float seekcur;
         if (Game.LevelsAvailable->CurrentLevelSlot == 3 || Game.LevelsAvailable->CurrentLevelSlot == 4) {
             legoCount = TheProfile.TotalLegoCollected - TheProfile.TotalLegoSpent;
         } else {
@@ -3625,7 +3625,7 @@ void PulseZamor() {
 void GUI_DrawHitZone(GUIWindow *caller, GUINamed *param) {
     NUCOLOUR32 col;
     float sin;
-    float cos;
+    double cos;
     int rndrPoints[8];
     float rndrUvs[8];
     float x[4];
@@ -3918,9 +3918,9 @@ void ShowUnlockMessage(int type) {
 }
 
 void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
-    int SilvCansUnlocked;
+    int SilvCansUnlocked = 0;
     int CompletionId;
-    int UnlockCharId;
+    int UnlockCharId = 0;
     int Id;
     int Y;
     int i;
@@ -3935,23 +3935,21 @@ void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
     int X;
     if (caller->age < 0.1f) {
         for (i = 0; i < 4; i++) {
-            Id = Game.LevelMaskIds[i];
             MaskCans[i].state = 0;
             MaskCans[i].icon = NULL;
             MaskCans[i].scale = 1.0f;
             MaskCans[i].alpha = 1.0f;
             MaskCans[i].x = 0.0f;
             MaskCans[i].y = 0.0f;
-            Y = Id / 10;
-            X = Id - Y * 10;
-            MaskCans[i].state = TheProfile.GetRequirement(0, Y, X, 0) != 0 ? 5 : 0;
+            int levelMaskIds = Game.LevelMaskIds[i] / 10;
+            X = Game.LevelMaskIds[i] - levelMaskIds * 10;
+            MaskCans[i].state = TheProfile.GetRequirement(0, levelMaskIds, X, 0) != 0 ? 5 : 0;
         }
     }
     for (i = 0; i < 4; i++) {
         if (MaskCans[i].state == 0) {
-            Id = Game.LevelMaskIds[i];
-            Y = Id / 10;
-            X = Id - Y * 10;
+            Y = Game.LevelMaskIds[i] / 10;
+            X = Game.LevelMaskIds[i] - Y * 10;
             if (TheProfile.GetRequirement(0, Y, X, 0) != 0 && MaskCans[i].state != 5) {
                 MaskCans[i].state = 1;
                 MaskCans[i].x = 320.0f;
@@ -4009,20 +4007,10 @@ void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
         }
     }
     if (SilvCansUnlocked >= 5) {
-        if (MaskCans[4].state == 5) {
-            MaskCans[4].state = 6;
-        }
-        if (MaskCans[5].state == 5) {
-            MaskCans[5].state = 6;
-        }
-        if (MaskCans[6].state == 5) {
-            MaskCans[6].state = 6;
-        }
-        if (MaskCans[7].state == 5) {
-            MaskCans[7].state = 6;
-        }
-        if (MaskCans[8].state == 5) {
-            MaskCans[8].state = 6;
+        for (i = 0; i < 5; i++) {
+            if (MaskCans[i + 4].state == 5) {
+                MaskCans[i + 4].state = 6;
+            }
         }
         if (AllSilvCansUnlocked == 0 && MaskCans[12].state == 0) {
             MaskCans[12].state = 1;
@@ -4124,8 +4112,8 @@ void GUI_DrawMaskCan(GUIWindow *caller, GUINamed *param) {
     if (theGuiMaker == NULL || caller == NULL) {
         return;
     }
-    Indx = (int)(int)param - 1;
     icon = NULL;
+    Indx = (int)(int)param - 1;
     theGuiMaker->GetTopmostParent(caller);
     if (Indx < 4) {
         icon = Icon_can_gold_bg;
@@ -4184,8 +4172,8 @@ void GUI_DrawMaskCan(GUIWindow *caller, GUINamed *param) {
                 }
                 width = caller->w * MaskCans[Indx].scale;
                 height = caller->h * MaskCans[Indx].scale;
-                MaskCans[Indx].x = ((320.0f - width * 0.5f) - theGuiMaker->GetTopmostParent(caller)->x) - caller->x;
-                MaskCans[Indx].y = ((240.0f - height * 0.5f) - theGuiMaker->GetTopmostParent(caller)->y) - caller->y;
+                MaskCans[Indx].x = 320.0f - width * 0.5f - theGuiMaker->GetTopmostParent(caller)->x - caller->x;
+                MaskCans[Indx].y = 240.0f - height * 0.5f - theGuiMaker->GetTopmostParent(caller)->y - caller->y;
             }
             break;
         case 3:
@@ -5390,11 +5378,11 @@ void GUI_DrawRadar(GUIWindow *caller, GUINamed *param) {
     if (!(theGuiMaker != NULL && theRadar != NULL && caller != NULL && DAT_00652cbc != NULL)) {
         return;
     }
-    theRadar->radarMap.Draw(NULL, caller->w * theGuiMaker->PhysToVirtualRatioWidth * RadarSizeX * 0.5f - 70.0f,
-                            (theGuiMaker->physicalDisplay.x + theGuiMaker->PhysToVirtualRatioWidth * caller->parent->x) * RadarPosX + 35.0f,
-                            (theGuiMaker->physicalDisplay.y + caller->parent->y * theGuiMaker->PhysToVirtualRatioHeight) * RadarPosY +
-                                35.0f,
-                            (theGuiMaker->PhysToVirtualRatioHeight / theGuiMaker->PhysToVirtualRatioWidth) * RadarAspect, 1.3f);
+    theRadar->radarMap.Draw(
+        NULL, caller->w * theGuiMaker->PhysToVirtualRatioWidth * RadarSizeX * 0.5f - 70.0f,
+        ((theGuiMaker->physicalDisplay.x + (theGuiMaker->PhysToVirtualRatioWidth * caller->parent->x)) * RadarPosX) + 35.0f,
+        (theGuiMaker->physicalDisplay.y + caller->parent->y * theGuiMaker->PhysToVirtualRatioHeight) * RadarPosY + 35.0f,
+        (theGuiMaker->PhysToVirtualRatioHeight / theGuiMaker->PhysToVirtualRatioWidth) * RadarAspect, 1.3f);
     progress_pulsate = 0.0f;
     if (TheLevelManager != NULL) {
         progress_pulsate = RadarBlipSize * TheLevelManager->fast_pulsate * 0.5f;
@@ -5424,9 +5412,9 @@ void GUI_DrawRadar(GUIWindow *caller, GUINamed *param) {
             w = RadarRange / RadarScale;
             target_pos.x = target_pos.x * (w / x);
             target_pos.z = w / x * target_pos.z;
-            blipAnim = RadarFadeEnd - w;
+            float fade = RadarFadeEnd - w;
             x = x - w;
-            result = x != 0.0f && blipAnim != 0.0f ? x / blipAnim : 0.0f;
+            result = x != 0.0f && fade != 0.0f ? x / fade : 0.0f;
             blipAnim = 1.0f - result;
         }
         if (blip->critical == 0 && blip->type != 5) {
@@ -5514,7 +5502,7 @@ void GUI_DrawRadar(GUIWindow *caller, GUINamed *param) {
             rotAngle = rotAngle * 360.0f;
         }
         if (col != 0 && current_blob != NULL && rad != 0.0f) {
-            diameter = rad * 0.0f + (rad + rad);
+            diameter = (rad * 0.0f) + rad + rad;
             uv[0][0] = current_blob->u;
             uv[0][1] = current_blob->v;
             uv[1][0] = current_blob->w + current_blob->u;
@@ -6028,8 +6016,8 @@ void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
             }
             break;
         case 3:
-            got = 0;
             total = 0;
+            got = 0;
             for (i = 0; i < 4; i++) {
                 id = Game.LevelsAvailable->GoldCanisterMask[UseCurLevel][i];
                 if (id != -1) {
@@ -6188,7 +6176,7 @@ void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
     float barHeight;
     float barsize;
     float scale;
-    float timeSin;
+    float timeSin = 0.0f;
     float playerStrength;
     int halfHeartSilv;
     GUIIcon *icon;
@@ -6196,7 +6184,8 @@ void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
     if (theGuiMaker != NULL && caller != NULL && DAT_00652cbc != NULL && caller->icon != NULL && caller->icon->image != NULL &&
         caller->icon->image->mtl != NULL) {
         halfHeartSilv = 0;
-        playerStrength = 1.0f - (TheProfile.GetToaStrengthLevel(DAT_00652cbc->CurrentCharacterSlot) - 0.5f) * 2.0f;
+        float strength = TheProfile.GetToaStrengthLevel(DAT_00652cbc->CurrentCharacterSlot);
+        playerStrength = 1.0f - (strength - 0.5f) * 2.0f;
         if (DAT_00652cbc->GoldMode != 0 && Icon_heart_gold != NULL) {
             icon = Icon_heart_gold;
         } else if (playerStrength >= (float)(int)(int)param * 0.2f - 0.01f) {
@@ -6504,7 +6493,7 @@ void GUI_DrawMaskBar(GUIWindow *caller, GUINamed *param) {
         theGuiMaker->DrawBox(0.0f, 0.0f, MASK_OFFSET * 0.5f, caller->h, Icon_frame_end->u, Icon_frame_end->v,
                              Icon_frame_end->u + Icon_frame_end->w, Icon_frame_end->v + Icon_frame_end->h, 0.0f, 0.0f, 0.0f,
                              Icon_frame_end->col, Icon_frame_end->image->mtl);
-        theGuiMaker->DrawBox(MASK_OFFSET * 0.5f, 0.0f, animSize + caller->w - MASK_OFFSET * 0.5f, caller->h, Icon_frame_middle->u,
+        theGuiMaker->DrawBox(MASK_OFFSET * 0.5f, 0.0f, (animSize + caller->w) - MASK_OFFSET * 0.5f, caller->h, Icon_frame_middle->u,
                              Icon_frame_middle->v, Icon_frame_middle->u + Icon_frame_middle->w, Icon_frame_middle->v + Icon_frame_middle->h,
                              0.0f, 0.0f, 0.0f, Icon_frame_middle->col, Icon_frame_middle->image->mtl);
         theGuiMaker->DrawBox(animSize + caller->w - 3.0f, 0.0f, MASK_OFFSET * 0.5f, caller->h, Icon_frame_end->u, Icon_frame_end->v,
@@ -6788,36 +6777,28 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
         NoEndChar = 1;
         switch ((int)(int)param) {
             case 12:
-                tempBuff = NuStringTableGetByName("STATUS_LEVEL_COMPLETED");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEVEL_COMPLETED"));
                 break;
             case 13:
-                tempBuff = NuStringTableGetByName("STATUS_GRADE");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_GRADE"));
                 break;
             case 14:
-                tempBuff = NuStringTableGetByName("STATUS_LEGO");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEGO"));
                 break;
             case 15:
-                tempBuff = NuStringTableGetByName("STATUS_SILVERC");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_SILVERC"));
                 break;
             case 16:
-                tempBuff = NuStringTableGetByName("STATUS_GOLDC");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_GOLDC"));
                 break;
             case 17:
-                tempBuff = NuStringTableGetByName("STATUS_LEVEL_UNLOCK");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEVEL_UNLOCK"));
                 break;
             case 18:
-                tempBuff = NuStringTableGetByName("STATUS_PIRAKA_UNLOCK");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_PIRAKA_UNLOCK"));
                 break;
             case 19:
-                tempBuff = NuStringTableGetByName("STATUS_ACHEIVEMENT");
-                NuStrCpyW(buffer, tempBuff);
+                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_ACHEIVEMENT"));
                 break;
             default:
                 NuStrCpyW(buffer, (NUWCHAR *)param);
@@ -7007,7 +6988,24 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                             letter[0] = buffer[i];
                             alpha = caller->alpha * CurrentUnlockTimer[i];
                         }
-                        if ((firstPass == 1 || letter[0] == 0xa3) && (firstPass == 0 || letter[0] != 0xa3)) {
+                        if ((firstPass != 1 && letter[0] != 0xa3) || (firstPass != 0 && letter[0] == 0xa3)) {
+                            colB = ((unsigned char *)&Style[0].fontColour)[2];
+                            colR = Style[0].fontColour & 0xff;
+                            colG = ((unsigned char *)&Style[0].fontColour)[1];
+                            col = ((((int)(128.0f * alpha) << 8 | (colB & 0xff)) << 8 | (colG & 0xff)) << 8) | (colR & 0xff);
+                            scrollY = 0.0f;
+                            if (scrollText != 0) {
+                                scrollY = teleMoveY;
+                            }
+                            centreOffset = 0.0f;
+                            if (centered != 0) {
+                                centreOffset = (float)stringLength * CHARDISTAPART * -0.5f;
+                            }
+                            if (scrollText == 0 || scrollY + y >= 0.0f) {
+                                theGuiMaker->DrawChar(centreOffset + x, scrollY + y, 2, col, letter, &Style[0]);
+                            }
+                            x = x + CHARDISTAPART;
+                        } else {
                             colB = ((unsigned char *)&Style[1].fontColour)[2];
                             colR = Style[1].fontColour & 0xff;
                             colG = ((unsigned char *)&Style[1].fontColour)[1];
@@ -7031,24 +7029,8 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                                                           &Style[1]);
                                 }
                             }
-                        } else {
-                            colB = ((unsigned char *)&Style[0].fontColour)[2];
-                            colR = Style[0].fontColour & 0xff;
-                            colG = ((unsigned char *)&Style[0].fontColour)[1];
-                            col = ((((int)(128.0f * alpha) << 8 | (colB & 0xff)) << 8 | (colG & 0xff)) << 8) | (colR & 0xff);
-                            scrollY = 0.0f;
-                            if (scrollText != 0) {
-                                scrollY = teleMoveY;
-                            }
-                            centreOffset = 0.0f;
-                            if (centered != 0) {
-                                centreOffset = (float)stringLength * CHARDISTAPART * -0.5f;
-                            }
-                            if (scrollText == 0 || scrollY + y >= 0.0f) {
-                                theGuiMaker->DrawChar(centreOffset + x, scrollY + y, 2, col, letter, &Style[0]);
-                            }
+                            x = x + CHARDISTAPART;
                         }
-                        x = x + CHARDISTAPART;
                     }
                     if (isEnd != 0 && scrollText != 0) {
                         centreOffset = caller->parent->h * 0.9f;
@@ -7291,29 +7273,29 @@ void GUI_DrawTempIcon(GUIWindow *caller, GUINamed *param) {
         if (scaleTemp > 0.0f) {
             judderOffsetY = NuRandFloat() * scaleTemp * 4.0f;
         }
-        caller->x = judderOffsetX + caller->x;
-        caller->y = judderOffsetY + caller->y;
+        caller->x = judderOffsetX + caller->GetX();
+        caller->y = judderOffsetY + caller->GetY();
         H = caller->h;
         W = caller->w;
-        rndrUvs[0] = caller->icon->u;
-        rndrUvs[1] = caller->icon->v;
-        rndrUvs[2] = caller->icon->u + caller->icon->w;
-        rndrUvs[3] = caller->icon->v;
-        rndrUvs[4] = caller->icon->u;
-        rndrUvs[5] = caller->icon->h + caller->icon->v;
-        rndrUvs[6] = caller->icon->u + caller->icon->w;
-        rndrUvs[7] = caller->icon->h + caller->icon->v;
+        rndrUvs[0] = caller->icon->GetU();
+        rndrUvs[1] = caller->icon->GetV();
+        rndrUvs[2] = caller->icon->GetU() + caller->icon->GetWidth();
+        rndrUvs[3] = caller->icon->GetV();
+        rndrUvs[4] = caller->icon->GetU();
+        rndrUvs[5] = caller->icon->GetHeight() + caller->icon->GetV();
+        rndrUvs[6] = caller->icon->GetU() + caller->icon->GetWidth();
+        rndrUvs[7] = caller->icon->GetHeight() + caller->icon->GetV();
         x[0] = 0.0f;
         y[0] = 0.0f;
         y[1] = 0.0f;
         x[2] = 0.0f;
-        y[2] = H;
         x[1] = W;
+        y[2] = H;
         x[3] = W;
         y[3] = H;
         for (j = 0; j < 4; j++) {
-            rndrPoints[j * 2] = (int)((x[j] + caller->parent->x) + caller->x);
-            rndrPoints[j * 2 + 1] = (int)((y[j] + caller->parent->y) + caller->y);
+            rndrPoints[j * 2] = (int)((x[j] + caller->parent->GetX()) + caller->GetX());
+            rndrPoints[j * 2 + 1] = (int)((y[j] + caller->parent->GetY()) + caller->GetY());
         }
         for (j = 0; j < 4; j++) {
             rndrPoints[j * 2] =
@@ -7360,14 +7342,14 @@ void GUI_DrawTempNeedle(GUIWindow *caller, GUINamed *param) {
         temp = DAT_00652cbc->Weapon[DAT_00652cbc->CurrentCharacterSlot]->Temperature;
         H = caller->h;
         W = caller->w;
-        rndrUvs[0] = caller->icon->u;
-        rndrUvs[1] = caller->icon->v;
-        rndrUvs[2] = caller->icon->u + caller->icon->w;
-        rndrUvs[3] = caller->icon->v;
-        rndrUvs[4] = caller->icon->u;
-        rndrUvs[5] = caller->icon->h + caller->icon->v;
-        rndrUvs[6] = caller->icon->u + caller->icon->w;
-        rndrUvs[7] = caller->icon->h + caller->icon->v;
+        rndrUvs[0] = caller->icon->GetU();
+        rndrUvs[1] = caller->icon->GetV();
+        rndrUvs[2] = caller->icon->GetU() + caller->icon->GetWidth();
+        rndrUvs[3] = caller->icon->GetV();
+        rndrUvs[4] = caller->icon->GetU();
+        rndrUvs[5] = caller->icon->GetHeight() + caller->icon->GetV();
+        rndrUvs[6] = caller->icon->GetU() + caller->icon->GetWidth();
+        rndrUvs[7] = caller->icon->GetHeight() + caller->icon->GetV();
         ang = (i16)(int)(temp * 16384.0f);
         if (ang > 0x471c) {
             ang = 0x471c;
