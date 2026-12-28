@@ -2585,8 +2585,8 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
         GamePad->MenuUp = (Pad[0]->paddata_db & 0x1000) != 0 || (DPad[1] < -MenuStickThreshold && OldDPad[1] >= -MenuStickThreshold);
         int menuDown = (Pad[0]->paddata_db & 0x4000) != 0 || (DPad[1] > MenuStickThreshold && OldDPad[1] <= MenuStickThreshold);
         GamePad->MenuDown = menuDown;
-        short menuRight = (Pad[0]->paddata_db & 0x2000) != 0 || (DPad[0] > MenuStickThreshold && OldDPad[0] <= MenuStickThreshold) ||
-                          (Pad[0]->paddata_db & 0x400) != 0;
+        i16 menuRight = (Pad[0]->paddata_db & 0x2000) != 0 || (DPad[0] > MenuStickThreshold && OldDPad[0] <= MenuStickThreshold) ||
+                        (Pad[0]->paddata_db & 0x400) != 0;
         GamePad->MenuRight = menuRight;
         GamePad->MenuLeft = (Pad[0]->paddata_db & 0x8000) != 0 || (DPad[0] < -MenuStickThreshold && OldDPad[0] >= -MenuStickThreshold) ||
                             (Pad[0]->paddata_db & 0x200) != 0;
