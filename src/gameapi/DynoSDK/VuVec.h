@@ -96,6 +96,10 @@ struct __declspec(align(16)) VuVec {
 
     /* Normalise in place (NuVecNorm), w = 1; out of line, in VuVec.cpp. */
     void Normalise();
+
+    /* Both at the call sites where the compiler put them in place (gameapi/DynoSDK/VuVecInline.h). */
+    void NormaliseFwd();
+    void MagnitudeFwd(float &Length) const;
 };
 
 static __forceinline VuVec SubFwd(const VuVec &a, const VuVec &b) {

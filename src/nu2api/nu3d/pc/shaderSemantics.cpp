@@ -79,17 +79,16 @@ bool PC_SHADER_MATERIAL_FILTER_VIEW::HasLayer(int which) {
             case 0:
                 return !desc->fb.no_layer0;
             case 1:
-                if (desc->fb.layer1 && *((unsigned char *)desc + 0x44) != 0xff) {
-                    return 1;
-                }
-                return 0;
+                return desc->fb.layer1 && *((unsigned char *)desc + 0x44) != 0xff;
             case 2:
-                return (desc->fb.layer2 && *((unsigned char *)desc + 0x45) != 0xff) ? 1 : 0;
+                return desc->fb.layer2 && *((unsigned char *)desc + 0x45) != 0xff;
             case 3:
-                return (desc->fb.layer3 && *((unsigned char *)desc + 0x46) != 0xff) ? 1 : 0;
+                return desc->fb.layer3 && *((unsigned char *)desc + 0x46) != 0xff;
         }
+        return false;
+    } else {
+        return false;
     }
-    return false;
 }
 
 /* True if the description has more diffuse values for layer 0 to 3 than the parameter. */

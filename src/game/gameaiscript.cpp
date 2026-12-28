@@ -28,6 +28,7 @@ extern "C" {
 #include "game/player.h"
 #include "game/profile.h"
 #include "game/scenemgr.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 #include "game/soundmgr.h"
 #include "game/frontend.h"
 #include "game/gameai.h"
@@ -4352,32 +4353,32 @@ static int Action_JumpAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET 
     float &charge_time = processor->action_data4;
     float &quit_time = processor->action_data5;
     int finished = 0;
-    VuVec pos;
     VuVec dv;
+    VuVec pos;
     Creature *opponent;
-    float fMag;
 
     if (init) {
         if (ai->opponent == NULL || ai->opponent->ai == NULL || (opponent = (Creature *)ai->opponent->objptr) == NULL) {
             return 1;
         }
-        dv = (opponent->m_IsPlayer ? TheDownloadManager->Face.facePos : TC_ROW(TERRCHAR(opponent), 3)) - TC_ROW(TERRCHAR(cr), 3);
-        fMag = VuVecMagnitude(&dv);
-        NuVecNorm((NUVEC *)&dv, (NUVEC *)&dv);
-        dv.w = 1.0f;
+        if (opponent->m_IsPlayer) {
+            dv = TheDownloadManager->Face.facePos - TC_ROW(TERRCHAR(cr), 3);
+        } else {
+            dv = TC_ROW(TERRCHAR(opponent), 3) - TC_ROW(TERRCHAR(cr), 3);
+        }
+        float fMag;
+        dv.MagnitudeFwd(fMag);
+        dv.NormaliseFwd();
         if (!CREATURE_AI(opponent)->pathinfo.onpath) {
             return 1;
         }
         if (fMag < cr->cdata->ChargeAttack.Range) {
-            target_pos.x = ((NUVEC *)&TheDownloadManager->Face.facePos)->x;
-            target_pos.y = ((NUVEC *)&TheDownloadManager->Face.facePos)->y;
-            target_pos.z = ((NUVEC *)&TheDownloadManager->Face.facePos)->z;
-            cr->JumpToPos = &target_pos;
+            target_pos = *(NUVEC *)&TheDownloadManager->Face.facePos;
         } else {
             pos = TC_ROW(TERRCHAR(cr), 3) + dv * cr->cdata->ChargeAttack.Range;
             target_pos = *(NUVEC *)&pos;
-            cr->JumpToPos = &target_pos;
         }
+        cr->JumpToPos = &target_pos;
         charge_time = NuRandFloat() + cr->cdata->ChargeAttack.PauseTime + Game.LevelTime;
         quit_time = charge_time + 5.0f;
         cr->LastTouched = NULL;
@@ -4408,6 +4409,7 @@ static int Action_JumpAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET 
         finished = 1;
     }
     if (Game.GenFlags[12] != 0) {
+        VuVec pos;
         *(NUVEC *)&pos = target_pos;
         int colour = NuRandInt();
         DrawDebugSphere3(&pos, 1.0f, colour, 0, 2, 2500.0f);

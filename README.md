@@ -1,18 +1,18 @@
 # BIONICLE Heroes
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 97.734%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 84.633%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,806 / 6,997" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 97.802%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 85.273%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,815 / 6,997" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 1,465,797 of 1,731,945 bytes of game code sit in functions that compile to the
+- **Exact match**: 1,476,878 of 1,731,945 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 6,806 of 6,997 game functions. Statically linked libraries are
+- **Functions matched**: by count, 6,815 of 6,997 game functions. Statically linked libraries are
   not counted.
-- 186 more are written but not exact, 0 are not written but have a name, and
+- 177 more are written but not exact, 0 are not written but have a name, and
   5 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 

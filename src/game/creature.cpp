@@ -2395,13 +2395,10 @@ void Creature::CheckFeetInWater(NUMTX *poiMtx) {
     VuVec ray;
     VuVec poiPos;
     VuVec hitPos;
-    VuVec upOffset;
     NUMTX WorldPos;
     float tofi;
     KdTerrain *scene;
     u16 lastMask;
-    DynoRay Ray;
-    RayResult Result;
 
     ray.x = 0.0f;
     ray.y = -1.0f;
@@ -2409,10 +2406,9 @@ void Creature::CheckFeetInWater(NUMTX *poiMtx) {
     ray.w = 1.0f;
     NuMtxMul(&WorldPos, poiMtx, (NUMTX *)&TERRCHAR(this).Mtx);
 
-    *(NUVEC *)&poiPos = *(NUVEC *)&WorldPos._30;
-    upOffset = poiPos;
+    poiPos = *(VuVec *)&WorldPos._30;
+    VuVec upOffset = poiPos + VuVec(0.0f, 2.0f, 0.0f);
     tofi = TERRCHAR(this).Radius + 2.5f;
-    upOffset.y += 2.0f;
     scene = SceneMgr->GetTerrain();
     if (scene != NULL) {
         lastMask = scene->GetFilterMask();
@@ -2420,14 +2416,8 @@ void Creature::CheckFeetInWater(NUMTX *poiMtx) {
     if ((lastMask & 1) != 0 && scene != NULL) {
         scene->SetFilterMask(lastMask - 1);
     }
-    Ray.Normal = ray;
-
-    *(_VUVEC *)&Ray.Origin = *(_VUVEC *)&upOffset;
-    Ray.Length = tofi;
-    Ray.MinTime = 0.0f;
-    Ray.MaxTime = tofi;
-    if (SceneMgr->Scene->RayCast(Ray, Result, (RayFlags)0, 2) != NULL) {
-        NuVecScale((NUVEC *)&hitPos, (NUVEC *)&ray, Result.Tofi);
+    if (SceneMgr->RayCast(upOffset, ray, tofi, 2, NULL) != NULL) {
+        NuVecScale((NUVEC *)&hitPos, (NUVEC *)&ray, tofi);
         hitPos = hitPos + upOffset;
 
         int key;

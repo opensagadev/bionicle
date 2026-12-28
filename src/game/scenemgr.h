@@ -119,6 +119,9 @@ struct SceneManager : Thing {
     Geom *SphereCast(VuVec &Origin, VuVec &Dir, float Radius, float YScale, float &Tofi, RayResult *Result);
     Geom *SphereCast(VuVec &Origin, VuVec &Dir, float Radius, float &Tofi, int GroupMask, RayResult *Result);
     Geom *RayCast(VuVec &Origin, VuVec &Dir, float &Tofi, int Flags, RayResult *Result);
+
+    /* Only whether something is hit; the length stays as it is. */
+    Geom *RayCast(VuVec &Origin, VuVec &Dir, float Length, int Flags);
 };
 
 typedef char check_SceneManager_size[sizeof(SceneManager) == 0x28 ? 1 : -1];

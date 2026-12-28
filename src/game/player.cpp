@@ -3982,15 +3982,25 @@ struct Vec4Copy {
 };
 
 #define TI(x) ((TargetInfo *)(x))
+
 /* A creature target whose creature isn't targetable (any more) is let go. */
-#define TARGET_GONE(Id)                                                                                                                    \
-    (Id != 0 && TI(Id)->Creature && TI(Id)->DamageFnDataParent != 0 &&                                                                     \
-     (*(unsigned int *)((char *)TI(Id)->DamageFnDataParent + 0xf20) & 0x4000) == 0)
+static __inline void DropLostTarget(int &TargetId) {
+    if (TargetId != 0 && TI(TargetId)->Creature && TI(TargetId)->DamageFnDataParent != 0 &&
+        (*(unsigned int *)((char *)TI(TargetId)->DamageFnDataParent + 0xf20) & 0x4000) == 0) {
+        TargetId = 0;
+    }
+}
+
+static __inline GenWeapon *GetCurrentWeapon(FPSPlayer *Player) {
+    if (Player->Weapon[Player->CurrentCharacterSlot]) {
+        return Player->Weapon[Player->CurrentCharacterSlot];
+    }
+    return Player->Weapon[0];
+}
 
 void FPSPlayer::ProcessTarget(gamepad_s *GPad) {
     int NextTargetId;
     int ForceReleased;
-    float DestTargetWidth;
     float Range;
     VuMtx WeaponRayOrigin;
     VuVec LocalDir;
@@ -4006,38 +4016,25 @@ void FPSPlayer::ProcessTarget(gamepad_s *GPad) {
     if (LastTargetId != 0 && !TI(LastTargetId)->Targetable) {
         LastTargetId = 0;
     }
-    currentWeapon = Weapon[CurrentCharacterSlot];
-    if ((currentWeapon != 0 ? currentWeapon : Weapon[0]) != 0) {
-        if (currentWeapon == 0) {
-            currentWeapon = Weapon[0];
-        }
-        Range = currentWeapon->TargetRange;
+    if (GetCurrentWeapon(this) != 0) {
+        Range = GetCurrentWeapon(this)->TargetRange;
     }
     if (CurrentCharacterSlot == 3 && ZoomState == 0) {
         Range = TargetRangeNoZoom;
     }
-    if (TARGET_GONE(UseTargetId)) {
-        UseTargetId = 0;
-    }
-    if (TARGET_GONE(CurrentTargetId)) {
-        CurrentTargetId = 0;
-    }
-    if (TARGET_GONE(FireTargetId)) {
-        FireTargetId = 0;
-    }
-    if (TARGET_GONE(LastTargetId)) {
-        LastTargetId = 0;
-    }
-    OldFireTarget = FireTargetId;
+    DropLostTarget(UseTargetId);
+    DropLostTarget(CurrentTargetId);
+    DropLostTarget(FireTargetId);
+    DropLostTarget(LastTargetId);
     OldLegoTarget = LegoTargetId;
+    OldFireTarget = FireTargetId;
     AbilityTargetInfo = 0;
     ShootableTargetInfo = 0;
-    DestTargetWidth = TargetWidthBase;
+    float DestTargetWidth = TargetWidthBase;
     if (InsideContext != 0 && DAT_006517c0->CurrentContextMoveArea != 0 &&
         DAT_006517c0->CurrentContextMoveArea->Init->TargetWidth != 0.0f) {
-        DestTargetWidth =
-            (DAT_006517c0->CurrentContextMoveArea->Init->TargetWidth - TargetWidthBase) * DAT_006517c0->CurrentContextMoveAreaFullyEntered +
-            TargetWidthBase;
+        DestTargetWidth +=
+            (DAT_006517c0->CurrentContextMoveArea->Init->TargetWidth - DestTargetWidth) * DAT_006517c0->CurrentContextMoveAreaFullyEntered;
     }
     NewSeekHalfLife(&TargetWidth, DestTargetWidth, CALCPOW_0_1f);
     TargetLocked = GPad->StrafeLock;
@@ -4129,16 +4126,17 @@ void FPSPlayer::ProcessTarget(gamepad_s *GPad) {
     }
     if (CurrentTargetId != 0) {
         LastTargetId = CurrentTargetId;
+    }
+    if (CurrentTargetId != 0 && CurrentTargetId == LastTargetId) {
         CurrentTargetTime = FRAMETIME + CurrentTargetTime;
     } else {
         CurrentTargetTime = 0.0f;
     }
-    TargetId = LastTargetId;
-    if (UseTargetId != TargetId) {
-        UseTargetId = TargetId;
+    if (UseTargetId != LastTargetId) {
+        UseTargetId = LastTargetId;
     }
     LockedToLego = 0;
-    if (TargetId == 0 && (FreeLookMode == 0 || (Flags2 & 0x8000000) != 0)) {
+    if (LastTargetId == 0 && (FreeLookMode == 0 || (Flags2 & 0x8000000) != 0)) {
         UseTargetId = TheTargetManager->FindBestTarget(TerrMtx(), UseCamMtx, 0, 3, TargetWidth, Range, 0);
     }
     if (UseTargetId == 0) {
@@ -4158,12 +4156,14 @@ void FPSPlayer::ProcessTarget(gamepad_s *GPad) {
         }
     }
     NuMtxCopy((NUMTX *)&WeaponRayOrigin, (NUMTX *)&PreZoomCameraMtx);
-    currentWeapon = Weapon[CurrentCharacterSlot];
-    if (currentWeapon != 0 || (currentWeapon = Weapon[0]) != 0) {
+    currentWeapon = GetCurrentWeapon(this);
+    if (currentWeapon != 0) {
+        VuVec *FirePos = (VuVec *)&currentWeapon->FirePositionMtx.m[3][0];
         VuVec Temp;
-        Temp.x = ((VuVec *)&currentWeapon->FirePositionMtx.m[3][0])->x;
-        Temp.y = ((VuVec *)&currentWeapon->FirePositionMtx.m[3][0])->y;
-        Temp.z = ((VuVec *)&currentWeapon->FirePositionMtx.m[3][0])->z;
+        Temp.x = FirePos->x;
+        Temp.y = FirePos->y;
+        Temp.z = FirePos->z;
+        Temp.w = FirePos->w;
         *(VuVec *)&WeaponRayOrigin.m[3][0] = Temp;
         TargetId = UseTargetId;
         LockTargetId = TargetId;

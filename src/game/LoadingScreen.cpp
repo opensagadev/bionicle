@@ -2501,8 +2501,7 @@ void LoadingScreenLoop_NewStatus(LoadingBgFn *dofn, int total) {
     do {
         NuFrameBegin();
         ProcessTimer(FadeInTimer);
-        int Folded = Game.ZeroFolded();
-        if (TheProfile.BlockingMenuInProgress() != 0 || Folded != 0) {
+        if (TheProfile.BlockingMenuInProgress() != 0 || Game.ZeroFolded() != 0) {
             goto Draw;
         }
         PrevStage = Stage;

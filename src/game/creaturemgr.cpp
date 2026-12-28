@@ -22,6 +22,7 @@ extern "C" {
 #include "game/gameai.h"
 #include "game/scenemgr.h"
 #include "game/scenemgr_raycast.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 #include "game/support.h"
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
 #include "gameapi/DynoSDK/Geoms/KdTerrain.h"
@@ -106,6 +107,14 @@ int DAT_00648bfc;
 int DAT_00648c18;
 int DAT_00648c1c;
 
+inline void CreatureManager::SetLOS(Creature *cr0, Creature *cr1, int b) {
+    if (b) {
+        m_LOSTable[cr0->m_id] |= (u64)1 << cr1->m_id;
+    } else {
+        m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
+    }
+}
+
 int CreatureManager::RemoveDependancies(int DepType, int Id) {
     if (DepType == 2 && BossCreature == (Creature *)Id) {
         BossCreature = NULL;
@@ -160,7 +169,7 @@ void CreatureManager::ProcessNodeLOS() {
                     if (fMagSqr < 10000.0f) {
                         float fMag;
 
-                        fMag = VuVecMagnitude(&v);
+                        v.MagnitudeFwd(fMag);
                         dir = v * (1.0f / fMag);
                         if (SceneMgr->RayCast(cr0->GetPos(), dir, fMag, 6, NULL) != NULL) {
                             node->appflags |= 2;
@@ -215,7 +224,8 @@ void CreatureManager::ProcessLocatorLOS() {
                 loc = (LOSLOCATOR *)lgsys->groups[m_LOSLocatorGroup].locators[m_LOSLocatorIx];
                 if (loc != NULL) {
                     *(NUVEC *)&p = loc->pos;
-                    dv = SubRaised(p, cr0->GetPos());
+                    p.y += 0.5f;
+                    dv = p - cr0->GetPos();
                     VuVec v;
                     v = dv;
                     float fMagSqr = (dv.z * dv.z) + (dv.y * dv.y) + (dv.x * dv.x);
@@ -223,14 +233,7 @@ void CreatureManager::ProcessLocatorLOS() {
                         float fMag;
                         fMag = VuVecMagnitude(&v);
                         dir = v * (1.0f / fMag);
-                        DynoRay Ray;
-                        RayResult Result;
-                        Ray.Origin = cr0->GetPos();
-                        Ray.Normal = dir;
-                        Ray.Length = fMag;
-                        Ray.MinTime = 0.0f;
-                        Ray.MaxTime = fMag;
-                        if (SceneMgr->Scene->RayCast(Ray, Result, (RayFlags)0, 6) != NULL) {
+                        if (SceneMgr->RayCast(cr0->GetPos(), dir, fMag, 6) != NULL) {
                             lg->flags[m_LOSLocatorIx] |= 2;
                         } else {
                             lg->flags[m_LOSLocatorIx] &= ~2;
@@ -537,7 +540,7 @@ Creature *CreatureManager::NewCreature(int id) {
 }
 
 Creature *CreatureManager::AddDynamicCreature(int id, VuVec &pos, int yrot, char *scriptname, AIPATHINFO_s *pathinfo, AIGROUP_s *group,
-                                              int set_on_surface, int creature_set) {
+                                              int set_on_surface, char creature_set) {
     Creature *cr = NewCreature(id);
 
     if (cr == NULL) {
@@ -1113,14 +1116,6 @@ removeNext:
 /* The PC's material fields that aren't placed in NUMTL yet, by offset (the shader description
  * at 0xb8 is initialised to 0xb8..0xfc, then touched by offset). */
 #define MTL_I(off) (*(unsigned int *)((char *)mtl + (off)))
-
-void CreatureManager::SetLOS(Creature *cr0, Creature *cr1, int b) {
-    if (b) {
-        m_LOSTable[cr0->m_id] |= (u64)1 << cr1->m_id;
-    } else {
-        m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
-    }
-}
 
 void CreatureManager::Initialise(VARIPTR *Buffer, VARIPTR BufferEnd) {
     NUMTL *mtl;

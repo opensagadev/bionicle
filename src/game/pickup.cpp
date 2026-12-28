@@ -714,15 +714,20 @@ static __inline DynLegoBlock *NewDynLegoBlock() {
 void PickupManager::LaunchDynLegoBlock(int Type, VuMtx *CMtx, VuVec &Impulse, VuVec &AngVel, float Time, int BigPieceFlag,
                                        int InstantCollect, int Unique) {
     float DistSqr;
+    NUHSPECIAL *Obj;
     VuVec Temp;
     NUMTL *ForceMtl;
     int PickupAuto;
     DynLegoBlock *p;
 
-    DistSqr = VuVecDistSqr((VuVec *)&CMtx->m[3][0], (VuVec *)(DAT_0063a2cc + 0x140));
+    DistSqr = VuVecDistSqr(&(*CMtx)[3], &(*(VuMtx *)CAM_INV_MTX)[3]);
     ForceMtl = NULL;
     PickupAuto = 0;
-    NUHSPECIAL *Obj = !(Type < 100) ? &TheEffectsManager->LegoObj[0] : &TheEffectsManager->LegoObj[Type];
+    if (Type < 100) {
+        Obj = &TheEffectsManager->LegoObj[Type];
+    } else {
+        Obj = &TheEffectsManager->LegoObj[0];
+    }
     if (Time < 0.0f) {
         Time = 0.0f;
     }
@@ -749,7 +754,11 @@ void PickupManager::LaunchDynLegoBlock(int Type, VuMtx *CMtx, VuVec &Impulse, Vu
             return;
         }
     }
-    p->AutoPickupTime = PickupAuto != 0 ? AUTOPICKUPTIME : 0.0f;
+    if (PickupAuto != 0) {
+        p->AutoPickupTime = AUTOPICKUPTIME;
+    } else {
+        p->AutoPickupTime = 0.0f;
+    }
     p->UniqueIndx = UniqueIndxCounter & 3;
     UniqueIndxCounter++;
     p->Type = Type;

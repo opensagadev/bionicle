@@ -2964,6 +2964,7 @@ static float ShootableWobbleMax = 0.5f;
 void LevelManager::ShootableDamage(SHOOTABLE *Shootable, int DamageAmount, int DamageType, int SubTargetId, TargetInfo *Aggressor,
                                    int Flags, VuVec *Impulse) {
     int KillAllType;
+    SHOOTABLE *Match;
     float OldHits;
     float WobbleDelta;
     EditorObject *Obj;
@@ -2971,6 +2972,7 @@ void LevelManager::ShootableDamage(SHOOTABLE *Shootable, int DamageAmount, int D
     int j;
 
     KillAllType = 0;
+    Match = Shootable;
     OldHits = (float)Shootable->Hits;
     if ((DamageType & 0x80) != 0) {
         return;
@@ -3052,21 +3054,19 @@ void LevelManager::ShootableDamage(SHOOTABLE *Shootable, int DamageAmount, int D
             Shootable->FlashTimer = Game.GlobalTime + ShootableFlashTime;
         }
     }
-    SHOOTABLEINIT *pInit = Shootable->Init;
-    if (pInit->InitialHits != 0 && (float)Shootable->Hits != OldHits) {
+    if (Shootable->Init->InitialHits != 0 && (float)Shootable->Hits != OldHits) {
         if (Shootable->ReadyToGrow) {
             TheTargetManager->RegisterTargetDamage(&Shootable->Target, OldHits, (float)Shootable->Hits, 1);
         } else {
-            TheTargetManager->RegisterTargetDamage(&Shootable->Target, OldHits / (float)pInit->InitialHits,
-                                                   (float)Shootable->Hits / (float)pInit->InitialHits, 0);
+            TheTargetManager->RegisterTargetDamage(&Shootable->Target, OldHits / (float)Shootable->Init->InitialHits,
+                                                   (float)Shootable->Hits / (float)Shootable->Init->InitialHits, 0);
         }
     }
-    SHOOTABLE *Match;
     if (KillAllType != 0) {
-        Match = ShootableData;
-        for (j = 0; NumShootable > j; j++, Match++) {
-            if (pInit == Match->Init && Match->Active != 0) {
-                TriggerShootable(Match, NULL);
+        Shootable = ShootableData;
+        for (j = 0; j < NumShootable; j++, Shootable++) {
+            if (Match->Init == Shootable->Init && Shootable->Active != 0) {
+                TriggerShootable(Shootable, NULL);
             }
         }
     }
@@ -6975,21 +6975,6 @@ static float AbilityTriggerNearSqr = 4.0f;
 
 static float AbilityTriggerHelpSqr = 900.0f;
 
-static __forceinline Geom *InlineRayCastNoOut(SceneManager *sm, VuVec &Origin, VuVec &Dir, float Tofi, int Flags, RayResult *Result) {
-    RayResult tmp;
-    DynoRay ray;
-
-    if (Result == NULL) {
-        Result = &tmp;
-    }
-    ray.Origin = Origin;
-    ray.Normal = Dir;
-    ray.Length = Tofi;
-    ray.MinTime = 0.0f;
-    ray.MaxTime = ray.Length;
-    return sm->Scene->RayCast(ray, *Result, (RayFlags)0, (u16)Flags);
-}
-
 /* The length of a vector, for the ability triggers below. */
 static __inline float GetMagnitude(const VuVec &v) {
     return VuVecMagnitude(&v);
@@ -7089,7 +7074,7 @@ ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoin
                 Dir.x *= Inv;
                 Dir.y *= Inv;
                 Dir.z *= Inv;
-                if (InlineRayCastNoOut(SceneMgr, *(VuVec *)&DAT_00652cbc->UseCamMtx.m[3][0], Dir, Dist, 6, NULL) != NULL) {
+                if (SceneMgr->RayCast(*(VuVec *)&DAT_00652cbc->UseCamMtx.m[3][0], Dir, Dist, 6) != NULL) {
                     BestPointVals[BestIdx] = 10000000.0f;
                     continue;
                 }
