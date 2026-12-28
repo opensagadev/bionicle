@@ -126,6 +126,15 @@ class EdBitToggleControl : public EdControl {
     BITFLAG *BitFlags;
 
     EdBitToggleControl(BITFLAG *bitFlags);
+
+    void GetVal(int &i) {
+        pRef->GetMemberData(pObject, EdType_Int, &i, 0);
+    }
+
+    void SetVal(int &i) {
+        pRef->SetMemberData(pObject, EdType_Int, &i, 0);
+    }
+
     virtual void AddMenuItem(EDUIMENU *menu, EdRef *Ref, void *Object);
 };
 

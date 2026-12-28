@@ -158,15 +158,16 @@ void Camera::CalcPlayerCamera(VuMtx &Mtx, float TweenVal, VuVec &Start, VuVec &T
                               float CamDistScale, VuVec *BaseShoulderPos) {
     VuVec TempA;
     VuVec TempB;
-
     float ax;
     float ay;
     float az;
-    float fMag;
     float rx;
     float ry;
+    float bx;
+    float by;
+    float fMag;
 
-    if (NULL != BaseShoulderPos) {
+    if (BaseShoulderPos != NULL) {
         VuVecTween(&TempA, BaseShoulderPos, &SHOULDERCAMOFFA2, ZoomExtraScale);
     } else {
         VuVecTween(&TempA, &SHOULDERCAMOFFA1, &SHOULDERCAMOFFA2, ZoomExtraScale);
@@ -175,29 +176,25 @@ void Camera::CalcPlayerCamera(VuMtx &Mtx, float TweenVal, VuVec &Start, VuVec &T
     ax = DAT_00605974 * TempA.x;
     ay = DAT_00605974 * TempA.y;
     az = DAT_00605974 * TempA.z;
-    TempB.x = TempB.x * DAT_00605974;
-    TempB.y = DAT_00605974 * TempB.y;
-    TempB.z = DAT_00605974 * TempB.z;
-    {
-        rx = ((az * Mtx.m[2][0]) + (ax * Mtx.m[0][0])) + (ay * Mtx.m[1][0]);
-        ry = az * Mtx.m[2][1] + ax * Mtx.m[0][1] + ay * Mtx.m[1][1];
-        TempA.z = (ax * Mtx.m[0][2]) + (ay * Mtx.m[1][2]) + az * Mtx.m[2][2];
-        TempA.x = rx;
-        TempA.y = ry;
-    }
-    {
-        float bx = ((TempB.x * Mtx.m[0][0]) + TempB.y * Mtx.m[1][0]) + (TempB.z * Mtx.m[2][0]);
-        float by = ((TempB.x * Mtx.m[0][1]) + (TempB.y * Mtx.m[1][1])) + (TempB.z * Mtx.m[2][1]);
-        TempB.z = ((TempB.x * Mtx.m[0][2]) + (TempB.y * Mtx.m[1][2])) + (TempB.z * Mtx.m[2][2]);
-        TempB.x = bx;
-        TempB.y = by;
-    }
+    TempB[0] = DAT_00605974 * TempB[0];
+    TempB[1] = DAT_00605974 * TempB[1];
+    TempB[2] = DAT_00605974 * TempB[2];
+    rx = (ax * Mtx.m[0][0]) + (ay * Mtx.m[1][0]) + (az * Mtx.m[2][0]);
+    ry = (ax * Mtx.m[0][1]) + (ay * Mtx.m[1][1]) + (az * Mtx.m[2][1]);
+    TempA.z = (ax * Mtx.m[0][2]) + (ay * Mtx.m[1][2]) + (az * Mtx.m[2][2]);
+    TempA.x = rx;
+    TempA.y = ry;
+    bx = (TempB[0] * Mtx.m[0][0]) + (TempB[1] * Mtx.m[1][0]) + (TempB[2] * Mtx.m[2][0]);
+    by = (TempB[0] * Mtx.m[0][1]) + (TempB[1] * Mtx.m[1][1]) + (TempB[2] * Mtx.m[2][1]);
+    TempB[2] = (TempB[0] * Mtx.m[0][2]) + (TempB[1] * Mtx.m[1][2]) + (TempB[2] * Mtx.m[2][2]);
+    TempB[0] = bx;
+    TempB[1] = by;
     Start.x = rx + Mtx.m[3][0];
     Start.y = ry + Mtx.m[3][1];
     Start.z = TempA.z + Mtx.m[3][2];
-    TempDir.x = TempB.x - rx;
-    TempDir.y = TempB.y - ry;
-    TempDir.z = TempB.z - TempA.z;
+    TempDir.x = TempB[0] - rx;
+    TempDir.y = TempB[1] - ry;
+    TempDir.z = TempB[2] - TempA.z;
     fMag = VuVecMagnitude(&TempDir);
     CamDist = fMag;
     float s = 1.0f / fMag;

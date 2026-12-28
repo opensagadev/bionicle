@@ -785,8 +785,7 @@ void AIScriptFindRefScripts(AISYS *aisys, AISCRIPT *aiscript) {
     AICONDITION *aicondition;
 
     if (aisys != NULL && aiscript != NULL) {
-        refscript = (AIREFSCRIPT *)NuListGetHead(&aiscript->refscripts);
-        while (refscript != NULL) {
+        for (refscript = (AIREFSCRIPT *)NuListGetHead(&aiscript->refscripts); refscript != NULL; refscript = next) {
             next = (AIREFSCRIPT *)NuListGetNext(&aiscript->refscripts, &refscript->lnk);
             refscript->script = AIScriptFind(aisys, refscript->name, 1, refscript->checklevelscripts, refscript->checkglobalscripts);
             if (refscript->script != NULL && refscript->script != aiscript) {
@@ -797,10 +796,8 @@ void AIScriptFindRefScripts(AISYS *aisys, AISCRIPT *aiscript) {
                         aicondition->varg = aicondition->conditiondef->init(aisys, aicondition->arg);
                     }
                 }
-                refscript = next;
             } else {
                 NuListRemove(&aiscript->refscripts, &refscript->lnk);
-                refscript = next;
             }
         }
         for (aistate = (AISTATE *)NuListGetHead(&aiscript->states); aistate != NULL;
@@ -808,7 +805,9 @@ void AIScriptFindRefScripts(AISYS *aisys, AISCRIPT *aiscript) {
             for (refscript = (AIREFSCRIPT *)NuListGetHead(&aistate->refscripts); refscript != NULL; refscript = next) {
                 next = (AIREFSCRIPT *)NuListGetNext(&aistate->refscripts, &refscript->lnk);
                 refscript->script = AIScriptFind(aisys, refscript->name, 1, refscript->checklevelscripts, refscript->checkglobalscripts);
-                if (refscript->script == NULL || refscript->script == aiscript) {
+                if (refscript->script == NULL) {
+                    NuListRemove(&aiscript->refscripts, &refscript->lnk);
+                } else if (refscript->script == aiscript) {
                     NuListRemove(&aiscript->refscripts, &refscript->lnk);
                 }
                 refscript->returnstate = AIStateFind(refscript->returnstatename, aiscript);

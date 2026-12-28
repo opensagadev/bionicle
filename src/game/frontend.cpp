@@ -1156,21 +1156,21 @@ void CreatureRoomStuff::Process(gamepad_s *GamePad) {
     DOWNLOADINFO Info;
     if (Active != 0) {
         Game.In3DMenu = 2;
+    }
+    if (Active != 0) {
+        if (LoadingStage == 0 && AllLoaded == 0 && RemoveStuff() != 0) {
+            Info.BGAction = 8;
+            Info.BGParamA = BaseType;
+            Info.BGParamB = 0;
+            Info.Func = BGLoadCallback;
+            TheDownloadManager->BGPostRequest(1, &Info);
+        }
         if (Active != 0) {
-            if (LoadingStage == 0 && AllLoaded == 0 && RemoveStuff() != 0) {
-                Info.BGAction = 8;
-                Info.BGParamA = BaseType;
-                Info.BGParamB = 0;
-                Info.Func = BGLoadCallback;
-                TheDownloadManager->BGPostRequest(1, &Info);
+            if (ContextArea == NULL) {
+                return;
             }
-            if (Active != 0) {
-                if (ContextArea == NULL) {
-                    return;
-                }
-                if (CTX(ContextArea)->InterestSpline != NULL) {
-                    DrawDebugSphere3(CTX(ContextArea)->InterestSpline->Points, 1.0f, 0xff00ff, 0, 2, 2500.0f);
-                }
+            if (CTX(ContextArea)->InterestSpline != NULL) {
+                DrawDebugSphere3(CTX(ContextArea)->InterestSpline->Points, 1.0f, 0xff00ff, 0, 2, 2500.0f);
             }
         }
     }
@@ -1196,12 +1196,11 @@ void CreatureRoomStuff::Process(gamepad_s *GamePad) {
                 CTX(ContextArea)->ForcedInterestPoint = CTX(ContextArea)->InterestSpline->NumPoints - 1;
             }
             if (PLAYER->State1444 == 2) {
-                CONTEXTVIEW *View = CTX(ContextArea);
-                if (GamePad->MenuCancel || (View->ForcedInterestPoint == 1 && GamePad->MenuActivate)) {
-                    View->ForcedExit = 1;
+                if (GamePad->MenuCancel || (CTX(ContextArea)->ForcedInterestPoint == 1 && GamePad->MenuActivate)) {
+                    CTX(ContextArea)->ForcedExit = 1;
 
-                    PLAYER->State1444 = 1;
                     PLAYER->Field14b4 = 0;
+                    PLAYER->State1444 = 1;
                     return;
                 }
             }
@@ -2334,7 +2333,6 @@ void PlayGRoomStuff::BgLoadCutScene(DOWNLOADINFO *Info) {
     int PirA;
     int PirB;
     int PirC;
-    CutSceneInfo *Csi;
     char *File;
 
     Id = Info->BGParamA;
@@ -2345,20 +2343,8 @@ void PlayGRoomStuff::BgLoadCutScene(DOWNLOADINFO *Info) {
         PircsInfo.OverrideBuffEnd = TheFrontEnd->MemSlots[0].BufferEnd;
         PircsInfo.file = File;
         PircsInfo.rate = 30.0f;
-        PirCutInfo.cutSceneInfo.head = NULL;
-        PirCutInfo.cutSceneInfo.tail = NULL;
-        PirCutInfo.cutSceneInfo.m_count = 0;
-        Csi = &PircsInfo;
-        Csi->next = NULL;
-        Csi->prev = PirCutInfo.cutSceneInfo.tail;
-        if (PirCutInfo.cutSceneInfo.tail != NULL) {
-            PirCutInfo.cutSceneInfo.tail->next = Csi;
-        }
-        PirCutInfo.cutSceneInfo.tail = Csi;
-        if (PirCutInfo.cutSceneInfo.head == NULL) {
-            PirCutInfo.cutSceneInfo.head = Csi;
-        }
-        PirCutInfo.cutSceneInfo.m_count++;
+        PirCutInfo.cutSceneInfo.Init();
+        PirCutInfo.cutSceneInfo.Append(&PircsInfo);
         sprintf(Name, "Thok_lod");
         DAT_00648c64 = 1;
         PirA = (int)GetAIMessage(AIMESSAGES, "PirakaNeededA", NULL);
@@ -2830,6 +2816,13 @@ void UnlockRoomStuff::Process(gamepad_s *GamePad) {
     }
 }
 
+/* Opens a window that is there and not yet open. */
+static __inline void OpenWindow(GUIWindow *Win) {
+    if (Win != NULL && !Win->active) {
+        Win->Activate(1);
+    }
+}
+
 void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
     char *Creat;
     int i;
@@ -2868,38 +2861,18 @@ void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
             break;
         }
         if (InsideSpline(BonusAreaLock[i], FPSPlayerTerrPos(DAT_00652cbc)) != 0) {
-            if (i == 0) {
-                if (!TheFrontEnd->UnlockedTrophy) {
-                    sprintf(TheFrontEnd->RoomDescStr, "UNLOCKROOM_DESC");
-                    if (TheFrontEnd->RoomDescWin != NULL && !TheFrontEnd->RoomDescWin->active) {
-                        TheFrontEnd->RoomDescWin->Activate(1);
-                    }
-                    if (LockedWindow != NULL && !LockedWindow->active) {
-                        LockedWindow->Activate(1);
-                    }
-                    break;
-                }
-            } else if (i == 1) {
-                if (!TheFrontEnd->UnlockedPiraka) {
-                    sprintf(TheFrontEnd->RoomDescStr, "LEVEL_PIRAKABEACH");
-                    if (TheFrontEnd->RoomDescWin != NULL && !TheFrontEnd->RoomDescWin->active) {
-                        TheFrontEnd->RoomDescWin->Activate(1);
-                    }
-                    if (LockedWindow != NULL && !LockedWindow->active) {
-                        LockedWindow->Activate(1);
-                    }
-                    break;
-                }
+            if (i == 0 && !TheFrontEnd->UnlockedTrophy) {
+                sprintf(TheFrontEnd->RoomDescStr, "UNLOCKROOM_DESC");
+            } else if (i == 1 && !TheFrontEnd->UnlockedPiraka) {
+                sprintf(TheFrontEnd->RoomDescStr, "LEVEL_PIRAKABEACH");
             } else if ((i == 2 || i == 3) && !TheFrontEnd->UnlockedCreature) {
                 sprintf(TheFrontEnd->RoomDescStr, " ");
-                if (TheFrontEnd->RoomDescWin != NULL && !TheFrontEnd->RoomDescWin->active) {
-                    TheFrontEnd->RoomDescWin->Activate(1);
-                }
-                if (LockedWindow != NULL && !LockedWindow->active) {
-                    LockedWindow->Activate(1);
-                }
-                break;
+            } else {
+                continue;
             }
+            OpenWindow(TheFrontEnd->RoomDescWin);
+            OpenWindow(LockedWindow);
+            break;
         }
     }
     if (InsideSpline(ChangeArea, FPSPlayerTerrPos(DAT_00652cbc)) != 0) {

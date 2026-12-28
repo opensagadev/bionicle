@@ -302,11 +302,7 @@ DEFORMERWEIGHTSARRAY **NuHGobjEvalDwa2(int nlayers, short *layers, NUANIMDATA2 *
                 curveflags = vtxanim->curveflags + vtxanim->ncurves * layer;
                 if (dwa != NULL) {
                     for (j = 0; j < blend_cnt; j++) {
-                        if (curveflags[j] == 0) {
-                            val = curves[j].data.constant;
-                        } else {
-                            val = NuAnimCurve2CalcValEx(&curves[j], &atimeblendanim, curveflags[j]);
-                        }
+                        val = NuAnimCurve2CalcVal(&curves[j], &atimeblendanim, curveflags[j]);
                         dwa->blend_factors[j] = val;
                     }
                 }
@@ -386,20 +382,12 @@ DEFORMERWEIGHTSARRAY **NuHGobjEvalDwaBlend2(int nlayers, short *layers, NUANIMDA
                 if (dwa != NULL) {
                     for (j = 0; j < blend_cnt; j++) {
                         if (j < ncurves1) {
-                            if (curveflags1[j] == 0) {
-                                val1 = curves1[j].data.constant;
-                            } else {
-                                val1 = NuAnimCurve2CalcValEx(&curves1[j], &atimeblendanim1, curveflags1[j]);
-                            }
+                            val1 = NuAnimCurve2CalcVal(&curves1[j], &atimeblendanim1, curveflags1[j]);
                         } else {
                             val1 = 0.0f;
                         }
                         if (j < ncurves2) {
-                            if (curveflags2[j] == 0) {
-                                val2 = curves2[j].data.constant;
-                            } else {
-                                val2 = NuAnimCurve2CalcValEx(&curves2[j], &atimeblendanim2, curveflags2[j]);
-                            }
+                            val2 = NuAnimCurve2CalcVal(&curves2[j], &atimeblendanim2, curveflags2[j]);
                         } else {
                             val2 = 0.0f;
                         }

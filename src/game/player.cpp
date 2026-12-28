@@ -3164,10 +3164,7 @@ void FaceInfo::Process(gamepad_s *GPad) {
         NuMtxRotateY(&LocalMtx, AngY);
         NuMtxRotateZ(&LocalMtx, AngZ);
         NuMtxScale(&LocalMtx, (NUVEC *)&Scale);
-        LocalMtx._30 = Tr.x;
-        LocalMtx._31 = Tr.y;
-        LocalMtx._32 = Tr.z;
-        LocalMtx._33 = Tr.w;
+        memcpy(&LocalMtx._30, &Tr, sizeof(VuVec));
         CharInst->mtx = *(NUMTX *)&Parent->TerrMtx();
         charbaseUpdateInst(CharInst, FRAMETIME);
         if (DAT_006517c0 != 0) {
@@ -3574,7 +3571,7 @@ void FPSPlayer::ProcessAbilityTrigger(gamepad_s *GamePad) {
                 Facing = fDot > 0.0f;
                 if (CanDo != 0 && (ClimbWallModeEnterTimer != 0.0f || (GamePad->SpecialAbility != 0 && Facing != 0))) {
                     ClimbAbilityTrigger = Trigger;
-                    if (TerrMtx().m[1][1] > ClimbForceMinUp && FullClimbMode == 0) {
+                    if (TerrMtx()[1].y > ClimbForceMinUp && FullClimbMode == 0) {
                         Dir = &ForcedDirection;
                         Dir->x = ClimbForceLength * Trigger->Mtx.m[2][0];
                         Dir->y = ClimbForceLength * Trigger->Mtx.m[2][1];
@@ -3650,9 +3647,11 @@ void FPSPlayer::ProcessAbilityTrigger(gamepad_s *GamePad) {
                 }
                 break;
             case 0:
-                if (CanDo != 0 && Trigger->Triggered == 0 && Trigger->Init != 0 && Trigger->Init->GameCriticalProgress != 0) {
-                    DAT_006517c0->FinishedProgressTask(Trigger);
-                    CurrentAbilityTrigger->Triggered = 1;
+                if (CanDo != 0 && Trigger->Triggered == 0) {
+                    if (Trigger->Init != 0 && Trigger->Init->GameCriticalProgress != 0) {
+                        DAT_006517c0->FinishedProgressTask(Trigger);
+                        CurrentAbilityTrigger->Triggered = 1;
+                    }
                 }
                 break;
         }

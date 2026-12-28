@@ -795,6 +795,7 @@ static __inline RTL *rtlNextLight(RTL *rtl, RTLSET *set, char *bucket, int *buck
  * accumulated. identity is -1 or an association id (bit 4 set: only lights that have an
  * assoc id). */
 static void rtlApplySetScaleLoop(RTLSET *set, RTLIDATA *l, NUVEC *pos, int identity) {
+    NUCOLOUR3 *hicol;
     int ident_exclusive;
     RTL *rtl;
     float d;
@@ -896,11 +897,13 @@ static void rtlApplySetScaleLoop(RTLSET *set, RTLIDATA *l, NUVEC *pos, int ident
                         if (d < rtl->fr * rtl->fr) {
                             if (rtl->fr <= rtl->r) {
                                 i = 1.0f;
+                                hicol = &rtl->hicol;
                             } else {
                                 root_d = NuFsqrt(d);
                                 i = 1.0f - MAX(0.0f, MIN(1.0f, (root_d - rtl->r) / (rtl->fr - rtl->r)));
+                                hicol = &rtl->hicol;
                             }
-                            if (i != 0.0f && i >= l->lgt_i[2] && (rtl->hicol.r != 0.0f || rtl->hicol.g != 0.0f || rtl->hicol.b != 0.0f)) {
+                            if (i != 0.0f && i >= l->lgt_i[2] && (hicol->r != 0.0f || hicol->g != 0.0f || hicol->b != 0.0f)) {
                                 InsertLight(rtl, l, i);
                             }
                             if (pos != NULL && rtl->has_specular) {

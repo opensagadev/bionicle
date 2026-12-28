@@ -299,13 +299,13 @@ float KdTerrain::SqrDistanceFromPoint(VuVec &P, VuVec &ClosestPoint, float Toler
 }
 
 bool KdTerrain::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
+    Result.FaceIndex = -1;
+    Result.Tofi = R.Length;
     KdStack<i16> NearStack;
     KdStack<i16> FarStack;
     KdStack<float> NearMinStack;
     KdStack<float> FarMinStack;
 
-    Result.FaceIndex = -1;
-    Result.Tofi = R.Length;
     NearStack.Push(0);
     NearMinStack.Push(0.0f);
     do {
@@ -356,38 +356,39 @@ bool KdTerrain::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
                 float d;
                 KdBucket *b = &Buckets[n->Back_Index];
                 d = RayCastAABB(b->Min, b->Max, R.Origin, R.Normal);
-                if (0.0f <= d && d < Result.Tofi) {
+                if (d >= 0.0f && d < Result.Tofi) {
                     for (unsigned int i = 0; i < b->NumTris(); i++) {
                         KdQuad *q = &Quads[b->TriIndex() + i];
-                        if (q->TerrainExtra == 0 || (FilterMask & q->TerrainExtra) == 0) {
-                            VuVec QMax;
-                            VuVec QMin;
-                            QMin.x = CORNER(q, 0)->x;
-                            QMin.y = CORNER(q, 2)->y;
-                            QMin.z = CORNER(q, 4)->z;
-                            QMax.x = CORNER(q, 6)->x;
-                            QMax.y = CORNER(q, 8)->y;
-                            QMax.z = CORNER(q, 10)->z;
-                            d = RayCastAABB(QMin, QMax, R.Origin, R.Normal);
-                            if (d >= 0.0f && d < Result.Tofi) {
-                                VuVec *V0 = &Verts[q->Indeces[0]];
-                                VuVec *V1 = &Verts[q->Indeces[1]];
-                                VuVec *V3 = &Verts[q->Indeces[3]];
-                                VuVec *V2 = &Verts[q->Indeces[2]];
-                                VuVec Normal;
-                                d = RayCastTri(*V2, *V1, *V0, R.Origin, R.Normal, Normal);
+                        if (q->TerrainExtra != 0 && (FilterMask & q->TerrainExtra) != 0) {
+                            continue;
+                        }
+                        VuVec QMax;
+                        VuVec QMin;
+                        QMin.x = CORNER(q, 0)->x;
+                        QMin.y = CORNER(q, 2)->y;
+                        QMin.z = CORNER(q, 4)->z;
+                        QMax.x = CORNER(q, 6)->x;
+                        QMax.y = CORNER(q, 8)->y;
+                        QMax.z = CORNER(q, 10)->z;
+                        d = RayCastAABB(QMin, QMax, R.Origin, R.Normal);
+                        if (d >= 0.0f && d < Result.Tofi) {
+                            VuVec *V0 = &Verts[q->Indeces[0]];
+                            VuVec *V1 = &Verts[q->Indeces[1]];
+                            VuVec *V3 = &Verts[q->Indeces[3]];
+                            VuVec *V2 = &Verts[q->Indeces[2]];
+                            VuVec Normal;
+                            d = RayCastTri(*V2, *V1, *V0, R.Origin, R.Normal, Normal);
+                            if (d >= 0.0f && d <= Result.Tofi) {
+                                Result.Tofi = d;
+                                Result.HitNormal = Normal;
+                                Result.FaceIndex = b->TriIndex() + i;
+                            }
+                            if (q->Indeces[2] != q->Indeces[3]) {
+                                d = RayCastTri(*V0, *V3, *V2, R.Origin, R.Normal, Normal);
                                 if (d >= 0.0f && d <= Result.Tofi) {
                                     Result.Tofi = d;
                                     Result.HitNormal = Normal;
                                     Result.FaceIndex = b->TriIndex() + i;
-                                }
-                                if (q->Indeces[2] != q->Indeces[3]) {
-                                    d = RayCastTri(*V0, *V3, *V2, R.Origin, R.Normal, Normal);
-                                    if (d >= 0.0f && d <= Result.Tofi) {
-                                        Result.Tofi = d;
-                                        Result.HitNormal = Normal;
-                                        Result.FaceIndex = b->TriIndex() + i;
-                                    }
                                 }
                             }
                         }

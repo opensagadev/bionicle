@@ -286,8 +286,8 @@ void GameSystem::PostRender(pipwindow_s *PipWindow) {
     }
 }
 
-void GameSystem::LoadLoadingScreen(char **FileName, NUMTL **p_Mtl, int *TexIds, int NumFiles, int a5, VARIPTR *Pntr, int Size, void *a8,
-                                   void *a9, void *a10) {
+void GameSystem::LoadLoadingScreen(char **FileName, NUMTL **p_Mtl, int *TexIds, int NumFiles, VARIPTR *Start, VARIPTR *End,
+                                   int MemAllocSize, VARIPTR *LoadStart, VARIPTR *LoadEnd, VARIPTR *LoadPtr) {
     NUMTL *Mtl;
     char tempFileName[150];
     char storeFileName[150];
@@ -305,11 +305,11 @@ void GameSystem::LoadLoadingScreen(char **FileName, NUMTL **p_Mtl, int *TexIds, 
         }
     }
     if (LoadingScreenBufferStart.voidptr == NULL) {
-        addr = Pntr->intaddr;
+        addr = End->intaddr;
         LoadingScreenBufferEnd.intaddr = addr;
-        addr = (addr - Size - 1) & 0xfffffff0;
+        addr = (addr - MemAllocSize - 1) & 0xfffffff0;
         LoadingScreenBufferStart.intaddr = addr;
-        Pntr->intaddr = addr;
+        End->intaddr = addr;
         LoadingScreenBufferPntr.intaddr = LoadingScreenBufferStart.intaddr;
     }
     for (i = 0; i < NumFiles; i++) {
@@ -2212,35 +2212,36 @@ void GameSystem::Reset() {
     DebFreeAllChunksInstantly();
 }
 
-void GameSystem::LoadLoadingScreen1(char *FileName, int a5, VARIPTR *Pntr, int Size) {
+void GameSystem::LoadLoadingScreen1(char *FileName, VARIPTR *Start, VARIPTR *End, int MemAllocSize) {
     char *Table[1];
 
     Table[0] = FileName;
-    LoadLoadingScreen(Table, LoadingScreenMtl, LoadingScreenTexId, 1, a5, Pntr, Size, &LoadingScreenBufferStart, &LoadingScreenBufferEnd,
-                      &LoadingMasksPntr);
+    LoadLoadingScreen(Table, LoadingScreenMtl, LoadingScreenTexId, 1, Start, End, MemAllocSize, &LoadingScreenBufferStart,
+                      &LoadingScreenBufferEnd, &LoadingMasksPntr);
 }
 
-void GameSystem::LoadLoadingMasks(int a5, VARIPTR *Pntr, int Size) {
+void GameSystem::LoadLoadingMasks(VARIPTR *Start, VARIPTR *End, int MemAllocSize) {
     char *Table[6];
     char files[6][64];
-    int i;
     int CannisterChar;
+    int LevelChar;
+    int i;
 
-    sprintf(files[4], "unlock\\imgs\\char_%i.pnt", Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed] + 1);
     for (i = 0; i < 4; i++) {
         sprintf(files[i], "unlock\\imgs\\mask_%i.pnt", Game.LevelMaskIds[i] + 1);
         Table[i] = files[i];
     }
-    CannisterChar = Game.LevelsAvailable->UnlockCharId[Game.LastLevelPlayed];
+    CannisterChar = Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed];
+    sprintf(files[4], "unlock\\imgs\\char_%i.pnt", CannisterChar + 1);
     Table[4] = files[4];
-    if (CannisterChar == -1) {
-        sprintf(files[5], " ");
-        Table[5] = files[5];
+    LevelChar = Game.LevelsAvailable->UnlockCharId[Game.LastLevelPlayed];
+    if (LevelChar != -1) {
+        sprintf(files[5], "unlock\\imgs\\char_%i.pnt", LevelChar + 1);
     } else {
-        sprintf(files[5], "unlock\\imgs\\char_%i.pnt", CannisterChar + 1);
-        Table[5] = files[5];
+        sprintf(files[5], " ");
     }
-    LoadLoadingScreen(Table, LoadingMasksMtl, LoadingMasksTexId, 6, a5, Pntr, Size, &LoadingMasksStart, &LoadingMasksEnd,
+    Table[5] = files[5];
+    LoadLoadingScreen(Table, LoadingMasksMtl, LoadingMasksTexId, 6, Start, End, MemAllocSize, &LoadingMasksStart, &LoadingMasksEnd,
                       &LoadingMasksPntr);
 }
 

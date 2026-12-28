@@ -21,11 +21,9 @@ extern float FRAMETIME;
 #define GF(off) (Game.GenFlags[off])
 
 void AmbSfxMgr::Display() {
-    char Text[64];
-    char Text2[64];
     int i;
     int j;
-
+    char Text[64];
     if (GF(0x56) != 0) {
         sprintf(Text, "Active Areas: ");
         NuQFntPushPrintMode(2);
@@ -39,6 +37,7 @@ void AmbSfxMgr::Display() {
         NuQFntPopPrintMode();
         for (i = 0; i < 7; i++) {
             if (LEV->AmbArea[i].Active) {
+                char Text2[64];
                 sprintf(Text2, "Area %i:- %s", i, LEV->AmbArea[i].Name);
                 NuQFntPushPrintMode(2);
                 NuQFntPushCoordinateSystem((NUQFNT_CSMODE)3);
@@ -65,6 +64,7 @@ void AmbSfxMgr::Display() {
             if (LEV->AmbArea[i].Active) {
                 for (j = 0; j < 4; j++) {
                     if (LEV->AmbArea[i].Sfx[j] != NULL && LEV->AmbArea[i].Sfx[j]->Playing != -1.0f) {
+                        char Text2[64];
                         sprintf(Text2, "%s", LEV->AmbArea[i].Sfx[j]->Name);
                         NuQFntPushPrintMode(2);
                         NuQFntPushCoordinateSystem((NUQFNT_CSMODE)3);

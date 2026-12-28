@@ -470,11 +470,11 @@ void Squiggle::Process() {
     a = (int)(RotationOffsVal * 65536.0f);
     fStep = NU_SIN_LUT(a) * BeamAmp * FRAMETIME;
     fStep *= BeamSpeed;
-    Rotations = fStep + FRAMETIME * BeamSpeed + Rotations;
-    if (Rotations > 1.0f) {
-        Rotations -= 1.0f;
-    } else if (Rotations < 0.0f) {
-        Rotations += 1.0f;
+    Rotations[0] = fStep + FRAMETIME * BeamSpeed + Rotations[0];
+    if (Rotations[0] > 1.0f) {
+        Rotations[0] -= 1.0f;
+    } else if (Rotations[0] < 0.0f) {
+        Rotations[0] += 1.0f;
     }
     RotationOffsVal = FRAMETIME * BeamAmpSpeed + RotationOffsVal;
     if (RotationOffsVal > 1.0f) {
@@ -651,7 +651,9 @@ void Squiggle::Init(int _UniqueId, VuVec &_A, VuVec &_B, bulletdef_s *pDef, floa
     UniqueId = _UniqueId;
     ValidTime = _ValidTime;
     InitValidTime = _ValidTime;
-    Rotations = 0.0f;
+    for (int i = 0; i < 1; i++) {
+        Rotations[i] = i * 0.25f;
+    }
     if (pDef != NULL) {
         ElecSizeW = pDef->ElecSizeW;
         ElecSizeL = pDef->ElecSizeL;

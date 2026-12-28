@@ -795,37 +795,35 @@ void CutSceneManager::CheckProxies() {
     }
 }
 
+static __forceinline void VuMtxSetNuMtx(VuMtx *d, NUMTX &mIn) {
+    memcpy(d, &mIn, sizeof(NUMTX));
+}
+
 void CutSceneController::SetCutscene(char *pcCutscene, float fTimer) {
     CutInfo *&info = theCutSceneManager->LevelCutInfo;
     CutSceneInfo *csi;
-    instNUGCUTSCENE *icut;
     NUGCUTLOCATORSYS *locsys;
-    char *type;
     int i;
     int j;
 
-    if (info == NULL || info->loaded == 0 || (csi = info->FindCutSceneInfo(pcCutscene)) == NULL) {
-        icut = NULL;
-    } else {
-        icut = csi->GetLevelCutSceneInst((MemoryBuffer &)info->Mem);
-    }
-    mpCutscene = icut;
+    mpCutscene = (info != NULL && info->loaded != 0 && (csi = info->FindCutSceneInfo(pcCutscene)) != NULL)
+                     ? csi->GetLevelCutSceneInst((MemoryBuffer &)info->Mem)
+                     : NULL;
     mfTimerInit = fTimer;
-    if (icut != NULL && icut->cutscene != NULL) {
-        locsys = icut->cutscene->locators;
+    if (mpCutscene != NULL && mpCutscene->cutscene != NULL) {
+        locsys = mpCutscene->cutscene->locators;
         if (locsys != NULL) {
             for (i = 0; i < locsys->nlocators; i++) {
-                type = *(char **)&locsys->locator_types[locsys->locators[i].locator_type];
-                if (NuStrIStr(type, "aiLock") != 0) {
+                if (NuStrIStr(locsys->locator_types[locsys->locators[i].locator_type].name, "aiLock") != 0) {
                     for (j = 0; j < 4; j++) {
                         if (AIMagnetLocIx[j] == -1) {
-                            (VuMtx &)AIMagnetMtx[j] = *(VuMtx *)&locsys->locators[i];
+                            VuMtxSetNuMtx((VuMtx *)&AIMagnetMtx[j], locsys->locators[i].mtx);
                             AIMagnetLocIx[j] = i;
                             break;
                         }
                     }
-                } else if (NuStrIStr(type, "aiQuery") != 0) {
-                    AIQueryMtx = *(VuMtx *)&locsys->locators[i];
+                } else if (NuStrIStr(locsys->locator_types[locsys->locators[i].locator_type].name, "aiQuery") != 0) {
+                    VuMtxSetNuMtx(&AIQueryMtx, locsys->locators[i].mtx);
                     AIQueryLocIx = i;
                 }
             }

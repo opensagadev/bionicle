@@ -403,8 +403,8 @@ struct GameSystem {
     void Render(pipwindow_s *PipWindow);
     void RenderPostFx(pipwindow_s *PipWindow);
     void PostRender(pipwindow_s *PipWindow);
-    void LoadLoadingScreen(char **FileName, NUMTL **p_Mtl, int *TexIds, int NumFiles, int a5, VARIPTR *Pntr, int Size, void *a8, void *a9,
-                           void *a10);
+    void LoadLoadingScreen(char **FileName, NUMTL **p_Mtl, int *TexIds, int NumFiles, VARIPTR *Start, VARIPTR *End, int MemAllocSize,
+                           VARIPTR *LoadStart, VARIPTR *LoadEnd, VARIPTR *LoadPtr);
     void DumpLoadingScreen(VARIPTR *End, int ResetEnd, int numScreens, int *TexIds, NUMTL **p_Mtl, int *Slot, VARIPTR *SavedEnd);
     void LevelPreLoad(leveldata_s *Lev, VARIPTR *Pntr, VARIPTR *End);
     void BeginLevel(leveldata_s *Lev, VARIPTR *Pntr, VARIPTR *End);
@@ -424,8 +424,8 @@ struct GameSystem {
     void MemWatchResetToPermMem();
     void MemWatchStart(char *Name);
     void MemWatchStop();
-    void LoadLoadingScreen1(char *FileName, int a5, VARIPTR *Pntr, int Size);
-    void LoadLoadingMasks(int a5, VARIPTR *Pntr, int Size);
+    void LoadLoadingScreen1(char *FileName, VARIPTR *Start, VARIPTR *End, int MemAllocSize);
+    void LoadLoadingMasks(VARIPTR *Start, VARIPTR *End, int MemAllocSize);
     void RemoveTempOnly();
     void AddOnceOnly(VARIPTR *Pntr, VARIPTR *End);
     void AddLevelOnly(VARIPTR *Pntr, VARIPTR *End);

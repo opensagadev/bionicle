@@ -63,8 +63,8 @@ int EdRenderControlText(EDUIMENU *menu, EDUIITEM *item, int x, int y, int w, int
 
     item->xp = x;
     item->yp = y;
-    h = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    h = (int)EDUI_LINES(NuQFntHeight(system_qfont), 1.25f);
+    yoff = (int)(EDUI_LINES(NuQFntHeight(system_qfont), 1.0f) + NuQFntBaseline(system_qfont));
     NuRndrRect2di(x << 4, y << 3, w << 4, h << 3, item->attr.bcol[item->highlight & 1], uimtls[ui_bgmtl]);
     NuQFntSet(system_qfont);
     NuQFntSetColour(system_qfont, item->attr.acol[item->highlight & 1]);
@@ -122,17 +122,16 @@ void cbEdLevelSetBit(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 }
 
 static void cbCreateBitFlagList(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    int mask;
     EDUIMENU *submenu;
+    int mask;
+    int bits;
 
     edBitToggleControl = (EdBitToggleControl *)item->uval;
     submenu = eduiMenuCreate(menu->x + 10, menu->y + 10, 180, 250, EdLevelFnt, cbEdLevelDestroy, "Bit Control");
-    int i;
     if (submenu) {
-        int bits;
-        for (i = 0; edBitToggleControl->BitFlags[i].flagId != -1; i++) {
+        for (int i = 0; edBitToggleControl->BitFlags[i].flagId != -1; i++) {
             mask = 1 << edBitToggleControl->BitFlags[i].flagId;
-            edBitToggleControl->pRef->GetMemberData(edBitToggleControl->pObject, EdType_Int, &bits, 0);
+            edBitToggleControl->GetVal(bits);
             eduiMenuAddItem(submenu, eduiItemCheckCreate(edBitToggleControl->BitFlags[i].flagId, &EdLevelAttr, (bits & mask) != 0, 0,
                                                          cbEdLevelSetBit, edBitToggleControl->BitFlags[i].flagDesc));
         }

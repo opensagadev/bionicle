@@ -1598,19 +1598,19 @@ void Creature::EvalAnimRoot(NUMTX *mtx, NUVEC *_t0, NUVEC *_t1, NUVEC *loc_off, 
 
     if (CharInst->cur_state.state != -1 && CharInst->cur_state.entry->track_root != 0) {
         if (RootAnimTime[0] > CharInst->cur_state.time || RootAnimState[0] != CharInst->cur_state.state) {
-            ro[0].x = trans[0].x;
-            ro[0].y = trans[0].y;
-            ro[0].z = trans[0].z;
-            ro[0].w = 1.0f;
+            ro[0][0] = trans[0].x;
+            ro[0][1] = trans[0].y;
+            ro[0][2] = trans[0].z;
+            ro[0][3] = 1.0f;
             RootAnimState[0] = CharInst->cur_state.state;
         }
-        RootDelta[0].x = trans[0].x - ro[0].x;
+        RootDelta[0].x = trans[0].x - ro[0][0];
         RootDelta[0].y = 0.0f;
-        RootDelta[0].z = trans[0].z - ro[0].z;
-        ro[0].x = trans[0].x;
-        ro[0].y = trans[0].y;
-        ro[0].z = trans[0].z;
-        ro[0].w = 1.0f;
+        RootDelta[0].z = trans[0].z - ro[0][2];
+        ro[0][0] = trans[0].x;
+        ro[0][1] = trans[0].y;
+        ro[0][2] = trans[0].z;
+        ro[0][3] = 1.0f;
         RootAnimTime[0] = CharInst->cur_state.time;
     } else {
         RootDelta[0] = nuvec_zero;
@@ -1618,15 +1618,15 @@ void Creature::EvalAnimRoot(NUMTX *mtx, NUVEC *_t0, NUVEC *_t1, NUVEC *loc_off, 
     }
     if (CharInst->next_state.state != -1 && CharInst->next_state.entry->track_root != 0) {
         if (RootAnimTime[1] > CharInst->next_state.time || RootAnimState[1] != CharInst->next_state.state) {
-            ro[1].x = trans[1].x;
-            ro[1].y = trans[1].y;
-            ro[1].z = trans[1].z;
-            ro[1].w = 1.0f;
+            ro[1][0] = trans[1].x;
+            ro[1][1] = trans[1].y;
+            ro[1][2] = trans[1].z;
+            ro[1][3] = 1.0f;
             RootAnimState[1] = CharInst->next_state.state;
         }
-        RootDelta[1].x = trans[1].x - ro[1].x;
+        RootDelta[1].x = trans[1].x - ro[1][0];
         RootDelta[1].y = 0.0f;
-        RootDelta[1].z = trans[1].z - ro[1].z;
+        RootDelta[1].z = trans[1].z - ro[1][2];
         ro[1].Set(trans[1].x, trans[1].y, trans[1].z);
         RootAnimTime[1] = CharInst->next_state.time;
     } else {

@@ -10,6 +10,7 @@ extern "C" {
 #include "nu2api/numath/nutrig.h"
 }
 #include <math.h>
+#include <string.h>
 #include "nu2api/numath/nufloat.h"
 #include "game/target.h"
 #include "game/levelmgr.h"
@@ -1229,17 +1230,14 @@ int TargetManager::CollideContactDamageTargets(VuMtx &Mtx, VuVec &_Radius) {
 }
 
 void TargetManager::GenerateTargetMtx(VuMtx *MtxPtr, VuVec *TPos, VuMtx *CamMtxPtr) {
-    VuVec *Row2;
-    VuVec *CamPos;
-
     if (TPos == NULL) {
         NuMtxCopy((NUMTX *)MtxPtr, (NUMTX *)CamMtxPtr);
         return;
     }
-    Row2 = (VuVec *)&MtxPtr->m[2][0];
-    CamPos = (VuVec *)&CamMtxPtr->m[3][0];
-    *Row2 = *TPos;
-    Row2->x = Row2->x - CamMtxPtr->m[3][0];
+    VuVec *Row2 = &(*MtxPtr)[2];
+    VuVec *CamPos = &(*CamMtxPtr)[3];
+    (*MtxPtr)[2] = *TPos;
+    Row2->x = Row2->x - CamPos->x;
     Row2->y = Row2->y - CamPos->y;
     Row2->z = Row2->z - CamPos->z;
     NuVecNorm((NUVEC *)Row2, (NUVEC *)Row2);
@@ -1251,7 +1249,7 @@ void TargetManager::GenerateTargetMtx(VuMtx *MtxPtr, VuVec *TPos, VuMtx *CamMtxP
     MtxPtr->m[0][3] = 0.0f;
     MtxPtr->m[1][3] = 0.0f;
     MtxPtr->m[2][3] = 0.0f;
-    *(VuVec *)&MtxPtr->m[3][0] = *CamPos;
+    memcpy(&(*MtxPtr)[3], CamPos, sizeof(VuVec));
 }
 
 void TargetManager::GenerateTargetMtx(VuMtx *MtxPtr, int TargetId, VuMtx *CamMtxPtr) {

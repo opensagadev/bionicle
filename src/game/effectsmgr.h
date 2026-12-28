@@ -38,7 +38,7 @@ struct Squiggle {
     /* 0x24 */ int iMtl;
     /* 0x28 */ float InitValidTime;
     /* 0x2c */ float ValidTime;
-    /* 0x30 */ float Rotations;
+    /* 0x30 */ float Rotations[1];
     /* 0x34 */ float RotationOffsVal;
     /* 0x38 */ float fRandomLife;
     /* 0x3c */ unsigned int bRandomStateOn : 1;

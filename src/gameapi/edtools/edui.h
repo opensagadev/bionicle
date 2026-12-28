@@ -8,6 +8,10 @@
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuqfnt.h"
 
+/* A text height in the editor's menu lines, which are an eighth of the font's unit. The name is ours; the code of all five users shows it.
+ */
+#define EDUI_LINES(height, scale) ((height) * ((scale) / 8.0f))
+
 typedef struct nugraph_s NUGRAPH;
 typedef struct eduimenu_s EDUIMENU;
 typedef struct eduiitem_s EDUIITEM;

@@ -163,13 +163,14 @@ void TerrainCharacter::SetRadius(float _Radius, float _ScaleY, float _Radius2D) 
     }
     Radius = _Radius;
     ScaleY = _ScaleY;
-    RadiusVec.y = _Radius * _ScaleY;
-    RadiusVec.x = _Radius;
-    RadiusVec.z = RadiusVec.x;
-    RadiusVec.w = 0.0f;
-    ro->z = 0.0f;
+    VuVec *rv = &RadiusVec;
+    rv->y = _Radius * _ScaleY;
+    rv->x = _Radius;
+    rv->z = rv->x;
+    rv->w = 0.0f;
     ro->y = _Radius * ScaleY;
     ro->x = 0.0f;
+    ro->z = 0.0f;
     ro->w = 0.0f;
     float negr = -Radius;
     VuVec *fo = &FloorOffset;

@@ -145,6 +145,25 @@ template <class T> struct CSListHdr {
         }
     }
 
+    void Init() {
+        tail = NULL;
+        head = NULL;
+        m_count = 0;
+    }
+
+    void Append(T *node) {
+        node->next = NULL;
+        node->prev = tail;
+        if (tail != NULL) {
+            tail->next = node;
+        }
+        tail = node;
+        if (head == NULL) {
+            head = node;
+        }
+        m_count++;
+    }
+
     void Remove(T *node) {
         ((CSListRaw *)this)->RemoveNode((CSNode *)node);
     }

@@ -3526,25 +3526,18 @@ static int Action_HideFromPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
 static float preseek_timeout;
 
 static int Action_PlayCutscene(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
-    instNUGCUTSCENE *icut;
-    int stop;
-    float rate;
-    int i;
     char *c;
     char *name;
-    char *sfxname;
+    int i = 0;
+    int stop = 0;
+    float rate = 30.0f;
     unsigned char &iFlags = processor->action_data2;
-    int dummycut;
     float &levelend = processor->action_data4;
-    int cut_none;
+    char *sfxname = NULL;
+    int dummycut = 0;
+    instNUGCUTSCENE *icut = NULL;
+    int cut_none = 0;
 
-    i = 0;
-    stop = 0;
-    rate = 30.0f;
-    sfxname = NULL;
-    dummycut = 0;
-    icut = NULL;
-    cut_none = 0;
     if (Game.GenFlags[0x77] == 0) {
         if (init) {
             preseek_timeout = 0.0f;
@@ -4569,7 +4562,9 @@ static int Action_VisorakAttackShort(AISYS *aisys, AISCRIPTPROCESS *processor, A
                     if ((processor->action_data1 & 3) == 0) {
                         ai->clockwise ^= 1;
                         if (NuRandFloat() < processor->action_data5) {
-                            if ((processor->action_data2 & 2) != 0 || ((processor->action_data2 & 1) != 0 && NuRandFloat() < 0.5f)) {
+                            if ((processor->action_data2 & 2) != 0) {
+                                cr->CPad.jump = 1;
+                            } else if ((processor->action_data2 & 1) != 0 && NuRandFloat() < 0.5f) {
                                 cr->CPad.jump = 1;
                             }
                             processor->action_timer = 0.5f;

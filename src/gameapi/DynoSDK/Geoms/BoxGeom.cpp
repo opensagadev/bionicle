@@ -258,7 +258,6 @@ bool BoxGeom::SphereCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
 }
 
 void BoxGeom::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
-    VuVec Ea;
     float Sign = 1.0f;
     float MaxCosAngle = -3.4028235e38f;
     Feature.ReverseWinding = false;
@@ -278,16 +277,15 @@ void BoxGeom::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
     float *E = &Extents.x;
     int a = (Face + 1) % 3;
     int b = (Face + 2) % 3;
-    VuVec FaceNormal;
-    FaceNormal = ((VuVec *)Transform)[Face] * Sign;
-    Ea = ((VuVec *)Transform)[a] * E[a];
-    VuVec Eb;
-    Eb = ((VuVec *)Transform)[b] * E[b];
-    FaceNormal = FaceNormal * E[Face];
+    VuVec Dir;
+    Dir = ((VuVec *)Transform)[Face] * Sign;
+    VuVec Ea = ((VuVec *)Transform)[a] * E[a];
+    VuVec Eb = ((VuVec *)Transform)[b] * E[b];
+    VuVec FaceNormal = Dir * E[Face];
     Feature.Radius = 0.0f;
     Feature.NumPoints = 4;
-    Feature.Points[0] = (FaceNormal.AddFwd(*(VuVec *)Transform->m[3]) + Ea) + Eb;
-    Feature.Points[1] = (FaceNormal.AddFwd(*(VuVec *)Transform->m[3]) + Ea) - Eb;
+    Feature.Points[0] = Eb + (Ea + FaceNormal.AddFwd(*(VuVec *)Transform->m[3]));
+    Feature.Points[1] = (Ea + FaceNormal.AddFwd(*(VuVec *)Transform->m[3])) - Eb;
     Feature.Points[2] = (FaceNormal.AddFwd(*(VuVec *)Transform->m[3]) - Ea) - Eb;
-    Feature.Points[3] = (FaceNormal.AddFwd(*(VuVec *)Transform->m[3]) - Ea) + Eb;
+    Feature.Points[3] = Eb + (FaceNormal.AddFwd(*(VuVec *)Transform->m[3]) - Ea);
 }
