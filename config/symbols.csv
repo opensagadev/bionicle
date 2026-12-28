@@ -1263,7 +1263,7 @@ address,symbol,size,ctype,unit
 0x0044bd20,?RemoveDependancies@GameSystem@@QAEXHH@Z,21,,game/gamesys.cpp
 0x0044bd40,?SetupRoomVisList@GameSystem@@QAEXPATvariptr_u@@0@Z,105,,game/gamesys.cpp
 0x0044bdb0,?GetParamInfo@GameSystem@@QAEXHPAPADPAPAM@Z,72,,game/gamesys.cpp
-0x0044be00,?InterpretPad@GameSystem@@QAEXPAUgamepad_s@@PAPAUnupad_s@@PAH@Z,3039,,game/gamesys.cpp
+0x0044be00,?InterpretPad@GameSystem@@QAEXPAUgamepad_s@@PAPAUnupad_s@@PAH@Z,3028,,game/gamesys.cpp
 0x0044c9e0,?AddAnalogueStickToDpad@GameSystem@@QAEXPAUnupad_s@@PAI1@Z,207,,game/gamesys.cpp
 0x0044cab0,?NextFreeMemWatch@GameSystem@@QAEPAUmemwatch_s@@PAD@Z,123,,game/gamesys.cpp
 0x0044cb30,?MemWatchResetToPermMem@GameSystem@@QAEXXZ,72,,game/gamesys.cpp
@@ -2132,7 +2132,7 @@ address,symbol,size,ctype,unit
 0x0047c180,?ShootableDamage@LevelManager@@QAEXPAUSHOOTABLE@@HHHPAUTargetInfo@@HPAUVuVec@@@Z,895,,game/levelmgr.cpp
 0x0047c510,?AddProgressTask@LevelManager@@QAEXPAUSHOOTABLEINIT@@@Z,126,,game/levelmgr.cpp
 0x0047c590,game/levelmgr.cpp:?ShootableDamageFn@@YAXPAUTargetInfo@@HHH0HPAUVuVec@@@Z,50,,
-0x0047c5d0,?PuzzleSegmentCompleted@LevelManager@@QAEXPAUPUZZLE@@PAUPUZZLESEGMENT@@@Z,1752,,game/levelmgr.cpp
+0x0047c5d0,?PuzzleSegmentCompleted@LevelManager@@QAEXPAUPUZZLE@@PAUPUZZLESEGMENT@@@Z,1768,,game/levelmgr.cpp
 0x0047ccc0,?PuzzleSegmentWaitingToStart@LevelManager@@QAEXPAUPUZZLE@@PAUPUZZLESEGMENT@@PAUgamepad_s@@@Z,2097,,game/levelmgr.cpp
 0x0047d500,?ProcessPuzzles@LevelManager@@QAEXPAUgamepad_s@@@Z,609,,game/levelmgr.cpp
 0x0047d770,?RegisterShootableSingle@LevelManager@@QAEXPAUSHOOTABLEINIT@@PADPAUPUZZLESEGMENT@@PATvariptr_u@@3PAUSHOOTABLE@@PAUVuVec@@@Z,2416,,game/levelmgr.cpp
@@ -3205,7 +3205,7 @@ address,symbol,size,ctype,unit
 0x004c84d0,?charbaseFindAnimState@@YAHPAUcharinst_s@@PAD@Z,74,,gameapi/charsys/charbase.cpp
 0x004c8520,?charbaseFindAnimStateByDef@@YAHPAUchardef_s@@PAD@Z,65,,gameapi/charsys/charbase.cpp
 0x004c8570,?EvalNextAnim@@YAPAUcharanimnext_s@@PAUcharinst_s@@PAUcharanimstate_s@@PAUcharanimentry_s@@H@Z,222,,gameapi/charsys/charbase.cpp
-0x004c8650,?charbaseSetAnim@@YAHPAUcharinst_s@@HH@Z,2172,,gameapi/charsys/charbase.cpp
+0x004c8650,?charbaseSetAnim@@YAHPAUcharinst_s@@HH@Z,2178,,gameapi/charsys/charbase.cpp
 0x004c8eb0,?charbaseModuleFree@@YAXPAUcharinst_s@@@Z,63,,gameapi/charsys/charbase.cpp
 0x004c8ef0,?charbaseFreeInst@@YAXPAUcharinst_s@@@Z,48,,gameapi/charsys/charbase.cpp
 0x004c8f20,?charbaseModuleAlloc@@YAXPAUcharinst_s@@@Z,63,,gameapi/charsys/charbase.cpp
@@ -15707,7 +15707,8 @@ address,symbol,size,ctype,unit
 0x005f6994,game/frontend.cpp:$T23835,,,
 0x005f69b8,game/GameMgr.cpp:$T14366,,,
 0x005f6a00,game/help.cpp:$T18528,,,
-0x005f6a3c,game/levelmgr.cpp:$T32426,,,
+0x005f6a3c,game/levelmgr.cpp:$T32424,,,
+0x005f6a60,game/levelmgr.cpp:$T32664,,,
 0x005f6a60,game/levelmgr.cpp:$T32666,,,
 0x005f6ab0,game/player.cpp:$T27675,,,
 0x005f6adc,game/player.cpp:$T27581,,,
@@ -15722,12 +15723,13 @@ address,symbol,size,ctype,unit
 0x005f6cb0,game/WeaponArc.cpp:$T17900,,,
 0x005f6cd4,game/WeaponManager.cpp:$T20962,,,
 0x005f6d00,game/WeaponManager.cpp:$T21672,,,
-0x005f6d2c,gameapi/gui/guimaker/GuiMaker.cpp:$T15042,,,
-0x005f6d7c,gameapi/gui/guimaker/GuiMaker.cpp:$T15622,,,
-0x005f6db0,gameapi/gui/guimaker/GuiMaker.cpp:$T16005,,,
+0x005f6d2c,gameapi/gui/guimaker/GuiMaker.cpp:$T15039,,,
+0x005f6d7c,gameapi/gui/guimaker/GuiMaker.cpp:$T15619,,,
+0x005f6db0,gameapi/gui/guimaker/GuiMaker.cpp:$T16003,,,
+0x005f6de4,gameapi/gui/guimaker/GuiMaker.cpp:$T16514,,,
 0x005f6de4,gameapi/gui/guimaker/GuiMaker.cpp:$T16516,,,
-0x005f6e08,gameapi/gui/guimaker/GuiMaker.cpp:$T16205,,,
-0x005f6e2c,gameapi/gui/guimaker/GuiMaker.cpp:$T16181,,,
+0x005f6e08,gameapi/gui/guimaker/GuiMaker.cpp:$T16203,,,
+0x005f6e2c,gameapi/gui/guimaker/GuiMaker.cpp:$T16179,,,
 0x005f6e50,gameapi/gui/guimaker/GuiParser.cpp:$T7675,,,
 0x005f6e74,gameapi/edlevel/edlevel.cpp:$T8431,,,
 0x005f6e98,gameapi/edlevel/edlevel.cpp:$T8132,,,

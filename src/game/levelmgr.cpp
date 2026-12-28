@@ -5453,19 +5453,19 @@ void LevelManager::FindShootable(VARIPTR *Buffer, VARIPTR *BufferEnd) {
         ShootableCount = 0;
         S2CCount = 0;
         memset(Init, 0, sizeof(SHOOTABLEINIT));
-        Init->CollRadius = 1.0f;
-        Init->CollRadiusYScale = 1.0f;
         Init->InitialActive = 1;
         Init->Targetable = 1;
+        Init->CollRadius = 1.0f;
+        Init->CollRadiusYScale = 1.0f;
         Init->WobbleScale = 1.0f;
         Init->Name = DefaultPuzzleShootableName;
         Init->Vulnerable = 0xe4007f;
         Init->NotVulnerable = 0;
         Init->HealthPickupChance = 0.0f;
         Init->LegoTarget = 100;
+        DefaultPuzzleShootableInit.InitialHits = 25;
         DefaultPuzzleShootableInit.InitialActive = 0;
         DefaultPuzzleShootableInit.RefOnly = 1;
-        DefaultPuzzleShootableInit.InitialHits = 25;
         DefaultPuzzleShootableInit.DetonatePartName = "GenericEffectA";
         DefaultPuzzleShootableInit.MinLegoPickups = 10;
         DefaultPuzzleShootableInit.MaxLegoPickups = 20;
@@ -5475,24 +5475,15 @@ void LevelManager::FindShootable(VARIPTR *Buffer, VARIPTR *BufferEnd) {
             Counts[i][0] = 0;
             Counts[i][1] = 0;
         }
-        Cur = Init;
-        if (Init != NULL) {
-            do {
-                if (InList) {
-                    goto counted;
-                }
-                if (&DefaultPuzzleShootableInit == Init) {
-                    InList = 1;
-                }
-                Cur = Cur->Next;
-            } while (Cur != NULL);
-            if (InList) {
-                goto counted;
+        for (Cur = LEV->LevelControl.ShootableInit; Cur != NULL && !InList; Cur = Cur->Next) {
+            if (&DefaultPuzzleShootableInit == Init) {
+                InList = 1;
             }
         }
-        DefaultPuzzleShootableInit.Next = Init;
-        LEV->LevelControl.ShootableInit = &DefaultPuzzleShootableInit;
-    counted:
+        if (!InList) {
+            DefaultPuzzleShootableInit.Next = Init;
+            LEV->LevelControl.ShootableInit = &DefaultPuzzleShootableInit;
+        }
         for (Init = LEV->LevelControl.ShootableInit; Init != NULL; Init = Init->Next) {
             if (!Init->RefOnly && Init->Amend == NULL) {
                 if (Init->Objs[0].Name != NULL) {
@@ -5953,7 +5944,8 @@ void LevelManager::PuzzleSegmentCompleted(PUZZLE *puzz, PUZZLESEGMENT *seg) {
     int j;
 
     if (seg->Automatic == 0) {
-        memset(&TheProfile.ToolTips[2], 0, 8);
+        TheProfile.ToolTips[2] = 0;
+        TheProfile.ToolTips[3] = 0;
     }
     if (puzz->SuppressLego == 0 && ((seg->bPickupDelay != 0 && seg->PickupDelay == 100.0f && seg->Repeat <= 1) || seg->SegColour == 7 ||
                                     (seg->HoldDuration == 0.0f && seg->bPickupDelay == 0))) {
@@ -5977,14 +5969,12 @@ void LevelManager::PuzzleSegmentCompleted(PUZZLE *puzz, PUZZLESEGMENT *seg) {
         if (puzz->FromRef != 0) {
             *(VuVec *)&seg->BecomeShootable->Mtx.m[3][0] += puzz->Pos;
             if (puzz->MovedToRoot != 0) {
-                VuVec down;
+                *(V128 *)&seg->BecomeShootable->Mtx.m[3][0] = *(V128 *)&puzz->Pos;
+                seg->BecomeShootable->Mtx.m[3][1] += puzz->RootOffset;
+                float Tofi = 10.0f;
                 VuVec start;
-                float Tofi;
-                *(VuVec *)&seg->BecomeShootable->Mtx.m[3][0] = puzz->Pos;
-                Tofi = 10.0f;
-                seg->BecomeShootable->Mtx.m[3][1] = puzz->RootOffset + seg->BecomeShootable->Mtx.m[3][1];
-                *(V128 *)&start = *(V128 *)&seg->BecomeShootable->Mtx.m[3][0];
-                down.Set(0.0f, -1.0f, 0.0f);
+                start = *(VuVec *)seg->BecomeShootable->Mtx.m[3];
+                VuVec down(0.0f, -1.0f, 0.0f, 1.0f);
                 SceneMgr->RayCast(start, down, Tofi, 2, NULL);
                 seg->BecomeShootable->Mtx.m[3][1] = seg->BecomeShootable->Mtx.m[3][1] - Tofi;
             }
@@ -6003,9 +5993,8 @@ void LevelManager::PuzzleSegmentCompleted(PUZZLE *puzz, PUZZLESEGMENT *seg) {
         icut = seg->ICut;
         if (icut != NULL && puzz->FromRef == 0) {
             rig = icut->irigids->irigids;
-            for (int j = 0; j < icut->cutscene->rigids->nrigids; j++) {
+            for (int j = 0; j < icut->cutscene->rigids->nrigids; j++, rig++) {
                 NuSpecialSetVisibility(&rig->special, 0);
-                rig++;
             }
         }
     }
@@ -6027,41 +6016,34 @@ void LevelManager::PuzzleSegmentCompleted(PUZZLE *puzz, PUZZLESEGMENT *seg) {
         char *name;
         VuVec pos;
         int roty;
-        if (count > 0) {
-            do {
-                j = NuRandInt();
-                name = seg->SpawnCritters[(unsigned int)j % (unsigned int)seg->SpawnCount];
-                id = CData.GetID(name);
-                pos.x = seg->CritterPos.x;
-                pos.y = seg->CritterPos.y;
-                pos.z = seg->CritterPos.z;
-                pos.w = seg->CritterPos.w;
-                pos.x = NuRandFloatRange(-0.5f, 0.5f) + pos.x;
-                pos.y = NuRandFloatRange(-0.5f, 0.5f) + pos.y;
-                pos.z = NuRandFloatRange(-0.5f, 0.5f) + pos.z;
-                roty = NuRandInt() & 0x10000;
-                theCreatureManager->AddDynamicCreature(id, pos, roty, name, NULL, NULL, 0, 0);
-                count--;
-            } while (count != 0);
+        for (int k = 0; k < count; k++) {
+            j = NuRandInt();
+            name = seg->SpawnCritters[(unsigned int)j % (unsigned int)seg->SpawnCount];
+            id = CData.GetID(name);
+            pos.x = seg->CritterPos.x;
+            pos.y = seg->CritterPos.y;
+            pos.z = seg->CritterPos.z;
+            pos.w = seg->CritterPos.w;
+            pos.x = NuRandFloatRange(-0.5f, 0.5f) + pos.x;
+            pos.y = NuRandFloatRange(-0.5f, 0.5f) + pos.y;
+            pos.z = NuRandFloatRange(-0.5f, 0.5f) + pos.z;
+            roty = NuRandInt() & 0x10000;
+            theCreatureManager->AddDynamicCreature(id, pos, roty, name, NULL, NULL, 0, 0);
         }
         seg->CritterSpawned = 1;
     }
     seg1 = puzz->PuzzleSegment;
-    if (seg1 != NULL) {
-        do {
-            if (seg1->Completed == 0) {
-                if (seg1->Stage <= puzz->Progress) {
-                    can_progress = 0;
-                }
-                puzzle_complete = 0;
+    while (seg1 != NULL) {
+        if (seg1->Completed == 0) {
+            if (seg1->Stage <= puzz->Progress) {
+                can_progress = 0;
             }
-            seg1 = seg1->Next;
-        } while (seg1 != NULL);
-        if (can_progress == 0) {
-            goto done;
+            puzzle_complete = 0;
         }
+        seg1 = seg1->Next;
     }
-    if (seg->Repeat != 0) {
+    if (can_progress == 0) {
+    } else if (seg->Repeat != 0) {
         seg->Repeat++;
         if (seg->Repeat > 16) {
             seg->Repeat = 16;
@@ -6079,7 +6061,6 @@ void LevelManager::PuzzleSegmentCompleted(PUZZLE *puzz, PUZZLESEGMENT *seg) {
         }
         puzz->Progress++;
     }
-done:
     if (puzzle_complete == 0) {
         return;
     }

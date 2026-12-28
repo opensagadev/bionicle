@@ -1883,6 +1883,7 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
     float cycle;
     CHARANIMNEXT *next;
     float endframe;
+    float anim_end;
     float blend_time;
     if (state != i->cur_state.state || (flags & 4) || i->next_state.state != -1) {
         if ((flags & 2) == 0 && i->cur_state.state != -1) {
@@ -2044,9 +2045,7 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                     }
 
                     cas->rate = cas->entry->rate;
-                    cas->run_vel.y = cas->entry->run_vel.y;
-                    cas->run_vel.x = cas->entry->run_vel.x;
-                    cas->run_vel.z = cas->entry->run_vel.z;
+                    cas->run_vel = cas->entry->run_vel;
                     if (cas->run_vel.x == FLT_MAX) {
                         cas->run_vel.x = i->cur_state.run_vel.x;
                     }
@@ -2071,18 +2070,18 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                     cas->blend_vel = cas->entry->blend_vel;
                     cas->blend_time = blend_time;
 
+                    cas->vel_sin_scale = cas->entry->vel_sin_scale;
                     cas->vel_sin_offset = cas->entry->vel_sin_offset;
                     cas->vel_sin_apply = cas->entry->vel_sin_apply;
-                    cas->vel_sin_scale = cas->entry->vel_sin_scale;
                     cas->lock_before_time = cas->entry->lock_before_time;
                     cas->frozen = 0;
                     if (next != NULL) {
-                        endframe = NuAnimEndFrameOld((NUANIMDATA *)cd->anims[cas->entry->anim].anim);
-                        if (endframe <= FLT_EPSILON) {
-                            endframe = 1.0f;
+                        anim_end = NuAnimEndFrameOld((NUANIMDATA *)cd->anims[cas->entry->anim].anim);
+                        if (anim_end <= FLT_EPSILON) {
+                            anim_end = 1.0f;
                         }
                         cas->realtime = cas->time = next->entry_time;
-                        cas->cycle_time = cas->time / endframe;
+                        cas->cycle_time = cas->time / anim_end;
                         if (next->blend_time >= 0.0f) {
                             cas->blend_time = next->blend_time;
                         }
@@ -2100,7 +2099,7 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                         if (next->match_cycle && i->cur_state.entry != NULL) {
                             cas->realtime = i->cur_state.realtime;
                             cas->cycle_time = cycle = i->cur_state.cycle_time;
-                            cas->time = endframe * cycle;
+                            cas->time = anim_end * cycle;
                         }
                         if (cas != &i->cur_state && next->freeze_current) {
                             i->cur_state.rate = 0.0f;
@@ -2112,8 +2111,6 @@ int charbaseSetAnim(CHARINST *i, int state, int flags) {
                             cas->entry = NULL;
                             cas->sem_db = 0;
                             cas->poi_db = 0;
-                            // state before hold_at_end: the original shares this exit with
-
                             cas->state = -1;
                             cas->hold_at_end = 0;
                             return i->cur_state.state;

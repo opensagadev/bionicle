@@ -3655,14 +3655,14 @@ void GUIMaker::DrawText(float x, float y, int origin, NUCOLOUR32 c, NUWCHAR *fmt
     }
     fh = GuiFabs(NuQFntHeight((NUQFNT *)s->font->qfnt));
     if (max_height > 0.0f && fh > max_height) {
+        squash_it = 1;
         fontscaley = max_height / fh * fontscaley;
-    } else if (!squash_it) {
-        goto no_rescale;
     }
-    NuQFntSetScale((NUQFNT *)s->font->qfnt, fontscalex, fontscaley);
-    len = NuQFntPrintLenW((NUQFNT *)s->font->qfnt, gui_text_buf_6a7348);
-    y = (fh - GuiFabs(NuQFntHeight((NUQFNT *)s->font->qfnt))) * 0.5f + y;
-no_rescale:
+    if (squash_it) {
+        NuQFntSetScale((NUQFNT *)s->font->qfnt, fontscalex, fontscaley);
+        len = NuQFntPrintLenW((NUQFNT *)s->font->qfnt, gui_text_buf_6a7348);
+        y = (fh - GuiFabs(NuQFntHeight((NUQFNT *)s->font->qfnt))) * 0.5f + y;
+    }
     if (pixels_wide != NULL) {
         *pixels_wide = len * virtualDisplay.w * 0.5f;
     }
