@@ -3116,7 +3116,7 @@ address,symbol,size,ctype,unit
 0x004c4070,_Text3DEx,1332,,gameapi/gui/gamemenu/apitext.c
 0x004c45b0,_Text3DEx2,97,,gameapi/gui/gamemenu/apitext.c
 0x004c4620,_FindNextBreak,356,,gameapi/gui/gamemenu/apitext.c
-0x004c4790,_FindNearestBreak,669,,gameapi/gui/gamemenu/apitext.c
+0x004c4790,_FindNearestBreak,661,,gameapi/gui/gamemenu/apitext.c
 0x004c4a30,_SmartTextEx,2311,,gameapi/gui/gamemenu/apitext.c
 0x004c5340,_SmartTextEx2,117,,gameapi/gui/gamemenu/apitext.c
 0x004c53c0,_SmartTextSetFont,20,,gameapi/gui/gamemenu/apitext.c
@@ -3635,7 +3635,7 @@ address,symbol,size,ctype,unit
 0x004ebf70,_rtlDynamicSetPos,73,,gameapi/rtl/rtl.c
 0x004ebfc0,_rtlResetDynamic,79,,gameapi/rtl/rtl.c
 0x004ec010,_rtlInitDynamic,56,,gameapi/rtl/rtl.c
-0x004ec050,_IndexLights,858,,gameapi/rtl/rtl.c
+0x004ec050,_IndexLights,873,,gameapi/rtl/rtl.c
 0x004ec3c0,_rtlLoadSet,352,,gameapi/rtl/rtl.c
 0x004ec520,_rtlResetEx,259,,gameapi/rtl/rtl.c
 0x004ec630,gameapi/rtl/rtl.c:_InsertLight,178,,
@@ -3643,7 +3643,7 @@ address,symbol,size,ctype,unit
 0x004ec850,_rtlSetLights,66,,gameapi/rtl/rtl.c
 0x004ec8a0,gameapi/rtl/rtl.c:_rtlCalcLights,804,,
 0x004ecbd0,gameapi/rtl/rtl.c:_rtlNextLight,67,,
-0x004ecc20,gameapi/rtl/rtl.c:_rtlApplySetScaleLoop,2368,,
+0x004ecc20,gameapi/rtl/rtl.c:_rtlApplySetScaleLoop,2380,,
 0x004ed570,gameapi/rtl/rtl.c:_rtlCalcShadow,483,,
 0x004ed760,_rtlApplySetScale,223,,gameapi/rtl/rtl.c
 0x004ed840,gameapi/rtl/rtl.c:_rtlApplyModifiers,393,,
@@ -3751,7 +3751,7 @@ address,symbol,size,ctype,unit
 0x004f2030,_edrtlDetermineNearestBurn,237,,gameapi/rtl/rtl.c
 0x004f2120,_edrtlCalculateBurnout,949,,gameapi/rtl/rtl.c
 0x004f24e0,gameapi/rtl/rtl.c:_edrtlDrawCursor,307,,
-0x004f2620,gameapi/rtl/rtl.c:_edrtlDrawLight,844,,
+0x004f2620,gameapi/rtl/rtl.c:_edrtlDrawLight,840,,
 0x004f2970,gameapi/rtl/rtl.c:_edrtlDrawLights,117,,
 0x004f29f0,gameapi/rtl/rtl.c:_edrtlDrawFogs,151,,
 0x004f2a90,gameapi/rtl/rtl.c:_edrtlDrawBurnouts,155,,
@@ -4625,7 +4625,7 @@ address,symbol,size,ctype,unit
 0x00525df0,gameapi/edtools/edmain.c:_edmainMainMenuProc,69,,
 0x00525e40,gameapi/edtools/edmain.c:_edmainMainMenuRender,79,,
 0x00525e90,_edmainQueryLocVec,6,,gameapi/edtools/edmain.c
-0x00525ea0,_edmainProcess,163,,gameapi/edtools/edmain.c
+0x00525ea0,_edmainProcess,160,,gameapi/edtools/edmain.c
 0x00525f40,_edmainRender,33,,gameapi/edtools/edmain.c
 0x00525f70,_MenuApplyVideoMode,275,,gameapi/gui/gamemenu/apivideo.c
 0x00526090,_MenuDrawVideoMode,710,,gameapi/gui/gamemenu/apivideo.c
@@ -5970,7 +5970,7 @@ address,symbol,size,ctype,unit
 0x00572360,_NuFmvGetSoundFactory,6,,nu2api/nusound3/pc/nusound.cpp
 0x00572370,_PCSoundSetOptionD14,23,,nu2api/nusound3/pc/nusound.cpp
 0x00572390,_NuSoundSetSampleTable,323,,nu2api/nusound3/pc/nusound.cpp
-0x005724e0,nu2api/nusound3/pc/nusound.cpp:?PCSoundSampleWorker@@YGKPAX@Z,378,,
+0x005724e0,nu2api/nusound3/pc/nusound.cpp:?PCSoundSampleWorker@@YGKPAX@Z,400,,
 0x00572670,_NuSoundInitPS,245,,nu2api/nusound3/pc/nusound.cpp
 0x00572770,_NuSoundPlayPri,87,,nu2api/nusound3/pc/nusound.cpp
 0x005727d0,_NuSoundPlay3dPri,149,,nu2api/nusound3/pc/nusound.cpp
@@ -15613,7 +15613,7 @@ address,symbol,size,ctype,unit
 0x005f6e74,gameapi/edlevel/edlevel.cpp:$T8431,,,
 0x005f6e98,gameapi/edlevel/edlevel.cpp:$T8132,,,
 0x005f6eec,gameapi/edlevel/edspecial.cpp:$T8353,,,
-0x005f6f18,nu2api/nusound3/pc/nusound.cpp:$T60867,,,
+0x005f6f18,nu2api/nusound3/pc/nusound.cpp:$T60899,,,
 0x005f6f3c,nu2api/nuwin32/pcapi.cpp:$T90589,,,
 0x005f6f70,nu2api/nu3d/pc/nushadermanager.cpp:$T64795,,,
 0x005f6f9c,nu2api/nu3d/pc/nushadermanager.cpp:$T64903,,,
@@ -18386,7 +18386,7 @@ address,symbol,size,ctype,unit
 0x006c7520,_rtl_error,4,,gameapi/rtl/rtl.c
 0x006c7524,_fog_editor_active,4,,gameapi/rtl/rtl.c
 0x006c7528,gameapi/rtl/rtl.c:_rtl_frametime,4,,
-0x006c752c,gameapi/rtl/rtl.c:_rtltimer1,4,,
+0x006c752c,_rtltimer1,4,,gameapi/rtl/rtl.c
 0x006c7530,gameapi/rtl/rtl.c:_dbg_rtlindex,4,,
 0x006c7534,gameapi/rtl/rtl.c:_fogadjnear_item,4,,
 0x006c7538,gameapi/rtl/rtl.c:_fogadjfar_item,4,,
@@ -19264,7 +19264,7 @@ address,symbol,size,ctype,unit
 0x034d6308,nu2api/nusound3/pc/nusound.cpp:_SoundSampleCount,4,,
 0x034d630c,?PCSoundMixSource@@3PAFA,4,,nu2api/nusound3/pc/nusound.cpp
 0x034d6314,?PCSoundMixSampleCount@@3HA,4,,nu2api/nusound3/pc/nusound.cpp
-0x034d6318,?PCSoundMixDestination@@3PAGA,4,,nu2api/nusound3/pc/nusound.cpp
+0x034d6318,?PCSoundMixDestination@@3PCGC,4,,nu2api/nusound3/pc/nusound.cpp
 0x034d631c,_NUSOUND_STREAM_0,4,,nu2api/nusound3/pc/nusound.cpp
 0x034d6320,?PCSoundSampleLimit@@3HA,4,,nu2api/nusound3/pc/nusound.cpp
 0x034d6324,?NuSound3StereoStreams@@3PAPAVSoundQueue@@A,8,,nu2api/nusound3/pc/nusound.cpp
@@ -19277,7 +19277,7 @@ address,symbol,size,ctype,unit
 0x034d6344,nu2api/nusound3/pc/nusound.cpp:_PCSoundOneShotVoiceCount,4,,
 0x034d6348,?PCSoundMixEvent@@3PAXA,4,,nu2api/nusound3/pc/nusound.cpp
 0x034d634c,?PCSoundSampleWorkerHandle@@3PAXA,4,,nu2api/nusound3/pc/nusound.cpp
-0x034d6350,?PCSoundSampleWorkerStop@@3DA,1,,nu2api/nusound3/pc/nusound.cpp
+0x034d6350,?PCSoundSampleWorkerStop@@3DC,1,,nu2api/nusound3/pc/nusound.cpp
 0x034d6354,?PCSoundCommitTarget@@3PAUIDirectSound3DListener@@A,4,,nu2api/nusound3/pc/nusound.cpp
 0x034d6358,?NuSound3Listener@@3PAUnumtx_s@@A,4,,nu2api/nusound3/pc/nusound.cpp
 0x034d6360,?SoundVoiceManager@@3VSoundVoiceManagerPC@@A,3252,,nu2api/nusound3/pc/nusound.cpp

@@ -174,10 +174,10 @@ struct SoundVoicePC {
 };
 
 struct SoundSamplePC {
-    IDirectSoundBuffer *buffer; /* +0x000 */
-    char file_name[0x400];      /* +0x004 */
-    unsigned char valid_byte;   /* +0x404 loaded */
-    unsigned char failed_byte;  /* +0x405 */
+    IDirectSoundBuffer *buffer;         /* +0x000 */
+    char file_name[0x400];              /* +0x004 */
+    volatile unsigned char valid_byte;  /* +0x404 loaded */
+    volatile unsigned char failed_byte; /* +0x405 */
 };
 
 /* Set up by the voice manager's constructor, and not used after that (names ours). */
@@ -217,6 +217,14 @@ class SoundVoiceManagerPC {
     void ClearSamples(void);
     int AllocateVoice(int sample_id, int bank);
     void SetVoice(int voice_id, bool spatial, float volume, int parameter);
+
+    unsigned char IsSampleValid(int index) {
+        return samples[index].valid_byte;
+    }
+
+    unsigned char IsSampleFailed(int index) {
+        return samples[index].failed_byte;
+    }
 
     void StopVoice(int voice_id) {
         if (voices[voice_id].voice != NULL) {
@@ -268,7 +276,7 @@ static int SoundSampleCount;
 /* The request bits the game fills (one per sample) and their copy the loader thread reads. */
 i16 *PCSoundMixSource;
 int PCSoundMixSampleCount;
-u16 *PCSoundMixDestination;
+volatile u16 *PCSoundMixDestination; /* the worker thread reads it */
 int PCSoundSampleLimit;
 SoundQueue *NuSound3StereoStreams[2];
 int PCSoundStartedOneShotCount;
@@ -280,7 +288,7 @@ int PCSoundLoopVoiceCount;
 static int PCSoundOneShotVoiceCount;
 HANDLE PCSoundMixEvent;
 HANDLE PCSoundSampleWorkerHandle;
-char PCSoundSampleWorkerStop;
+volatile char PCSoundSampleWorkerStop;
 IDirectSound3DListener *PCSoundCommitTarget;
 NUMTX *NuSound3Listener;
 float NuSound3VolumeTable[0x4000];
@@ -713,16 +721,20 @@ static DWORD WINAPI PCSoundSampleWorker(void *unused) {
                 if (PCSoundSampleWorkerStop != 0) {
                     break;
                 }
-                bool requested = (PCSoundMixDestination[i / 16] & (1 << (i & 15))) != 0;
-                if (requested != SoundVoiceManager.samples[i].valid_byte) {
+                unsigned char requested = (PCSoundMixDestination[i / 16] & (u16)(1 << (i & 15))) != 0;
+                unsigned char loaded = SoundVoiceManager.IsSampleValid(i);
+                if (requested != loaded) {
                     if (requested) {
-                        if (SoundVoiceManager.samples[i].failed_byte == 0) {
+                        if (!SoundVoiceManager.IsSampleFailed(i)) {
                             NuFileGetCurrentDirectory(dir);
                             sprintf(filename, "%s%s", dir, PCSoundSampleTable[i].Filename);
                             if (PCSoundSampleTable[i].ID < 0x1000) {
                                 SoundVoiceManager.SetSampleName(filename, i);
                             } else {
                                 SoundVoiceManager.LoadSample(PCSoundSampleTable[i].Filename, i);
+                                if (SoundVoiceManager.IsSampleFailed(i)) {
+                                    /* the exe reads the flag and does nothing; probably a debug message */
+                                }
                             }
                         }
                     } else {
@@ -935,7 +947,7 @@ extern "C" void NuSoundPlayStereoPS(NUSOUNDPLAYSTEREOINFO *i) {
 extern "C" void NuSoundSetRequestTable(i16 *tab, int shortcount) {
     if (PCSoundMixSampleCount != shortcount) {
         PCSoundMixDestination = (u16 *)NuMemAllocAt(shortcount * 2, 0x73b);
-        memset(PCSoundMixDestination, 0, shortcount * 2);
+        memset((void *)PCSoundMixDestination, 0, shortcount * 2);
     }
     PCSoundMixSampleCount = shortcount;
     PCSoundMixSource = tab;
@@ -1039,7 +1051,7 @@ extern "C" void NuSoundClose(void) {
             PCSoundSampleWorkerHandle = NULL;
         }
         if (PCSoundMixDestination != NULL) {
-            NuMemFreeAt(PCSoundMixDestination, 0x5d4);
+            NuMemFreeAt((void *)PCSoundMixDestination, 0x5d4);
         }
         PCSoundMixDestination = NULL;
         NuSound3Initialized = 0;
@@ -1051,7 +1063,7 @@ extern "C" void NuSoundClose(void) {
 extern "C" void NuSoundUpdate(void) {
     if (PCSoundMixDestination != NULL) {
         if (PCSoundMixSource != NULL && PCSoundMixSampleCount != 0) {
-            memcpy(PCSoundMixDestination, PCSoundMixSource, PCSoundMixSampleCount * 2);
+            memcpy((void *)PCSoundMixDestination, PCSoundMixSource, PCSoundMixSampleCount * 2);
         }
         if (PCSoundMixEvent != NULL) {
             SetEvent(PCSoundMixEvent);

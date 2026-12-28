@@ -331,32 +331,32 @@ int FindNextBreak(unsigned char *txt, int start) {
 }
 
 int FindNearestBreak(unsigned char *txt, int start) {
-    int after;
-    int before;
-    int distance;
-    int len;
     int english;
     int ascii;
-    unsigned char c;
+    int len;
+    int before;
+    int after;
+    int distance;
 
     english = 0;
     if (NuLanguageGet() == 0) {
         english = 1;
     }
-    c = txt[start];
-    while (IS_CONT(c)) {
+    while (IS_CONT(txt[start])) {
         start--;
-        c = txt[start];
     }
-    c = txt[start];
-    if ((c == ' ' && txt[start + 1] != '!' && txt[start + 1] != '?' && txt[start + 1] != ';' && txt[start + 1] != ':') ||
-        (c == '.' && txt[start + 1] != '.') || txt[start] == ',') {
+    if (txt[start] == ' ' && txt[start + 1] != '!' && txt[start + 1] != '?' && txt[start + 1] != ';' && txt[start + 1] != ':') {
         return start;
     }
-    before = start;
-    after = start;
+    if (txt[start] == '.' && txt[start + 1] != '.') {
+        return start;
+    }
+    if (txt[start] == ',') {
+        return start;
+    }
+    after = before = start;
     distance = 0;
-    ascii = c <= 0x7f;
+    ascii = txt[start] <= 0x7f;
     len = NuStrLen((char *)txt);
     for (;;) {
         distance++;
@@ -366,25 +366,25 @@ int FindNearestBreak(unsigned char *txt, int start) {
         if (before < len - 1) {
             before++;
         }
-        c = txt[before];
-        while (IS_CONT(c)) {
+        while (IS_CONT(txt[before])) {
             before++;
-            c = txt[before];
         }
         if (after > 0) {
             after--;
         }
-        c = txt[after];
-        while (IS_CONT(c)) {
+        while (IS_CONT(txt[after])) {
             after--;
-            c = txt[after];
         }
-        c = txt[before];
-        if ((c == ' ' && txt[before + 1] != '!' && txt[before + 1] != '?' && txt[before + 1] != ';' && txt[before + 1] != ':') ||
-            (c == '.' && txt[before + 1] != '.') || c == ',') {
+        if (txt[before] == ' ' && txt[before + 1] != '!' && txt[before + 1] != '?' && txt[before + 1] != ';' && txt[before + 1] != ':') {
             return before;
         }
-        if (english && ((c <= 0x7f && !ascii) || (c >= 0x80 && ascii))) {
+        if (txt[before] == '.' && txt[before + 1] != '.') {
+            return before;
+        }
+        if (txt[before] == ',') {
+            return before;
+        }
+        if (english && ((txt[before] <= 0x7f && !ascii) || (txt[before] >= 0x80 && ascii))) {
             if (txt[before] == '~') {
                 if (before > 0 && txt[before - 1] == '~') {
                     before--;
@@ -394,12 +394,16 @@ int FindNearestBreak(unsigned char *txt, int start) {
             }
             return before;
         }
-        c = txt[after];
-        if ((c == ' ' && txt[after + 1] != '!' && txt[after + 1] != '?' && txt[after + 1] != ';' && txt[after + 1] != ':') ||
-            (c == '.' && txt[after + 1] != '.') || c == ',') {
+        if (txt[after] == ' ' && txt[after + 1] != '!' && txt[after + 1] != '?' && txt[after + 1] != ';' && txt[after + 1] != ':') {
             return after;
         }
-        if (english && ((c <= 0x7f && !ascii) || (c >= 0x80 && ascii))) {
+        if (txt[after] == '.' && txt[after + 1] != '.') {
+            return after;
+        }
+        if (txt[after] == ',') {
+            return after;
+        }
+        if (english && ((txt[after] <= 0x7f && !ascii) || (txt[after] >= 0x80 && ascii))) {
             if (txt[after] == '~') {
                 if (after > 0 && txt[after - 1] == '~') {
                     after--;
