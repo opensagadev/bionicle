@@ -498,10 +498,10 @@ uv1deb *GenDebIndexImprovedRadial(debkeydatatype *current_deb_key, debinftype *d
     deb->etime = 64.0f / debinfo->etime;
     NuVecScale(&emit, &debinfo->start_velocity, emittime - current_deb_key->ontime);
     NuVecAdd(&emit, &emit, &debinfo->variable_start);
-    ry = (int)(NuRandFloatSeeded(&debrisseed) * 65536.0f - 32768.0f);
+    ry = (int)((NuRandFloatSeeded(&debrisseed) * 65536.0f) - 32768.0f);
     minsinz = NU_SIN_LUT((int)(emit.z - debinfo->variable_emit.z));
     maxsinz = NU_SIN_LUT((int)(emit.z + debinfo->variable_emit.z));
-    rz = NuASin((maxsinz - minsinz) * NuRandFloatSeeded(&debrisseed) + minsinz);
+    rz = NuASin(((maxsinz - minsinz) * NuRandFloatSeeded(&debrisseed)) + minsinz);
     ry = (int)((float)(int)((float)ry * debinfo->variable_emit.y / 32768.0f) + emit.y);
     emitter.z = 0.0f;
     emitter.y = 0.0f;

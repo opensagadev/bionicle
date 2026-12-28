@@ -22,8 +22,8 @@ extern FPSPlayer *DAT_00652cbc;
 extern float FRAMETIME;
 extern TargetManager *TheTargetManager;
 extern NUPAD *jpad[2];
-extern float CALCPOW_0_01f;
 extern float CALCPOW_0_02f;
+extern float CALCPOW_0_01f;
 extern float CALCPOW_0_03f;
 extern float CALCPOW_0_04f;
 extern float CALCPOW_0_05f;
@@ -520,12 +520,12 @@ WaterWeaponArc::WaterWeaponArc(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     for (i = 0; i < 8; i++) {
         m_Arc[i].m_Parent = this;
     }
-    m_JointMoveSpeed[0] = CALCPOW_0_02f;
-    m_JointMoveSpeed[1] = CALCPOW_0_02f;
-    m_JointMoveSpeed[2] = CALCPOW_0_02f;
-    m_JointMoveSpeed[3] = CALCPOW_0_01f;
-    m_JointMoveSpeed[4] = CALCPOW_0_01f;
-    m_JointMoveSpeed[5] = CALCPOW_0_01f;
+    m_JointMoveSpeed[0] = CALCPOW_0_01f;
+    m_JointMoveSpeed[1] = CALCPOW_0_01f;
+    m_JointMoveSpeed[2] = CALCPOW_0_01f;
+    m_JointMoveSpeed[3] = CALCPOW_0_02f;
+    m_JointMoveSpeed[4] = CALCPOW_0_02f;
+    m_JointMoveSpeed[5] = CALCPOW_0_02f;
     m_JointMoveSpeed[6] = CALCPOW_0_03f;
     m_JointMoveSpeed[7] = CALCPOW_0_03f;
     m_JointMoveSpeed[8] = CALCPOW_0_03f;

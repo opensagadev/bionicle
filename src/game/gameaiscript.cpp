@@ -368,13 +368,12 @@ static float Condition_HitTargetHealth(AISYS *aisys, AISCRIPTPROCESS *processor,
 }
 
 static float Condition_CanReachPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
-    AIPATHINFO aipathinfo;
     AIPATHINFO *playerpathinfo;
 
     if (ai != NULL && ai->apiobj != NULL && aisys != NULL && aisys->player != NULL && aisys->player->ai != NULL) {
         playerpathinfo = &aisys->player->ai->pathinfo;
-        AIPATHINFO *mypathinfo = &ai->pathinfo;
-        aipathinfo = *mypathinfo;
+        AIPATHINFO aipathinfo;
+        aipathinfo = ai->pathinfo;
         if (playerpathinfo->path == NULL || aipathinfo.path == NULL || playerpathinfo->path != aipathinfo.path) {
             memset(&aipathinfo, 0, sizeof(aipathinfo));
             aipathinfo.path = playerpathinfo->path;

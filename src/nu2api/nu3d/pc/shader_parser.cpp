@@ -74,80 +74,59 @@ int ShaderConditionPrecedence(const char *op) {
 int ShaderDeclarationSemantic(ShaderLexicalSlice *s) {
     if (s->Equals("default")) {
         return 1;
-    }
-    if (s->Equals("strict")) {
+    } else if (s->Equals("strict")) {
         return 0xc;
-    }
-    if (s->Equals("semantic_default")) {
+    } else if (s->Equals("semantic_default")) {
         return 1;
-    }
-    if (s->Equals("semantic_position")) {
+    } else if (s->Equals("semantic_position")) {
         return 2;
-    }
-    if (s->Equals("semantic_position1")) {
+    } else if (s->Equals("semantic_position1")) {
         return 3;
-    }
-    if (s->Equals("semantic_vpos")) {
+    } else if (s->Equals("semantic_vpos")) {
         return 4;
-    }
-    if (s->Equals("semantic_normal")) {
+    } else if (s->Equals("semantic_normal")) {
         return 5;
-    }
-    if (s->Equals("semantic_tangent")) {
+    } else if (s->Equals("semantic_tangent")) {
         return 6;
-    }
-    if (s->Equals("semantic_binormal") || s->Equals("semantic_bitangent")) {
+    } else if (s->Equals("semantic_binormal")) {
         return 7;
-    }
-    if (s->Equals("semantic_colorx")) {
+    } else if (s->Equals("semantic_bitangent")) {
+        return 7;
+    } else if (s->Equals("semantic_colorx")) {
         return 8;
-    }
-    if (s->Equals("semantic_color0")) {
+    } else if (s->Equals("semantic_color0")) {
         return 9;
-    }
-    if (s->Equals("semantic_color1")) {
+    } else if (s->Equals("semantic_color1")) {
         return 10;
-    }
-    if (s->Equals("semantic_fog")) {
+    } else if (s->Equals("semantic_fog")) {
         return 0xb;
-    }
-    if (s->Equals("semantic_texcoordx")) {
+    } else if (s->Equals("semantic_texcoordx")) {
         return 0xc;
-    }
-    if (s->Equals("semantic_texcoord0")) {
+    } else if (s->Equals("semantic_texcoord0")) {
         return 0xd;
-    }
-    if (s->Equals("semantic_texcoord1")) {
+    } else if (s->Equals("semantic_texcoord1")) {
         return 0xe;
-    }
-    if (s->Equals("semantic_texcoord2")) {
+    } else if (s->Equals("semantic_texcoord2")) {
         return 0xf;
-    }
-    if (s->Equals("semantic_texcoord3")) {
+    } else if (s->Equals("semantic_texcoord3")) {
         return 0x10;
-    }
-    if (s->Equals("semantic_texcoord4")) {
+    } else if (s->Equals("semantic_texcoord4")) {
         return 0x11;
-    }
-    if (s->Equals("semantic_texcoord5")) {
+    } else if (s->Equals("semantic_texcoord5")) {
         return 0x12;
-    }
-    if (s->Equals("semantic_texcoord6")) {
+    } else if (s->Equals("semantic_texcoord6")) {
         return 0x13;
-    }
-    if (s->Equals("semantic_texcoord7")) {
+    } else if (s->Equals("semantic_texcoord7")) {
         return 0x14;
-    }
-    if (s->Equals("semantic_blendIndices0")) {
+    } else if (s->Equals("semantic_blendIndices0")) {
         return 0x15;
-    }
-    if (s->Equals("semantic_blendWeight0")) {
+    } else if (s->Equals("semantic_blendWeight0")) {
         return 0x16;
-    }
-    if (s->Equals("semantic_index")) {
+    } else if (s->Equals("semantic_index")) {
         return 0x17;
+    } else {
+        return 0;
     }
-    return 0;
 }
 
 void ShaderIncludeFile::Release(void) {

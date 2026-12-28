@@ -1157,21 +1157,21 @@ static char *GlobalCharacterName(int id) {
 }
 
 int MakeLayerList(NUHGOBJ *obj, i16 *layertab, unsigned int layerbits) {
-    int count = 0;
     int i;
+    int count;
     unsigned int bit;
 
-    if (obj != NULL) {
-        bit = 1;
-        for (i = 0; i < 32; i++, bit <<= 1) {
-            if (obj->num_layers <= i) {
-                break;
-            }
-            if ((layerbits & bit) == 0) {
-                continue;
-            }
-            *layertab = (i16)i;
-            layertab++;
+    if (obj == NULL) {
+        return 0;
+    }
+    count = 0;
+    bit = 1;
+    for (i = 0; i < 32; i++, bit <<= 1) {
+        if (obj->num_layers <= i) {
+            break;
+        }
+        if (layerbits & bit) {
+            *layertab++ = (i16)i;
             count++;
         }
     }

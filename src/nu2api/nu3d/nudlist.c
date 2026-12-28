@@ -39,26 +39,27 @@ int do_capture;
 
 NUFILE capture_fh;
 
+/* Fills in the head of a list item. */
+static __inline void DlistItemInit(NUDISPLAYLISTITEM *item, int type, NUDISPLAYLISTITEM *next, int id) {
+    item->type = type;
+    item->next = next;
+    item->id = id;
+}
+
 /* A material's list: a clip header that jumps past the list when the material is
  * clipped, the state items, a jump to the dynamic geometry and the end. The item argument
  * isn't used on PC: the list is taken from the buffer. */
 NUDISPLAYLISTITEM *NuDisplayListCreateMtlDlist(NUDISPLAYLISTITEM *item, NUMTL *mtl, VARIPTR *buff, VARIPTR buffend) {
     item = buff->item;
     buff->intaddr += 8 * sizeof(NUDISPLAYLISTITEM);
-    item[0].type = 0x85;
-    item[0].next = &item[items_per_mtl - 1];
-    item[0].id = 1;
+    DlistItemInit(&item[0], 0x85, &item[items_per_mtl - 1], 1);
     NuDisplayListAddClut(&item[1], mtl->tid);
     NuDisplayListAddTexture(&item[2], mtl->tid);
     NuDisplayListAddMaterialState(&item[3], mtl);
     NuDisplayListAddMicrocode(&item[4], mtl);
     NuDisplayListAddLightState(&item[5], mtl);
-    item[6].next = &item[items_per_mtl - 1];
-    item[6].type = 0x8b;
-    item[6].id = 1;
-    item[7].type = 0x84;
-    item[7].next = NULL;
-    item[7].id = 4;
+    DlistItemInit(&item[6], 0x8b, &item[items_per_mtl - 1], 1);
+    DlistItemInit(&item[7], 0x84, NULL, 4);
     return item;
 }
 
@@ -433,19 +434,13 @@ static __forceinline void DisplayListAddDynamicMtl(NUMTL *mtl) {
     mtl->dlist_mtl->dlist = dlist;
     mtl->dlist_mtl->mtl_id = insert;
     if (sp != -1) {
-        if (insert != 0 && (dlist->mtls[insert - 1]->renderplane << 17) + dlist->mtls[insert - 1]->sort_pri == sort_pri) {
-            prev = dlist->mtls[insert - 1]->dlist_mtl->mtl_item;
-            next = prev[next_pos].next;
-            item[next_pos].type = 0x8d;
-            item[next_pos].next = next;
-            item[next_pos].id = 1;
-            prev[next_pos].next = item;
-        } else {
-            next = dlist->sort_pris[sp].items;
-            item[next_pos].type = 0x8d;
-            item[next_pos].next = next;
-            item[next_pos].id = 1;
+        if (insert == 0 || (dlist->mtls[insert - 1]->renderplane << 17) + dlist->mtls[insert - 1]->sort_pri != sort_pri) {
+            DlistItemInit(&item[next_pos], 0x8d, dlist->sort_pris[sp].items, 1);
             dlist->sort_pris[sp].items = item;
+        } else {
+            prev = dlist->mtls[insert - 1]->dlist_mtl->mtl_item;
+            DlistItemInit(&item[next_pos], 0x8d, prev[next_pos].next, 1);
+            prev[next_pos].next = item;
         }
     } else {
         sp = dlist->nsort_pris;
@@ -931,13 +926,20 @@ static void DisplayListPrintItems(NUDISPLAYLISTITEM *item, int flags, int nfilte
     type = ((char)flags & 2) ? 0x84 : 0x8e;
     do {
         DisplayListPrintItem(item, id, nfilter, filter, fh);
-        if ((flags & 1) && item->id - 1 == 0) {
-            item = item->next;
+        if (flags & 1) {
+            switch (item->id) {
+                case 1:
+                    item = item->next;
+                    break;
+                default:
+                    item++;
+                    break;
+            }
         } else {
             item++;
         }
         id++;
-    } while (type != item->type);
+    } while (item->type != type);
     DisplayListPrintItem(item, id, nfilter, filter, fh);
 }
 
@@ -986,6 +988,7 @@ static void DisplayListMaterialClipUpdate(NUDISPLAYSCENE *ds) {
  * scene items of the buffer being drawn, back to the material's end; updates the render
  * states in sort order and drops materials on hidden layers. */
 static void DisplayListFixMaterials(void) {
+    NUDISPLAYSCENE *scene;
     NUDISPLAYLISTMANAGER *dlm;
     NUSORTPRI *sp;
     int j;
@@ -1053,8 +1056,9 @@ static void DisplayListFixMaterials(void) {
         }
     }
     for (j = 0; j < dlm->ndisplay_lists; j++) {
-        if (dlm->dlists[j]->local_state != NULL) {
-            RndrStateResetGlobalState(dlm->dlists[j]->local_state);
+        scene = dlm->dlists[j];
+        if (scene->local_state != NULL) {
+            RndrStateResetGlobalState(scene->local_state);
         }
     }
 }

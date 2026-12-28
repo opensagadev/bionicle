@@ -1023,13 +1023,16 @@ void Creature::GetPredictedTargetPos(VuVec &FirePos, int BulletType, VuVec &Targ
     float fMag;
 
     if (Opponent != NULL) {
-        if (Opponent->m_IsPlayer != 0 && PredictedPos != 0) {
+        int isPlayer = Opponent->m_IsPlayer;
+        if (isPlayer != 0 && PredictedPos != 0) {
             FPSPlayer *player = (FPSPlayer *)((char *)Opponent - 0x10);
             player->GetPredictedPosition(TargetPos, PredictionDelay, PredictionAmount);
-            TargetVel = player->TerrChar()->Velocity;
+            TerrainCharacter *terrChar = player->TerrChar();
+            TargetVel = terrChar->Velocity;
         } else {
             TargetPos = Opponent->GetPos();
-            TargetVel = Opponent->TargVel;
+            Creature *target = Opponent;
+            TargetVel = target->TargVel;
         }
         BulletDef = TheWeaponManager->GetBulletDef(BulletType);
         if (BulletDef != NULL && BulletDef->Speed > 0.0f) {

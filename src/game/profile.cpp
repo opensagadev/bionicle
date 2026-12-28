@@ -32,7 +32,7 @@ extern "C" float MENUSCALE;
 extern char DAT_00651d8c[16];
 extern "C" int MenuLoadOccurred;
 extern float FRAMETIME;
-extern float DAT_0069a9bc;
+extern float CALCPOW_0_15f;
 void NuEmptyFolded();
 int ZonePirakaType(int Type);
 
@@ -504,10 +504,10 @@ void Profile::MemCardSlotDraw(float x, float y, int highlight, int slot) {
             }
             w->SetCurrentPos((x * 380.0f + 320.0f) - ww * 0.5f, (y * 480.0f + 315.0f) - w->h * 0.5f);
             if (highlight == 0) {
-                NewSeekHalfLife(&w->aalpha[0], 0.4f, DAT_0069a9bc);
+                NewSeekHalfLife(&w->aalpha[0], 0.4f, CALCPOW_0_15f);
                 info->Selected = 0;
             } else {
-                NewSeekHalfLife(&w->aalpha[0], 1.0f, DAT_0069a9bc);
+                NewSeekHalfLife(&w->aalpha[0], 1.0f, CALCPOW_0_15f);
                 info->Selected = 1;
             }
         }

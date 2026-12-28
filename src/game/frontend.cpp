@@ -2134,23 +2134,21 @@ void FrontEnd::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEnd) {
 }
 
 void CShopRoom::InitTargetHolder() {
-    VuVec *Min;
-    VuVec *Max;
+    VuVec *Min = &TargetH.Min;
+    VuVec *Max = &TargetH.Max;
 
     TargetH.Radius = 1.0f;
     TargetH.RadiusSqr = 1.0f;
     TargetH.RadiusYScale = 1.0f;
     TargetH.NumSubTargets = 0;
-    TargetH.DamageFn = NULL;
-    TargetH.DamageFnDataParent = NULL;
     TargetH.MaxTargetRange = 160.0f;
-    Min = &TargetH.Min;
-    Max = &TargetH.Max;
     TargetH.pMin = Min;
     TargetH.pMax = Max;
     TargetH.Mtx = &TargetH.Mtx0;
-    TargetH.Targetable = 1;
     TargetH.Pickup = 1;
+    TargetH.Targetable = 1;
+    TargetH.DamageFn = NULL;
+    TargetH.DamageFnDataParent = NULL;
     NuMtxCopy((NUMTX *)&TargetH.Mtx0, (NUMTX *)&Centre);
     Min->x = Centre.m[3][0] - v111.x;
     Min->y = Centre.m[3][1] - v111.y;
@@ -2383,23 +2381,21 @@ void PlayGRoomStuff::BgLoadCutScene(DOWNLOADINFO *Info) {
 }
 
 void ButtonWall::InitTargetHolder() {
-    VuVec *Min;
-    VuVec *Max;
+    VuVec *Min = &TargetH.Min;
+    VuVec *Max = &TargetH.Max;
 
     TargetH.Radius = 1.0f;
     TargetH.RadiusSqr = 1.0f;
     TargetH.RadiusYScale = 1.0f;
     TargetH.NumSubTargets = 0;
-    TargetH.DamageFn = NULL;
-    TargetH.DamageFnDataParent = NULL;
     TargetH.MaxTargetRange = 160.0f;
-    Min = &TargetH.Min;
-    Max = &TargetH.Max;
     TargetH.pMin = Min;
     TargetH.pMax = Max;
     TargetH.Mtx = &TargetH.Mtx0;
-    TargetH.Targetable = 1;
     TargetH.Pickup = 1;
+    TargetH.Targetable = 1;
+    TargetH.DamageFn = NULL;
+    TargetH.DamageFnDataParent = NULL;
     NuMtxCopy((NUMTX *)&TargetH.Mtx0, (NUMTX *)&Centre);
     Min->x = Centre.m[3][0] - v111.x;
     Min->y = Centre.m[3][1] - v111.y;

@@ -660,10 +660,11 @@ static int clipPortal(NUPORTAL *portal, NUROOM *room, int roomid, NUFRUSTRUM *fr
             inside++;
         }
     }
-    if (inside != 0) {
-        if (inside != portal->npoints) {
-            return 4;
-        }
+    if (inside == 0) {
+        return 0;
+    } else if (inside != portal->npoints) {
+        return 4;
+    } else {
         computePortalExtents(portal, &max, &min);
         if (!clipExtents(&min, &max, &min, &max, &frust->min, &frust->max)) {
             return 0;
@@ -672,7 +673,6 @@ static int clipPortal(NUPORTAL *portal, NUROOM *room, int roomid, NUFRUSTRUM *fr
         *newfrust = buildFrustrum(&min, &max, roomid);
         return 1;
     }
-    return 0;
 }
 
 static NUFRUSTRUM *createPortalFrustrum(NUPORTAL *portal, int room_id) {

@@ -443,15 +443,15 @@ int GenSplineFind(NUGSCN *Scene, char *Name, SPLINEHOLDER *Holder) {
     if (Holder->Data != NULL) {
         Holder->Type = SPLINE_STANDARD;
         Holder->Name = ((NUGSPLINE *)Holder->Data)->name;
-        return (int)Holder->Data;
-    }
-    sp = theSplineEditor.Splines;
-    for (i = 0; i < theSplineEditor.numSplines; i++, sp++) {
-        if (NuStrICmp(Name, sp->name) == 0) {
-            Holder->Name = sp->name;
-            Holder->Data = sp;
-            Holder->Type = SPLINE_EDBSPLINE;
-            break;
+    } else {
+        sp = theSplineEditor.Splines;
+        for (i = 0; i < theSplineEditor.numSplines; i++, sp++) {
+            if (NuStrICmp(Name, sp->name) == 0) {
+                Holder->Name = sp->name;
+                Holder->Data = sp;
+                Holder->Type = SPLINE_EDBSPLINE;
+                break;
+            }
         }
     }
     return (int)Holder->Data;
@@ -1196,15 +1196,15 @@ float *GetLiveCalcPowAddress(char *name) {
 }
 
 /* The other multipliers in CalcFrameTimes's family (the stubs held them as placeholders). */
-float CALCPOW_0_01f;
-
 float CALCPOW_0_02f;
+
+float CALCPOW_0_01f;
 
 float CALCPOW_0_04f;
 
 float CALCPOW_0_06f;
 
-float DAT_0069a9c8; /* CALCPOW_0_07 */
+float CALCPOW_0_07f;
 
 float CALCPOW_0_08f;
 
@@ -1212,7 +1212,7 @@ float CALCPOW_0_09f;
 
 float CALCPOW_0_11f;
 
-float DAT_0069a9bc; /* CALCPOW_0_15 */
+float CALCPOW_0_15f;
 
 /* Frame-time derived values (PS2: FRAMESCALE and friends). */
 float FrameAccelBase;
@@ -1243,7 +1243,8 @@ float OneOverFrameTimeFixed;
 
 float FRAMESCALE2;
 
-#define CALC_POW(var, k) var = 1.0f - 1.0f / NuPow(2.0f, FRAMETIME * (k))
+/* The part of the way to go in one frame when half of it takes `halflife` seconds. */
+#define CALC_POW(var, halflife) var = 1.0f - (1.0f / NuPow(2.0f, FRAMETIME / (halflife)))
 
 void CalcFrameTimes() {
     float NumFrames;
@@ -1260,31 +1261,31 @@ void CalcFrameTimes() {
         FRAMETIME = FrameTimeScale * FRAMETIME;
     }
     CALCPOW_0_0f = 1.0f;
-    CALC_POW(CALCPOW_0_02f, 100.0f);
-    CALC_POW(CALCPOW_0_01f, 50.0f);
-    CALC_POW(CALCPOW_0_03f, 33.333336f);
-    CALC_POW(CALCPOW_0_04f, 25.0f);
-    CALC_POW(CALCPOW_0_05f, 20.0f);
-    CALC_POW(CALCPOW_0_06f, 16.666668f);
-    CALC_POW(DAT_0069a9c8, 14.285714f);
-    CALC_POW(CALCPOW_0_075f, 13.333333f);
-    CALC_POW(CALCPOW_0_08f, 12.5f);
-    CALC_POW(CALCPOW_0_09f, 11.111111f);
-    CALC_POW(CALCPOW_0_1f, 10.0f);
-    CALC_POW(CALCPOW_0_11f, 9.090909f);
-    CALC_POW(CALCPOW_0_125f, 8.0f);
-    CALC_POW(DAT_0069a9bc, 6.6666665f);
-    CALC_POW(CALCPOW_0_2f, 5.0f);
-    CALC_POW(CALCPOW_0_25f, 4.0f);
-    CALC_POW(CALCPOW_0_3f, 3.3333333f);
-    CALC_POW(CALCPOW_0_4f, 2.5f);
-    CALCPOW_0_5f = 1.0f - 1.0f / NuPow(2.0f, FRAMETIME + FRAMETIME);
-    CALC_POW(CALCPOW_0_75f, 1.3333334f);
-    CALCPOW_1_0f = 1.0f - 1.0f / NuPow(2.0f, FRAMETIME);
-    CALC_POW(CALCPOW_1_5f, 0.6666667f);
-    CALC_POW(CALCPOW_2_0f, 0.5f);
-    CALC_POW(CALCPOW_3_0f, 0.33333334f);
-    CALC_POW(CALCPOW_4_0f, 0.25f);
+    CALC_POW(CALCPOW_0_01f, 0.01f);
+    CALC_POW(CALCPOW_0_02f, 0.02f);
+    CALC_POW(CALCPOW_0_03f, 0.03f);
+    CALC_POW(CALCPOW_0_04f, 0.04f);
+    CALC_POW(CALCPOW_0_05f, 0.05f);
+    CALC_POW(CALCPOW_0_06f, 0.06f);
+    CALC_POW(CALCPOW_0_07f, 0.07f);
+    CALC_POW(CALCPOW_0_075f, 0.075f);
+    CALC_POW(CALCPOW_0_08f, 0.08f);
+    CALC_POW(CALCPOW_0_09f, 0.09f);
+    CALC_POW(CALCPOW_0_1f, 0.1f);
+    CALC_POW(CALCPOW_0_11f, 0.11f);
+    CALC_POW(CALCPOW_0_125f, 0.125f);
+    CALC_POW(CALCPOW_0_15f, 0.15f);
+    CALC_POW(CALCPOW_0_2f, 0.2f);
+    CALC_POW(CALCPOW_0_25f, 0.25f);
+    CALC_POW(CALCPOW_0_3f, 0.3f);
+    CALC_POW(CALCPOW_0_4f, 0.4f);
+    CALC_POW(CALCPOW_0_5f, 0.5f);
+    CALC_POW(CALCPOW_0_75f, 0.75f);
+    CALC_POW(CALCPOW_1_0f, 1.0f);
+    CALC_POW(CALCPOW_1_5f, 1.5f);
+    CALC_POW(CALCPOW_2_0f, 2.0f);
+    CALC_POW(CALCPOW_3_0f, 3.0f);
+    CALC_POW(CALCPOW_4_0f, 4.0f);
     FrameScaleFps = (float)FramesPerSecond * NumFrames;
     FRAMESCALE = NumFrames;
     if (NumFrames != 0.0f) {

@@ -4,7 +4,9 @@
 #include "gameapi/DynoSDK/Gjk/GjkConvex.h"
 
 #define FLOAT_MAX 3.402823466e+38f
-#define EPS 1.1920929e-7f
+
+/* A constant of this file: the original has the same value again elsewhere. Its name is ours. */
+static const float EPS = 1.1920929e-7f;
 
 // GjkConvex::`scalar deleting destructor'
 
@@ -240,7 +242,7 @@ float GjkConvex::SqrDistance(VuVec &P, VuVec &v) {
     SqrDistance = FLOAT_MAX;
     do {
         VuVec w = P - SupportPoint(v);
-        fDot = w.Dot(v);
+        fDot = (v.y * w.y) + v.z * w.z + w.x * v.x;
         if (fDot > 0.0f && fDot * fDot > SqrDistance * FLOAT_MAX) {
             return FLOAT_MAX;
         }

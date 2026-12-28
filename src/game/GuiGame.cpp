@@ -1271,7 +1271,7 @@ static float SpinSpeed;
 
 static float SpinSfxTime;
 
-extern float DAT_0069a9c8;
+extern float CALCPOW_0_07f;
 extern float DAT_0069a9e8;
 
 void GUI_DrawLegoSpinner(GUIWindow *caller, GUINamed *param) {
@@ -1279,7 +1279,7 @@ void GUI_DrawLegoSpinner(GUIWindow *caller, GUINamed *param) {
 
     if (theGuiMaker != NULL && caller != NULL) {
         if (LegoDelta > 1.0f) {
-            NewSeekHalfLife(&SpinSpeed, 5.0f, DAT_0069a9c8);
+            NewSeekHalfLife(&SpinSpeed, 5.0f, CALCPOW_0_07f);
             newResetSfxTime = 1.0f / SpinSpeed;
             if (SpinSfxTime < 0.18f) {
                 newResetSfxTime = 0.18f;
@@ -2753,13 +2753,13 @@ void GUI_GetStatusCanisterIcon(GUIWindow *caller, void *destination, int param) 
     if (theGuiMaker != NULL && Game.LevelsAvailable != NULL) {
         depth = caller->GetDepthFromParent();
         id = Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed];
-        if (id != -1) {
-            if (TheProfile.GetRequirement(1, id / 6, id - id / 6 * 6, depth)) {
-                *(GUIIcon **)destination = Icon_Canister_Silver;
-                return;
-            }
+        if (id == -1) {
+            *(GUIIcon **)destination = Icon_Spinner_2;
+        } else if (TheProfile.GetRequirement(1, id / 6, id - id / 6 * 6, depth)) {
+            *(GUIIcon **)destination = Icon_Canister_Silver;
+        } else {
+            *(GUIIcon **)destination = Icon_Spinner_2;
         }
-        *(GUIIcon **)destination = Icon_Spinner_2;
     }
 }
 
@@ -4090,7 +4090,7 @@ void GUI_StatusCharIcon(GUIWindow *caller, GUINamed *param) {
 }
 
 extern float CALCPOW_0_04f;
-extern float CALCPOW_0_02f;
+extern float CALCPOW_0_01f;
 extern int DAT_00651920;
 
 /* The status screen's last sine value (the bonus icons bob on it). */
@@ -4240,7 +4240,7 @@ void GUI_DrawMaskCan(GUIWindow *caller, GUINamed *param) {
         case 6:
             StatusMaskSin = NU_SIN_LUT((int)((((float)Indx - 4.0f) * 0.2f + StatusPulseTimer) * 65536.0f));
             MaskCans[Indx].x = 0.0f;
-            NewSeekHalfLife(&MaskCans[Indx].y, (1.0f - StatusMaskSin) * 6.0f, CALCPOW_0_02f);
+            NewSeekHalfLife(&MaskCans[Indx].y, (1.0f - StatusMaskSin) * 6.0f, CALCPOW_0_01f);
             break;
     }
     width = MaskCans[Indx].scale * caller->w;
@@ -6575,7 +6575,7 @@ static float MaxDistance = 50.0f;
 
 static float MinDistance = 10.0f;
 
-extern float CALCPOW_0_02f;
+extern float CALCPOW_0_01f;
 
 /* VuVec::operator-, inlined here by the original. */
 static __forceinline VuVec VuVecSub(const VuVec &a, const VuVec &b) {
@@ -6613,7 +6613,7 @@ void GUI_DrawHealthBar(GUIWindow *caller, GUINamed *param) {
             if (tm->TargetHealthBars[i].window == caller) {
                 Target = tm->TargetHealthBars[i].Target;
                 HealthValue = tm->TargetHealthBars[i].animHealth;
-                NewSeekHalfLife(&tm->TargetHealthBars[i].animHealth, tm->TargetHealthBars[i].newHealth, CALCPOW_0_02f);
+                NewSeekHalfLife(&tm->TargetHealthBars[i].animHealth, tm->TargetHealthBars[i].newHealth, CALCPOW_0_01f);
                 if (Target != NULL && Target->Mtx != NULL) {
                     VuVec pos;
                     pos = *(VuVec *)Target->Mtx->m[3];

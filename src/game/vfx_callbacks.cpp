@@ -21,21 +21,16 @@ void fnShockwave(VuMtx *mtx) {
 }
 
 void fnFlashScreen(VuMtx *mtx) {
-    VuVec look;
-    VuVec campos;
-
     if (theGuiMaker != NULL && mtx != NULL) {
-        look.x = global_camera.mtx._20;
-        look.y = global_camera.mtx._21;
-        look.z = global_camera.mtx._22;
-        campos.x = global_camera.mtx._30;
-        campos.y = global_camera.mtx._31;
-        campos.z = global_camera.mtx._32;
-        campos.w = 1.0f;
-        VuVec v = ((VuVec *)&mtx->m[3])->operator-(campos);
+        float lookz = global_camera.mtx._22;
+        VuVec look(global_camera.mtx._20, global_camera.mtx._21, lookz);
+        float camy = global_camera.mtx._31;
+        float camz = global_camera.mtx._32;
+        VuVec campos(global_camera.mtx._30, camy, camz);
+        VuVec v = *(VuVec *)&mtx->m[3] - campos;
         NuVecNorm((NUVEC *)&v, (NUVEC *)&v);
         v.w = 1.0f;
-        if (v.z * look.z + v.y * look.y + v.x * look.x > 0.70710677f) {
+        if (look.Dot(v) > 0.70710677f) {
             theGuiMaker->FlashScreen();
         }
     }

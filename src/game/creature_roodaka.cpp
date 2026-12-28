@@ -19,7 +19,9 @@ int Creature::RoodakaMoveAnim() {
 
     if (CPad.strafe != 0) {
         vDir.Set(CPad.movedir.x, 0.0f, CPad.movedir.z);
-        float fDot = vDir.Dot(VuVec(m.m[0][0], m.m[0][1], m.m[0][2]));
+        VuVec vRight;
+        vRight.Set(m.m[0][0], m.m[0][1], m.m[0][2]);
+        float fDot = vRight.y * vDir.y + vRight.x * vDir.x + vDir.z * vRight.z;
         if (fDot > 0.0f) {
             return 6;
         }

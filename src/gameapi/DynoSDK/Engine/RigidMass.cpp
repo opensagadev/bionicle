@@ -327,12 +327,15 @@ void RigidMass::Initialise() {
     LinearVelocity.Set(0.0f, 0.0f, 0.0f);
     AngularVelocity.Set(0.0f, 0.0f, 0.0f);
     LocalCom.Set(0.0f, 0.0f, 0.0f);
-    Damped = 1;
     WorldCom.Set(0.0f, 0.0f, 0.0f);
-    SetInertia(0.0f, 0.0f, 0.0f);
-    Rotation.Set(0.0f, 0.0f, 0.0f);
+    Rotation.x = 0.0f;
+    Rotation.y = 0.0f;
+    Rotation.z = 0.0f;
+    Rotation.w = 1.0f;
     Mass = 0.0f;
+    Damped = 1;
     InverseMass = 0.0f;
+    SetInertia(0.0f, 0.0f, 0.0f);
     WorldInertia = 0;
     NetForce.Set(0.0f, 0.0f, 0.0f);
     NetTorque.Set(0.0f, 0.0f, 0.0f);

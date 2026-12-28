@@ -345,90 +345,90 @@ bool ShaderCompilerDictionary::EvaluateCondition(ShaderExprNode *node, int *resu
             return false;
         }
         *result = *result == 0;
-        return true;
-    }
-    int left;
-    int right;
-    if (strcmp(node->text, "&&") == 0) {
-        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
-            return false;
-        }
-        *result = left != 0 && right != 0;
-        return true;
-    }
-    if (strcmp(node->text, "||") == 0) {
-        if (EvaluateCondition(node->left, &left) && left != 0) {
-            *result = left;
+    } else {
+        int left;
+        int right;
+        if (strcmp(node->text, "&&") == 0) {
+            if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+                return false;
+            }
+            *result = left != 0 && right != 0;
             return true;
         }
-        if (!EvaluateCondition(node->right, &right)) {
-            return false;
-        }
-        *result = right;
-        return true;
-    }
-    if (strcmp(node->text, "==") == 0) {
-        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
-            return false;
-        }
-        *result = left == right;
-        return true;
-    }
-    if (strcmp(node->text, "<=") == 0) {
-        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
-            return false;
-        }
-        *result = left <= right;
-        return true;
-    }
-    if (strcmp(node->text, ">=") == 0) {
-        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
-            return false;
-        }
-        *result = left >= right;
-        return true;
-    }
-    if (strcmp(node->text, "<") == 0) {
-        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
-            return false;
-        }
-        *result = left < right;
-        return true;
-    }
-    if (strcmp(node->text, ">") == 0) {
-        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
-            return false;
-        }
-        *result = left > right;
-        return true;
-    }
-    if (strcmp(node->text, "!=") == 0) {
-        if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
-            return false;
-        }
-        *result = left != right;
-        return true;
-    }
-    ((ShaderLexicalTokenPredicate *)&reader)->IsSpecialToken(node->text);
-    const char *token = node->text;
-    ShaderMacroDefinition *definition = FindDefinition(token);
-    const char *value;
-    if (definition != NULL) {
-        ShaderMacroDefinition *next;
-        do {
-            next = FindDefinition(definition->value);
-            if (next != NULL) {
-                definition = next;
+        if (strcmp(node->text, "||") == 0) {
+            if (EvaluateCondition(node->left, &left) && left != 0) {
+                *result = left;
+                return true;
             }
-        } while (next != NULL);
-        value = definition->value;
-    } else {
-        value = token;
+            if (!EvaluateCondition(node->right, &right)) {
+                return false;
+            }
+            *result = right;
+            return true;
+        }
+        if (strcmp(node->text, "==") == 0) {
+            if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+                return false;
+            }
+            *result = left == right;
+            return true;
+        }
+        if (strcmp(node->text, "<=") == 0) {
+            if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+                return false;
+            }
+            *result = left <= right;
+            return true;
+        }
+        if (strcmp(node->text, ">=") == 0) {
+            if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+                return false;
+            }
+            *result = left >= right;
+            return true;
+        }
+        if (strcmp(node->text, "<") == 0) {
+            if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+                return false;
+            }
+            *result = left < right;
+            return true;
+        }
+        if (strcmp(node->text, ">") == 0) {
+            if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+                return false;
+            }
+            *result = left > right;
+            return true;
+        }
+        if (strcmp(node->text, "!=") == 0) {
+            if (!EvaluateCondition(node->left, &left) || !EvaluateCondition(node->right, &right)) {
+                return false;
+            }
+            *result = left != right;
+            return true;
+        }
+        ((ShaderLexicalTokenPredicate *)&reader)->IsSpecialToken(node->text);
+        const char *token = node->text;
+        ShaderMacroDefinition *definition = FindDefinition(token);
+        const char *value;
+        if (definition != NULL) {
+            ShaderMacroDefinition *next;
+            do {
+                next = FindDefinition(definition->value);
+                if (next != NULL) {
+                    definition = next;
+                }
+            } while (next != NULL);
+            value = definition->value;
+        } else {
+            value = token;
+        }
+        if (value == NULL || !IsNumericToken(value)) {
+            return false;
+        }
+        *result = NuAToI(value);
     }
-    if (value == NULL || !IsNumericToken(value)) {
-        return false;
-    }
-    *result = NuAToI(value);
     return true;
 }
 

@@ -79,9 +79,10 @@ void MeshGeom::GetMinMax(VuVec &min, VuVec &max) {
     a21 = AbsF((*T)[2][1]);
     a22 = AbsF((*T)[2][2]);
     VuVec Rad;
-    Rad.x = ((FabsTransform[0][0] * Extents.x) + FabsTransform[1][0] * Extents.y) + FabsTransform[2][0] * Extents.z;
-    Rad.y = ((a01 * Extents.x) + (a21 * Extents.z)) + (a11 * Extents.y);
-    Rad.z = ((a02 * Extents.x) + (a22 * Extents.z)) + (a12 * Extents.y);
+    VuVec *pExtents = &Extents;
+    Rad.x = (FabsTransform[0][0] * pExtents->x) + (FabsTransform[1][0] * pExtents->y) + (FabsTransform[2][0] * pExtents->z);
+    Rad.y = (a01 * pExtents->x) + (a11 * pExtents->y) + (a21 * pExtents->z);
+    Rad.z = (a02 * pExtents->x) + (a12 * pExtents->y) + (a22 * pExtents->z);
     min = SubFwd(*(VuVec *)&(*T)[3][0], Rad);
     max = Rad.AddFwd(*(VuVec *)&(*Transform)[3][0]);
     for (int i = 0; i < 3; i++) {
