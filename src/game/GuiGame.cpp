@@ -7143,9 +7143,9 @@ void GUI_DrawZamorSphere(GUIWindow *caller, GUINamed *param) {
     if (Icon_zamor_sphere_gold != NULL && DAT_00652cbc->InFrontEnd == 0) {
         halfZamor = (float)(int)(int)param * 0.125f + 0.0625f;
         if (DAT_00652cbc->GoldMode != 0) {
-            ZamorScore = DAT_00652cbc->CurrentLegoCount / (float)DAT_00652cbc->LegoAtGoldTime;
+            ZamorScore = (DAT_00652cbc->CurrentLegoCount / (float)DAT_00652cbc->LegoAtGoldTime);
         } else {
-            ZamorScore = DAT_00652cbc->CurrentLegoCount / DAT_00652cbc->GoldModePrice;
+            ZamorScore = (DAT_00652cbc->CurrentLegoCount / DAT_00652cbc->GoldModePrice);
         }
         ZamorLevel = ZamorScore;
         if (DAT_00652cbc->CanGoGold != 0) {

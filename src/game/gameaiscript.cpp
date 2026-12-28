@@ -2963,18 +2963,20 @@ static int Action_BohrokFlyingAttack(AISYS *aisys, AISCRIPTPROCESS *processor, A
     if (ai == NULL || ai->apiobj == NULL || (cr = AI_CREATURE(ai)) == NULL) {
         return 1;
     }
+    unsigned char &mode = processor->action_data1;
+    float &firedelay = processor->action_data5;
     if (init) {
-        processor->action_data1 = 0;
-        processor->action_data5 = 0.0f;
+        mode = 0;
+        firedelay = 0.0f;
         for (i = 0; i < nparams; i++) {
             if (NuStrICmp(params[i], "trackopponent") == 0) {
-                processor->action_data1 |= 1;
+                mode |= 1;
             } else {
                 c = NuStrIStr(params[i], "delaytime");
                 if (c != NULL) {
-                    processor->action_data5 = AIParamToFloatEx(ai, &ai->processor, c + 10);
+                    firedelay = AIParamToFloatEx(ai, &ai->processor, c + 10);
                 } else if (NuStrICmp(params[i], "once") == 0) {
-                    processor->action_data1 |= 2;
+                    mode |= 2;
                 }
             }
         }
@@ -2982,7 +2984,7 @@ static int Action_BohrokFlyingAttack(AISYS *aisys, AISCRIPTPROCESS *processor, A
     }
     if (ai->opponent != NULL && ai->opponent->ai != NULL && (opponent = (Creature *)ai->opponent->objptr) != NULL) {
         ai->facepos = &opponent->ApiPos;
-        if (processor->action_data1 & 1) {
+        if (mode & 1) {
             cr->CruisingHeight = opponent->GetPos().y;
             cr->MovementMode = 3;
         }
@@ -2990,9 +2992,9 @@ static int Action_BohrokFlyingAttack(AISYS *aisys, AISCRIPTPROCESS *processor, A
             cr->CPad.attacks = 1;
         }
         processor->action_timer -= dt;
-        if (processor->action_timer < -processor->action_data5) {
+        if (processor->action_timer < -firedelay) {
             processor->action_timer = 0.0f;
-            if (processor->action_data1 & 2) {
+            if (mode & 2) {
                 return 1;
             }
         }

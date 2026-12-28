@@ -3004,14 +3004,13 @@ static void charbaseDrawCylinder(NUHGOBJ *obj, NUVEC *pos, NUCOLOUR32 col) {
     NUVEC boff;
     NUVEC toff;
 
-    pt[0].diffuse = col;
-    pt[1].diffuse = col;
+    pt[0].diffuse = pt[1].diffuse = col;
     boff.x = 0.0f;
-    boff.y = obj->cylinder_yoff;
     boff.z = obj->cylinder_radius;
+    boff.y = obj->cylinder_yoff;
     toff.x = 0.0f;
+    toff.z = obj->cylinder_radius;
     toff.y = obj->cylinder_height + obj->cylinder_yoff;
-    toff.z = boff.z;
     for (n = 0; n < 16; n++) {
         NuVecAdd(&pt[0].pnt, &boff, pos);
         NuVecAdd(&pt[1].pnt, &toff, pos);

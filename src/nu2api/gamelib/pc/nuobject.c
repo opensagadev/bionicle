@@ -262,8 +262,8 @@ void NuFadeObjDraw(void) {
         if (grp->allocated && grp->inrange) {
             NuFadeObjCurGrp = grp;
             grp->onscreen = 0;
-            n2 = grp->fadenear * grp->fadenear;
-            f2 = grp->fadefar * grp->fadefar;
+            n2 = SQR(grp->fadenear);
+            f2 = SQR(grp->fadefar);
             mtx = grp->mtx;
             if (!grp->ginstance->geom->mtl->attrib.lighting) {
                 if (NuFadeObjSetLightsFn != NULL) {

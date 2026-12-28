@@ -3,6 +3,7 @@
 #include "gameapi/DynoSDK/Geoms/SphereGeom.h"
 #include "gameapi/DynoSDK/Engine/Collider.h"
 #include "gameapi/DynoSDK/Toolkit/DynoDraw.h"
+#include "nu2api/numath/nufloat.h"
 
 /* A sphere shape (PS2: gameapi/DynoSDK/Geoms/SphereGeom.cpp). */
 
@@ -107,7 +108,7 @@ bool SphereGeom::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
     float oldRadius = Radius;
     float oldSqrRadius = SqrRadius;
     Radius += Ray.Radius;
-    SqrRadius = Radius * Radius;
+    SqrRadius = SQR(Radius);
     bool hit = RayCast(Ray, Result, Flags);
     Radius = oldRadius;
     SqrRadius = oldSqrRadius;
