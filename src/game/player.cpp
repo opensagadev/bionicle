@@ -25,6 +25,7 @@
 #include "game/scenemgr_raycast.h"
 #include "nu2api/numath/numtx.h"
 #include "game/target.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 
 extern CHARACTERATTRIB DAT_0063a7c0[];
 extern TargetManager *TheTargetManager;
@@ -1943,7 +1944,7 @@ void FPSPlayer::ProcessContextMovement(gamepad_s *GPad) {
             if (DAT_006517c0->CurrentContextMoveArea != 0 && 2 == DAT_006517c0->CurrentContextMoveArea->Type) {
                 FabsDot = NuFabs(Dot);
                 VuVec *V = &TerrChar()->Velocity;
-                Dist = VuVecMagnitude(V);
+                Dist = VuVecMagnitudeCall(V);
                 if (Dist > 0.1f) {
                     Dist = 1.0f / Dist;
                     Dir.x = Dist * V->x;

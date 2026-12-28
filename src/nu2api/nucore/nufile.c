@@ -1212,8 +1212,14 @@ void *NuFileLoad(char *fname) {
     return mem;
 }
 
-// The retry loops are NuDatFileSeek(fh, 0, 0) written out: the original seeks ndh->fh to the entry's start
-// (through the inlined NuFileSeek ladder) and stores the result in ndh->pos and the entry's pos.
+/* The PS2 build asks the drive here; on PC a file is never busy. */
+__inline int NuFileStatus(NUFILE fh) {
+    if (fh >= 0x400) {
+        return 0;
+    }
+    return 0;
+}
+
 int NuDatFileLoadBuffer(NUDATHDR *ndh, char *fname, void *mem, int buffsize) {
     char *loadaddr;
     int size;
@@ -1229,28 +1235,41 @@ int NuDatFileLoadBuffer(NUDATHDR *ndh, char *fname, void *mem, int buffsize) {
     }
     fh = NuDatFileOpen(ndh, fname, NUFILE_READ);
     if (fh != 0) {
-        psize = datfiles[fh - 0x800].len;
+        if (ndh->openmode == 1) {
+            while (NuFileStatus(ndh->fh) != 0) {
+            }
+        }
         if (datfiles[fh - 0x800].ppack) {
             size = datfiles[fh - 0x800].uplen;
+            psize = datfiles[fh - 0x800].len;
             loadaddr = (char *)mem + size - psize + 0x100;
             if (size + 0x100 <= buffsize && size != 0) {
                 while (NuDatFileRead(fh, loadaddr, psize) < 0) {
-                    while ((datfiles[fh - 0x800].ndh->pos = NuFileSeek(datfiles[fh - 0x800].ndh->fh, datfiles[fh - 0x800].start, 0),
-                            datfiles[fh - 0x800].pos = datfiles[fh - 0x800].ndh->pos) < 0) {
+                    while (NuDatFileSeek(fh, 0, 0) < 0) {
+                    }
+                }
+                if (ndh->openmode == 1) {
+                    while (NuFileStatus(ndh->fh) != 0) {
                     }
                 }
                 NuFileClose(fh);
                 NuPPUnpack(loadaddr, (char *)mem);
                 return size;
             }
-        } else if (psize <= buffsize && psize != 0) {
-            while (NuDatFileRead(fh, mem, psize) < 0) {
-                while ((datfiles[fh - 0x800].ndh->pos = NuFileSeek(datfiles[fh - 0x800].ndh->fh, datfiles[fh - 0x800].start, 0),
-                        datfiles[fh - 0x800].pos = datfiles[fh - 0x800].ndh->pos) < 0) {
+        } else {
+            size = datfiles[fh - 0x800].len;
+            if (size <= buffsize && size != 0) {
+                while (NuDatFileRead(fh, mem, size) < 0) {
+                    while (NuDatFileSeek(fh, 0, 0) < 0) {
+                    }
                 }
+                if (ndh->openmode == 1) {
+                    while (NuFileStatus(ndh->fh) != 0) {
+                    }
+                }
+                NuFileClose(fh);
+                return size;
             }
-            NuFileClose(fh);
-            return psize;
         }
         NuFileClose(fh);
     }

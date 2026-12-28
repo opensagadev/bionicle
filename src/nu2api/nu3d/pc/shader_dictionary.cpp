@@ -161,7 +161,7 @@ void ShaderCompilerDictionary::BindOutputBuffer(ShaderCompilerBufferAllocator *o
 }
 
 /* The components of a register a variable of `count` floats takes from the component `first`. */
-const char *ShaderRegisterComponents(int first, int count) {
+inline const char *ShaderRegisterComponents(int first, int count) {
     switch (first) {
         case 0:
             if (count == 1) {

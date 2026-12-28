@@ -136,6 +136,16 @@ typedef struct nudatfile_s {
 extern NUFILE_DEVICE host_device;
 extern NUFILE_DEVICE *default_device;
 
+int NuFileExists(char *fname);
+int NuFileSize(char *fname);
+NUFILE NuFileOpen(char *file, NUFILEMODE mode);
+void NuFileClose(NUFILE fh);
+int NuFileSeek(NUFILE fh, int offset, int origin);
+int NuFileRead(NUFILE fh, void *data, int size);
+char NuFileReadChar(NUFILE fh);
+NUWCHAR NuFileReadWChar(NUFILE fh);
+int NuFileOpenSize(NUFILE fh);
+
 void NuFileUpCase(NUFILE_DEVICE *dev, char *name);
 void NuFileReldirFix(NUFILE_DEVICE *dev, char *name);
 NUFILE_DEVICE *NuFileGetDeviceFromPath(char *path);
@@ -188,16 +198,6 @@ int NuPPLoadBuffer(NUFILE fh, void *mem, int buffsize);
 void NuPPUnpack(char *paddr, char *waddr);
 NUDATHDR *NuDatSet(NUDATHDR *dh);
 NUDATHDR *NuDatGet(void);
-
-int NuFileExists(char *fname);
-int NuFileSize(char *fname);
-NUFILE NuFileOpen(char *file, NUFILEMODE mode);
-void NuFileClose(NUFILE fh);
-int NuFileSeek(NUFILE fh, int offset, int origin);
-int NuFileRead(NUFILE fh, void *data, int size);
-char NuFileReadChar(NUFILE fh);
-NUWCHAR NuFileReadWChar(NUFILE fh);
-int NuFileOpenSize(NUFILE fh);
 
 /* PC file layer (pc/nufile_pc.c; PS2: ps2/nufile_ps2.c). */
 int NuPSFileOpen(char *filename, int flag);

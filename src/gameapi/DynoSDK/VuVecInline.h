@@ -15,4 +15,9 @@ __forceinline void VuVec::MagnitudeFwd(float &Length) const {
     Length = VuVecMagnitude(this);
 }
 
+/* The same as a plain function of its file: five files of the game call it instead of expanding it. */
+static float VuVecMagnitudeCall(const VuVec *v) {
+    return VuVecMagnitude(v);
+}
+
 #endif

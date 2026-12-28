@@ -168,8 +168,8 @@ struct Profile {
     int GetPirakaUnlocked(int Slot);
     int IsPirakaPending(int PirakaId);
     int SetRequirement(int Indx, int Y, int X, int Requirement, int State, int Immediate, NEWUNLOCK *NewUnlock);
-    static int __stdcall UpdateState(LOCKITEM *LockItem);
-    static void __stdcall SetLocked(LOCKITEM *LockItem, int State);
+    int UpdateState(LOCKITEM *LockItem);
+    void SetLocked(LOCKITEM *LockItem, int State);
     void SetLocked(int Indx, int Y, int X, int State);
     void CalcCreatureDifficulty();
     void SetPirakaUnlocked(int Slot, int State);

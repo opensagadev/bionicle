@@ -6,6 +6,7 @@
 #include "game/scenemgr.h"
 #include "game/support.h"
 #include "game/target.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 #include <string.h>
 
 extern "C" {
@@ -521,7 +522,7 @@ void GenWeapon::ProcessFire() {
                 Rel.x = TPos->x - TargetMtx->m[3][0];
                 Rel.y = TPos->y - TargetMtx->m[3][1];
                 Rel[2] = TPos->z - TargetMtx->m[3][2];
-                Dist = VuVecMagnitude(&Rel);
+                Dist = VuVecMagnitudeCall(&Rel);
                 if (Dist != 0.0f) {
                     float Inv = 1.0f / Dist;
                     RelUnit.x = Rel.x * Inv;

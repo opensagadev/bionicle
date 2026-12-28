@@ -10,6 +10,7 @@
 #include "gameapi/gui/guimaker/guimaker.h"
 #include "game/download.h"
 #include "gameapi/charsys/charbase.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 #include "nu2api/numath/numtx.h"
 #include <stdio.h>
 
@@ -702,8 +703,6 @@ static float status_debris_fudge = 0.95f;
 
 void TriggerLoadingPtl(int id, VuVec *pos) {
     int type;
-    int key;
-    VuVec adjusted_pos;
 
     switch (id) {
         case 0:
@@ -719,14 +718,12 @@ void TriggerLoadingPtl(int id, VuVec *pos) {
             return;
     }
     if (type >= 0 && pos != NULL) {
-        *(int *)&adjusted_pos.x = *(int *)&pos->x;
-        *(int *)&adjusted_pos.y = *(int *)&pos->y;
-        *(int *)&adjusted_pos.z = *(int *)&pos->z;
-        adjusted_pos.z = adjusted_pos.z - 0.1f;
-        adjusted_pos.x = adjusted_pos.x * status_debris_fudge;
-        adjusted_pos.y = adjusted_pos.y * status_debris_fudge;
-        key = -1;
-        *(int *)&adjusted_pos.w = *(int *)&pos->w;
+        int key = -1;
+        VuVec adjusted_pos;
+        *(VuVecData *)&adjusted_pos = *(VuVecData *)pos;
+        adjusted_pos[2] -= 0.1f;
+        adjusted_pos.x *= status_debris_fudge;
+        adjusted_pos.y *= status_debris_fudge;
         AddFiniteShotDebrisEffect(&key, type, (NUVEC *)&adjusted_pos, 1);
     }
 }
@@ -1371,32 +1368,10 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
 
     Ret = 0;
     if (SkipNow != 0 && Skipping == 0 && 0 < NumGoldCanisters) {
-        VuVec *pos = (VuVec *)GridMtx[0].m[3];
         for (i = 0; i < NumGoldCanisters; i++) {
             GoldCanistersGot[i] = Getting[i];
-            int type = LookupDebrisEffectPage("spblastgold", 0);
-            if (type >= 0 && pos != NULL) {
-                VuVec adjusted_pos;
-                int key;
-                *(VuVecData *)&adjusted_pos = *(VuVecData *)pos;
-                adjusted_pos.z = adjusted_pos.z - 0.1f;
-                adjusted_pos.x = adjusted_pos.x * status_debris_fudge;
-                adjusted_pos.y = adjusted_pos.y * status_debris_fudge;
-                key = -1;
-                AddFiniteShotDebrisEffect(&key, type, (NUVEC *)&adjusted_pos, 1);
-            }
-            type = LookupDebrisEffectPage("spblastall", 0);
-            if (type >= 0 && pos != NULL) {
-                VuVec adjusted_pos;
-                int key;
-                *(VuVecData *)&adjusted_pos = *(VuVecData *)pos;
-                adjusted_pos.z = adjusted_pos.z - 0.1f;
-                adjusted_pos[0] = adjusted_pos[0] * status_debris_fudge;
-                adjusted_pos[1] = adjusted_pos[1] * status_debris_fudge;
-                key = -1;
-                AddFiniteShotDebrisEffect(&key, type, (NUVEC *)&adjusted_pos, 1);
-            }
-            pos = (VuVec *)((char *)pos + sizeof(VuMtx));
+            TriggerLoadingPtl(1, (VuVec *)GridMtx[i].m[3]);
+            TriggerLoadingPtl(2, (VuVec *)GridMtx[i].m[3]);
         }
         PlaySfxById(NewStatSfx[1], NULL);
         PlaySfxById(NewStatSfx[2], NULL);
@@ -1433,10 +1408,10 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 SubCanisterVel[1] = Rel[1] * SUBCANTOSCREENSPEED;
                 SubCanisterVel[2] = Rel[2] * SUBCANTOSCREENSPEED;
                 SubStage++;
-                return Ret;
+                break;
             }
             SubStage = 100;
-            return Ret;
+            break;
         case 1:
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
             if (SubCanisterMtx[3][2] <= CANTARGEND.z) {
@@ -1447,7 +1422,7 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 NewStatus_NewGoldCanisterPulse = 1;
                 if (Skipping == 0) {
                     PlaySfxById(NewStatSfx[0], NULL);
-                    return Ret;
+                    break;
                 }
             }
             break;
@@ -1462,19 +1437,19 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 Rel[0] = gp[0] - SubCanisterMtx[3][0];
                 Rel[1] = gp[1] - SubCanisterMtx[3][1];
                 Rel[2] = gp[2] - SubCanisterMtx[3][2];
-                fMag = VuVecMagnitude(&Rel);
+                fMag = VuVecMagnitudeCall(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
-                    Dir.x = Rel[0] * s;
-                    Dir.y = Rel[1] * s;
-                    Dir.z = s * Rel[2];
+                    Dir[0] = Rel[0] * s;
+                    Dir[1] = Rel[1] * s;
+                    Dir[2] = s * Rel[2];
                 }
-                SubCanisterVel[0] = Dir.x * SUBCANTOGRIDSPEED;
-                SubCanisterVel[1] = Dir.y * SUBCANTOGRIDSPEED;
-                SubCanisterVel[2] = Dir.z * SUBCANTOGRIDSPEED;
+                SubCanisterVel[0] = Dir[0] * SUBCANTOGRIDSPEED;
+                SubCanisterVel[1] = Dir[1] * SUBCANTOGRIDSPEED;
+                SubCanisterVel[2] = Dir[2] * SUBCANTOGRIDSPEED;
                 SubStage++;
                 SubCanisterVelAngX = DELTAANGX / (fMag / SUBCANTOGRIDSPEED);
-                return Ret;
+                break;
             }
             break;
         case 3:
@@ -1490,13 +1465,13 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 PlaySfxById(NewStatSfx[2], NULL);
                 TriggerLoadingPtl(1, (VuVec *)SubCanisterMtx.m[3]);
                 TriggerLoadingPtl(2, (VuVec *)SubCanisterMtx.m[3]);
-                return Ret;
+                break;
             }
             break;
         case 4:
             if (ProcessTimer(SubTimer) != 0 || Skipping != 0) {
                 SubStage = 0;
-                return Ret;
+                break;
             }
             break;
         case 100:
@@ -1505,7 +1480,7 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 for (i = 0; i < NumGoldCanisters; i++) {
                     GoldCanistersGot[i] = 0;
                 }
-                return Ret;
+                break;
             } else {
                 Ret = 1;
             }
@@ -1622,14 +1597,14 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 Rel[1] = SCANTARGEND.y - SCANTARGSTART.y;
                 Rel[2] = SCANTARGEND.z - SCANTARGSTART.z;
                 NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
-                SubCanisterVel[1] = Rel[1] * SUBCANTOSCREENSPEED;
-                SubCanisterVel[0] = SUBCANTOSCREENSPEED * Rel[0];
+                SubCanisterVel.x = Rel[0] * SUBCANTOSCREENSPEED;
+                SubCanisterVel.y = Rel[1] * SUBCANTOSCREENSPEED;
                 SubCanisterVel[2] = Rel[2] * SUBCANTOSCREENSPEED;
                 SubStage++;
-                return Ret;
+                break;
             }
             SubStage = 100;
-            return Ret;
+            break;
         case 1:
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
             if (SubCanisterMtx[3][2] <= SCANTARGEND.z) {
@@ -1641,7 +1616,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 NewStatus_NewCanisterPulse = 1;
                 if (Skipping == 0) {
                     PlaySfxById(NewStatSfx[0], NULL);
-                    return Ret;
+                    break;
                 }
             }
             break;
@@ -1668,7 +1643,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 fMag /= SUBCANTOGRIDSPEED;
                 SubStage++;
                 SubCanisterVelAngX = DELTAANGX / fMag;
-                return Ret;
+                break;
             }
             break;
         case 3:
@@ -1677,8 +1652,8 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
             if (SubCanisterMtx[3][2] >= 0.0f) {
                 SilverCanistersGot[SubCanisterId] = Getting[SubCanisterId];
                 *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&ICONCANISTERPOS;
-                SubStage++;
                 SubCanisterId = -1;
+                SubStage++;
                 SubTimer = TIMECANWAIT2;
                 IconCanisterScale = 1.5f;
                 Count = 0;
@@ -1692,9 +1667,6 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 PlaySfxById(NewStatSfx[1], NULL);
                 TriggerLoadingPtl(0, (VuVec *)SubCanisterMtx.m[3]);
                 if (Count == 5) {
-                    int type;
-                    VuVec adjusted_pos;
-                    int key;
                     PlaySfxById(NewStatSfx[4], NULL);
                     if (NewStatWindow[2] != NULL) {
                         NewStatWindow[2]->ActivateWithoutAnim(0);
@@ -1703,26 +1675,17 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                     TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSB);
                     TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSC);
                     TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSD);
-                    type = LookupDebrisEffectPage("spblastall", 0);
-                    if (type >= 0) {
-                        *(VuVecData *)&adjusted_pos = SILVCANPTLPOSE;
-                        adjusted_pos.z = adjusted_pos.z - 0.1f;
-                        adjusted_pos.x = adjusted_pos.x * status_debris_fudge;
-                        adjusted_pos.y = adjusted_pos.y * status_debris_fudge;
-                        key = -1;
-                        AddFiniteShotDebrisEffect(&key, type, (NUVEC *)&adjusted_pos, 1);
-                        return Ret;
-                    }
+                    TriggerLoadingPtl(2, (VuVec *)&SILVCANPTLPOSE);
                 } else {
                     PlaySfxById(NewStatSfx[2], NULL);
-                    return Ret;
+                    break;
                 }
             }
             break;
         case 4:
             if (ProcessTimer(SubTimer) != 0 || Skipping != 0) {
                 SubStage = 0;
-                return Ret;
+                break;
             }
             break;
         case 100:
@@ -1731,7 +1694,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 for (i = 0; i < NumSilverCanisters; i++) {
                     SilverCanistersGot[i] = 0;
                 }
-                return Ret;
+                break;
             } else {
                 Ret = 1;
             }
@@ -2074,11 +2037,6 @@ void NewStatusAchievements::ProcessWibble() {
 int NewStatusAchievements::SubProcess(int SkipNow) {
     int Ret;
     int i;
-    VuVec Rel;
-    VuVec Dir;
-    float fMag;
-    float s;
-    float *p;
 
     Ret = 0;
     if (SkipNow != 0 && Skipping == 0) {
@@ -2110,6 +2068,7 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
             if (SubAchievementId == -1 || Skipping != 0) {
                 SubStage = 100;
             } else {
+                VuVec Rel;
                 SubStage++;
                 NuMtxCopy((NUMTX *)&SubAchievementMtx, &numtx_identity);
                 *(VuVec *)SubAchievementMtx.m[3] = *(VuVec *)&STARTSCREENPOS;
@@ -2122,8 +2081,8 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                 Rel.z = TARGETSCREENPOS.z - STARTSCREENPOS.z;
                 NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
                 Rel.w = 1.0f;
-                SubAchievementVel[0] = SUBACHTOSCREENSPEED * Rel.x;
-                SubAchievementVel[1] = SUBACHTOSCREENSPEED * Rel.y;
+                SubAchievementVel[0] = Rel.x * SUBACHTOSCREENSPEED;
+                SubAchievementVel[1] = Rel.y * SUBACHTOSCREENSPEED;
                 SubAchievementVel[2] = Rel.z * SUBACHTOSCREENSPEED;
                 theGuiMaker->ActivateWindow("NewAchievement", 1);
             }
@@ -2147,24 +2106,29 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                 break;
             }
             if (Skipping == 0) {
+                VuVec Rel;
+                VuVec Dir;
+                float fMag;
+                float s;
+                float *p;
                 SubAchievementY = SubAchievementId / 7;
                 SubAchievementX = SubAchievementId - SubAchievementY * 7;
                 p = GridMtx[SubAchievementY][SubAchievementX].m[3];
                 Rel.x = p[0] - SubAchievementMtx[3][0];
                 Rel.y = p[1] - SubAchievementMtx[3][1];
                 Rel.z = p[2] - SubAchievementMtx[3][2];
-                fMag = VuVecMagnitude(&Rel);
+                fMag = VuVecMagnitudeCall(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
-                    Dir.x = Rel.x * s;
-                    Dir.y = Rel.y * s;
-                    Dir.z = s * Rel.z;
+                    Dir[0] = Rel.x * s;
+                    Dir[1] = Rel.y * s;
+                    Dir[2] = s * Rel.z;
                 }
-                SubAchievementVel[0] = SUBACHTOGRIDSPEED * Dir.x;
-                SubAchievementVel[1] = Dir.y * SUBACHTOGRIDSPEED;
-                SubAchievementVel[2] = Dir.z * SUBACHTOGRIDSPEED;
-                SubStage++;
+                SubAchievementVel[0] = Dir.x * SUBACHTOGRIDSPEED;
+                SubAchievementVel[1] = Dir[1] * SUBACHTOGRIDSPEED;
+                SubAchievementVel[2] = Dir[2] * SUBACHTOGRIDSPEED;
                 SubAchievementVelAngY = 0.0f;
+                SubStage++;
                 SubAchievementVelAngX = DELTAANGX / (fMag / SUBACHTOGRIDSPEED);
             }
             break;

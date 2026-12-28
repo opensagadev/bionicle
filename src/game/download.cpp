@@ -27,6 +27,7 @@ extern "C" {
 #include "nu2api/gamelib/debris.h"
 }
 #include "gameapi/DynoSDK/Geoms/KdTerrain.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 extern "C" void PlaySfxById(int id, NUVEC *pos);
 extern "C" void SetSfxBit_On(int sfx);
 extern "C" void PlaySfxByIdAndSetVolume(int id, NUVEC *pos, float volume);
@@ -3685,9 +3686,9 @@ void ToyResidentManager::HoldWeaponTwoHands() {
         if (LeftWrist->JointMtx != NULL && LeftElbow->JointMtx != NULL && LeftShoulder->JointMtx != NULL && RightWrist->JointMtx != NULL) {
             MtxInvTransform(&ShoulderElbow, LeftElbow->JointMtx, LeftShoulder->JointMtx);
             SubRow3(&ForearmRel, (VuVec *)&LeftWrist->JointMtx->m[3][0], (VuVec *)&LeftElbow->JointMtx->m[3][0]);
-            Scale = VuVecMagnitude(&ForearmRel);
+            Scale = VuVecMagnitudeCall(&ForearmRel);
             SubRow3(&UpperarmRel, (VuVec *)&LeftElbow->JointMtx->m[3][0], (VuVec *)&LeftShoulder->JointMtx->m[3][0]);
-            fMag = VuVecMagnitude(&UpperarmRel);
+            fMag = VuVecMagnitudeCall(&UpperarmRel);
             MtxMul(&NewWristMtx, &NewDefaultLeftHandLocMtx[CurrentWeaponAimType], RightWrist->JointMtx);
             TidyMtx(&NewWristMtx);
             for (i = 0; i < 8; i++) {
@@ -3701,7 +3702,6 @@ void ToyResidentManager::HoldWeaponTwoHands() {
             i = TWOHANDSDEPTH;
             if (i > 0) {
                 NegScale = -Scale;
-                fMag = 1.0f / fMag;
                 do {
                     MtxMul(&ApparantElbowMtx, &ShoulderElbow, LeftShoulder->JointMtx);
                     SubRow3(&ForearmRel, (VuVec *)&LeftWrist->JointMtx->m[3][0], (VuVec *)&ApparantElbowMtx.m[3][0]);
@@ -3729,7 +3729,7 @@ void ToyResidentManager::HoldWeaponTwoHands() {
                     NuVecNorm((NUVEC *)&ROW(TempMtx, 0), (NUVEC *)&ROW(TempMtx, 0));
                     TempMtx.m[0][3] = 1.0f;
                     NuVecCross((NUVEC *)&ROW(TempMtx, 1), (NUVEC *)&ROW(TempMtx, 2), (NUVEC *)&ROW(TempMtx, 0));
-                    Scale = VuVecMagnitude(&UpperarmRel) * fMag;
+                    Scale = VuVecMagnitude(&UpperarmRel) / fMag;
                     if (FabsInl(Scale - 1.0f) < ACCEPTABLEERROR || (i == 1 && TESTSHOULDERSCALE != 0)) {
                         ROW(TempMtx, 2).x = ROW(TempMtx, 2).x * Scale;
                         ROW(TempMtx, 2).y = ROW(TempMtx, 2).y * Scale;

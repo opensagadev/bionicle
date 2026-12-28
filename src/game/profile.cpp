@@ -77,7 +77,7 @@ int Profile::BlockingMenuInProgress() {
     return 0;
 }
 
-int __stdcall Profile::UpdateState(LOCKITEM *LockItem) {
+int Profile::UpdateState(LOCKITEM *LockItem) {
     int OldLocked = LockItem->Locked;
     int i;
 
@@ -94,7 +94,7 @@ int __stdcall Profile::UpdateState(LOCKITEM *LockItem) {
     return 0;
 }
 
-__inline LOCKITEM *Profile::GetLockItem(int Indx, int Y, int X) {
+LOCKITEM *Profile::GetLockItem(int Indx, int Y, int X) {
     LEVELSAVAIL *Avail = Game.LevelsAvailable;
     int numLevels = Avail->NumLevelsAvail;
     int i;
@@ -230,7 +230,7 @@ int Profile::GetRequirement(int Indx, int Y, int X, int Requirement) {
     return AchievmentsUnlocked[Y * 7 + X];
 }
 
-__inline int Profile::GetLocked(int Indx, int Y, int X) {
+int Profile::GetLocked(int Indx, int Y, int X) {
     int i;
     int id;
     int numLevels = Game.LevelsAvailable->NumLevelsAvail;
@@ -284,7 +284,7 @@ void Profile::SetPrefWideScreen(int Val) {
     Preferences.WideScreenMode = Val;
 }
 
-__inline int Profile::GetPirakaUnlocked(int Slot) {
+int Profile::GetPirakaUnlocked(int Slot) {
     int Cheat = Game.GenFlags[5] != 0 && Slot < 6;
 
     return PirakaUnlocked[Slot] | PirakaUnlocked[6] | Cheat;
@@ -322,7 +322,11 @@ int Profile::SetRequirement(int Indx, int Y, int X, int Requirement, int State, 
             if (UpdateState(LockItem) != 0) {
                 if (NewUnlock != NULL) {
                     NewUnlock->UnlockType = Indx;
-                    NewUnlock->UnlockId = X + (Indx == 0 ? Y * 5 : Y * 3) * 2;
+                    if (Indx == 0) {
+                        NewUnlock->UnlockId = Y * 10 + X;
+                    } else {
+                        NewUnlock->UnlockId = Y * 6 + X;
+                    }
                 }
                 return 1;
             }
@@ -331,7 +335,7 @@ int Profile::SetRequirement(int Indx, int Y, int X, int Requirement, int State, 
     return 0;
 }
 
-void __stdcall Profile::SetLocked(LOCKITEM *LockItem, int State) {
+void Profile::SetLocked(LOCKITEM *LockItem, int State) {
     int i;
 
     if (LockItem != NULL) {
@@ -373,13 +377,13 @@ void Profile::SetPirakaUnlocked(int Slot, int State) {
     PirakaUnlocked[Slot] = State;
 }
 
-__inline void Profile::SetPrefSFXVolume(float Vol) {
+void Profile::SetPrefSFXVolume(float Vol) {
     if (Preferences.SFXVol != Vol) {
         Preferences.SFXVol = Vol;
     }
 }
 
-__inline void Profile::SetPrefMusicVolume(float Vol) {
+void Profile::SetPrefMusicVolume(float Vol) {
     if (Preferences.MusicVol != Vol) {
         Preferences.MusicVol = Vol;
     }
@@ -440,7 +444,7 @@ int Profile::GetToaAbilityLevel(int Slot) {
     return 0;
 }
 
-__inline int Profile::GetToaWeaponLevel(int Slot) {
+int Profile::GetToaWeaponLevel(int Slot) {
     if (Slot < 6) {
         return ToaUpgrade[Slot].Weapon[ToaWeaponLevel[Slot]].activate;
     }
@@ -1384,7 +1388,7 @@ void Profile::SetPrefLookupInverted(int Val) {
 static int PHdrMarkFPos;
 
 /* MemStateMarkPHdr: the PS2 has it out of line, the PC inlines it at each writer. */
-__inline void Profile::MemStateMarkPHdr(NUFILE Fh) {
+void Profile::MemStateMarkPHdr(NUFILE Fh) {
     PHdrMarkFPos = NuFilePos(Fh);
     NuFileWriteInt(Fh, 0x01234567);
     NuFileWriteInt(Fh, 0x89abcdef);
@@ -1960,7 +1964,7 @@ void Profile::DrawMemCardSlotCB(float x, float y, int highlight, int slot) {
     TheProfile.MemCardSlotDraw(x, y, highlight, slot);
 }
 
-__inline unsigned int Profile::SaveMemCardInt() {
+unsigned int Profile::SaveMemCardInt() {
     int Percent;
     int Player;
 

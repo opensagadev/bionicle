@@ -34,6 +34,7 @@ extern "C" {
 }
 #include <math.h>
 #include "nu2api/nucore/pcdisplay.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 
 #undef FindWindow /* windows.h: the member is GUIMaker::FindWindow */
 
@@ -6172,46 +6173,46 @@ static __forceinline void PulseHeartInline(int Indx, float Val) {
  * toa's strength upgrade has covered it, and pulses (PulseHeart) when health crosses a step. */
 void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
     float playerHealth;
-    float heartTop;
-    float barHeight;
-    float barsize;
     float scale;
-    float timeSin = 0.0f;
+    float barsize;
+    float barHeight;
+    float timeSin;
     float playerStrength;
     int halfHeartSilv;
+    NUCOLOUR32 col;
     GUIIcon *icon;
 
     if (theGuiMaker != NULL && caller != NULL && DAT_00652cbc != NULL && caller->icon != NULL && caller->icon->image != NULL &&
         caller->icon->image->mtl != NULL) {
         halfHeartSilv = 0;
-        float strength = TheProfile.GetToaStrengthLevel(DAT_00652cbc->CurrentCharacterSlot);
-        playerStrength = 1.0f - (strength - 0.5f) * 2.0f;
+        playerStrength = TheProfile.GetToaStrengthLevel(DAT_00652cbc->CurrentCharacterSlot);
+        playerStrength = 1.0f - (playerStrength - 0.5f) * 2.0f;
         if (DAT_00652cbc->GoldMode != 0 && Icon_heart_gold != NULL) {
             icon = Icon_heart_gold;
-        } else if (playerStrength >= (float)(int)(int)param * 0.2f - 0.01f) {
+        } else if (playerStrength >= (float)(int)param * 0.2f - 0.01f) {
             icon = Icon_heart_silver;
         } else {
             icon = caller->icon;
-            if (playerStrength >= (float)(int)(int)param * 0.2f - 0.101f) {
+            if (playerStrength >= (float)(int)param * 0.2f - 0.101f) {
                 halfHeartSilv = 1;
             }
         }
         playerHealth = DAT_00652cbc->GetHealthNormalised(-1) * 100.0f;
-        heartTop = (float)(int)(int)param * 20.0f;
-        if (PrevHealth[(int)(int)param - 1] > heartTop && playerHealth <= heartTop) {
-            PulseHeartInline((int)(int)param - 1, 1.0f);
-        } else if (heartTop - 10.0f <= PrevHealth[(int)(int)param - 1] && playerHealth < heartTop - 10.0f) {
-            PulseHeartInline((int)(int)param - 1, 0.5f);
-        } else if (PrevHealth[(int)(int)param - 1] < heartTop - 10.0f && heartTop - 10.0f <= playerHealth) {
-            PulseHeartInline((int)(int)param - 1, 1.0f);
-        } else if (heartTop - 20.0f > PrevHealth[(int)(int)param - 1] && playerHealth >= heartTop - 20.0f) {
-            PulseHeartInline((int)(int)param - 1, 0.5f);
+        if (PrevHealth[(int)param - 1] > (float)(int)param * 20.0f && playerHealth <= (float)(int)param * 20.0f) {
+            PulseHeartInline((int)param - 1, 1.0f);
+        } else if (PrevHealth[(int)param - 1] >= (float)(int)param * 20.0f - 10.0f && playerHealth < (float)(int)param * 20.0f - 10.0f) {
+            PulseHeartInline((int)param - 1, 0.5f);
+        } else if (PrevHealth[(int)param - 1] < ((float)(int)param * 20.0f) - 10.0f &&
+                   playerHealth >= ((float)(int)param * 20.0f) - 10.0f) {
+            PulseHeartInline((int)param - 1, 1.0f);
+        } else if (PrevHealth[(int)param - 1] < (float)(int)param * 20.0f - 20.0f && playerHealth >= (float)(int)param * 20.0f - 20.0f) {
+            PulseHeartInline((int)param - 1, 0.5f);
         }
-        PrevHealth[(int)(int)param - 1] = playerHealth;
+        PrevHealth[(int)param - 1] = playerHealth;
         do {
-            if (playerHealth > heartTop - 10.0f) {
+            if (playerHealth > (float)(int)param * 20.0f - 10.0f) {
                 scale = 1.0f;
-            } else if (heartTop - 20.0f < playerHealth) {
+            } else if (playerHealth > (float)(int)param * 20.0f - 20.0f) {
                 scale = 0.5f;
             } else {
                 scale = 0.0f;
@@ -6219,11 +6220,14 @@ void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
             if (scale != 0.0f && halfHeartSilv == 2) {
                 scale = 0.5f;
             }
-            barHeight = caller->h;
             barsize = scale * caller->w;
-            timeSin = NU_SIN_LUT((int)(PulseTimers[(int)(int)param - 1] * 32768.0f));
-            theGuiMaker->DrawBox(barsize * timeSin * -0.5f, barHeight * timeSin * -0.5f, (timeSin + 1.0f) * barsize,
-                                 (timeSin + 1.0f) * barHeight, 0.0f, 0.0f, scale * icon->w, icon->h, 0.0f, 0.0f, 0.0f, caller->icon->col,
+            barHeight = caller->h;
+            timeSin = NU_SIN_LUT((int)(PulseTimers[(int)param - 1] * 32768.0f));
+            float x = barsize * timeSin * -0.5f;
+            float y = barHeight * timeSin * -0.5f;
+            timeSin += 1.0f;
+            col = caller->icon->col;
+            theGuiMaker->DrawBox(x, y, timeSin * barsize, timeSin * barHeight, 0.0f, 0.0f, scale * icon->w, icon->h, 0.0f, 0.0f, 0.0f, col,
                                  icon->image->mtl);
             if (halfHeartSilv == 1) {
                 icon = Icon_heart_silver;
@@ -6232,7 +6236,7 @@ void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
                 halfHeartSilv = 0;
             }
         } while (halfHeartSilv != 0);
-        ProcessHeartPulse((int)(int)param - 1);
+        ProcessHeartPulse((int)param - 1);
     }
 }
 
@@ -6619,7 +6623,7 @@ void GUI_DrawHealthBar(GUIWindow *caller, GUINamed *param) {
                     pos = *(VuVec *)Target->Mtx->m[3];
                     Distance = pos;
                     Distance -= DAT_00652cbc->GetPos();
-                    ScaleDistance = VuVecMagnitude(&Distance);
+                    ScaleDistance = VuVecMagnitudeCall(&Distance);
                     if (ScaleDistance < MinDistance) {
                         ScaleDistance = 1.0f;
                     } else if (ScaleDistance >= MinDistance && ScaleDistance <= MaxDistance) {

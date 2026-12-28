@@ -61,6 +61,10 @@ EXCEPTIONS = {
     # The same for a plain destructor and TimeOfImpact's helper.
     "gameapi/DynoSDK/Geoms/Geom.cpp": {"/Ob1": "/Ob2"},
     "gameapi/DynoSDK/Gjk/GjkConvex.cpp": {"/Ob1": "/Ob2"},
+    # The same for GetLockItem and six other plain functions; SetRequirement needs GetLockItem to be one.
+    "game/profile.cpp": {"/Ob1": "/Ob2"},
+    # The same for TriggerLoadingPtl, which the status screens expand in some places and call in others.
+    "game/LoadingScreen.cpp": {"/Ob1": "/Ob2"},
     # It expands the plain function eduiMenuDetach in six callers, which no other file does.
     "gameapi/edtools/edui.c": {"/Ob1": "/Ob2"},
     # MenuDrawVideoConfirm expands the plain function MenuApplyVideoMode.
