@@ -494,7 +494,7 @@ int SoundVoiceManagerPC::AllocateVoice(int sample_id, int bank) {
     if (pc_app_active == 0) {
         return -1;
     }
-    if (samples[sample_id].valid_byte == 0) {
+    if (!IsSampleValid(sample_id)) {
         return -1;
     }
     if (bank != 0) {

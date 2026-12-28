@@ -192,6 +192,7 @@ void WaterArc::Render() {
     NuVecNorm((NUVEC *)&mtx.m[1][0], (NUVEC *)&mtx.m[1][0]);
     mtx.m[0][3] = 0.0f;
     mtx.m[1][3] = 0.0f;
+    mtx.m[2][3] = 0.0f;
     mtx.m[3][3] = 1.0f;
     if (m_Timeout > 1.0f) {
         m_Timeout = 1.0f;
@@ -237,7 +238,6 @@ void WaterArc::Render() {
             }
         } while (offset < m_FrontEdge);
     }
-    mtx.m[2][3] = 0.0f;
 }
 
 int WaterArc::Process() {

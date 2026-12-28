@@ -813,12 +813,12 @@ void NuMtlInit(void) {
         NuMtlRelease();
     }
     memset(mtl_store, 0, sizeof(mtl_store));
+    numtl_nmtls = 0;
     n = 0;
     for (i = 0; i < NUMTL_RENDERPLANES; i++) {
         smlist[i] = NULL;
         smtime[i] = 0.0f;
     }
-    numtl_nmtls = 0;
     for (; n < NUMTL_RENDERPLANES; n++) {
         render_plane_order[n] = n;
         render_plane_ix[n] = n;

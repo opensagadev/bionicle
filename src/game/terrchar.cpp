@@ -537,6 +537,13 @@ int CollideTerrSegmentCache(VuVec *Pos, VuVec *Move, VuVec *EdgeNormals, float *
     return Hit;
 }
 
+/* Dest = Source * Scale, as ProcessBegin has it: expanded in place. */
+static __inline void ScaleVecInl(VuVec *Dest, const VuVec *Source, float Scale) {
+    Dest->x = Scale * Source->x;
+    Dest->y = Scale * Source->y;
+    Dest->z = Scale * Source->z;
+}
+
 void TerrainCharacter::ProcessBegin() {
     VuVec BC;
     VuVec Delta;
@@ -563,9 +570,7 @@ void TerrainCharacter::ProcessBegin() {
         Down.y = -Upwards.y;
         Down.z = -Upwards.z;
         for (i = 0; 3 > i; i++) {
-            Delta.x = FloorSenseScale * FloorSenseDir[i].x;
-            Delta.y = FloorSenseScale * FloorSenseDir[i].y;
-            Delta.z = FloorSenseScale * FloorSenseDir[i].z;
+            ScaleVecInl(&Delta, &FloorSenseDir[i], FloorSenseScale);
             NuVecMtxTransform((NUVEC *)&Delta, (NUVEC *)&Delta, (NUMTX *)pm0);
             if (InlineRayCastNoOut(Delta, Down, FloorSenseRayLen, 6, &Result) != NULL) {
                 AnyHit = 1;

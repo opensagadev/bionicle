@@ -6531,9 +6531,6 @@ void LevelManager::ProcessShootable() {
     VuVec Temp;
     float WobbleTime;
     float WobbleScale;
-    float x;
-    float y;
-    float z;
     NUVEC *Pos;
     int finished;
     int j;
@@ -6553,10 +6550,9 @@ void LevelManager::ProcessShootable() {
                 }
                 if (grow != 0) {
                     if (Data->RebuildCutsceneBank == NULL || Data->RebuildCutsceneBank->started != 2) {
-                        /* the player's Pos (GetPos() reorders the call's two address loads) */
-                        if (nextPuzzle != NULL && (VuVecDistSqr(CREATURE_TERRPOS(DAT_00652cbc),
-                                                                (VuVec *)&nextPuzzle->PuzzleSegment->TriggerMtx[3][0]) < 4000.0f ||
-                                                   Data->RebuildCutsceneBank->started == 1)) {
+                        if (nextPuzzle != NULL &&
+                            (VuVecDistSqr(&DAT_00652cbc->GetPos(), (VuVec *)&nextPuzzle->PuzzleSegment->TriggerMtx[3][0]) < 4000.0f ||
+                             Data->RebuildCutsceneBank->started == 1)) {
                             if (Data->SpawnTimer < 0.0f) {
                                 Data->SpawnTimer =
                                     (Data->Init->RandomTimeMax - Data->Init->RandomTimeMin) * NuRandFloat() + Data->Init->RandomTimeMin;
@@ -6585,8 +6581,8 @@ void LevelManager::ProcessShootable() {
                                 theCutSceneManager->Play((CUTSCENE *)Data->RebuildCutscene, &Data->Mtx, 1, 0, 1, 0, NULL, -1, NULL, 0);
                                 Data->ReadyToGrow = 0;
                                 Data->Grown = 0;
-                                Data->RebuildCutsceneBank->started = 1;
                                 Data->Growing = 1;
+                                Data->RebuildCutsceneBank->started = 1;
                                 Data->Active = 0;
                             }
                             if (DAT_00652cbc->GoldMode != 0 || Data->StopByPuzzle->PuzzleSegment->Completed != 0) {
@@ -6672,15 +6668,14 @@ void LevelManager::ProcessShootable() {
                         WobbleTime = Data->WobbleTime - Game.LevelTime;
                         if (WobbleTime > 0.0f) {
                             WobbleScale = WobbleTime * DAT_00604b00;
-                            y = (NuRandFloat() - 0.5f) * WobbleScale;
-                            z = (NuRandFloat() - 0.5f) * WobbleScale;
-                            x = (NuRandFloat() - 0.5f) * WobbleScale;
-                            Delta.Set(x, y, z);
+                            Delta.Set((NuRandFloat() - 0.5f) * WobbleScale, (NuRandFloat() - 0.5f) * WobbleScale,
+                                      (NuRandFloat() - 0.5f) * WobbleScale);
                             for (j = 0; j < Data->NumOriginalObj; j++) {
                                 Obj = Data->OriginalObj[j];
                                 if (Obj != NULL) {
                                     Pos = Obj->GetPosition();
-                                    Temp.Set(Pos->x + Delta.x, Pos->y + Delta.y, Pos->z + Delta.z);
+                                    Temp.Set(Pos->x, Pos->y, Pos->z);
+                                    Temp += Delta;
                                     Obj->SetDrawPosition((NUVEC *)&Temp);
                                 }
                             }
@@ -6704,7 +6699,11 @@ void LevelManager::ProcessShootable() {
                 }
                 if (Data->Init != NULL && Data->Init->RebuildCutsceneName != NULL) {
                     if (Data->Rebuilding == 0 || Data->Grown != 0) {
-                        if (Data->Cutscene != NULL && instNuGCutSceneIsFinished(Data->Cutscene) != 0) {
+                        finished = 0;
+                        if (Data->Cutscene != NULL) {
+                            finished = instNuGCutSceneIsFinished(Data->Cutscene);
+                        }
+                        if (finished != 0) {
                             Data->Target.AbilityTarget = 1;
                             if (Data->Init->RebuildCutsceneDir > 0) {
                                 Data->Target.Targetable = 1;

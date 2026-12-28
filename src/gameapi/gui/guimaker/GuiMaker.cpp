@@ -1549,8 +1549,8 @@ int GUIImage::UnloadImageOnly(int set) {
     return 0;
 }
 
-/* GUIMaker::FindQuery and GUINamedList::Find as the original inlined them into SetQuery. */
-static __forceinline GUINamed *FindInline(GUINamedList *list, char *name) {
+/* GUINamedList::Find and GUIMaker::FindQuery as SetQuery has them: expanded in place. */
+static __inline GUINamed *FindInList(GUINamedList *list, char *name) {
     for (GUINamed *p = list->head; p != NULL; p = p->next) {
         if (NuStrICmp(name, p->GetName()) == 0) {
             return p;
@@ -1559,13 +1559,17 @@ static __forceinline GUINamed *FindInline(GUINamedList *list, char *name) {
     return NULL;
 }
 
-static __inline GUINamed *FindPlain(GUINamedList *list, char *name) {
-    for (GUINamed *p = list->head; p != NULL; p = p->next) {
-        if (NuStrICmp(name, p->GetName()) == 0) {
-            return p;
-        }
+static __forceinline GUIQuery *FindQueryInList(GUINamedList *list, char *name) {
+    return (GUIQuery *)FindInList(list, name);
+}
+
+static __forceinline GUIQuery *FindQueryByName(GUIMaker *maker, char *name) {
+    GUIQuery *q = FindQueryInList(&maker->queries, name);
+
+    if (q == NULL) {
+        q = FindQueryInList(&maker->queries, "dummy");
     }
-    return NULL;
+    return q;
 }
 
 void GUIWindow::SetQuery(char *qname, QUERYTYPE type, int param) {
@@ -1582,13 +1586,7 @@ void GUIWindow::SetQuery(char *qname, QUERYTYPE type, int param) {
         }
     }
     NuStrToLower(qname);
-    GUIQueryList *ql = &theGuiMaker->queries;
-    GUINamed *q = FindPlain(ql, qname);
-
-    if (q == NULL) {
-        q = FindInline(ql, "dummy");
-    }
-    bolt_on_interaction->query[freeslot] = (GUIQuery *)q;
+    bolt_on_interaction->query[freeslot] = FindQueryByName(theGuiMaker, qname);
     bolt_on_interaction->querytype[freeslot] = type;
     bolt_on_interaction->queryParam[freeslot] = param;
 }

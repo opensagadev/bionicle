@@ -1381,6 +1381,31 @@ void EffectsEdDrawTimeline(void) {
     NuQFntPopCoordinateSystem();
 }
 
+/* The vector steps of EdEffectsUpdateTestMtx, expanded in place there (names ours). */
+static __inline void GetForwardInl(_VUVEC *v, NUMTX *m) {
+    v->x = m->_20;
+    v->y = m->_21;
+    v->z = m->_22;
+}
+
+static __inline void ScaleVecInl(_VUVEC *d, _VUVEC *s, float f) {
+    d->x = f * s->x;
+    d->y = f * s->y;
+    d->z = f * s->z;
+}
+
+static __inline void GetPositionInl(_VUVEC *v, NUMTX *m) {
+    v->x = m->_30;
+    v->y = m->_31;
+    v->z = m->_32;
+}
+
+static __inline void AddVecInl(_VUVEC *d, _VUVEC *a, _VUVEC *b) {
+    d->x = a->x + b->x;
+    d->y = a->y + b->y;
+    d->z = a->z + b->z;
+}
+
 /* Puts the preview VFX's matrix in front of the camera (spinning if asked). */
 void EdEffectsUpdateTestMtx(void) {
     _VUVEC forward;
@@ -1392,19 +1417,11 @@ void EdEffectsUpdateTestMtx(void) {
         spin_angle += 364;
         VuMtxSetRotateY(&testmtx.m, spin_angle);
     }
-    forward.x = global_camera.mtx._20;
-    forward.y = global_camera.mtx._21;
-    forward.z = global_camera.mtx._22;
-    forward_scaled.x = preview_dist * forward.x;
-    forward_scaled.y = preview_dist * forward.y;
-    forward_scaled.z = preview_dist * forward.z;
-    campos.x = global_camera.mtx._30;
-    campos.y = global_camera.mtx._31;
-    campos.z = global_camera.mtx._32;
+    GetForwardInl(&forward, &global_camera.mtx);
+    ScaleVecInl(&forward_scaled, &forward, preview_dist);
+    GetPositionInl(&campos, &global_camera.mtx);
+    AddVecInl((_VUVEC *)&testmtx.m._30, &campos, &forward_scaled);
     testmtx.m._33 = 1.0f;
-    testmtx.m._30 = campos.x + forward_scaled.x;
-    testmtx.m._31 = campos.y + forward_scaled.y;
-    testmtx.m._32 = campos.z + forward_scaled.z;
     if (preview_vfx >= 0) {
         VFX_UpdateMtx(preview_vfx, &testmtx.m);
     }

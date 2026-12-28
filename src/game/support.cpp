@@ -391,17 +391,22 @@ int GenSplineFindAllBeg(NUGSCN *Scene, char *Name, SPLINEHOLDER *GenSplines, int
     return Num;
 }
 
-/* GenSplineGetName's switch, inlined into the sort (no null test on the holder). */
-__inline char *GenSplineGetNameInline(SPLINEHOLDER *Holder) {
-    if (Holder->Data != NULL) {
-        switch (Holder->Type) {
+/* The name of a spline of the given type (the PS2 lists Type and Source among GenSplineSort's locals). */
+__inline char *GenSplineGetName(void *Source, splinetype Type) {
+    if (Source != NULL) {
+        switch (Type) {
             case SPLINE_STANDARD:
-                return ((NUGSPLINE *)Holder->Data)->name;
+                return ((NUGSPLINE *)Source)->name;
             case SPLINE_EDBSPLINE:
-                return (char *)Holder->Data;
+                return (char *)Source;
         }
     }
     return NULL;
+}
+
+/* GenSplineGetName as the functions below have it: expanded in place, no null test on the holder. */
+__inline char *GenSplineGetNameInline(SPLINEHOLDER *Holder) {
+    return GenSplineGetName(Holder->Data, Holder->Type);
 }
 
 void GenSplineSort(SPLINEHOLDER *GenSplines, int NumSplines) {
@@ -411,41 +416,13 @@ void GenSplineSort(SPLINEHOLDER *GenSplines, int NumSplines) {
     SPLINEHOLDER TempSpline;
     int i;
     int j;
-    splinetype Type;
-    void *Source;
 
-    /* GenSplineGetName's switch is expanded in place, twice, with its Type and Source locals (the PS2 lists both
-     * in the sort); GenSplineGetNameInline's single-return form scores 56.8 against this 75. */
     do {
         Sorted = 1;
         for (i = 0; i < NumSplines; i++) {
-            Source = GenSplines[i].Data;
-            NameA = NULL;
-            if (Source != NULL) {
-                Type = GenSplines[i].Type;
-                switch (Type) {
-                    case SPLINE_STANDARD:
-                        NameA = ((NUGSPLINE *)Source)->name;
-                        break;
-                    case SPLINE_EDBSPLINE:
-                        NameA = (char *)Source;
-                        break;
-                }
-            }
+            NameA = GenSplineGetNameInline(&GenSplines[i]);
             for (j = i + 1; j < NumSplines; j++) {
-                Source = GenSplines[j].Data;
-                NameB = NULL;
-                if (Source != NULL) {
-                    Type = GenSplines[j].Type;
-                    switch (Type) {
-                        case SPLINE_STANDARD:
-                            NameB = ((NUGSPLINE *)Source)->name;
-                            break;
-                        case SPLINE_EDBSPLINE:
-                            NameB = (char *)Source;
-                            break;
-                    }
-                }
+                NameB = GenSplineGetNameInline(&GenSplines[j]);
                 if (NuStrICmp(NameA, NameB) > 0) {
                     TempSpline = GenSplines[j];
                     GenSplines[j] = GenSplines[i];
