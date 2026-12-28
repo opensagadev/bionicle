@@ -1,14 +1,14 @@
 # BIONICLE Heroes
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 97.628%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 84.147%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,788 / 6,997" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 97.628%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 84.115%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,788 / 6,997" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 1,456,823 of 1,731,278 bytes of game code sit in functions that compile to the
+- **Exact match**: 1,456,823 of 1,731,945 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
 - **Functions matched**: by count, 6,788 of 6,997 game functions. Statically linked libraries are
   not counted.
