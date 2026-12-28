@@ -266,8 +266,6 @@ void Profile::ActionPendingBionicle() {
 
     for (i = 0; i < 3; i++) {
         CreatureKills[i] += PendingCreatureKills[i];
-    }
-    for (i = 0; i < 3; i++) {
         PendingCreatureKills[i] = 0;
     }
     TotalCreatureKills += PendingAdditionalCreatureKills;

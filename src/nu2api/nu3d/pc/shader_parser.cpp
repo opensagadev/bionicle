@@ -26,7 +26,10 @@ static __forceinline ShaderExprNode *AppendOperandInline(ShaderExprNode *node, S
     return operand;
 }
 
-#define SHADER_IS_SPECIAL(s) ((SHADER_CLASS(*(s)) & 4) || strcmp((s), "defined") == 0)
+/* True for an operator or `defined`. */
+static __inline bool IsSpecialToken(const char *token) {
+    return (SHADER_CLASS(*token) & 4) || strcmp(token, "defined") == 0;
+}
 
 /* The shader builder's parser (names after opensagadev/saga-pc's shader_parser.cpp, written
  * from our own assembly). */
@@ -392,7 +395,7 @@ void ShaderCompilerParser::EndIf(void) {
     scope_count--;
 }
 
-void ShaderCompilerParser::SetShowDefinitions(int show) {
+void ShaderCompilerParser::SetShowDefinitions(bool show) {
     ShaderNodeShow *node;
 
     FlushText();
@@ -488,10 +491,10 @@ ShaderExprNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAlloca
                 current = stack[--count];
             } while (current != NULL);
             current->text[0] = '\x80';
-        } else if (SHADER_IS_SPECIAL(text)) {
+        } else if (IsSpecialToken(text)) {
             if (strcmp(current->text, "(") == 0) {
                 stack[count++] = current;
-            } else if (SHADER_IS_SPECIAL(current->text) && ShaderConditionPrecedence(text) > ShaderConditionPrecedence(current->text)) {
+            } else if (IsSpecialToken(current->text) && ShaderConditionPrecedence(text) > ShaderConditionPrecedence(current->text)) {
                 stack[count++] = current;
                 current = current->AppendOperand(node);
             } else {
@@ -506,8 +509,8 @@ ShaderExprNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAlloca
                         break;
                     }
                     if (ShaderConditionPrecedence(text) > ShaderConditionPrecedence(parent->text)) {
-                        parent->right = node;
                         node->left = current;
+                        parent->right = node;
                         current = node;
                         attached = true;
                         break;
@@ -519,7 +522,7 @@ ShaderExprNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAlloca
                     current = node;
                 }
             }
-        } else if (strcmp(current->text, "(") == 0 || SHADER_IS_SPECIAL(current->text)) {
+        } else if (strcmp(current->text, "(") == 0 || IsSpecialToken(current->text)) {
             stack[count++] = current;
             current = AppendOperandInline(current, node);
         }
@@ -534,91 +537,75 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
     char block[200];
     VirtualStackAllocator scratch(block, 200);
     char buf[16];
-    ShaderLexicalSlice token;
-    int state = 0;
+    bool show;
     int type = 0;
-    int kind;
-    int depth = 0;
+    int kind = 4;
     int array_size = -1;
-    int semantic_id = 1;
-    int unknown = -1;
+    int depth = 0;
     char *name = NULL;
     char *semantic = NULL;
-
-    kind = 4;
+    int semantic_id = 1;
+    int unknown = -1;
+    int state = 0;
+    ShaderLexicalSlice token;
     token.text = NULL;
     token.length = 0;
-    do {
-        if (!reader.Next((ShaderLexicalSlice *)line, pos, &token)) {
-            return;
-        }
+    while (state != 0x1a && reader.Next((ShaderLexicalSlice *)line, pos, &token)) {
         switch (state) {
             case 0:
                 if (token.Equals("nu2_use")) {
                     state = 2;
-                    continue;
-                }
-                if (token.Equals("nu2_declare")) {
+                } else if (token.Equals("nu2_declare")) {
                     state = 7;
-                    continue;
-                }
-                if (token.Equals("nu2_anchorPoint")) {
+                } else if (token.Equals("nu2_anchorPoint")) {
                     state = 0x16;
-                    continue;
-                }
-                if (token.Equals("nu2_showDefine")) {
+                } else if (token.Equals("nu2_showDefine")) {
                     state = 1;
-                    continue;
+                } else {
+                    token.Equals("nu2_debug");
+                    state = 0x1a;
                 }
-                token.Equals("nu2_debug");
-                return;
+                break;
             case 1:
                 if (token.Equals("true")) {
-                    *(char *)&array_size = 1;
-                } else {
-                    if (token.Equals("false")) {
-                        *(char *)&array_size = 0;
-                    }
+                    show = true;
+                } else if (token.Equals("false")) {
+                    show = false;
                 }
-                SetShowDefinitions(array_size);
-                return;
+                SetShowDefinitions(show);
+                state = 0x1a;
+                break;
             case 2:
-                if (!token.Equals("(")) {
-                    return;
+                if (token.Equals("(")) {
+                    state = 3;
+                } else {
+                    state = 0x1a;
                 }
-                state = 3;
-                continue;
+                break;
             case 3:
                 if (token.Equals("vs_local")) {
                     kind = 0;
                     state = 4;
-                    continue;
-                }
-                if (token.Equals("fs_local")) {
+                } else if (token.Equals("fs_local")) {
                     kind = 1;
                     state = 4;
-                    continue;
-                }
-                if (token.Equals("varying")) {
+                } else if (token.Equals("varying")) {
                     kind = 2;
                     state = 4;
-                    continue;
-                }
-                if (token.Equals("attribute")) {
+                } else if (token.Equals("attribute")) {
                     kind = 3;
                     state = 4;
-                    continue;
+                } else if (token.Equals("uniform")) {
+                    kind = 4;
+                    state = 4;
+                } else {
+                    state = 0x1a;
                 }
-                if (!token.Equals("uniform")) {
-                    return;
-                }
-                state = 4;
-                kind = 4;
-                continue;
+                break;
             case 4:
                 token.Equals(",");
                 state = 5;
-                continue;
+                break;
             case 5:
                 if (token.Equals("*")) {
                     depth++;
@@ -626,16 +613,17 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
                     name = token.ArenaCopy(&scratch);
                     state = 6;
                 }
-                continue;
+                break;
             case 6:
                 if (token.Equals(")")) {
                     UseDeclaration(kind, depth, name);
                 }
-                return;
+                state = 0x1a;
+                break;
             case 7:
                 token.Equals("(");
                 state = 8;
-                continue;
+                break;
             case 8:
                 if (token.Equals("vs_local")) {
                     kind = 0;
@@ -650,27 +638,26 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
                     kind = 3;
                     state = 10;
                 } else if (token.Equals("uniform")) {
-                    state = 10;
                     kind = 4;
-                    continue;
-                } else {
-                    if (!token.Equals("shared")) {
-                        return;
-                    }
+                    state = 10;
+                } else if (token.Equals("shared")) {
                     state = 9;
+                } else {
+                    state = 0x1a;
                 }
-                continue;
+                break;
             case 9:
-                if (!token.Equals("uniform")) {
-                    return;
+                if (token.Equals("uniform")) {
+                    kind = 5;
+                    state = 10;
+                } else {
+                    state = 0x1a;
                 }
-                kind = 5;
-                state = 10;
-                continue;
+                break;
             case 10:
                 token.Equals(",");
                 state = 11;
-                continue;
+                break;
             case 11:
                 type = 0;
                 if (token.Equals("1")) {
@@ -713,77 +700,83 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
                     type = 0xd;
                 }
                 state = (type != 0) ? 12 : 0x1a;
-                continue;
+                break;
             case 12:
                 if (token.Equals("[")) {
                     state = 13;
-                    continue;
+                } else if (token.Equals(",")) {
+                    state = 16;
+                } else {
+                    state = 0x1a;
                 }
-                goto after_array;
+                break;
             case 13:
                 array_size = token.AsInteger();
                 state = 14;
-                continue;
+                break;
             case 14:
-                if (!token.Equals("]")) {
-                    return;
+                if (token.Equals("]")) {
+                    state = 15;
+                } else {
+                    state = 0x1a;
                 }
-                state = 15;
-                continue;
+                break;
             case 15:
-            after_array:
-                if (!token.Equals(",")) {
-                    return;
+                if (token.Equals(",")) {
+                    state = 16;
+                } else {
+                    state = 0x1a;
                 }
-                state = 16;
-                continue;
+                break;
             case 16:
                 name = token.ArenaCopy(&scratch);
                 state = 17;
-                continue;
+                break;
             case 17:
                 token.Equals(",");
                 state = 18;
-                continue;
+                break;
             case 18:
                 semantic_id = ShaderDeclarationSemantic(&token);
                 if (semantic_id == 0) {
                     semantic = token.ArenaCopy(&scratch);
                 }
                 state = 19;
-                continue;
+                break;
             case 19:
                 if (!token.Equals(",")) {
                     if (token.Equals(")")) {
                         AddDeclaration(kind, type, array_size, name, semantic_id, semantic, unknown);
                     }
-                    return;
+                    state = 0x1a;
+                    break;
                 }
                 state = 20;
-                continue;
+                break;
             case 20:
                 if (token.length < 2 || (token.text[0] & 0x7f) != 'c') {
-                    return;
+                    state = 0x1a;
+                    break;
                 }
                 strncpy(buf, token.text + 1, token.length - 1);
                 buf[token.length - 1] = 0;
                 unknown = NuAToI(buf);
                 state = 21;
-                continue;
+                break;
             case 21:
                 if (token.Equals(")")) {
                     AddDeclaration(kind, type, array_size, name, semantic_id, semantic, unknown);
                 }
-                return;
+                state = 0x1a;
+                break;
             case 22:
                 token.Equals("(");
                 state = 23;
-                continue;
+                break;
             case 23:
                 if (token.Equals("uniform")) {
-                    state = 24;
                     kind = 4;
-                    continue;
+                    state = 24;
                 } else if (token.Equals("attribute")) {
                     kind = 3;
                     state = 24;
@@ -793,21 +786,21 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *line,
                 } else if (token.Equals("vs_local")) {
                     kind = 0;
                     state = 24;
-                } else {
-                    if (!token.Equals("fs_local")) {
-                        return;
-                    }
+                } else if (token.Equals("fs_local")) {
                     kind = 1;
                     state = 24;
+                } else {
+                    state = 0x1a;
                 }
-                continue;
+                break;
             case 24:
                 if (token.Equals(")")) {
                     EmitDeclarations(kind);
                 }
-                return;
+                state = 0x1a;
+                break;
         }
-    } while (state != 0x1a);
+    }
 }
 
 /* Copies the next directory of a list with semicolons; false at the end. */

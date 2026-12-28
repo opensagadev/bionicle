@@ -2531,7 +2531,6 @@ void ToyResidentManager::toyAnmBeginVortexJump() {
 }
 
 void ToyResidentManager::toyAnmBeginConstract(int type) {
-    int slot;
     int idx;
     int correct_vfx;
     CHARDEF *cd;
@@ -2561,23 +2560,19 @@ void ToyResidentManager::toyAnmBeginConstract(int type) {
             Anim_State = 0x25;
             break;
     }
-    if (DAT_00652cbc == NULL || (slot = DAT_00652cbc->CurrentCharacterSlot) < 6) {
-        slot = DAT_00652cbc->CurrentCharacterSlot;
-        idx = slot;
-    } else {
-        idx = PirakaCharacterIndx;
-    }
+    idx = GetCurrentBodyInline() ? PirakaCharacterIndx : DAT_00652cbc->CurrentCharacterSlot;
     if (idx >= 6) {
         idx = 6;
     }
     correct_vfx = HandVFX[idx];
     if (CurrentHandVFX != correct_vfx) {
-        cd = BodyCharInst[slot >= 6]->cd;
+        cd = BodyCharInst[GetCurrentBodyInline()]->cd;
         if (cd) {
             CHARITERATOR iterator;
+            CHARVFXPOI *poi;
             memset(&iterator, 0, sizeof(iterator));
-            while (charbaseIteratePOIData(cd, charvfxPoiCB, &iterator, (void **)&type) != 0) {
-                ((CHARVFXPOI *)type)->id = correct_vfx;
+            while (charbaseIteratePOIData(cd, charvfxPoiCB, &iterator, (void **)&poi) != 0) {
+                poi->id = correct_vfx;
             }
         }
         CurrentHandVFX = correct_vfx;

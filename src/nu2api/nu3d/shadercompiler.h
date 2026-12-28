@@ -227,9 +227,9 @@ struct ShaderNodeUse : ShaderNode {
 };
 
 struct ShaderNodeShow : ShaderNode {
-    char show; /* 0x08 */
+    bool show; /* 0x08 */
 
-    ShaderNodeShow(char s) : ShaderNode(SHNODE_SHOW), show(s) {
+    ShaderNodeShow(bool s) : ShaderNode(SHNODE_SHOW), show(s) {
     }
 };
 
@@ -288,7 +288,7 @@ struct ShaderCompilerParser {
     void BeginElse(void);
     void BeginElseIf(ShaderExprNode *condition);
     void EndIf(void);
-    void SetShowDefinitions(int show);
+    void SetShowDefinitions(bool show);
     void UseDeclaration(int flags, int depth, const char *name);
     void AddDeclaration(int a, int b, int c, const char *name, int d, const char *semantic, int e);
     void EmitDeclarations(int flags);

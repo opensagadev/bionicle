@@ -716,12 +716,11 @@ void ShaderCompilerDictionary::EmitDeclarations(ShaderCompilerBufferAllocator *o
 /* The vertex shader's output structure: position, colours, fog and the texture coordinate
  * registers the variables are packed into. */
 void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *out) {
-    int slots[16] = {0};
     const char *texcoord[16];
     const char *floats[4];
-    int colour;
-    int count;
-    bool wrapped;
+    int colour = 0;
+    int count = 0;
+    bool wrapped = false;
     int i;
     int j;
     int slot;
@@ -729,10 +728,8 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *out)
     ShaderSourceNode *n;
     const char *name;
     const char *tname;
+    int slots[16] = {0};
 
-    colour = 0;
-    count = 0;
-    wrapped = false;
     texcoord[0] = "texcoord0";
     texcoord[1] = "texcoord1";
     texcoord[2] = "texcoord2";
