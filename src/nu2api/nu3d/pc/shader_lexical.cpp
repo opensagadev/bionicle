@@ -277,7 +277,7 @@ bool ShaderLexicalReader::Next(ShaderLexicalSlice *source, int *pos, ShaderLexic
 
 /* The copy ParseExpression expands where an operand is pushed: the original calls the
  * member at the precedence test and expands it here only. */
-static __forceinline ShaderExprNode *AppendOperandInline(ShaderExprNode *node, ShaderExprNode *operand) {
+static ShaderExprNode *AppendOperandInline(ShaderExprNode *node, ShaderExprNode *operand) {
     if (node->left != NULL) {
         if (node->right != NULL) {
             return NULL;

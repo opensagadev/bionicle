@@ -62,7 +62,7 @@ void RenderSphere(VuMtx &T, float Radius, int Colour) {
 #define LUT(a) NuTrigTable[((a) >> 1) & 0x7fff]
 
 /* RenderLine, inlined into the ellipse and capsule loops. */
-static __forceinline void RenderLineInl(VuVec &A, VuVec &B, int Colour) {
+static void RenderLineInl(VuVec &A, VuVec &B, int Colour) {
     NUVTX_TC1 Vtx[2];
     Vtx[0].pnt = *(NUVEC *)&A;
     Vtx[1].pnt = *(NUVEC *)&B;
@@ -119,7 +119,7 @@ void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
     }
 }
 
-static __forceinline void RenderLineMtx(VuVec &A, VuVec &B, int Colour, VuMtx *Mtx) {
+static void RenderLineMtx(VuVec &A, VuVec &B, int Colour, VuMtx *Mtx) {
     NUVTX_TC1 Vtx[2];
     Vtx[0].pnt = *(NUVEC *)&A;
     Vtx[0].diffuse = Colour;
@@ -128,7 +128,7 @@ static __forceinline void RenderLineMtx(VuVec &A, VuVec &B, int Colour, VuMtx *M
     Vtx[1].pnt = *(NUVEC *)&B;
 }
 
-static __forceinline VuVec Mk3(float x, float y, float z) {
+static VuVec Mk3(float x, float y, float z) {
     VuVec r;
     r.x = x;
     r.y = y;

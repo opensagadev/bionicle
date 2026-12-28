@@ -16,7 +16,7 @@ GjkFeature FeatureA;
 
 GjkFeature FeatureB;
 
-static __forceinline float ClipDot(const VuVec &a, const VuVec &b) {
+static float ClipDot(const VuVec &a, const VuVec &b) {
     return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
 }
 
@@ -65,7 +65,7 @@ int ClipPolyToPlanes(int NumPlanes, int NumPoints, VuVec *Poly, VuVec *Planes, V
     return InSetSize;
 }
 
-static __forceinline VuVec NegFwd(const VuVec &v) {
+static VuVec NegFwd(const VuVec &v) {
     VuVec r;
     r.x = -v.x;
     r.y = -v.y;

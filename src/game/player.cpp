@@ -843,13 +843,6 @@ static int HitCounterAmount[3] = {1, 10, 100};
 int LegoAmount[3] = {1, 5, 25};
 static float HealthGlowTime = 0.2f;
 
-static __forceinline void SetHealthInline(FPSPlayer *p, float _Health) {
-    if (_Health > (float)p->MaxHealth) {
-        _Health = (float)p->MaxHealth;
-    }
-    p->PlayerHealth = _Health;
-}
-
 void FPSPlayer::PickupCounter(int CounterType, int Indx) {
     int newHealth;
 
@@ -903,7 +896,7 @@ void FPSPlayer::PickupCounter(int CounterType, int Indx) {
             } else {
                 newHealth += 20;
             }
-            SetHealthInline(this, (float)newHealth);
+            SetHealth((float)newHealth, 1);
             if (GlowMode == 0) {
                 GlowMode = 2;
                 GlowModeTimer = HealthGlowTime;
@@ -911,7 +904,7 @@ void FPSPlayer::PickupCounter(int CounterType, int Indx) {
             PlaySfxById(SfxIdCollectHealth, 0);
             break;
         case 5:
-            SetHealthInline(this, (float)MaxHealth);
+            SetHealth((float)MaxHealth, 1);
             PickupMask(Indx, 1);
             PlaySfxById(SfxIdWearMask, 0);
             break;
@@ -1753,17 +1746,17 @@ void FPSPlayer::ProcessHitZone() {
         VuVec hitVec = LastHitVec;
         {
             float fMag;
-            fMag = VuVecMagnitude(&hitVec);
+            fMag = VuVecMagnitudeCall(&hitVec);
             hitVec.x = hitVec.x / fMag;
         }
         {
             float fMag;
-            fMag = VuVecMagnitude(&hitVec);
+            fMag = VuVecMagnitudeCall(&hitVec);
             hitVec.y = hitVec.y / fMag;
         }
         {
             float fMag;
-            fMag = VuVecMagnitude(&hitVec);
+            fMag = VuVecMagnitudeCall(&hitVec);
             hitVec.z = hitVec.z / fMag;
         }
         {
@@ -3218,7 +3211,7 @@ void FPSPlayer::ProcessGoldMode(gamepad_s *GamePad) {
         if (Health < (float)MaxHealth * 0.5f) {
             Health = (float)MaxHealth * 0.5f;
         }
-        SetHealthInline(this, Health);
+        SetHealth(Health, 1);
         GoldFovOutTimer = 1.0f;
         theGuiMaker->ActivateWindow("Hero_Mode", 1);
         SceneMgr->AddShockWave("Goldmode", GetPos(), (TargetInfo *)Target, 0);
@@ -3340,7 +3333,7 @@ void FPSPlayer::ProcessDeath(gamepad_s *GPad) {
                 if (AnyMasksQ != 0) {
                     SetupCharacterFromSlot(GetNextCharacterSlot());
                 }
-                SetHealthInline(this, (float)MaxHealth);
+                SetHealth((float)MaxHealth, 1);
                 if (CharacterDeathTime[CurrentCharacterSlot] != 0.0f && Game.GenFlags[6] == 0) {
                     CharacterDeathTime[CurrentCharacterSlot] = 0.0f;
                 }
@@ -3354,7 +3347,7 @@ void FPSPlayer::ProcessDeath(gamepad_s *GPad) {
                 NewSeekHalfLife(&DeathCamHeightScale, DeathCamHeightScaleDest, CALCPOW_0_1f);
                 NewSeekHalfLife(&DeathCamAngX, DeathCamAngXDest, CALCPOW_0_1f);
                 NewSeekHalfLife(&DeathEffect, 1.0f, CALCPOW_0_1f);
-                SetHealthInline(this, 0.0f);
+                SetHealth(0.0f, 1);
                 GPad->ChangeCharacter = 0;
                 GPad->NextCharacter = 0;
                 GPad->PrevCharacter = 0;
@@ -4313,13 +4306,11 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
     float FrictionZ;
     float Gravity;
     float Turn;
-    float MoveSpeed = 0.0f;
+    float MoveSpeed;
     float DirectSideStepSpeed;
     float MaxTurn;
-    float f;
-    float prev;
     int Dir;
-    int DeltaAngY = 0;
+    i16 DeltaAngY;
     int st;
     VuMtx NewMtx;
     VuVec LocalDir;
@@ -4345,7 +4336,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
     unsigned int Bits;
     VuVec *Up;
     {
-        float Scale = 1.0f;
+        float DestTurnScale = 1.0f;
         Gravity = DAT_006059e8;
         DeltaAngY = 0;
         float MoveIn = GPad->Move;
@@ -4353,13 +4344,15 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
             return;
         }
         if (StrafeOn != 0) {
-            f = MouseStrafeScale * GPad->MouseX;
+            float f = MouseStrafeScale * GPad->MouseX;
+            Turn = Turn + f;
+            MaxTurn = NuFabs(f);
         } else {
-            f = MouseTurnScale * GPad->MouseX;
+            float f = MouseTurnScale * GPad->MouseX;
+            MaxTurn = NuFabs(f);
+            Turn = Turn + f;
         }
-        Turn = Turn + f;
-        MaxTurn = NuFabs(f);
-        if (NuFabs(f) < 1.0f) {
+        if (MaxTurn < 1.0f) {
             MaxTurn = 1.0f;
         }
         MoveSpeed = MoveIn * MainWalkSpeed;
@@ -4399,14 +4392,14 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
             Gravity = DebugRunScale * Gravity;
         }
         if (ErroredInputTimer != 0.0f) {
-            f = 1.0f - ErroredInputTimer / ContextErrorTime;
+            float Scale = 1.0f - ErroredInputTimer / ContextErrorTime;
             if (Turn == 0.0f && GPad->Move == 0.0f) {
                 ErroredInputTimer = 0.0f;
             }
             ProcessTimer(ErroredInputTimer);
-            Turn *= f;
-            MoveSpeed = f * MoveSpeed;
-            SideStepSpeed = f * SideStepSpeed;
+            Turn *= Scale;
+            MoveSpeed = Scale * MoveSpeed;
+            SideStepSpeed *= Scale;
         }
         if (((InsideContext != 0 && DAT_006517c0->CurrentContextMoveArea != 0 && DAT_006517c0->CurrentContextMoveArea->Type == 1) ||
              TheDownloadManager->Toy.Anim_State == 0x28) &&
@@ -4420,7 +4413,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
                     MoveSpeed = 0.0f;
                     SideStepSpeed = 0.0f;
                 }
-                f = Turn + GPad->FreeLookX;
+                float f = Turn + GPad->FreeLookX;
                 if (f > 1.0f) {
                     f = 1.0f;
                 } else if (f < -1.0f) {
@@ -4428,7 +4421,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
                 }
                 Turn = FreeLookTurnScale * FreeLookScale * f;
             } else if (Game.GenFlags[0xa3] == 0 && (Flags2 & 0x8000000) == 0) {
-                Turn = FreeLookScale * GPad->FreeLookX * FreeLookTurnScale + (1.0f - ZoomLevel) * Turn;
+                Turn = FreeLookTurnScale * (FreeLookScale * GPad->FreeLookX) + (1.0f - ZoomLevel) * Turn;
             } else {
                 Turn = FreeLookScale * GPad->FreeLookX * FreeLookTurnScale + Turn;
             }
@@ -4441,13 +4434,13 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
             }
         } else if (FreeLookMode != 0) {
             Turn = 0.0f;
-            Scale = LookTurnScale * ZoomLookScale;
+            DestTurnScale = LookTurnScale * ZoomLookScale;
             GlideMode = 0;
             MoveSpeed = 0.0f;
             SideStepSpeed = 0.0f;
         }
         if (GlideMode != 0) {
-            Scale = GlideTurnScale;
+            DestTurnScale = GlideTurnScale;
         }
         if (0 == StrafeOn) {
             SideStepSpeed = 0.0f;
@@ -4468,15 +4461,15 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
                     NuVecInvMtxRotate((NUVEC *)&LocalDir, (NUVEC *)&AutoStraffeMtx, (NUMTX *)&TerrMtx());
                     Dir = NuAtan2D(LocalDir.x, LocalDir.z);
                     Dir = Dir - 0x4000;
-                    NewSeekHalfLife((i16 *)&DeltaAngY, (i16)Dir, ((ZoomOutScale * StraffeScale) * CALCPOW_0_2f));
+                    NewSeekHalfLife(&DeltaAngY, (i16)Dir, ((ZoomOutScale * StraffeScale) * CALCPOW_0_2f));
                 }
             } else {
                 NuVecInvMtxRotate((NUVEC *)&LocalDir, (NUVEC *)&TargetMtx.m[2][0], (NUMTX *)&TerrMtx());
                 Dir = NuAtan2D(LocalDir.x, LocalDir.z);
                 if (ZoomState == 1) {
-                    NewSeekHalfLife((i16 *)&DeltaAngY, (i16)Dir, CALCPOW_0_03f);
+                    NewSeekHalfLife(&DeltaAngY, (i16)Dir, CALCPOW_0_03f);
                 } else {
-                    NewSeekHalfLife((i16 *)&DeltaAngY, (i16)Dir, ZoomOutScale * StraffeScale * LockTurnScale * CALCPOW_0_2f);
+                    NewSeekHalfLife(&DeltaAngY, (i16)Dir, ZoomOutScale * StraffeScale * LockTurnScale * CALCPOW_0_2f);
                 }
             }
         }
@@ -4486,16 +4479,15 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
         if (ClimbWallMode != 0 && ForcedDirectionScale != 0.0f) {
             NuVecInvMtxRotate((NUVEC *)&LocalDir, (NUVEC *)&ForcedDirection, (NUMTX *)&TerrMtx());
             Dir = NuAtan2D(LocalDir.x, LocalDir.z);
-            NewSeekHalfLife((i16 *)&DeltaAngY, (i16)Dir, CALCPOW_0_2f * ForcedDirectionScale);
+            NewSeekHalfLife(&DeltaAngY, (i16)Dir, CALCPOW_0_2f * ForcedDirectionScale);
         }
-        f = StraffeScale;
+        float Scale = StraffeScale;
         if (Game.GenFlags[0xa3] == 0 && (Flags2 & 0x8000000) == 0) {
-            f = (1.0f - ZoomLevel) * f;
+            Scale = (1.0f - ZoomLevel) * Scale;
         }
-        NewSeekHalfLife(&TurnSpeedScale, (1.0f - f) * Scale, CALCPOW_0_2f);
-        prev = TurnAngRate * ZoomLookScale;
-        NewSeekHalfLife(&AngMomY, ((prev * Turn) * TurnSpeedScale) * MainTurnSpeed, CALCPOW_0_1f);
-        DeltaAngY = DeltaAngY + (int)(((1.0f - f) * AngMomY) * FRAMETIME);
+        NewSeekHalfLife(&TurnSpeedScale, (1.0f - Scale) * DestTurnScale, CALCPOW_0_2f);
+        NewSeekHalfLife(&AngMomY, ((TurnAngRate * ZoomLookScale * Turn) * TurnSpeedScale) * MainTurnSpeed, CALCPOW_0_1f);
+        DeltaAngY = DeltaAngY + (int)(((1.0f - Scale) * AngMomY) * FRAMETIME);
         NuMtxCopy((NUMTX *)&NewMtx, &numtx_identity);
         Up = &TerrChar()->Upwards;
         *(VuVec *)&NewMtx.m[1][0] = *Up;
@@ -4509,17 +4501,15 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
         NewMtx.m[3][0] = 1.0f;
         NewMtx.m[3][1] = 0.0f;
         NewMtx.m[3][2] = 0.0f;
-        NuMtxPreRotateY((NUMTX *)&NewMtx, (i16)DeltaAngY);
+        NuMtxPreRotateY((NUMTX *)&NewMtx, DeltaAngY);
         if (TerrEdgeFlag != 0) {
             OffGroundTimer = 0.0f;
         } else {
             OffGroundTimer = FRAMETIME + OffGroundTimer;
-            // FRAMETIME * Gravity stays on the x87 stack through the glide test and is stored once, as the
-
-            Scale = GlideMode != 0 ? FRAMETIME * Gravity * 0.5f : FRAMETIME * Gravity;
-            VuVecScaleAccum(&TerrChar()->Velocity, Up, Scale);
+            float GravVal = GlideMode != 0 ? FRAMETIME * Gravity * 0.5f : FRAMETIME * Gravity;
+            VuVecScaleAccum(&TerrChar()->Velocity, Up, GravVal);
             if (MegaJump != 0) {
-                MegaJumpVelocity.y = Scale + MegaJumpVelocity.y;
+                MegaJumpVelocity.y = GravVal + MegaJumpVelocity.y;
             }
         }
     }
@@ -4527,7 +4517,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
     VuVec *Vel;
     Vel = &TerrChar()->Velocity;
     NuVecInvMtxRotate((NUVEC *)&Resolved, (NUVEC *)Vel, (NUMTX *)&TerrMtx());
-    if (Resolved.x > MoveFrictionXRate * FRAMETIME) {
+    if (Resolved.x > FrictionX) {
         Resolved.x = Resolved.x - FrictionX;
     } else if (-FrictionX > Resolved.x) {
         Resolved.x = FrictionX + Resolved.x;
@@ -4544,12 +4534,12 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
     NewSeekHalfLife(&Resolved.z, MoveSpeed, CALCPOW_0_1f);
     NuVecMtxRotate((NUVEC *)Vel, (NUVEC *)&Resolved, (NUMTX *)&NewMtx);
     if (MegaJump != 0) {
-        Vel->x = MegaJumpVelocity.x;
+        TerrChar()->Velocity.x = MegaJumpVelocity.x;
         TerrChar()->Velocity.y = MegaJumpVelocity.y;
         TerrChar()->Velocity.z = MegaJumpVelocity.z;
     }
     if (FreeLookMode == 0 || DirectSideStepSpeed != 0.0f) {
-        float cur;
+        float NewXSpeed;
 
         if (LastTargetId == 0 || ZoomState != 0) {
             if (AutoStraffe != 0) {
@@ -4566,7 +4556,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
             NuVecCross((NUVEC *)&Temp, (NUVEC *)&Temp, (NUVEC *)Up);
             NormaliseRow(&StraffeDir, &Temp);
         }
-        f = StraffeScale;
+        float NewStrafeScale = StraffeScale;
         float SumAbs;
         SumAbs = NuFabs(SideStepSpeed + DirectSideStepSpeed);
         if (SumAbs > MainSideStepSpeed) {
@@ -4574,12 +4564,12 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
             DirectSideStepSpeed = (MainSideStepSpeed / SumAbs) * DirectSideStepSpeed;
         }
         if (DirectSideStepSpeed != 0.0f) {
-            f = (SideStepSpeed * StraffeScale + DirectSideStepSpeed) / (SideStepSpeed + DirectSideStepSpeed);
+            NewStrafeScale = (SideStepSpeed * StraffeScale + DirectSideStepSpeed) / (SideStepSpeed + DirectSideStepSpeed);
         }
-        prev = cur = StraffeDir.x * Vel->x + StraffeDir.y * Vel->y + StraffeDir.z * Vel->z;
-        NewSeekHalfLife(&cur, SideStepSpeed + DirectSideStepSpeed, CALCPOW_0_1f);
+        float fDot = NewXSpeed = StraffeDir.Dot(*Vel);
+        NewSeekHalfLife(&NewXSpeed, SideStepSpeed + DirectSideStepSpeed, CALCPOW_0_1f);
         if (MegaJump == 0) {
-            VuVecScaleAccum(Vel, &StraffeDir, (cur - prev) * f);
+            VuVecScaleAccum(Vel, &StraffeDir, (NewXSpeed - fDot) * NewStrafeScale);
         }
         NuVecInvMtxRotate((NUVEC *)&Resolved, (NUVEC *)Vel, (NUMTX *)&TerrMtx());
     }
@@ -4588,19 +4578,21 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
     *(Vec4Copy *)&TerrMtx().m[2][0] = *(Vec4Copy *)&NewMtx.m[2][0];
     if (ForcedVelocityScale != 0.0f) {
         VuVec *FV = &ForcedVelocity;
-        f = FV->z * FV->z + FV->y * FV->y + FV->x * FV->x;
+        float f = FV->z * FV->z + FV->y * FV->y + FV->x * FV->x;
         if ((FV->z * FV->z + FV->y * FV->y + FV->x * FV->x) != 0.0f && MegaJump == 0) {
-            VuVecScaleAccum(Vel, FV, (1.0f - (FV->x * Vel->x + FV->y * Vel->y + FV->z * Vel->z) / f) * ForcedVelocityScale);
+            VuVecScaleAccum(Vel, FV, (1.0f - ForcedVelocity.Dot(*Vel) / f) * ForcedVelocityScale);
         }
     }
+    float fMagSqr;
+    float prev;
     {
         VuVec FloorVel;
 
-        VuVecAddScale(&FloorVel, Vel, Up, -(Up->x * Vel->x + Up->y * Vel->y + Up->z * Vel->z));
+        VuVecAddScale(&FloorVel, Vel, Up, -TerrChar()->Upwards.Dot(*Vel));
         prev = 0.0f;
-        f = FloorVel.x * FloorVel.x + (FloorVel.y * FloorVel.y + FloorVel.z * FloorVel.z);
+        fMagSqr = FloorVel.x * FloorVel.x + (FloorVel.y * FloorVel.y + FloorVel.z * FloorVel.z);
     }
-    MaxTurn = SideStepSpeed + DirectSideStepSpeed;
+    float MaxSideStep = SideStepSpeed + DirectSideStepSpeed;
     if (PcInput_PortIsKeyboard(0) != 0) {
         prev = 0.5f;
     }
@@ -4617,9 +4609,9 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
         } else {
             TheDownloadManager->Toy.toyAnmBeginClimb(0);
         }
-        if (MaxTurn > absMoveSpeed) {
+        if (MaxSideStep > absMoveSpeed) {
             TheDownloadManager->Toy.toyAnmBeginClimb(3);
-        } else if (-absMoveSpeed > MaxTurn) {
+        } else if (-absMoveSpeed > MaxSideStep) {
             TheDownloadManager->Toy.toyAnmBeginClimb(4);
         }
         goto Anim;
@@ -4628,10 +4620,10 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
 Anim:
     if (TheDownloadManager != 0 && (st = TheDownloadManager->Toy.Anim_State, st != 0x16) && st != 0x15 && st != 0x17 && st != 0x18 &&
         st != 0x19 && st != 10 && st != 0xb && st != 0xc && st != 8 && st != 9 && st != 0x1a && st != 0x28 && DizzyNowTimer == 0.0f) {
-        if (f >= RunSpeedSqr) {
+        if (fMagSqr >= RunSpeedSqr) {
             MoveState = 3;
             TheDownloadManager->Toy.toyAnmBeginRun(3);
-        } else if (f >= WalkSpeedSqr || MoveSpeed * MoveSpeed + MaxTurn * MaxTurn >= WalkSpeedSqr) {
+        } else if (fMagSqr >= WalkSpeedSqr || MoveSpeed * MoveSpeed + MaxSideStep * MaxSideStep >= WalkSpeedSqr) {
             if (GPad->Move > 0.5f || GPad->Move < -0.5f) {
                 if (GPad->Move > 0.0f) {
                     MoveState = 3;
@@ -4654,13 +4646,13 @@ Anim:
         } else {
             float f;
             if (StrafeOn == 0 && (f = NuFabs(Turn)) > prev && (DAT_00652cbc->Flags2 & 0x8000000) == 0 && ScopeOn == 0) {
-                if (NuFabs(Turn) >= TurnWalkLimit) {
+                float AbsTurn = NuFabs(Turn);
+                if (AbsTurn >= TurnWalkLimit) {
                     MoveState = 3;
-                    TheDownloadManager->Toy.toyAnmBeginRun(3);
                 } else {
                     MoveState = 1;
-                    TheDownloadManager->Toy.toyAnmBeginRun(MoveState);
                 }
+                TheDownloadManager->Toy.toyAnmBeginRun(MoveState);
             } else {
                 MoveState = 0;
                 if (TheDownloadManager->Toy.Anim_State != 0x16 && TheDownloadManager->Toy.Anim_State != 0x15) {
@@ -4672,12 +4664,13 @@ Anim:
     }
 Fixups:
     if (MoveState == 1 || MoveState == 3) {
-        if (MaxTurn > NuFabs(MoveSpeed)) {
+        float FabsMoveSpeed = NuFabs(MoveSpeed);
+        if (MaxSideStep > FabsMoveSpeed) {
             MoveState = 6;
             if (TheDownloadManager != 0) {
                 TheDownloadManager->Toy.toyAnmBeginRun(6);
             }
-        } else if (-NuFabs(MoveSpeed) > MaxTurn) {
+        } else if (-FabsMoveSpeed > MaxSideStep) {
             MoveState = 5;
             if (TheDownloadManager != 0) {
                 TheDownloadManager->Toy.toyAnmBeginRun(5);

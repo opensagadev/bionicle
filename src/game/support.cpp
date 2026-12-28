@@ -753,13 +753,13 @@ int CompareNuSpecialObj(NUHSPECIAL *ObjA, NUHSPECIAL *ObjB) {
     return 0;
 }
 
-static __forceinline void VecAddInl(VuVec *Dest, VuVec *A, VuVec *B) {
+static void VecAddInl(VuVec *Dest, VuVec *A, VuVec *B) {
     Dest->x = A->x + B->x;
     Dest->y = A->y + B->y;
     Dest->z = A->z + B->z;
 }
 
-static __forceinline void VecScaleInl(VuVec *V, float s) {
+static void VecScaleInl(VuVec *V, float s) {
     V->x *= s;
     V->y *= s;
     V->z *= s;
@@ -992,7 +992,7 @@ int GenSplineAlreadyClosed(SPLINEHOLDER *Holder, int AllPoints) {
     return 0;
 }
 
-static __forceinline void VuVecNorm2(VuVec *v0, VuVec *v1) {
+static void VuVecNorm2(VuVec *v0, VuVec *v1) {
     NuVecNorm((NUVEC *)v0, (NUVEC *)v1);
     v0->w = 1.0f;
 }
@@ -1570,13 +1570,13 @@ float FindBestSplineKVal3d(BIOSPLINE *Spline, VuVec *Pos) {
 }
 
 /* The PS2's VuVec subtract and add into a vector through a pointer: one base load for the three components. */
-static __forceinline void VecSubFromInl(VuVec *V, VuVecData *W) {
+static void VecSubFromInl(VuVec *V, VuVecData *W) {
     V->x = V->x - W->x;
     V->y = V->y - W->y;
     V->z = V->z - W->z;
 }
 
-static __forceinline void VecAddToInl(VuVec *V, VuVecData *W) {
+static void VecAddToInl(VuVec *V, VuVecData *W) {
     V->x = W->x + V->x;
     V->y = W->y + V->y;
     V->z = W->z + V->z;
@@ -1842,7 +1842,7 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
     return -10000.0f;
 }
 
-static __forceinline float SplineDotXYZ(float x, float y, float z, VuVec *v1) {
+static float SplineDotXYZ(float x, float y, float z, VuVec *v1) {
     return (x * v1->x) + (y * v1->y) + (z * v1->z);
 }
 

@@ -189,7 +189,7 @@ static float VuVecLengthSqr(VuVec *V) {
     return V->x * V->x + V->y * V->y + V->z * V->z;
 }
 
-static __forceinline float VecMagSqrInl(VuVec *V) {
+static float VecMagSqrInl(VuVec *V) {
     float result;
     result = V->z * V->z + V->x * V->x + V->y * V->y;
     return result;

@@ -1408,7 +1408,7 @@ static void xGlass(NUFPAR *Fp) {
     parCData->GlassColB = NuFParGetFloat(Fp);
 }
 
-static __forceinline void xIncCount(int &n) {
+static void xIncCount(int &n) {
     n++;
 }
 

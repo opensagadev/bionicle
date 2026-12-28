@@ -4,7 +4,7 @@
 
 /* PS2: gameapi/DynoSDK/Joints/Joint.cpp. */
 
-static __forceinline float Abs(float f) {
+static float Abs(float f) {
     float r;
 
     *(int *)&r = *(int *)&f & 0x7fffffff;

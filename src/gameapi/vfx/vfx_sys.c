@@ -1286,7 +1286,7 @@ char *VFX_GetKeyName(VFX_KEY *key) {
 }
 
 /* NuMtxCopy as the original has it inlined in VFX_SaveData (the PS2's VuMtx assignment from mIn). */
-static __forceinline void VuMtxCopyInl(NUMTX *dst, NUMTX *src) {
+static void VuMtxCopyInl(NUMTX *dst, NUMTX *src) {
     dst->_00 = src->_00;
     dst->_01 = src->_01;
     dst->_02 = src->_02;
@@ -1558,19 +1558,6 @@ char VFX_CutsceneUnloaded(char *name, NUGCUTSCENE *cut) {
      (d)._13 = (s)._13, (d)._20 = (s)._20, (d)._21 = (s)._21, (d)._22 = (s)._22, (d)._23 = (s)._23, (d)._30 = (s)._30, (d)._31 = (s)._31,  \
      (d)._32 = (s)._32, (d)._33 = (s)._33)
 
-/* VFX_Release as the update loop inlines it (the identity copy expanded, not called). */
-static __forceinline void VFX_ReleaseInl(int id) {
-    VFX_INSTANCE *ivfx;
-
-    if (id >= 0 && vfx_data->ActiveVFX[id].handle >= 0) {
-        VFX_Stop(id);
-        ivfx = &vfx_data->ActiveVFX[id];
-        ivfx->handle = -1;
-        ivfx->time = 0.0f;
-        MTX_COPY_INLINE(ivfx->mtx, numtx_identity);
-    }
-}
-
 /* Updates the playing VFX: fades and moves their cutscenes, particles and parts, ends the keys
  * that have run out and releases the VFX that have finished. */
 void VFX_UpdateSystems(float dt) {
@@ -1697,7 +1684,7 @@ void VFX_UpdateSystems(float dt) {
                         if (ivfx->is_persistent) {
                             VFX_Stop(i);
                         } else {
-                            VFX_ReleaseInl(i);
+                            VFX_Release(i);
                         }
                     } else if (1.2f * vfx_data->VFXList[ivfx->handle].duration < ivfx->time) {
                         ivfx->time = 0.0f;
@@ -1707,7 +1694,7 @@ void VFX_UpdateSystems(float dt) {
             if (ivfx->is_persistent) {
                 if (vfx_data->failsafe_timeout != 0) {
                     if (ivfx->frames_since_last_touched++ > vfx_data->failsafe_timeout) {
-                        VFX_ReleaseInl(i);
+                        VFX_Release(i);
                     }
                 }
             }

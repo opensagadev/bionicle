@@ -1133,7 +1133,18 @@ GUIWindow *GUIWindow::FindChild(char *tname) {
 }
 
 int GUIWindow::GetDepthFromParent() {
-    return GetDepthInline();
+    if (parent == NULL) {
+        return 0;
+    }
+    if (depth < 0) {
+        GUINamed *p = this;
+
+        depth = 0;
+        while ((p = p->prev) != NULL) {
+            depth++;
+        }
+    }
+    return depth;
 }
 
 void GUIWindowList::InsertWindow(GUIWindow *w) {
@@ -1214,7 +1225,7 @@ GUIStyle *GUIMaker::FindStyle(char *name) {
 GUIWindow *GUIMaker::FindWindowIncChildren(char *name) {
     for (int i = 0; i < m_DataBankCount; i++) {
         for (GUINamed *w = m_DataBank[i].windows.head; w != NULL; w = w->next) {
-            GUIWindow *found = ((GUIWindow *)w)->FindChildInline(name);
+            GUIWindow *found = ((GUIWindow *)w)->FindChild(name);
 
             if (found != NULL) {
                 return found;
@@ -1301,7 +1312,7 @@ void GUIWindow::SetState(STATE newState) {
 }
 
 void GUIWindow::OnActivate() {
-    if (FindQueryInline(Q_ICON) != NULL) {
+    if (GetQueryForType(Q_ICON, NULL) != NULL) {
         icon = NULL;
         icon_prev = NULL;
     } else if (icon != NULL) {
@@ -1325,7 +1336,7 @@ void GUIWindow::OnActivate() {
 }
 
 void GUIWindow::OnDeactivate() {
-    if (FindQueryInline(Q_ICON) != NULL) {
+    if (GetQueryForType(Q_ICON, NULL) != NULL) {
         icon = NULL;
         icon_prev = NULL;
     }
@@ -1559,7 +1570,7 @@ static __inline GUINamed *FindInList(GUINamedList *list, char *name) {
     return NULL;
 }
 
-static __forceinline GUIQuery *FindQueryInList(GUINamedList *list, char *name) {
+static GUIQuery *FindQueryInList(GUINamedList *list, char *name) {
     return (GUIQuery *)FindInList(list, name);
 }
 
@@ -1623,7 +1634,7 @@ void GUIButton::Draw() {
                 if (q != NULL) {
                     int *result = (int *)&tooltip[owner->state];
 
-                    q->fn(owner, result, owner->GetDepthInline());
+                    q->fn(owner, result, owner->GetDepthFromParent());
                 }
                 return;
             }
@@ -1800,7 +1811,7 @@ void GUIList::SetSelected(int index) {
     SetSelected((GUIWindow *)w);
 }
 
-__forceinline void GUIList::SetSelectedInline(int index) {
+void GUIList::SetSelectedInline(int index) {
     GUINamed *w;
 
     i_selected = index;
@@ -2234,7 +2245,7 @@ void GUIMaker::DestroyWindow(GUIWindow *win) {
 }
 
 void GUIMaker::Backout(GUIWindow *caller, int count) {
-    GUIWindow *top = GetTopmostParentInline(caller);
+    GUIWindow *top = GetTopmostParent(caller);
     GUIWindow *prev = top->previous;
     if (prev != NULL) {
         if (count > 1 && count < 6) {
@@ -2537,7 +2548,7 @@ focused:
     if (theGuiMaker->input.Press_DB(CANCEL) != 0.0f) {
         theGuiMaker->m_BackoutCaller = owner;
 
-        GUIWindow *top = theGuiMaker->GetTopmostParentInline(owner);
+        GUIWindow *top = theGuiMaker->GetTopmostParent(owner);
         if (top->previous != NULL && theGuiMaker->stop_sfx) {
             PlaySfx("SFX_MENUBACK", NULL);
         }
@@ -2782,7 +2793,7 @@ void GUIMaker::Process(float dt) {
             }
         }
         if (m_BackoutCaller != NULL) {
-            GUIWindow *top = GetTopmostParentInline(m_BackoutCaller);
+            GUIWindow *top = GetTopmostParent(m_BackoutCaller);
             GUIWindow *prev = top->previous;
 
             if (prev != NULL) {
@@ -2949,36 +2960,36 @@ void GUIWindow::Render() {
             theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70;
         }
     }
-    q = FindQueryInline(Q_POSX);
+    q = GetQueryForType(Q_POSX, NULL);
     if (q != NULL) {
         q->fn(this, &x, -1);
     }
-    q = FindQueryInline(Q_POSY);
+    q = GetQueryForType(Q_POSY, NULL);
     if (q != NULL) {
         q->fn(this, &y, -1);
     }
-    q = FindQueryInline(Q_WIDTH);
+    q = GetQueryForType(Q_WIDTH, NULL);
     if (q != NULL) {
         q->fn(this, &w, -1);
     }
-    q = FindQueryInline(Q_HEIGHT);
+    q = GetQueryForType(Q_HEIGHT, NULL);
     if (q != NULL) {
         q->fn(this, &h, -1);
     }
-    q = FindQueryInline(Q_ANGLE);
+    q = GetQueryForType(Q_ANGLE, NULL);
     if (q != NULL) {
         q->fn(this, &angle, -1);
     }
-    q = FindQueryInline(Q_ALPHA);
+    q = GetQueryForType(Q_ALPHA, NULL);
     if (q != NULL) {
         q->fn(this, &alpha, -1);
     }
-    q = FindQueryInline(Q_STYLE);
+    q = GetQueryForType(Q_STYLE, NULL);
     if (q != NULL) {
         q->fn(this, &style[0], -1);
     }
     if (animdir >= 0.0f) {
-        q = FindQueryInline(Q_ICON);
+        q = GetQueryForType(Q_ICON, NULL);
         if (q != NULL) {
             GUIIcon *old = icon_prev;
 
@@ -3407,7 +3418,7 @@ void GUIText::Draw() {
                         break;
                 }
                 total = total - lineStep;
-                top = theGuiMaker->GetTopmostParentInline(owner);
+                top = theGuiMaker->GetTopmostParent(owner);
                 if (1 == owner->state) {
                     theGuiMaker->DrawText(x, y, origin, colour, cur, s, mw, mh, &top->textPixelsWide);
                 } else {

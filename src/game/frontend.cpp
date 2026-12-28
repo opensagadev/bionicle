@@ -2288,7 +2288,7 @@ int ButtonWall::RemoveStuff() {
 }
 
 /* A button wall's cleanup (PS2: ButtonWall::Cleanup; inlined into UnlockRoomStuff::Cleanup). */
-__forceinline int ButtonWall::Cleanup(int Force) {
+int ButtonWall::Cleanup(int Force) {
     int result;
 
     result = 0;
@@ -2938,7 +2938,7 @@ static float HubSlotSizesK[3] = {4800.0f, 1200.0f, 1200.0f};
 
 static float BeachSlotSizesK[3] = {4000.0f, 1.0f, 1.0f};
 
-__forceinline void FrontEnd::InitSlot(FENDMEMSLOT *Slot, float SizeK, VARIPTR *Buffer, VARIPTR *BufferEnd) {
+void FrontEnd::InitSlot(FENDMEMSLOT *Slot, float SizeK, VARIPTR *Buffer, VARIPTR *BufferEnd) {
     int Size;
 
     Size = (int)(SizeK * 1024.0f);

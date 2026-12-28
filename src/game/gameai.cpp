@@ -373,7 +373,7 @@ __inline int AiLocatorGroup::AddLocator(AILOCATOR_s *locator) {
     return 0;
 }
 
-__forceinline AiLocatorGroup *AiLocatorGroupSys::CreateLocatorGroup(char *Name) {
+AiLocatorGroup *AiLocatorGroupSys::CreateLocatorGroup(char *Name) {
     if (ngroups < 16) {
         NuStrNCpy(groups[ngroups].name, Name, 16);
         return &groups[ngroups++];
@@ -1424,18 +1424,22 @@ int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground) {
                     ai->jumpmode = 5;
                 case 5:
                     if ((obj_cnx->flags[ai->pathinfo.dir] & 0x200) == 0) {
-                        for (checkcr = theCreatureManager->m_Creatures.head; checkcr != NULL; checkcr = checkcr->next) {
+                        checkcr = theCreatureManager->m_Creatures.head;
+                        while (checkcr != NULL) {
                             if ((checkcr->ApiFlags & 1) != 0 && checkcr != cr && (checkcr->ApiFlags & 0x1000) != 0 &&
                                 checkcr->ApiDead == 0 &&
                                 (CR_AI(checkcr)->pathinfo.cnx != ai->pathinfo.cnx || CR_AI(checkcr)->jumptonode != NULL ||
                                  CR_AI(checkcr)->jumpmode >= ai->jumpmode)) {
-                                if (AISpecialMoveHeightTol + tonode->p.y < cr->ApiMin.y &&
-                                    AISpecialMoveHeightTol + tonode->p.y < checkcr->ApiMin.y) {
-                                    continue;
-                                }
-                                if (tonode->p.y - AISpecialMoveHeightTol > cr->ApiMin.y &&
-                                    tonode->p.y - AISpecialMoveHeightTol > checkcr->ApiMin.y) {
-                                    continue;
+                                if (AISpecialMoveHeightTol + tonode->p.y < cr->ApiMin.y) {
+                                    if (AISpecialMoveHeightTol + tonode->p.y < checkcr->ApiMin.y) {
+                                        checkcr = checkcr->next;
+                                        continue;
+                                    }
+                                } else if (tonode->p.y - AISpecialMoveHeightTol > cr->ApiMin.y) {
+                                    if (tonode->p.y - AISpecialMoveHeightTol > checkcr->ApiMin.y) {
+                                        checkcr = checkcr->next;
+                                        continue;
+                                    }
                                 }
                                 jump_range = checkcr->ai_mover + checkcr->ai_mover + ai->mover;
                                 dp.x = checkcr->ApiPos.x - tonode->p.x;
@@ -1450,6 +1454,7 @@ int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground) {
                                     }
                                 }
                             }
+                            checkcr = checkcr->next;
                         }
                     }
                     ai->jumptonode = tonode;

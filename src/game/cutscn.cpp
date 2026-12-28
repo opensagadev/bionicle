@@ -795,7 +795,7 @@ void CutSceneManager::CheckProxies() {
     }
 }
 
-static __forceinline void VuMtxSetNuMtx(VuMtx *d, NUMTX &mIn) {
+static void VuMtxSetNuMtx(VuMtx *d, NUMTX &mIn) {
     memcpy(d, &mIn, sizeof(NUMTX));
 }
 

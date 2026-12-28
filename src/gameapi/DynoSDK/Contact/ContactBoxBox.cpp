@@ -16,7 +16,7 @@ extern "C" {
  * clipped to it. */
 
 /* The PS2's inline fabs: the sign bit masked off through a result local. Name ours. */
-static __forceinline float FabsBits(float f) {
+static float FabsBits(float f) {
     float result;
     *(int *)&result = *(int *)&f & 0x7fffffff;
     return result;
@@ -175,7 +175,7 @@ int ClipQuadToBoxFace(BoxGeom &Box, char BoxFace, VuVec *Quad, VuVec *Result) {
     return InSetSize;
 }
 
-static __forceinline VuVec NegFwd(const VuVec &v) {
+static VuVec NegFwd(const VuVec &v) {
     VuVec r;
     r.x = -v.x;
     r.y = -v.y;

@@ -12,14 +12,14 @@ extern "C" {
 void ClipFeatures(ContactPoint2 *&Manifold, GjkFeature *Fa, GjkFeature *Fb, VuVec &Normal, float Depth);
 
 /* The PS2's inline fabs: the sign bit masked off through a result local. */
-static __forceinline float FabsBits(float f) {
+static float FabsBits(float f) {
     float result;
     *(int *)&result = *(int *)&f & 0x7fffffff;
     return result;
 }
 
 /* -(x, y, z) with w left unset, as VuVec::operator- inlined. */
-static __forceinline VuVec NegXYZ(float x, float y, float z) {
+static VuVec NegXYZ(float x, float y, float z) {
     VuVec r;
     r.x = -x;
     r.y = -y;

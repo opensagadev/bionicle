@@ -109,7 +109,7 @@ extern float DAT_0065173c;
 extern "C" float NuTrigTable[32768];
 
 /* GUIMaker::GetTempTextBuffer, inlined by the original in a few of the queries below. */
-static __forceinline NUWCHAR *TempText(GUIMaker *gui) {
+static NUWCHAR *TempText(GUIMaker *gui) {
     gui->m_TextBuffer[gui->m_TextBufferFree % 42][0] = 0;
     return gui->m_TextBuffer[gui->m_TextBufferFree++ % 42];
 }
@@ -1062,7 +1062,7 @@ extern float CALCPOW_0_25f;
 extern "C" float SlowButSafeDiv(float Numerator, float Denominator);
 
 /* SlowButSafeDiv, inline (the PS2's header version) where the original inlines it. */
-static __forceinline float SafeDivInline(float Numerator, float Denominator) {
+static float SafeDivInline(float Numerator, float Denominator) {
     if (Numerator != 0.0f && Denominator != 0.0f) {
         return Numerator / Denominator;
     }
@@ -6161,13 +6161,6 @@ void GUI_StartButtonOnly(GUIWindow *caller, GUINamed *param) {
 /* The health the heart icons saw last frame (PS2 PrevHealth), per heart. */
 static float PrevHealth[6] = {100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f};
 
-/* PulseHeart, inlined by the original here. */
-static __forceinline void PulseHeartInline(int Indx, float Val) {
-    if (Indx >= 0) {
-        PulseTimers[Indx] = Val;
-    }
-}
-
 /* One heart of the health display: `param` is its number (1-6), 20 health points each. The heart
  * is drawn full, half or not at all by the player's health, silver over the normal icon where the
  * toa's strength upgrade has covered it, and pulses (PulseHeart) when health crosses a step. */
@@ -6199,14 +6192,14 @@ void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
         }
         playerHealth = DAT_00652cbc->GetHealthNormalised(-1) * 100.0f;
         if (PrevHealth[(int)param - 1] > (float)(int)param * 20.0f && playerHealth <= (float)(int)param * 20.0f) {
-            PulseHeartInline((int)param - 1, 1.0f);
+            PulseHeart((int)param - 1, 1.0f);
         } else if (PrevHealth[(int)param - 1] >= (float)(int)param * 20.0f - 10.0f && playerHealth < (float)(int)param * 20.0f - 10.0f) {
-            PulseHeartInline((int)param - 1, 0.5f);
+            PulseHeart((int)param - 1, 0.5f);
         } else if (PrevHealth[(int)param - 1] < ((float)(int)param * 20.0f) - 10.0f &&
                    playerHealth >= ((float)(int)param * 20.0f) - 10.0f) {
-            PulseHeartInline((int)param - 1, 1.0f);
+            PulseHeart((int)param - 1, 1.0f);
         } else if (PrevHealth[(int)param - 1] < (float)(int)param * 20.0f - 20.0f && playerHealth >= (float)(int)param * 20.0f - 20.0f) {
-            PulseHeartInline((int)param - 1, 0.5f);
+            PulseHeart((int)param - 1, 0.5f);
         }
         PrevHealth[(int)param - 1] = playerHealth;
         do {
@@ -6582,7 +6575,7 @@ static float MinDistance = 10.0f;
 extern float CALCPOW_0_01f;
 
 /* VuVec::operator-, inlined here by the original. */
-static __forceinline VuVec VuVecSub(const VuVec &a, const VuVec &b) {
+static VuVec VuVecSub(const VuVec &a, const VuVec &b) {
     VuVec r;
     r.x = a.x - b.x;
     r.y = a.y - b.y;

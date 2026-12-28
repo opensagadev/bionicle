@@ -263,7 +263,7 @@ extern "C" char *aieditor;
 #define AIEDITOR_ACTIVE() ((*(unsigned char *)(aieditor + 0x24c74) & 2) != 0)
 
 /* The cutscene camera is on (the PS2 inlines it in Render and Slot30). */
-static __forceinline int CutCamActive(CutSceneManager *m) {
+static int CutCamActive(CutSceneManager *m) {
     if (m->CutCameraInUseCount != 0 || m->CutCameraScene != NULL) {
         return 1;
     }
@@ -780,42 +780,42 @@ int NumTargetFlagCreatures;
 
 /* The creature set accessors ManageAICreatures has expanded in place (PS2: CreatureManager's
  * inline CreatureSet_*; out-of-range sets read as 0). */
-static __forceinline int SetIsActive(CreatureManager *m, int set) {
+static int SetIsActive(CreatureManager *m, int set) {
     if (set > 0 && set < 33) {
         return m->m_CreatureSets[set].State == 1;
     }
     return 0;
 }
 
-static __forceinline float SetResumeRange(CreatureManager *m, int set) {
+static float SetResumeRange(CreatureManager *m, int set) {
     if (set > 0 && set < 33) {
         return m->m_CreatureSets[set].fResumeRangeXZ;
     }
     return 0.0f;
 }
 
-static __forceinline int SetPortalCheck(CreatureManager *m, int set) {
+static int SetPortalCheck(CreatureManager *m, int set) {
     if (set > 0 && set < 33) {
         return m->m_CreatureSets[set].PortalCheck;
     }
     return 0;
 }
 
-static __forceinline int SetRespawnOffScreen(CreatureManager *m, int set) {
+static int SetRespawnOffScreen(CreatureManager *m, int set) {
     if (set > 0 && set < 33) {
         return m->m_CreatureSets[set].bRespawnOffScreen;
     }
     return 0;
 }
 
-static __forceinline float SetRespawnOffScreenRangeXZ(CreatureManager *m, int set) {
+static float SetRespawnOffScreenRangeXZ(CreatureManager *m, int set) {
     if (set > 0 && set < 33) {
         return m->m_CreatureSets[set].fRespawnOffScreenRangeXZ;
     }
     return 0.0f;
 }
 
-static __forceinline int SetCanRespawn(CreatureManager *m, int set) {
+static int SetCanRespawn(CreatureManager *m, int set) {
     if (set > 0 && set < 33) {
         CreatureSet *cs = &m->m_CreatureSets[set];
         int ret = 0;
@@ -1405,7 +1405,7 @@ void CreatureManager::ProcessPush() {
 }
 
 /* a - (b raised by off), the original's inlined subtraction. */
-static __forceinline VuVec SubOffsY(const VuVec &a, const VuVec &b, float off) {
+static VuVec SubOffsY(const VuVec &a, const VuVec &b, float off) {
     VuVec r;
     float ty = a.y + off;
     r.y = b.y - ty;

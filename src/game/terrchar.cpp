@@ -241,7 +241,7 @@ void TerrainCharacter::SetPos(const VuVec &pos) {
     }
 }
 
-static __forceinline void SetRow(float *r, float x, float y, float z, float w) {
+static void SetRow(float *r, float x, float y, float z, float w) {
     r[0] = x;
     r[1] = y;
     r[2] = z;
@@ -364,14 +364,14 @@ void TerrainCharacter::UpdateWallNorms() {
 }
 
 /* VuVec::operator= inlined (the original inlines it here and calls it elsewhere). */
-static __forceinline void VuVecCopyInl(VuVec &d, const VuVec &s) {
+static void VuVecCopyInl(VuVec &d, const VuVec &s) {
     d.x = s.x;
     d.y = s.y;
     d.z = s.z;
     d.w = s.w;
 }
 
-static __forceinline void VuVecSubInl(VuVec *v0, VuVec *v1, VuVec *v2) {
+static void VuVecSubInl(VuVec *v0, VuVec *v1, VuVec *v2) {
     v0->x = v1->x - v2->x;
     v0->y = v1->y - v2->y;
     v0->z = v1->z - v2->z;
@@ -414,14 +414,14 @@ void AddTerrSegmentsFromSpline(COLLSPLINE *Spline, VuVec *Min, VuVec *Max) {
     }
 }
 
-static __forceinline float DotYXZ(VuVec *v1, VuVec *v2) {
+static float DotYXZ(VuVec *v1, VuVec *v2) {
     float fDot;
 
     fDot = (v1->y * v2->y + v1->x * v2->x) + v1->z * v2->z;
     return fDot;
 }
 
-static __forceinline float DotZXY(VuVec *v1, VuVec *v2) {
+static float DotZXY(VuVec *v1, VuVec *v2) {
     float fDot;
 
     fDot = (v1->z * v2->z) + v1->x * v2->x + v1->y * v2->y;
@@ -857,14 +857,14 @@ extern float CALCPOW_0_05f;
 extern float CALCPOW_0_1f;
 
 /* dst = (src.x, 0, src.z): reads a returned temporary in place. */
-static __forceinline void SetXZ(VuVec &dst, const VuVec &src) {
+static void SetXZ(VuVec &dst, const VuVec &src) {
     dst.x = src.x;
     dst.z = src.z;
     dst.y = 0.0f;
     dst.w = 1.0f;
 }
 
-static __forceinline void CopyXZ(VuVec &dst, const VuVec &src) {
+static void CopyXZ(VuVec &dst, const VuVec &src) {
     dst.x = src.x;
     dst.z = src.z;
 }

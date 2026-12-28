@@ -42,7 +42,7 @@ void Island::Render() {
 }
 
 /* The scalar times the vector, as a temporary (the PS2's VuVec has it as a friend). */
-static __forceinline VuVec Scaled(float s, VuVec &v) {
+static VuVec Scaled(float s, VuVec &v) {
     VuVec r;
     r.x = s * v.x;
     r.y = s * v.y;

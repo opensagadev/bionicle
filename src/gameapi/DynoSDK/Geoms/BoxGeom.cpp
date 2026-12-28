@@ -19,7 +19,7 @@ static __inline float AbsF(float f) {
 
 /* position + radius: the compiler flips the y and z lanes' operands, so the source has them
  * the other way round from x (the original's three lanes all load the position first). */
-static __forceinline VuVec AddPosRadius(const VuVec &a, const VuVec &b) {
+static VuVec AddPosRadius(const VuVec &a, const VuVec &b) {
     VuVec r;
     r.x = a.x + b.x;
     r.y = b.y + a.y;

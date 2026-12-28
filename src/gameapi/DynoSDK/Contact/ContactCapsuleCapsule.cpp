@@ -6,17 +6,7 @@
 #include "gameapi/DynoSDK/Contact/ContactShapes.h"
 
 /* x clamped to 0..1. */
-float Clamp01(float x) {
-    if (x > 1.0f) {
-        return 1.0f;
-    }
-    if (x < 0.0f) {
-        return 0.0f;
-    }
-    return x;
-}
-
-static inline float Clamp01In(float x) {
+inline float Clamp01(float x) {
     if (x > 1.0f) {
         return 1.0f;
     }
@@ -34,15 +24,15 @@ int ClosestPointsLineLine(VuVec *P1, VuVec *D1, VuVec *P2, VuVec *D2, float *s, 
     float a = (D1->z * D1->z) + (D1->y * D1->y) + (D1->x * D1->x);
     float e = (D2->y * D2->y) + (D2->z * D2->z) + (D2->x * D2->x);
     float f = (BminusA.y * D2->y) + (BminusA.x * D2->x) + (BminusA.z * D2->z);
+    if (a <= 0.0001f && e <= 0.0001f) {
+        *t = 0.0f;
+        *s = 0.0f;
+        return 1;
+    }
     if (a <= 0.0001f) {
-        if (e <= 0.0001f) {
-            *t = 0.0f;
-            *s = 0.0f;
-            return 1;
-        }
         f = f / e;
         *s = 0.0f;
-        *t = Clamp01In(f);
+        *t = Clamp01(f);
         return 1;
     }
     float c = (BminusA.y * D1->y) + (BminusA.z * D1->z) + (BminusA.x * D1->x);
@@ -58,30 +48,26 @@ int ClosestPointsLineLine(VuVec *P1, VuVec *D1, VuVec *P2, VuVec *D2, float *s, 
     } else {
         *s = 0.0f;
     }
-    e = 1.0f / e;
-    float tt = ((b * *s) + f) * e;
+    float inve = 1.0f / e;
+    float tt = ((b * *s) + f) * inve;
     *t = tt;
     if (tt < 0.0f) {
         *t = 0.0f;
         *s = Clamp01(-(c / a));
-    } else {
-        if (tt > 1.0f) {
-            *t = 1.0f;
-            *s = Clamp01((b - c) / a);
-        }
+    } else if (tt > 1.0f) {
+        *t = 1.0f;
+        *s = Clamp01((b - c) / a);
     }
     if (fabsf(denom) <= 0.0001f) {
         *s2 = 1.0f;
-        tt = (b + f) * e;
+        tt = ((b * *s2) + f) * inve;
         *t2 = tt;
         if (tt < 0.0f) {
             *t2 = 0.0f;
-            a = -(c / a);
-            *s2 = Clamp01(a);
+            *s2 = Clamp01(-(c / a));
         } else if (tt > 1.0f) {
             *t2 = 1.0f;
-            a = (b - c) / a;
-            *s2 = Clamp01(a);
+            *s2 = Clamp01((b - c) / a);
         }
         return 2;
     }

@@ -343,7 +343,7 @@ void NuAnimCurve2SetApplyToMatrix_3(ANI3_ANIMHEADER *animdata, int NodeNum, floa
 
 /* NuMtxCopy as the original inlined it at the identity copies of NuAnimBuffEvaluate_3 (the
  * copy from the joint's orient stays a call); the header's `static` one is never inlined. */
-static __forceinline void NuMtxCopyInl(NUMTX *dst, NUMTX *src) {
+static void NuMtxCopyInl(NUMTX *dst, NUMTX *src) {
     dst->_00 = src->_00;
     dst->_01 = src->_01;
     dst->_02 = src->_02;

@@ -715,38 +715,7 @@ class GUIWindow : public GUINamed {
     void SetParentAnimated();
     GUIWindow *FindChild(char *tname);
 
-    /* FindChild's body, for the caller that inlines it. */
-    __forceinline GUIWindow *FindChildInline(char *tname) {
-        if (name_gui != NULL && NuStrICmp(name_gui, tname) == 0) {
-            return this;
-        }
-        for (GUINamed *c = childList.head; c != NULL; c = c->next) {
-            GUIWindow *found = ((GUIWindow *)c)->FindChild(tname);
-
-            if (found != NULL) {
-                return found;
-            }
-        }
-        return NULL;
-    }
-
     int GetDepthFromParent();
-
-    /* GetDepthFromParent's body, for the callers that inline it. */
-    __forceinline int GetDepthInline() {
-        if (parent == NULL) {
-            return 0;
-        }
-        if (depth < 0) {
-            GUINamed *p = this;
-
-            depth = 0;
-            while ((p = p->prev) != NULL) {
-                depth++;
-            }
-        }
-        return depth;
-    }
 
     int FinishedAnimating();
     int IsAnimating();
@@ -754,24 +723,6 @@ class GUIWindow : public GUINamed {
     float GetTextPixelsWide();
     float GetCurrentY();
     GUIQuery *GetQueryForType(int type, int *p);
-
-    /* GetQueryForType's search, for the callers that inline it. */
-    __forceinline GUIQuery *FindQueryInline(int type) {
-        GUIQuery *q = NULL;
-
-        if (bolt_on_interaction != NULL) {
-            for (int i = 0; i < 3; i++) {
-                if (bolt_on_interaction->query[i] == NULL) {
-                    break;
-                }
-                if (bolt_on_interaction->querytype[i] == type) {
-                    q = bolt_on_interaction->query[i];
-                    break;
-                }
-            }
-        }
-        return q;
-    }
 
     void SetCurrentPos(float xx, float yy);
     virtual GUIWindow *ContainsPoint(float x, float y, int *depth);
@@ -1024,15 +975,6 @@ class GUIMaker : public MemoryPoolAllocator {
     void ResetBuffer(VARIPTR start, VARIPTR end); /* empty on the PC (folded into a ret 8; name ours) */
     int AnyWindowsActive();
     GUIWindow *GetTopmostParent(GUIWindow *w);
-
-    __forceinline GUIWindow *GetTopmostParentInline(GUIWindow *w) {
-        for (; w != NULL; w = w->parent) {
-            if (w->parent == NULL) {
-                return w;
-            }
-        }
-        return NULL;
-    }
 
     char *GetCurrentLanguageString();
     void PreScanCallback(int a, int b, int c, int d);

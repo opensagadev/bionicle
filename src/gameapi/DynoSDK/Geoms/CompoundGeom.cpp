@@ -101,7 +101,7 @@ static void MtxAdd(VuMtx *Out, VuMtx *A, VuMtx *B) {
 /* The PS2 lists an inlined VuMtx member here (`this`, then MtxAdd's `pm1` and `pm0`). The call
  * has to come through an inline: called straight from a function whose frame is aligned for
  * a VuMtx local, MSVC gives MtxAdd two register parameters, not the original's three. */
-static __forceinline void MtxAddTo(VuMtx *This, VuMtx &M) {
+static void MtxAddTo(VuMtx *This, VuMtx &M) {
     MtxAdd(This, This, &M);
 }
 

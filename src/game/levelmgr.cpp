@@ -1732,7 +1732,7 @@ struct PoiHolder {
     int P0;
 };
 
-static __forceinline void PoiSub(VuVec &r, const VuVec &a, const VuVec &b) {
+static void PoiSub(VuVec &r, const VuVec &a, const VuVec &b) {
     r.x = a.x - b.x;
     r.y = a.y - b.y;
     r.z = a.z - b.z;
@@ -1941,7 +1941,7 @@ void LevelManager::FindReflectionBoxes(VARIPTR *Buffer, VARIPTR *BufferEnd) {
 
 /* The box test both reflection lookups inline: the PS2 lists its v0, vmin, vmax and clip in
  * GetReflectionMtx and GetReflectionPos (a VU compare there). Strictly inside on all three axes. */
-static __forceinline int VuVecInsideBox(VuVec *v0, VuVec *vmin, VuVec *vmax) {
+static int VuVecInsideBox(VuVec *v0, VuVec *vmin, VuVec *vmax) {
     int clip = 0;
 
     if (v0->x > vmin->x && v0->x < vmax->x && v0->y > vmin->y && v0->y < vmax->y && v0->z > vmin->z && v0->z < vmax->z) {
@@ -3073,7 +3073,7 @@ void LevelManager::ShootableDamage(SHOOTABLE *Shootable, int DamageAmount, int D
 }
 
 /* GameProgress's constructor, inlined. */
-static __forceinline GameProgress *GameProgressInit(GameProgress *g) {
+static GameProgress *GameProgressInit(GameProgress *g) {
     memset(g, 0, 0x10);
     return g;
 }
@@ -5197,7 +5197,7 @@ void LevelManager::ProcessPuzzles(gamepad_s *GamePad) {
     }
 }
 
-static __forceinline void VuMtxSetNuMtx(VuMtx *d, NUMTX &mIn) {
+static void VuMtxSetNuMtx(VuMtx *d, NUMTX &mIn) {
     memcpy(d, &mIn, sizeof(NUMTX));
 }
 
@@ -5604,7 +5604,7 @@ void LevelManager::FindShootable(VARIPTR *Buffer, VARIPTR *BufferEnd) {
 extern NAMEID ColourList[18];
 
 /* NuMtxCopy as the original inlined it here (the header's `static` one is never inlined). */
-static __forceinline void NuMtxCopyInl(NUMTX *dst, NUMTX *src) {
+static void NuMtxCopyInl(NUMTX *dst, NUMTX *src) {
     dst->_00 = src->_00;
     dst->_01 = src->_01;
     dst->_02 = src->_02;

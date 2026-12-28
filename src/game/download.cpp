@@ -355,7 +355,7 @@ int WeaponResidentManager::GetCurrentSlot() {
     return DAT_00652cbc->CurrentCharacterSlot;
 }
 
-static __forceinline int GetCurrentSlotInline() {
+static int GetCurrentSlotInline() {
     if (DAT_00652cbc == NULL) {
         return 0;
     }
@@ -400,7 +400,7 @@ extern float CALCPOW_0_0f;
 extern float CALCPOW_0_25f;
 extern LevelManager *DAT_006517c0;
 
-static __forceinline void ScaleRow(VuVec *d, VuVec *r, float s) {
+static void ScaleRow(VuVec *d, VuVec *r, float s) {
     d->x = s * r->x;
     d->y = s * r->y;
     d->z = s * r->z;
@@ -616,7 +616,7 @@ void ToyResidentManager::PoiSpineLinkCallback(CHARINST *i, NUMTX *lmtx, void *Da
     }
 }
 
-static __forceinline int GetCurrentBodyInline() {
+static int GetCurrentBodyInline() {
     if (DAT_00652cbc != NULL && DAT_00652cbc->CurrentCharacterSlot >= 6) {
         return 1;
     }
@@ -2838,7 +2838,7 @@ static int NUMSPINESDRAW = 4;
 static int DRAWLINKSMETHOD = 1;
 
 /* A matrix copied float by float (the compiler copies each through a register). */
-static __forceinline void CopyMtx16(VuMtx *d, VuMtx *s) {
+static void CopyMtx16(VuMtx *d, VuMtx *s) {
     d->m[0][0] = s->m[0][0];
     d->m[0][1] = s->m[0][1];
     d->m[0][2] = s->m[0][2];
@@ -2980,7 +2980,7 @@ void FaceResidentManager::LookAt(VuMtx *target) {
 
 extern "C" int NuSpecialExistsFn(NUHSPECIAL *sph);
 
-static __forceinline void SetTransInl(VuMtx *m, VuVec &v) {
+static void SetTransInl(VuMtx *m, VuVec &v) {
     m->m[3][0] = v.x;
     m->m[3][1] = v.y;
     m->m[3][2] = v.z;
@@ -3522,7 +3522,7 @@ static int ALLOWIT = 1;
 static int RECALCJOINTS;
 extern float CALCPOW_1_0f;
 
-static __forceinline float JointDot(const VuVec &a, const VuVec &b) {
+static float JointDot(const VuVec &a, const VuVec &b) {
     return a.x * b.x + (a.y * b.y + a.z * b.z);
 }
 
@@ -3603,13 +3603,13 @@ static float ACCEPTABLEERROR = 0.01f;
 static float ACCEPTABLEERROR2 = 0.05f;
 static float WEAPFIVVAL2 = 0.5f;
 
-static __forceinline void SubRow3(VuVec *d, VuVec *a, VuVec *b) {
+static void SubRow3(VuVec *d, VuVec *a, VuVec *b) {
     d->x = a->x - b->x;
     d->y = a->y - b->y;
     d->z = a->z - b->z;
 }
 
-static __forceinline float FabsInl(float v) {
+static float FabsInl(float v) {
     float r;
     *(int *)&r = *(int *)&v & 0x7fffffff;
     return r;
