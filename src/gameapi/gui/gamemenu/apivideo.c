@@ -160,7 +160,7 @@ void MenuDrawVideoMode(MENU *menu) {
             break;
     }
     PCGetResolutionEx(menu_6c9790, &width, &height, &mode_format, &format, &refresh);
-    sprintf(text, "%dx%d", width, height);
+    sprintf(text, "%d x %d", width, height);
     DrawMenuEntry(menu, text);
     menu->draw_y -= 0.025f;
     memset(MenuVideoRows, 0, sizeof(MenuVideoRows));

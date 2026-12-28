@@ -2038,10 +2038,10 @@ void LevelManager::PlantPuzzle(SHOOTABLE *shoot) {
     VuVec start;
 
     if (shoot->ToPuzzle != NULL && !shoot->ToPuzzle->MovedToRoot) {
+        dist = 10.0f;
         down.Set(0.0f, -1.0f, 0.0f);
         start = *(VuVec *)&shoot->Mtx.m[3][0];
-        dist = 10.0f;
-        if (start == *(VuVec *)&v000) {
+        if (*(VuVec *)&v000 == start) {
             shoot->ToPuzzle->Progress = shoot->ToPuzzle->NumSegments;
             shoot->ToPuzzle->Complete = 1;
             return;

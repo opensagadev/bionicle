@@ -250,7 +250,7 @@ void NuLgtArcLaserDraw(int paused) {
             pnts[3].x = pnts[4].x;
             pnts[3].y = pnts[4].y;
             pnts[3].z = pnts[4].z;
-            lpmax = 1.0f - step * 1.5f;
+            lpmax = 1.0f - (step * 1.5f);
             lp = 0.0f;
             do {
                 if (lp + step >= 1.0f) {
@@ -260,7 +260,7 @@ void NuLgtArcLaserDraw(int paused) {
                     us[2] = (1.0f - lp) / step * (NuLgtArcMtl[0].U0 - NuLgtArcMtl[0].U1) + NuLgtArcMtl[0].U1;
                 } else {
                     pnts[5].x = NU_SIN_LUT((int)((lp + step) * 32768.0f)) * pnts[10].x + (lp + step) * pnts[7].x + pnts[6].x;
-                    pnts[5].y = pnts[10].y * NU_SIN_LUT((int)((lp + step) * 32768.0f)) + (lp + step) * pnts[7].y + pnts[6].y;
+                    pnts[5].y = (pnts[10].y * NU_SIN_LUT((int)((lp + step) * 32768.0f))) + (lp + step) * pnts[7].y + pnts[6].y;
                     pnts[5].z = (lp + step) * pnts[7].z + NU_SIN_LUT((int)((lp + step) * 32768.0f)) * pnts[10].z + pnts[6].z;
                 }
                 pnts[5].w = 1.0f;

@@ -122,8 +122,8 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_ANIMHEADER *AHdr, float Frame, float *Res
     FrameFrac = Frame - IFrame;
     ISubKey = IFrame & 3;
     CurveSize = AHdr->CurveGroupSize;
-    CurveFlags = (unsigned char *)(ANI3_PTR(AHdr, KeyTypes, unsigned short *) + AHdr->NumNodes * AHdr->NumCurves);
     KeyTypes = ANI3_PTR(AHdr, KeyTypes, unsigned short *);
+    CurveFlags = (unsigned char *)(ANI3_PTR(AHdr, KeyTypes, unsigned short *) + AHdr->NumNodes * AHdr->NumCurves);
     CurveScalesMins = ANI3_PTR(AHdr, CurveScalesMins, ANI3_SCALEMIN *);
     ShortArray = (short *)ANI3_PTR(AHdr, Constants, unsigned short *);
     Constants = ANI3_PTR(AHdr, Constants, unsigned short *) + AHdr->NumShortIntegers - 16;

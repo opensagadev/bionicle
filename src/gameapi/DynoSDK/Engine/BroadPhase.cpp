@@ -22,6 +22,13 @@ void BroadPhase::RenderColliders() {
     }
 }
 
+static __inline void InitPoint(EndPoint &P, Collider *C, float Pos, int Type) {
+    P.Owner = C;
+    P.Type = Type;
+    P.StabCounter = 0;
+    P.Pos = Pos;
+}
+
 bool BroadPhase::AddCollider(Collider *C, VuVec &Min, VuVec &Max) {
     if (!C) {
         return false;
@@ -41,30 +48,12 @@ bool BroadPhase::AddCollider(Collider *C, VuVec &Min, VuVec &Max) {
         EndPoint Max0;
         EndPoint Max1;
         EndPoint Max2;
-        Min0.Pos = Min.x;
-        Min1.Pos = Min.y;
-        Min2.Pos = Min.z;
-        Max0.Pos = Max.x;
-        Max1.Pos = Max.y;
-        Max2.Pos = Max.z;
-        Min0.Owner = C;
-        Min0.Type = 0;
-        Min0.StabCounter = 0;
-        Min1.Owner = C;
-        Min1.Type = 0;
-        Min1.StabCounter = 0;
-        Min2.Owner = C;
-        Min2.Type = 0;
-        Min2.StabCounter = 0;
-        Max0.Owner = C;
-        Max0.Type = 1;
-        Max0.StabCounter = 0;
-        Max1.Owner = C;
-        Max1.Type = 1;
-        Max1.StabCounter = 0;
-        Max2.Owner = C;
-        Max2.Type = 1;
-        Max2.StabCounter = 0;
+        InitPoint(Min0, C, Min.x, 0);
+        InitPoint(Min1, C, Min.y, 0);
+        InitPoint(Min2, C, Min.z, 0);
+        InitPoint(Max0, C, Max.x, 1);
+        InitPoint(Max1, C, Max.y, 1);
+        InitPoint(Max2, C, Max.z, 1);
         ColliderList List(NUSET_NOINIT);
         List.NumItems = 0;
         List.MaxItems = 0x200;

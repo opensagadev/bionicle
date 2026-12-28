@@ -109,22 +109,22 @@ static void RotateYStatic(NUMTX *pm0, NUANG a) {
     pm0->_32 = cosy * pm0->_32 - _30 * siny;
 }
 
-static void RotateZStatic(NUMTX *pm0, NUANG a) {
-    float cosz = NU_COS_LUT(a);
-    float sinz = NU_SIN_LUT(a);
-    float _00 = pm0->_00;
-    float _10 = pm0->_10;
-    float _20 = pm0->_20;
-    float _30 = pm0->_30;
+static void RotateZStatic(NUMTX *m, NUANG a) {
+    float cos_z = NU_COS_LUT(a);
+    float sin_z = NU_SIN_LUT(a);
+    float m00 = m->_00;
+    float m10 = m->_10;
+    float m20 = m->_20;
+    float m30 = m->_30;
 
-    pm0->_00 = _00 * cosz - sinz * pm0->_01;
-    pm0->_01 = _00 * sinz + cosz * pm0->_01;
-    pm0->_10 = _10 * cosz - sinz * pm0->_11;
-    pm0->_11 = _10 * sinz + cosz * pm0->_11;
-    pm0->_20 = _20 * cosz - sinz * pm0->_21;
-    pm0->_30 = _30 * cosz - sinz * pm0->_31;
-    pm0->_21 = _20 * sinz + pm0->_21 * cosz;
-    pm0->_31 = sinz * _30 + pm0->_31 * cosz;
+    m->_00 = (m00 * cos_z) - (m->_01 * sin_z);
+    m->_01 = (m00 * sin_z) + (m->_01 * cos_z);
+    m->_10 = (m10 * cos_z) - (m->_11 * sin_z);
+    m->_11 = (m10 * sin_z) + (m->_11 * cos_z);
+    m->_20 = (m20 * cos_z) - (m->_21 * sin_z);
+    m->_21 = (m20 * sin_z) + (m->_21 * cos_z);
+    m->_30 = (m30 * cos_z) - (m->_31 * sin_z);
+    m->_31 = (m30 * sin_z) + (m->_31 * cos_z);
 }
 
 void WeaponManager::Initialise() {
