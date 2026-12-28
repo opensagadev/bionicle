@@ -569,14 +569,12 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
                 }
             }
             for (j = 0; j < 4; j++) {
-                VuVec PlayerPos = DAT_00652cbc->GetPos();
-                if (InsideSpline(LevelSelectSpline[i][j], &PlayerPos) != 0) {
+                if (InsideSpline(LevelSelectSpline[i][j], &DAT_00652cbc->GetPos()) != 0) {
                     VuVec Dir;
 
-                    Id = LEVINDX(i) + j;
-                    ChosenLevelIndx = Id;
+                    ChosenLevelIndx = LEVINDX(i) + j;
                     ChosenZone = i;
-                    Id = COMPID(Id);
+                    Id = COMPID(ChosenLevelIndx);
                     Unlocked = TheProfile.GetLevelUnlocked(Id);
                     if ((Unlocked != 0 && LevelSelectPuzzles[i][j] == 0) || TheProfile.LevelsCompleted[Id] != 0 ||
                         (LevelSelectPuzzles[i][j] != NULL && TheProfile.GetLevelUnlocked(Id) != 0 &&
@@ -613,12 +611,8 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
                                 }
                             } else {
                                 vortexChosen = ChosenLevelIndx;
-                                VuVec Target;
-
                                 NUVEC *tp = NuSpecialGetPos(&NewDoors[ChosenZone][j]);
-                                Target.z = tp->z;
-                                Target.x = tp->x;
-                                Target.y = tp->y;
+                                VuVec Target(tp->x, tp->y, tp->z);
                                 Target.w = 0.0f;
                                 DAT_00652cbc->VortexJump(&Target);
                             }
@@ -705,8 +699,8 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
                 Dir = ZoneDir - DAT_00652cbc->GetPos();
                 NuVecNorm((NUVEC *)&Dir, (NUVEC *)&Dir);
                 Dir.w = 1.0f;
-                Dot = (DAT_00652cbc->TerrMtx().m[2][0] * Dir.x + DAT_00652cbc->TerrMtx().m[2][2] * Dir.z) +
-                      DAT_00652cbc->TerrMtx().m[2][1] * Dir.y;
+                VuVec Fwd(DAT_00652cbc->TerrMtx().m[2][0], DAT_00652cbc->TerrMtx().m[2][1], DAT_00652cbc->TerrMtx().m[2][2]);
+                Dot = Dir.y * Fwd.y + Dir.z * Fwd.z + Dir.x * Fwd.x;
                 if (Dot > 0.65f) {
                     IsFacingZoneMid = 1;
                 }
@@ -746,29 +740,28 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 4; j++) {
             if (NuSpecialExistsFn(&LevelVortex[i][j]) != 0) {
-                Unlocked = TheProfile.GetLevelUnlocked(COMPID(LEVINDX(i)) + j);
-                NuSpecialSetVisibility(&LevelVortex[i][j], Unlocked != 0);
-                Id = COMPID(LEVINDX(i)) + j;
-                if (TheProfile.LevelsCompleted[Id] != 0) {
+                if (TheProfile.GetLevelUnlocked(COMPID(LEVINDX(i)) + j) != 0) {
+                    NuSpecialSetVisibility(&LevelVortex[i][j], 1);
+                } else {
+                    NuSpecialSetVisibility(&LevelVortex[i][j], 0);
+                }
+                if (TheProfile.LevelsCompleted[COMPID(LEVINDX(i)) + j] != 0) {
                     NuSpecialSetDrawMtx(&LevelVortex[i][j], NuSpecialGetMtx(&LevelVortex[i][j]));
                 } else {
-                    if (TheProfile.GetLevelUnlocked(Id) == 0) {
+                    if (TheProfile.GetLevelUnlocked(COMPID(LEVINDX(i)) + j) == 0) {
                         NuSpecialSetDrawMtx(&LevelVortex[i][j], (NUMTX *)&BaseVortexDrawMtx[i][j]);
                     }
                 }
             }
             if (NuSpecialExistsFn(&NewDoors[i][j]) != 0) {
-                Id = COMPID(LEVINDX(i));
-                if (TheProfile.LevelsCompleted[j + Id] != 0) {
+                if (TheProfile.LevelsCompleted[COMPID(LEVINDX(i)) + j] != 0) {
                     NuSpecialSetDrawMtx(&NewDoors[i][j], NuSpecialGetMtx(&NewDoors[i][j]));
-                } else if (TheProfile.GetLevelUnlocked(Id + j) == 0) {
+                } else if (TheProfile.GetLevelUnlocked(COMPID(LEVINDX(i)) + j) == 0) {
                     NuSpecialSetDrawMtx(&NewDoors[i][j], (NUMTX *)&BaseDoorDrawMtx[i][j]);
                 } else if (DAT_0064dc58 != 0 ||
                            (LevelSelectPuzzles[i][j] != NULL && DAT_006517c0->IsPuzzleCompleted(LevelSelectPuzzles[i][j]) != 0)) {
-                    VuMtx *cm = (VuMtx *)NuSpecialGetMtx(&NewDoors[i][j]);
-                    VuMtx *dm = (VuMtx *)NuSpecialGetDrawMtx(&NewDoors[i][j]);
-                    Cur = *cm;
-                    Draw = *dm;
+                    Cur = *(VuMtx *)NuSpecialGetMtx(&NewDoors[i][j]);
+                    Draw = *(VuMtx *)NuSpecialGetDrawMtx(&NewDoors[i][j]);
                     NewSeekHalfLife((VuVec *)&Draw.m[0][0], (VuVec *)&Cur.m[0][0], CALCPOW_0_2f);
                     NewSeekHalfLife((VuVec *)&Draw.m[1][0], (VuVec *)&Cur.m[1][0], CALCPOW_0_2f);
                     NewSeekHalfLife((VuVec *)&Draw.m[2][0], (VuVec *)&Cur.m[2][0], CALCPOW_0_2f);
@@ -3530,95 +3523,80 @@ void FrontEnd::Render(int Flags) {
 }
 
 void CShopRoom::Render() {
-    NUANIMTIME atime;
-    int n;
-    int Row;
-    NUHSPECIAL *Sold;
-    NUHSPECIAL *RowIcon;
-    NUHSPECIAL *Masks;
-    int *LocId;
-    int Count;
-    instNUGCUTSCENE *Cut;
-    NUHSPECIAL *Mask;
-    NUHSPECIAL *Draw;
-    NUGCUTLOCATOR *Loc;
+    NUHSPECIAL *Sold = NULL;
 
-    Row = 0;
-    Sold = NULL;
-    int Sel;
-    int selection;
-    VuMtx Mtx;
-    do {
+    for (int Row = 0; Row < 3; Row++) {
+        NUHSPECIAL *RowIcon;
+        NUHSPECIAL *Masks;
+        instNUGCUTSCENE *Cut;
+        int *LocId;
+        int Count;
+        int selection;
         switch (Row) {
-            default:
-                return;
-            case 1:
+            case 0:
+                RowIcon = &HintIcon;
                 Masks = NULL;
+                Cut = TopShelfCut;
+                Count = NumItems[0];
+                selection = CurSelection[0];
+                LocId = TopLoc;
+                break;
+            case 1:
                 RowIcon = &CheatIcon;
+                Masks = NULL;
                 Cut = MidShelfCut;
-                selection = CurSelection[1];
                 Count = NumItems[1];
-                LocId = &MidLoc[0];
+                selection = CurSelection[1];
+                LocId = MidLoc;
                 break;
             case 2:
                 RowIcon = NULL;
-                Masks = &MaskIcon[0];
+                Masks = MaskIcon;
                 Cut = BotShelfCut;
-                selection = CurSelection[2];
                 Count = NumItems[2];
-                LocId = &BotLoc[0];
+                selection = CurSelection[2];
+                LocId = BotLoc;
                 break;
-            case 0:
-                RowIcon = &HintIcon;
-                Cut = TopShelfCut;
-                Masks = NULL;
-                selection = CurSelection[0];
-                Count = NumItems[0];
-                LocId = &TopLoc[0];
-                break;
+            default:
+                return;
         }
-        n = Cut->cutscene->locators->nlocators;
-        Sel = selection - 3;
-        if (n > 0) {
-            do {
-                if (0 > Sel) {
-                    Sel += Count;
+        int n = Cut->cutscene->locators->nlocators;
+        int Sel = selection - 3;
+        for (int i = 0; i < n; i++) {
+            if (Sel < 0) {
+                Sel += Count;
+            }
+            if (Sel >= Count) {
+                Sel -= Count;
+            }
+            NUGCUTLOCATOR *Loc = &Cut->cutscene->locators->locators[*LocId];
+            if (Loc != NULL && Loc->anim != NULL) {
+                NUANIMTIME atime;
+                VuMtx Mtx;
+                if (Row < 2 && TheProfile.GoodieLocks[Row][Sel] == 0) {
+                    Sold = &SoldIcon;
                 }
-                if (Sel >= Count) {
-                    Sel = Sel - Count;
+                NuAnimData2CalcTime(Loc->anim, Cut->cframe, &atime);
+                NuGCutLocatorCalcMtx(Loc, Cut->cframe, (NUMTX *)&Mtx, &atime);
+                Mtx.m[3][1] += 0.9f;
+                NuMtxPreRotateY((NUMTX *)&Mtx, 0x8110);
+                if (Masks != NULL) {
+                    if (NuSpecialExistsFn(&Masks[Sel])) {
+                        NuSpecialDrawAt(&Masks[Sel], (NUMTX *)&Mtx);
+                    }
+                } else if (NuSpecialExistsFn(RowIcon)) {
+                    NuSpecialDrawAt(RowIcon, (NUMTX *)&Mtx);
                 }
-                Loc = &Cut->cutscene->locators->locators[*LocId];
-                if (NULL != Loc && Loc->anim != NULL) {
-                    if (Row < 2 && TheProfile.GoodieLocks[Row][Sel] == 0) {
-                        Sold = &SoldIcon;
-                    }
-                    NuAnimData2CalcTime(Loc->anim, Cut->cframe, &atime);
-                    NuGCutLocatorCalcMtx(Loc, Cut->cframe, (NUMTX *)&Mtx, &atime);
-                    Mtx.m[3][1] += 0.9f;
-                    NuMtxPreRotateY((NUMTX *)&Mtx, 0x8110);
-                    if (NULL != Masks) {
-                        Mask = &Masks[Sel];
-                        if (NuSpecialExistsFn(Mask) != 0) {
-                            NuSpecialDrawAt(Mask, (NUMTX *)&Mtx);
-                        }
-                    } else {
-                        if (NuSpecialExistsFn(RowIcon) != 0) {
-                            NuSpecialDrawAt(RowIcon, (NUMTX *)&Mtx);
-                        }
-                    }
-                    if (Sold != NULL) {
-                        Mtx.m[3][2] += 0.25f;
-                        NuSpecialDrawAt(Sold, (NUMTX *)&Mtx);
-                        Sold = NULL;
-                    }
+                if (Sold != NULL) {
+                    Mtx.m[3][2] += 0.25f;
+                    NuSpecialDrawAt(Sold, (NUMTX *)&Mtx);
+                    Sold = NULL;
                 }
-                Sel++;
-                LocId++;
-                n--;
-            } while (n != 0);
+            }
+            Sel++;
+            LocId++;
         }
-        Row++;
-    } while (Row < 3);
+    }
 }
 
 static void EffectsMtxMul(VuMtx *out, VuMtx *A, VuMtx *B) {

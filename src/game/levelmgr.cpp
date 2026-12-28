@@ -7007,6 +7007,11 @@ static __forceinline Geom *InlineRayCastNoOut(SceneManager *sm, VuVec &Origin, V
     return sm->Scene->RayCast(ray, *Result, (RayFlags)0, (u16)Flags);
 }
 
+/* The length of a vector, for the ability triggers below. */
+static __inline float GetMagnitude(const VuVec &v) {
+    return VuVecMagnitude(&v);
+}
+
 ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoints) {
     ABILITYTRIGGER *Trigger;
     ABILITYTRIGGER *Found;
@@ -7068,10 +7073,11 @@ ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoin
             if ((Slot == 5 || Game.PortalRoomList[0][*(int *)((char *)&AbilityHelpPoints[Slot][j] + 0xc)] != 0)) {
                 NuVecInvMtxTransform((NUVEC *)&Rel, (NUVEC *)&AbilityHelpPoints[Slot][j], (NUMTX *)&DAT_00652cbc->UseCamMtx);
                 if (Rel.z <= 30.0f && Rel.z > 0.3f) {
+                    FabsDist2DX = AbsCopy(Rel.x);
                     Dist2DY = AbsCopy(Rel.y * (1.0f / Rel.z));
-                    if (AbsCopy(Rel.x) * (1.0f / Rel.z) < 0.6f && Dist2DY < 0.45f && n < 16) {
+                    if (FabsDist2DX * (1.0f / Rel.z) < 0.6f && Dist2DY < 0.45f && n < 16) {
                         FabsDist2DY = AbsCopy(Rel.y);
-                        BestPointVals[n] = FabsDist2DY * 0.5f + AbsCopy(Rel.x);
+                        BestPointVals[n] = FabsDist2DY * 0.5f + FabsDist2DX;
                         BestPoints[n] = &AbilityHelpPoints[Slot][j];
                         n++;
                     }
@@ -7080,30 +7086,8 @@ ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoin
         }
         while (1) {
             BestIdx = -1;
-            j = 0;
             Best = 10000.0f;
-            if (n >= 4) {
-                do {
-                    if (BestPointVals[j] < Best) {
-                        Best = BestPointVals[j];
-                        BestIdx = j;
-                    }
-                    if (BestPointVals[j + 1] < Best) {
-                        BestIdx = j + 1;
-                        Best = BestPointVals[j + 1];
-                    }
-                    if (BestPointVals[j + 2] < Best) {
-                        BestIdx = j + 2;
-                        Best = BestPointVals[j + 2];
-                    }
-                    if (BestPointVals[j + 3] < Best) {
-                        BestIdx = j + 3;
-                        Best = BestPointVals[j + 3];
-                    }
-                    j += 4;
-                } while (j < n - 3);
-            }
-            for (; j < n; j++) {
+            for (j = 0; j < n; j++) {
                 if (BestPointVals[j] < Best) {
                     Best = BestPointVals[j];
                     BestIdx = j;
@@ -7116,8 +7100,8 @@ ABILITYTRIGGER *LevelManager::CollideAbilityTrigger(VuVec *Pos, VuVec **HelpPoin
             Dir[0] = BestPoints[BestIdx]->x - DAT_00652cbc->UseCamMtx.m[3][0];
             Dir[1] = BestPoints[BestIdx]->y - DAT_00652cbc->UseCamMtx.m[3][1];
             Dir[2] = BestPoints[BestIdx]->z - DAT_00652cbc->UseCamMtx.m[3][2];
-            Dist = VuVecMagnitude(&Dir);
-            if (VuVecMagnitude(&Dir) > 1.0f) {
+            Dist = GetMagnitude(Dir);
+            if (Dist > 1.0f) {
                 float Inv = 1.0f / Dist;
                 Dir.x *= Inv;
                 Dir.y *= Inv;

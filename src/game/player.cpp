@@ -2270,21 +2270,16 @@ void FPSPlayer::Render(int Flags) {
         if (Game.GenFlags[1] == 0 && DAT_00652d04 == 0 && GlowMode != 0) {
             switch (GlowMode) {
                 case 1:
-                    FaceMtl = TheEffectsManager->EffectMtl[7];
-                default:
-
-                    HitFlash = 1;
-                    break;
-                case 3:
-                    FaceMtl = TheEffectsManager->EffectMtl[0];
-                    HitFlash = 1;
+                    FaceMtl = ToyMtl = TheEffectsManager->EffectMtl[7];
                     break;
                 case 2:
-                    ToyMtl = TheEffectsManager->EffectMtl[1];
-                    FaceMtl = ToyMtl;
-                    HitFlash = 1;
+                    FaceMtl = ToyMtl = TheEffectsManager->EffectMtl[1];
+                    break;
+                case 3:
+                    FaceMtl = ToyMtl = TheEffectsManager->EffectMtl[0];
                     break;
             }
+            HitFlash = 1;
         }
         if (0 != TheDownloadManager) {
             if (HitFlash != 0) {
@@ -2348,8 +2343,8 @@ void FPSPlayer::Render(int Flags) {
         DrawDebugSeg(&P, &Q, 0x80808080, 1, 2, 2500.0f);
     }
     if (Game.GenFlags[0x3b] != 0) {
-        NUVEC P;
-        P = ((AILOCATOR *)AiLocatorMem)->pos;
+        VuVec P;
+        *(NUVEC *)&P = ((AILOCATOR *)AiLocatorMem)->pos;
         unsigned int Colour = NuRandInt();
         DrawDebugPoint((VuVec *)&P, 1.0f, Colour, 1, 2, 2500.0f);
     }
