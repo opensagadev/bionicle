@@ -713,8 +713,6 @@ extern "C" int PcInput_PollKeyboard(void);
 static NUFMV_CMD cbPlayVideo() {
     NUFMV_CMD status;
     int canskip;
-    int wide;
-    GUIMaker *gm;
 
     status = (NUFMV_CMD)0;
     NuPadUpdatePads();
@@ -737,10 +735,7 @@ static NUFMV_CMD cbPlayVideo() {
         }
     }
     if (FMVDrawGui != 0 && theGuiMaker != NULL) {
-        wide = TheProfile.GetPrefWideScreen();
-        gm = theGuiMaker;
-        gm->m_Widescreen = wide;
-        gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+        theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
         theGuiMaker->Render();
     }
     return status;
@@ -1132,9 +1127,6 @@ extern "C" void DrawMenu(int paused);
 
 /* Draws the 2d layer: the day and night tint, the player tint, the GUI, the menus, the rain. */
 void MainRender2d(int rtarget, int ztarget) {
-    GUIMaker *gm;
-    int wide;
-
     NuRndrBeginSceneEx(rtarget, ztarget, 1);
     DAT_006517c0->DayNight.RenderTints();
     if (Game.PlayerTint != 0) {
@@ -1144,10 +1136,7 @@ void MainRender2d(int rtarget, int ztarget) {
         if (gui_input_blocked_65251c == 0) {
             theGuiMaker->render_gui = Game.GenFlags[0x64] == 0;
         }
-        wide = TheProfile.GetPrefWideScreen();
-        gm = theGuiMaker;
-        gm->m_Widescreen = wide;
-        gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+        theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
         Game.Display();
         theGuiMaker->Render();
         if (Game.BlockingTrcMenu(0) == 0) {

@@ -24,9 +24,9 @@ static __inline float AbsF(float f) {
 // CapsuleGeom::`scalar deleting destructor'
 
 CapsuleGeom::CapsuleGeom(float SphereRadius, float Length) {
+    Type = CAPSULE;
     Radius = SphereRadius;
     SqrRadius = SphereRadius * SphereRadius;
-    Type = CAPSULE;
     HalfLength = Length * 0.5f;
 }
 

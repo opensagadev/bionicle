@@ -38,22 +38,17 @@ NUVEC debris_view_corners[8] = {
 #pragma optimize("p", on) // NOLINT(clang-diagnostic-ignored-pragmas)
 
 void DebrisWrapPosition(NUVEC *pos) {
-    float fx;
-    float fy;
-    float fz;
-
     pos->x = (pos->x - debris_box_origin.x) / debris_box_size.x;
     pos->y = (pos->y - debris_box_origin.y) / debris_box_size.y;
     pos->z = (pos->z - debris_box_origin.z) / debris_box_size.z;
-    fx = pos->x - (float)((int)(pos->x + 65536.0f) - 0x10000);
-    pos->x = fx;
-    fy = pos->y - (float)((int)(pos->y + 65536.0f) - 0x10000);
-    pos->y = fy;
-    fz = pos->z - (float)((int)(pos->z + 65536.0f) - 0x10000);
-    pos->z = fz;
-    pos->x = fx * debris_box_size.x + debris_box_origin.x;
-    pos->y = fy * debris_box_size.y + debris_box_origin.y;
-    pos->z = fz * debris_box_size.z + debris_box_origin.z;
+
+    pos->x = pos->x - (float)((int)(pos->x + 65536.0f) - 0x10000);
+    pos->y = pos->y - (float)((int)(pos->y + 65536.0f) - 0x10000);
+    pos->z = pos->z - (float)((int)(pos->z + 65536.0f) - 0x10000);
+
+    pos->x = pos->x * debris_box_size.x + debris_box_origin.x;
+    pos->y = pos->y * debris_box_size.y + debris_box_origin.y;
+    pos->z = pos->z * debris_box_size.z + debris_box_origin.z;
 }
 
 #pragma optimize("p", off) // NOLINT(clang-diagnostic-ignored-pragmas)

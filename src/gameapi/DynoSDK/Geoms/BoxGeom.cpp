@@ -31,10 +31,12 @@ BoxGeom::~BoxGeom() {
 }
 
 BoxGeom::BoxGeom(const VuVec &e) {
+    VuVec &v = Extents;
+
     Type = BOX;
-    Extents.x = e.x;
-    Extents.y = e.y;
-    Extents.z = e.z;
+    v.x = e.x;
+    v.y = e.y;
+    v.z = e.z;
 }
 
 bool BoxGeom::EllipseCast(DynoRay &R, RayResult &Result, RayFlags Flags) {

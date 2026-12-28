@@ -967,6 +967,11 @@ class GUIMaker : public MemoryPoolAllocator {
     GUIWindow *m_CurSelWindow;
     void (*m_PreScanCallback)(int, int, int, int);
 
+    void SetWidescreen(int Widescreen) {
+        m_Widescreen = Widescreen;
+        m_WideMultiplier = Widescreen != 0 ? 0.75f : 1.0f;
+    }
+
     void CreateDataBanks(int NumDataBanks) {
         m_DataBankCount = NumDataBanks;
         m_DataBankCurrent = 0;

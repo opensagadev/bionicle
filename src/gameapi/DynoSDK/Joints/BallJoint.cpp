@@ -63,21 +63,22 @@ void BallJoint::Render() {
     }
 }
 
+/* D = V rotated by W (as a row vector). */
+static __inline void Rotate(VuVec &D, const VuMtx &W, const VuVec &V) {
+    D.z = (W.m[0][2] * V.x) + (W.m[1][2] * V.y) + (W.m[2][2] * V.z);
+    D.x = (W.m[0][0] * V.x) + (W.m[1][0] * V.y) + (W.m[2][0] * V.z);
+    D.y = (W.m[0][1] * V.x) + (W.m[1][1] * V.y) + (W.m[2][1] * V.z);
+}
+
 void BallJoint::AddConstraints(Constraint *C) {
     VuVec R2;
     VuVec R1;
     if (Body1) {
-        VuMtx &T = Body1->GetTransform();
-        R1[2] = (T.m[0][2] * r1[0] + T.m[2][2] * r1[2]) + T.m[1][2] * r1[1];
-        R1.x = (T.m[2][0] * r1.z + T.m[1][0] * r1.y) + r1.x * T.m[0][0];
-        R1.y = (T.m[0][1] * r1.x + T.m[2][1] * r1.z) + T.m[1][1] * r1.y;
+        Rotate(R1, Body1->GetTransform(), r1);
         Wp1 = R1 + Body1->MyRigidMass->WorldCom;
     }
     if (Body2) {
-        VuMtx &T = Body2->GetTransform();
-        R2.z = (T.m[0][2] * r2.x + T.m[2][2] * r2.z) + T.m[1][2] * r2.y;
-        R2.x = (T.m[2][0] * r2.z + T.m[1][0] * r2.y) + T.m[0][0] * r2.x;
-        R2.y = (T.m[0][1] * r2.x + T.m[2][1] * r2.z) + T.m[1][1] * r2.y;
+        Rotate(R2, Body2->GetTransform(), r2);
         Wp2 = R2 + Body2->MyRigidMass->WorldCom;
     }
     VuVec d = SubFwd(Wp2, Wp1);
@@ -86,10 +87,10 @@ void BallJoint::AddConstraints(Constraint *C) {
 
     C->Body1 = M1;
     C->Body2 = M2;
-    C->J1l.Set(1.0f, 0.0f, 0.0f);
-    C->J1a.Set(0.0f, -R1.z, R1.y);
-    C->J2l.Set(-1.0f, 0.0f, 0.0f);
-    C->J2a.Set(0.0f, R2.z, -R2.y);
+    C->J1l = VuVec(1.0f, 0.0f, 0.0f);
+    C->J1a = VuVec(0.0f, -R1.z, R1.y);
+    C->J2l = VuVec(-1.0f, 0.0f, 0.0f);
+    C->J2a = VuVec(0.0f, R2.z, -R2.y);
     C->c = d.x * Erp;
     C->Lamda = Lamdas.x;
     C->Dependency = 0;
@@ -99,10 +100,10 @@ void BallJoint::AddConstraints(Constraint *C) {
     C++;
     C->Body1 = M1;
     C->Body2 = M2;
-    C->J1l.Set(0.0f, 1.0f, 0.0f);
-    C->J1a.Set(R1.z, 0.0f, -R1.x);
-    C->J2l.Set(0.0f, -1.0f, 0.0f);
-    C->J2a.Set(-R2.z, 0.0f, R2.x);
+    C->J1l = VuVec(0.0f, 1.0f, 0.0f);
+    C->J1a = VuVec(R1.z, 0.0f, -R1.x);
+    C->J2l = VuVec(0.0f, -1.0f, 0.0f);
+    C->J2a = VuVec(-R2.z, 0.0f, R2.x);
     C->hi() = FLT_MAX;
     C->c = d.y * Erp;
     C->lo() = -FLT_MAX;
@@ -112,10 +113,10 @@ void BallJoint::AddConstraints(Constraint *C) {
     C++;
     C->Body1 = M1;
     C->Body2 = M2;
-    C->J1l.Set(0.0f, 0.0f, 1.0f);
-    C->J1a.Set(-R1.y, R1.x, 0.0f);
-    C->J2l.Set(0.0f, 0.0f, -1.0f);
-    C->J2a.Set(R2.y, -R2.x, 0.0f);
+    C->J1l = VuVec(0.0f, 0.0f, 1.0f);
+    C->J1a = VuVec(-R1.y, R1.x, 0.0f);
+    C->J2l = VuVec(0.0f, 0.0f, -1.0f);
+    C->J2a = VuVec(R2.y, -R2.x, 0.0f);
     C->c = d.z * Erp;
     C->Lamda = Lamdas.z;
     C->Dependency = 0;

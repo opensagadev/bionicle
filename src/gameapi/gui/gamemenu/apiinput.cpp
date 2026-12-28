@@ -2792,8 +2792,8 @@ extern "C" {
     static int PcCtlPlayer;
     static int PcCtlWaiting;
     static int PcCtlRow[24];
-    static int PcCtlMouseKeyA;
-    static int PcCtlMouseKeyB;
+    int PcCtlMouseKeyA;
+    int PcCtlMouseKeyB;
     static const unsigned char *PcCtlMouse;
     static PADSTATE *PcCtlPad1;
     static PADSTATE *PcCtlPad2;

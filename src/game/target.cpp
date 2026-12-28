@@ -424,9 +424,7 @@ void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, flo
             }
             targetPos = *(VuVec *)&Target->Mtx->m[3][0];
             targetPos.y = targetPos.y - Target->Radius;
-            TargetHealthBars[i].LastPosition.x = targetPos.x;
-            TargetHealthBars[i].LastPosition.y = targetPos.y;
-            TargetHealthBars[i].LastPosition.z = targetPos.z;
+            TargetHealthBars[i].LastPosition = targetPos;
             TargetManager::GenerateTargetScreenCoordsFromLoc((VuVec *)&Target->Mtx->m[3][0], &DAT_00652cbc->CameraMtx, &TargetX, &TargetY);
             TargetX = TargetX - healthWin->w * 0.5f;
             TargetY = TargetY - healthWin->h * 0.5f;

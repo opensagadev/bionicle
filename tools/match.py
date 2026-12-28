@@ -55,6 +55,7 @@ EXCEPTIONS = {
     "gameapi/DynoSDK": {"/Op": ""},
     # Clone expands the shape's plain constructor in these.
     "gameapi/DynoSDK/Geoms/BoxGeom.cpp": {"/Ob1": "/Ob2"},
+    "gameapi/DynoSDK/Geoms/CapsuleGeom.cpp": {"/Ob1": "/Ob2"},
     "gameapi/DynoSDK/Geoms/CompoundGeom.cpp": {"/Ob1": "/Ob2"},
     "gameapi/DynoSDK/Geoms/SphereGeom.cpp": {"/Ob1": "/Ob2"},
     # The same for a plain destructor and TimeOfImpact's helper.

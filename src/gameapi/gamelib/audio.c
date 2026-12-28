@@ -385,6 +385,7 @@ static void fnAudioSample(NUFPAR *f) {
 
     InitSoundInfo(NumSfxInst);
     while (NuFParGetWord(f)) {
+        char *word;
         if (NuStrICmp(f->wbuff, "disable") == 0) {
             g_soundInfo[NumSfxInst].disable = 1;
         } else {
@@ -441,16 +442,13 @@ static void fnAudioSample(NUFPAR *f) {
                         }
                     }
                 } else {
-                    if (NuStrICmp(f->wbuff, "pitch") == 0) {
+                    word = f->wbuff;
+                    if (NuStrICmp(word, "pitch") == 0) {
                         g_soundInfo[NumSfxInst].pitch = NuFParGetInt(f);
                     } else {
                         if (NuStrICmp(f->wbuff, "pan") == 0) {
                             pan = NuFParGetFloat(f);
-                            if (pan < -1.0f) {
-                                g_soundInfo[NumSfxInst].pan = -1.0f;
-                            } else {
-                                g_soundInfo[NumSfxInst].pan = (pan > 1.0f ? 1.0f : pan);
-                            }
+                            g_soundInfo[NumSfxInst].pan = pan < -1.0f ? -1.0f : (pan > 1.0f ? 1.0f : pan);
                         } else {
                             if (NuStrICmp(f->wbuff, "pri") == 0) {
                                 pri = NuFParGetInt(f);

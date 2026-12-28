@@ -322,8 +322,6 @@ void ProcessSparkleSfx() {
 
 void LoadingScreenLoop_NoBgLoad(LoadingBgFn *dofn, int total) {
     int exitTimer;
-    int wide;
-    GUIMaker *gm;
 
     TheProfile.OkToCheckHardware = 1;
     theGuiMaker->ActivateWindow("LoadingNoBgLoad", 1);
@@ -337,10 +335,7 @@ void LoadingScreenLoop_NoBgLoad(LoadingBgFn *dofn, int total) {
         NuRndrBeginSceneEx(1, 2, 1);
         NuRndrClear(0xb00, DAT_006518d4, 1.0f);
         if (theGuiMaker != NULL) {
-            wide = TheProfile.GetPrefWideScreen();
-            gm = theGuiMaker;
-            gm->m_Widescreen = wide;
-            gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+            theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
             theGuiMaker->Render();
         }
         NuRndrEndScene();
@@ -473,7 +468,7 @@ LOADITEM LoadOrder_Logos[5] = {{"gui\\gfx\\splashscreen\\LOADING_EIDOS.pnt", 1, 
                                {"gui\\gfx\\splashscreen\\LOADING_LEGO.pnt", 1, 5.0f, 0},
                                {LoadScreens[0][0], 1, 1.0f, 0},
                                {NULL}};
-extern LOADITEM *CurrentLoadItem;
+static LOADITEM *CurrentLoadItem = LoadOrder_PC;
 static LOADITEM *LastLoadItem;
 static float LoadItemTimer;
 /* The progress through the intro (PS2 LoadDebug: written at each step of the loop). */
@@ -495,31 +490,30 @@ extern int LoadingProgress;
 extern "C" void DrawMenu(int paused);
 
 void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
-    int WaitHardware;
-
     struct {
-        char *List[8];
-        float AlphaTestVal;
+        float DemoExitTimer;
+        char *StaticScreenList[8];
     } Intro;
 
+    float FadeTimer;
     int NumStaticScreens;
     LOADITEM *LoadItem;
     int Finished;
-    Finished = 0;
-    int Done = 0;
-    int AlmostFinished = 0;
-    float FadeTimer;
+    int Done;
+    int AlmostFinished;
+    int WaitHardware;
+    GUIWindow *StatWindow[21];
     int RequestedAutoSave;
     int WindowsClosed;
     int CheckHardware;
     int Toggle;
     int NextSlot[2];
-    GUIWindow *StatWindow[21];
     int i;
-    int wide;
-    GUIMaker *gm;
 
-    Intro.AlphaTestVal = 10.0f;
+    Finished = 0;
+    Done = 0;
+    AlmostFinished = 0;
+    Intro.DemoExitTimer = 10.0f;
     FadeTimer = 0.0f;
     DAT_006518d8 = 0;
     DAT_00651918 = 0;
@@ -530,16 +524,14 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
         DAT_00651738->Activate(0);
     }
     DAT_0065173c = 0.0f;
-    LoadItem = CurrentLoadItem;
     NumStaticScreens = 0;
-    while (LoadItem->Name != NULL && NumStaticScreens < 8) {
+    for (LoadItem = CurrentLoadItem; LoadItem->Name != NULL && NumStaticScreens < 8; LoadItem++) {
         if (LoadItem->Type == 1) {
-            Intro.List[NumStaticScreens] = LoadItem->Name;
+            Intro.StaticScreenList[NumStaticScreens] = LoadItem->Name;
             NumStaticScreens++;
         }
-        LoadItem++;
     }
-    Game.LoadLoadingScreen(Intro.List, Game.LoadingScreenMtl, Game.LoadingScreenTexId, NumStaticScreens, DAT_0064ecd0,
+    Game.LoadLoadingScreen(Intro.StaticScreenList, Game.LoadingScreenMtl, Game.LoadingScreenTexId, NumStaticScreens, DAT_0064ecd0,
                            (VARIPTR *)&DAT_0064eccc, NumStaticScreens << 21, &Game.LoadingScreenBufferStart, &Game.LoadingScreenBufferEnd,
                            &Game.LoadingMasksPntr);
     DAT_00652558 = total;
@@ -612,8 +604,7 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
         }
         LoadDebug = 4.0f;
         CheckHardware =
-            0 != WindowsClosed || (CheckHardware == 0 && (AlmostFinished == 0 || (jpad[0] != NULL && (jpad[0]->paddata & 0x40) != 0))) ? 0
-                                                                                                                                       : 1;
+            WindowsClosed == 0 && (CheckHardware != 0 || (AlmostFinished != 0 && (jpad[0] == NULL || (jpad[0]->paddata & 0x40) == 0)));
         if (StatWindow[9] != NULL && (CurrentLoadItem == NULL || CurrentLoadItem->Name == NULL)) {
             StatWindow[9]->Activate(AlmostFinished == 0);
         }
@@ -685,10 +676,7 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
         NuRndrBeginSceneEx(1, 2, 1);
         LoadDebug = 19.0f;
         if (theGuiMaker != NULL) {
-            wide = TheProfile.GetPrefWideScreen();
-            gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
-            gm->m_Widescreen = wide;
-            gm = theGuiMaker;
+            theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
             theGuiMaker->Render();
         }
         if (Game.BlockingTrcMenu(0) == 0) {
@@ -2416,8 +2404,6 @@ void LoadingScreenLoop_NewStatus(LoadingBgFn *dofn, int total) {
     int PrevStage;
     int CanFinish;
     int BonusIndx;
-    int wide;
-    GUIMaker *gm;
     float Fade;
     RTLDATA TempRtlData;
 
@@ -2733,10 +2719,7 @@ void LoadingScreenLoop_NewStatus(LoadingBgFn *dofn, int total) {
             }
         }
         if (theGuiMaker != NULL) {
-            wide = TheProfile.GetPrefWideScreen();
-            gm = theGuiMaker;
-            gm->m_Widescreen = wide;
-            gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+            theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
             theGuiMaker->Render();
         }
         NuRndrEndScene();
@@ -2812,7 +2795,6 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     int slot;
     int zone;
     int rnd;
-    int wide;
     int mtl;
     PENDINGUNLOCK *Pending;
     GUIWindow *Win;

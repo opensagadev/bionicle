@@ -153,14 +153,11 @@ static __inline void Scale3(VuVec *V, float s) {
     V->z = s * V->z;
 }
 
-/* D += T times the matrix W (as a row vector), in x, y and z. */
-static __inline void AddRotated(VuVec *D, VuVec *T, VuMtx *W) {
-    float z = ((W->m[2][2] * T->z) + (W->m[1][2] * T->y)) + (W->m[0][2] * T->x);
-    float x = W->m[2][0] * T->z + W->m[1][0] * T->y + W->m[0][0] * T->x;
-    float y = ((W->m[2][1] * T->z) + (W->m[1][1] * T->y)) + (W->m[0][1] * T->x);
-    D->y = y + D->y;
-    D->x = x + D->x;
-    D->z = z + D->z;
+/* D = T times the matrix W (as a row vector), in x, y and z. */
+static __inline void Rotate(VuVec *D, VuMtx *W, VuVec *T) {
+    D->z = (W->m[2][2] * T->z) + (W->m[1][2] * T->y) + (W->m[0][2] * T->x);
+    D->x = (W->m[2][0] * T->z) + (W->m[1][0] * T->y) + (W->m[0][0] * T->x);
+    D->y = (W->m[2][1] * T->z) + (W->m[1][1] * T->y) + (W->m[0][1] * T->x);
 }
 
 /* The x, y and z of a vector. */
@@ -206,7 +203,9 @@ void RigidMass::ApplyImpulseForce(VuVec &Force) {
 void RigidMass::IntegrateVelocity(float dt) {
     Add3(LinearVelocity, NetForce * (dt * InverseMass));
     Scale3(&NetTorque, dt);
-    AddRotated(&AngularVelocity, &NetTorque, WorldInertia);
+    VuVec dR;
+    Rotate(&dR, WorldInertia, &NetTorque);
+    Add3(AngularVelocity, dR);
     if (Damped) {
         AngularVelocity.x = AngularVelocity.x * 0.99f;
         AngularVelocity.y = AngularVelocity.y * 0.99f;

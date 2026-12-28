@@ -850,9 +850,7 @@ int NuPortalVisibility(NUGSCN *gsc) {
     SetAllInstancesHidden(gsc);
     cam = NuCameraGetCam();
     local_inv_view_mtx = *NuCameraGetMtx();
-    world_campos.x = global_camera.mtx._30;
-    world_campos.y = global_camera.mtx._31;
-    world_campos.z = global_camera.mtx._32;
+    world_campos = *(NUVEC *)&global_camera.mtx._30;
     nearclip = cam->nearclip;
     camera_roomid = NuPortalWhichRoom(gsc, pcampos);
     gsc->portalinfo.camera_roomid = camera_roomid;
