@@ -32,6 +32,7 @@ extern float CALCPOW_0_3f;
 #include "game/scenemgr.h"
 #include "game/scenemgr_raycast.h"
 #include "game/scenemgr_spherecast.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 
 #define DrawDebugSphere3 ((void (*)(VuVec *, float, int, int, int, float))NuEmptyFolded)
 #define DrawDebugLine ((void (*)(VuVec *, VuVec *, int, int, int, float))NuEmptyFolded)
@@ -76,36 +77,28 @@ static float FloorSenseRayLen = 3.0f;
 /* Draws the floor-sensing debug lines. */
 static int DrawSenseStuff;
 
-static __forceinline Geom *InlineRayCast(VuVec &Origin, VuVec &Dir, float &Tofi, int Flags, RayResult *Result) {
-    RayResult tmp;
+static __forceinline Geom *InlineRayCastNoOut(SceneManager *Manager, VuVec &Origin, VuVec &Dir, float Tofi, int Flags, RayResult &Result) {
     DynoRay ray;
 
-    if (Result == NULL) {
-        Result = &tmp;
-    }
     ray.Origin = Origin;
     ray.Normal = Dir;
     ray.Length = Tofi;
     ray.MinTime = 0.0f;
-    ray.MaxTime = ray.Length;
-    Geom *g = SceneMgr->Scene->RayCast(ray, *Result, (RayFlags)0, (u16)Flags);
-    Tofi = Result->Tofi;
-    return g;
+    ray.MaxTime = Tofi;
+    return Manager->Scene->RayCast(ray, Result, (RayFlags)0, (u16)Flags);
 }
 
-static __forceinline Geom *InlineRayCastNoOut(VuVec &Origin, VuVec &Dir, float Tofi, int Flags, RayResult *Result) {
-    RayResult tmp;
+static __forceinline Geom *InlineRayCast(SceneManager *Manager, VuVec &Origin, VuVec &Dir, float &Tofi, int Flags, RayResult &Result) {
     DynoRay ray;
 
-    if (Result == NULL) {
-        Result = &tmp;
-    }
     ray.Origin = Origin;
     ray.Normal = Dir;
     ray.Length = Tofi;
     ray.MinTime = 0.0f;
-    ray.MaxTime = ray.Length;
-    return SceneMgr->Scene->RayCast(ray, *Result, (RayFlags)0, (u16)Flags);
+    ray.MaxTime = Tofi;
+    Geom *g = Manager->Scene->RayCast(ray, Result, (RayFlags)0, (u16)Flags);
+    Tofi = Result.Tofi;
+    return g;
 }
 
 /* Draws SimpleTerrCast's debug lines (the PS2's DEBUGSIMPLETTERRCAST). */
@@ -573,16 +566,16 @@ void TerrainCharacter::ProcessBegin() {
         for (i = 0; 3 > i; i++) {
             ScaleVecInl(&Delta, &FloorSenseDir[i], FloorSenseScale);
             NuVecMtxTransform((NUVEC *)&Delta, (NUVEC *)&Delta, (NUMTX *)pm0);
-            if (InlineRayCastNoOut(Delta, Down, FloorSenseRayLen, 6, &Result) != NULL) {
+            if (InlineRayCastNoOut(SceneMgr, Delta, Down, FloorSenseRayLen, 6, Result) != NULL) {
                 AnyHit = 1;
                 Point[i] = Delta + (Down * Result.Tofi);
             } else {
                 float ToFi = FloorSenseScale;
-                Dir.z = (pm0->m[1][2] * FloorSenseDir[i].y + (pm0->m[0][2] * FloorSenseDir[i].x)) + (pm0->m[2][2] * FloorSenseDir[i].z);
-                Dir.x = (pm0->m[1][0] * FloorSenseDir[i].y) + pm0->m[2][0] * FloorSenseDir[i].z + (FloorSenseDir[i].x * pm0->m[0][0]);
-                Dir.y = ((pm0->m[1][1] * FloorSenseDir[i].y) + (pm0->m[0][1] * FloorSenseDir[i].x)) + (pm0->m[2][1] * FloorSenseDir[i].z);
+                Dir.z = (pm0->m[0][2] * FloorSenseDir[i].x + (pm0->m[1][2] * FloorSenseDir[i].y)) + (pm0->m[2][2] * FloorSenseDir[i].z);
+                Dir.x = (pm0->m[1][0] * FloorSenseDir[i].y) + (pm0->m[2][0] * FloorSenseDir[i].z) + pm0->m[0][0] * FloorSenseDir[i].x;
+                Dir.y = (pm0->m[0][1] * FloorSenseDir[i].x) + (pm0->m[1][1] * FloorSenseDir[i].y) + pm0->m[2][1] * FloorSenseDir[i].z;
                 Delta = MTXPOS(Mtx);
-                if (InlineRayCast(Delta, Dir, ToFi, 6, &Result2) == NULL) {
+                if (InlineRayCast(SceneMgr, Delta, Dir, ToFi, 6, Result2) == NULL) {
                     VuVecScaleAccum(&Delta, &Down, FloorSenseRayLen);
                     Dir.x = -Dir.x;
                     Dir.y = -Dir.y;
@@ -620,16 +613,14 @@ void TerrainCharacter::ProcessBegin() {
             Norm = V010;
         }
         NewSeekHalfLife(&Upwards, &Norm, UpSeekSpeed);
-        NuVecNorm((NUVEC *)&Upwards, (NUVEC *)&Upwards);
-        Upwards.w = 1.0f;
+        Upwards.NormaliseFwd();
         if (DrawSenseStuff != 0) {
             DrawDebugLine(&MTXPOS(Mtx), &Upwards, 0xff00, 0, 2, 2500.0f);
             DrawDebugLine(&MTXPOS(Mtx), &Norm, 0xff0000, 0, 2, 2500.0f);
         }
     } else if (Upwards.y <= 0.99f) {
         NewSeekHalfLife(&Upwards, &V010, UpSeekSpeed);
-        NuVecNorm((NUVEC *)&Upwards, (NUVEC *)&Upwards);
-        Upwards.w = 1.0f;
+        Upwards.NormaliseFwd();
     } else {
         Upwards = V010;
     }

@@ -1654,7 +1654,6 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
             }
         }
         if (Valid != 0) {
-            Valid = 0;
             for (j = 0; j < NumInSpline; j++) {
                 NumStatic++;
                 LegoBlock->ActiveState = 1;
@@ -1696,11 +1695,11 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 } else {
                     LegoBlock->BounceIndx = BounceValIndx;
                 }
-                Temp = ObjType;
                 if (ObjType == -1) {
-                    Temp = RandomInt(0, 5);
+                    LegoBlock->Type = RandomInt(0, 5);
+                } else {
+                    LegoBlock->Type = ObjType;
                 }
-                LegoBlock->Type = Temp;
                 if (!(LegoBlock->Type < 100)) {
                     LegoBlock->MtxIndx = 0;
                 } else {

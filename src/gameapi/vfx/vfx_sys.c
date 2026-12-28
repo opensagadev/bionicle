@@ -97,7 +97,7 @@ static void VuMtxRotateZ(NUMTX *m, NUANG a) {
     m->_31 = (m30 * sinx) + (m->_31 * cosx);
 }
 
-void VuMtxRotateX(NUMTX *m, NUANG a) {
+static void VuMtxRotateX(NUMTX *m, NUANG a) {
     float cosx = NU_COS_LUT(a);
     float sinx = NU_SIN_LUT(a);
     float m01 = m->_01;
@@ -1705,19 +1705,12 @@ void VFX_UpdateSystems(float dt) {
 
 /* Starts the keys of every playing VFX that fall inside this frame, then updates the playing keys. */
 void VFX_Process(float dt) {
-    instNUGCUTSCENE *newcut;
-    int deb;
     int i;
     int j;
-    int ic;
     NUMTX m;
     NUMTX m2;
     _VUMTX tm0;
     VFX_DESC *vfx;
-    VARIPTR icut_ptr;
-    char *icut_name;
-    NUGCUTSCENE *cutscene;
-    float duration;
 
     if (vfx_data == NULL) {
         return;
@@ -1737,6 +1730,8 @@ void VFX_Process(float dt) {
                     switch (vfx->key[j].type) {
                         case VFX_PARTICLE:
                             if (0 <= vfx->key[j].handle) {
+                                int deb;
+                                float duration;
                                 for (deb = 0; deb < 16; deb++) {
                                     if (vfx_data->ActiveVFX[i].debris[deb] == -1) {
                                         break;
@@ -1758,12 +1753,11 @@ void VFX_Process(float dt) {
                             break;
                         case VFX_PART:
                             if (vfx->key[j].handle >= 0) {
-                                ic = 0;
-                                while (ic < 16) {
+                                int ic;
+                                for (ic = 0; ic < 16; ic++) {
                                     if (vfx_data->ActiveVFX[i].part[ic] == -1) {
                                         break;
                                     }
-                                    ic++;
                                 }
                                 if (ic != 16) {
                                     vfx_data->ActiveVFX[i].part_key[ic] = j;
@@ -1781,25 +1775,30 @@ void VFX_Process(float dt) {
                                 PlaySfxById((int)vfx->key[j].handle, (NUVEC *)&m2._30);
                             }
                             break;
-                        case VFX_CALLBACK:
-                            if (vfx->key[j].handle != 0) {
-                                ((void (*)(NUMTX *))vfx->key[j].handle)(&m2);
+                        case VFX_VFX:
+                            if (vfx->key[j].handle >= 0) {
+                                if (vfx->key[j].handle == vfx_data->ActiveVFX[i].handle) {
+                                    vfx_data->ActiveVFX[i].time = 0.0f - dt;
+                                } else {
+                                    VFX_Trigger((int)vfx->key[j].handle, &m2);
+                                }
                             }
                             break;
                         case VFX_CUTSCENE:
                             if (vfx->key[j].handle != 0) {
-                                ic = 0;
-                                while (ic < 16) {
+                                int ic;
+                                for (ic = 0; ic < 16; ic++) {
                                     if (vfx_data->ActiveVFX[i].icut[ic] == NULL) {
                                         break;
                                     }
-                                    ic++;
                                 }
                                 if (ic < 16) {
+                                    instNUGCUTSCENE *newcut;
+                                    char *icut_name;
+                                    VARIPTR icut_ptr;
+                                    icut_name = VFX_GetCutsceneName((NUGCUTSCENE *)vfx->key[j].handle);
                                     icut_ptr.voidptr = NuMemBlkAlloc(vfx_data->icut_buffer_memblk);
-                                    cutscene = (NUGCUTSCENE *)vfx->key[j].handle;
-                                    newcut = instNuGCutSceneCreate(cutscene, NULL, NULL,
-                                                                   VFX_GetCutsceneName((NUGCUTSCENE *)vfx->key[j].handle), &icut_ptr, 0);
+                                    newcut = instNuGCutSceneCreate((NUGCUTSCENE *)vfx->key[j].handle, NULL, NULL, icut_name, &icut_ptr, 0);
                                     if (newcut != NULL) {
                                         if (vfx->key[j].flags & VFX_KEY_FLAG_FACEON) {
                                             VFX_RotateMtxToFaceOn(&m2);
@@ -1824,27 +1823,25 @@ void VFX_Process(float dt) {
                                 }
                             }
                             break;
-                        case VFX_SPECIAL:
-                            if (vfx->key[j].handle != 0) {
+                        case VFX_SPECIAL: {
+                            NUHSPECIAL *obj = (NUHSPECIAL *)vfx->key[j].handle;
+                            if (obj != NULL) {
+                                int ic;
                                 for (ic = 0; ic < 16; ic++) {
-                                    if (vfx_data->ActiveVFX[i].special[ic] != NULL) {
-                                        continue;
+                                    if (vfx_data->ActiveVFX[i].special[ic] == NULL) {
+                                        break;
                                     }
-                                    break;
                                 }
                                 if (ic < 16) {
-                                    vfx_data->ActiveVFX[i].special[ic] = (NUHSPECIAL *)vfx->key[j].handle;
+                                    vfx_data->ActiveVFX[i].special[ic] = obj;
                                     vfx_data->ActiveVFX[i].special_key[ic] = j;
                                 }
                             }
                             break;
-                        case VFX_VFX:
-                            if (vfx->key[j].handle >= 0) {
-                                if (vfx->key[j].handle != vfx_data->ActiveVFX[i].handle) {
-                                    VFX_Trigger((int)vfx->key[j].handle, &m2);
-                                } else {
-                                    vfx_data->ActiveVFX[i].time = 0.0f - dt;
-                                }
+                        }
+                        case VFX_CALLBACK:
+                            if (vfx->key[j].handle != 0) {
+                                ((void (*)(NUMTX *))vfx->key[j].handle)(&m2);
                             }
                             break;
                     }
@@ -1854,6 +1851,11 @@ void VFX_Process(float dt) {
         }
     }
     VFX_UpdateSystems(dt);
+}
+
+/* The smaller of two values. */
+static __forceinline float VFX_Min(float a, float b) {
+    return a < b ? a : b;
 }
 
 /* Draws the playing VFX's specials, scaled, rotated and faded as their keys say. */
@@ -1867,27 +1869,28 @@ void VFX_Render(int paused) {
     float yscale = 1.0f;
     float zscale = 1.0f;
     float xpos = 0.0f;
-    float ypos;
+    float ypos = 0.0f;
     float zpos = 0.0f;
     NUANG xrot = 0;
     NUANG yrot = 0;
     NUANG zrot = 0;
     VFX_INSTANCE *ivfx;
-    VFX_KEY *tkey;
     VFX_KEY_EXTRA_SPECIAL *extra;
+    _VUMTX m;
     NUMTX faceon;
     NUMTX prod;
     NUMTX scale_m;
     _VUMTX tm0;
     _VUVEC temp;
+    _VUVEC key_offset;
     float time_passed;
     float time_left;
     float fadein;
     float fadeout;
     float blend;
+    float spec_alpha;
     float ang;
     float rot;
-    ypos = 0.0f;
 
     for (i = 0; i < 40; i++) {
         ivfx = &vfx_data->ActiveVFX[i];
@@ -1898,28 +1901,18 @@ void VFX_Render(int paused) {
             *(_VUVEC *)&faceon._30 = *(_VUVEC *)&vfx_zero;
             for (j = 0; j < 16; j++) {
                 if (ivfx->special[j] != NULL && ivfx->special_key[j] >= 0) {
-                    NUMTX m;
-
                     time_passed = ivfx->time - vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].time;
                     time_left = vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].parameter1 +
                                 vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].time - ivfx->time;
-                    if (vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].fadein > 0.0001f) {
-                        fadein = vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].fadein;
-                    } else {
-                        fadein = 0.0001f;
-                    }
-                    tkey = &vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]];
-                    if (tkey->fadeout > 0.0001f) {
-                        fadeout = tkey->fadeout;
-                    } else {
-                        fadeout = 0.0001f;
-                    }
-                    blend = time_passed / fadein;
-                    blend = blend < 1.0f ? blend : 1.0f;
-                    if (time_left / fadeout < blend) {
-                        blend = time_left / fadeout;
-                    }
-                    blend = blend * vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].alpha;
+                    fadein = vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].fadein > 0.0001f
+                                 ? vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].fadein
+                                 : 0.0001f;
+                    fadeout = vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].fadeout > 0.0001f
+                                  ? vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].fadeout
+                                  : 0.0001f;
+                    spec_alpha = VFX_Min(time_passed / fadein, 1.0f);
+                    spec_alpha = VFX_Min(time_left / fadeout, spec_alpha);
+                    spec_alpha = spec_alpha * vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].alpha;
                     rotated = 0;
                     if (vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].extra != NULL) {
                         extra = (VFX_KEY_EXTRA_SPECIAL *)vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].extra;
@@ -1941,17 +1934,17 @@ void VFX_Render(int paused) {
                         yscale = (extra->scale_y_end - extra->scale_y_start) * ang + extra->scale_y_start;
                         zscale = (extra->scale_z_end - extra->scale_z_start) * ang + extra->scale_z_start;
                     }
-                    VuMtxMult(&prod, &tkey->mtx, &ivfx->mtx);
+                    VuMtxMult(&prod, &vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].mtx, &ivfx->mtx);
                     tm0.m = prod;
-                    NuMtxCopy(&m, &tm0.m);
-                    if (rotated || scale != 1.0f || xscale != 1.0f || yscale != 1.0f || 1.0f != zscale) {
-                        pos.x = m._30;
-                        pos.y = m._31;
-                        pos.z = m._32;
-                        pos.w = m._33;
-                        m._32 = 0.0f;
-                        m._31 = 0.0f;
-                        m._30 = 0.0f;
+                    NuMtxCopy(&m.m, &tm0.m);
+                    if (rotated || scale != 1.0f || xscale != 1.0f || yscale != 1.0f || zscale != 1.0f) {
+                        pos.x = m.m._30;
+                        pos.y = m.m._31;
+                        pos.z = m.m._32;
+                        pos.w = m.m._33;
+                        m.m._32 = 0.0f;
+                        m.m._31 = 0.0f;
+                        m.m._30 = 0.0f;
                         NuMtxCopy(&scale_m, &numtx_identity);
                         scale_m._00 = xscale * scale;
                         scale_m._11 = yscale * scale;
@@ -1965,33 +1958,34 @@ void VFX_Render(int paused) {
                         if (zrot != 0) {
                             VuMtxRotateZ(&scale_m, zrot);
                         }
-                        VuMtxMult(&m, &m, &scale_m);
-                        m._30 = pos.x;
-                        m._31 = pos.y;
-                        m._32 = pos.z;
-                        m._33 = pos.w;
+                        VuMtxMult(&m.m, &m.m, &scale_m);
+                        m.m._30 = pos.x;
+                        m.m._31 = pos.y;
+                        m.m._32 = pos.z;
+                        m.m._33 = pos.w;
                     }
                     if (vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].flags & VFX_KEY_FLAG_FACEON) {
-                        temp.x = m._30;
-                        m._30 = xpos;
-                        temp.y = m._31;
-                        m._31 = ypos;
-                        temp.z = m._32;
-                        m._32 = zpos;
-                        m._33 = 1.0f;
-                        VuMtxMult(&m, &m, &faceon);
-                        m._30 = temp.x + m._30;
-                        m._31 = temp.y + m._31;
-                        m._32 = temp.z + m._32;
+                        key_offset.x = xpos;
+                        key_offset.y = ypos;
+                        key_offset.z = zpos;
+                        key_offset.w = 1.0f;
+                        temp.x = m.m._30;
+                        temp.y = m.m._31;
+                        temp.z = m.m._32;
+                        *(_VUVEC *)&m.m._30 = key_offset;
+                        VuMtxMult(&m.m, &m.m, &faceon);
+                        m.m._30 = temp.x + m.m._30;
+                        m.m._31 = temp.y + m.m._31;
+                        m.m._32 = temp.z + m.m._32;
                     } else {
-                        m._30 = m._30 + xpos;
-                        m._31 = m._31 + ypos;
-                        m._32 = m._32 + zpos;
+                        m.m._30 = m.m._30 + xpos;
+                        m.m._31 = m.m._31 + ypos;
+                        m.m._32 = m.m._32 + zpos;
                     }
                     if (vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].flags & VFX_KEY_FLAG_GLASS) {
-                        NuSpecialDrawAt(ivfx->special[j], &m);
+                        NuSpecialDrawAt(ivfx->special[j], &m.m);
                     } else {
-                        NuSpecialDrawAtAlpha(ivfx->special[j], &m, blend);
+                        NuSpecialDrawAtAlpha(ivfx->special[j], &m.m, spec_alpha);
                     }
                 }
             }
