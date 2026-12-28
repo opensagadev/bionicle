@@ -3870,11 +3870,15 @@ void LevelManager::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEnd
     NextCheckCharDefAreaId = 0;
     CurrentCharDefArea = NULL;
     Trig = AbilityTrigger;
-    for (i = 0; i < NumAbilityTriggers; i++, Trig++) {
+    i = 0;
+    while (i < NumAbilityTriggers) {
         Trig->Triggered = 0;
+        i++, Trig++;
     }
-    for (i = 0; i < 64; i++) {
+    i = 0;
+    while (i < 64) {
         FootPrints[i].active = 0;
+        i++;
     }
     CurrentCriticalProgressTask = CriticalProgressList.head;
     ResetCutsceneTriggerSplines();

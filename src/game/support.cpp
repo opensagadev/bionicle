@@ -214,7 +214,7 @@ void DrawSpline(BIOSPLINE *Spline, float Radius, int ColA, int ColB, int DrawNow
 
 /* The spline's size: the scene spline's point count, or the editor spline's knots (or, with
  * AllPoints, its generated points when it has more). */
-__inline int GenSplineGetNumPoints(void *Source, splinetype Type, int AllPoints) {
+int GenSplineGetNumPoints(void *Source, splinetype Type, int AllPoints) {
     if (Source != NULL) {
         switch (Type) {
             case SPLINE_STANDARD:
@@ -230,7 +230,7 @@ __inline int GenSplineGetNumPoints(void *Source, splinetype Type, int AllPoints)
 }
 
 /* GenSplineGetPoint's body, for the callers that inline it. */
-__inline void GenSplineGetPointInline(void *Source, splinetype Type, int AllPoints, int Indx, VuVec *Point) {
+void GenSplineGetPointInline(void *Source, splinetype Type, int AllPoints, int Indx, VuVec *Point) {
     if (Indx < 0 || Indx >= GenSplineGetNumPoints(Source, Type, AllPoints)) {
         *Point = V000;
     } else {
@@ -291,14 +291,6 @@ char *GenSplineGetName(SPLINEHOLDER *Holder) {
         }
     }
     return NULL;
-}
-
-/* GenSplineGetNumPoints(Holder, AllPoints) as GenerateCollSpline and GenSplineAlreadyClosed have it: expanded in place. */
-__inline int GenSplineGetNumPointsInline(SPLINEHOLDER *Holder, int AllPoints) {
-    if (Holder != NULL && Holder->Data != NULL) {
-        return GenSplineGetNumPoints(Holder->Data, Holder->Type, AllPoints);
-    }
-    return 0;
 }
 
 int GenSplineGetNumPoints(SPLINEHOLDER *Holder, int AllPoints) {
@@ -380,7 +372,7 @@ int GenSplineFindAllBeg(NUGSCN *Scene, char *Name, SPLINEHOLDER *GenSplines, int
 }
 
 /* The name of a spline of the given type (the PS2 lists Type and Source among GenSplineSort's locals). */
-__inline char *GenSplineGetName(void *Source, splinetype Type) {
+char *GenSplineGetName(void *Source, splinetype Type) {
     if (Source != NULL) {
         switch (Type) {
             case SPLINE_STANDARD:
@@ -393,7 +385,7 @@ __inline char *GenSplineGetName(void *Source, splinetype Type) {
 }
 
 /* GenSplineGetName as the functions below have it: expanded in place, no null test on the holder. */
-__inline char *GenSplineGetNameInline(SPLINEHOLDER *Holder) {
+char *GenSplineGetNameInline(SPLINEHOLDER *Holder) {
     return GenSplineGetName(Holder->Data, Holder->Type);
 }
 
@@ -586,7 +578,7 @@ void AlternateFlashGuiWindows(GUIWindow *WinA, GUIWindow *WinB, int &Toggle) {
 }
 
 /* NuVecNorm, then the Dyno vector's w back to 1. */
-__inline void VuVecNormalise(VuVec *v) {
+void VuVecNormalise(VuVec *v) {
     NuVecNorm((NUVEC *)v, (NUVEC *)v);
     v->w = 1.0f;
 }
@@ -699,7 +691,7 @@ float VuVecDotXZNormFirst(VuVec *NormA, VuVec *NormB) {
 }
 
 /* The float's absolute value by masking its sign bit. */
-__inline float FabsBits(float f) {
+float FabsBits(float f) {
     int i = *(int *)&f & 0x7fffffff;
 
     return *(float *)&i;
@@ -973,7 +965,7 @@ void FindSplineMtx_90(BIOSPLINE *Spline, float KVal, VuVec *Upwards, VuMtx *Mtx,
 
 /* The point count through the holder alone (a NULL Data falls into the inner function's own
  * test), as GenSplineAlreadyClosed inlines it. */
-__inline int GenSplineNumPointsOfHolder(SPLINEHOLDER *Holder, int AllPoints) {
+int GenSplineNumPointsOfHolder(SPLINEHOLDER *Holder, int AllPoints) {
     if (Holder != NULL) {
         return GenSplineGetNumPoints(Holder->Data, Holder->Type, AllPoints);
     }
@@ -1018,7 +1010,7 @@ BIOSPLINE *GenerateBioSpline(SPLINEHOLDER *Holder, int AllPoints, int Closed, in
     int i;
 
     if (Holder != NULL && Holder->Data != NULL) {
-        NumOriginalPoints = GenSplineGetNumPointsInline(Holder, AllPoints);
+        NumOriginalPoints = GenSplineGetNumPoints(Holder, AllPoints);
         if (NumOriginalPoints < 2) {
             return NULL;
         }
@@ -1509,7 +1501,7 @@ void SetPalNtsc(int Pal) {
 }
 
 /* A dot product summed z, y, x (as the original groups it). */
-static __inline float DotZYX(VuVec *a, VuVec *b) {
+static float DotZYX(VuVec *a, VuVec *b) {
     return a->z * b->z + a->y * b->y + a->x * b->x;
 }
 
@@ -1610,7 +1602,7 @@ COLLSPLINE *GenerateCollSpline(SPLINEHOLDER *Holder, SPLINEHOLDER *MatchHolder, 
         return NULL;
     }
     NumOriginalPoints = GenSplineGetNumPoints(Holder->Data, Holder->Type, 1);
-    NumMatchPoints = GenSplineGetNumPointsInline(MatchHolder, 1);
+    NumMatchPoints = GenSplineGetNumPoints(MatchHolder, 1);
     if (NumOriginalPoints < 2 || (NumMatchPoints != 0 && NumOriginalPoints != NumMatchPoints)) {
         return NULL;
     }
@@ -1710,15 +1702,23 @@ int CollDrawLinesOnly = 1;
 #define DrawDebugQuad ((void (*)(VuVec *, VuVec *, VuVec *, VuVec *, int, int, int, float))NuEmptyFolded)
 #define DrawDebugArrow ((void (*)(VuVec *, VuVec *, float, int, int, int, float))NuEmptyFolded)
 
-static __forceinline void AddScaleInl(VuVec *Dest, VuVec *A, VuVec *B, float Scale) {
-    VuVec R;
+/* Vector sums and a scale in place, expanded in DrawSpline. */
+static void VuVecAdd(VuVec *Dest, const VuVec *A, const VuVec *B) {
+    Dest->x = A->x + B->x;
+    Dest->y = A->y + B->y;
+    Dest->z = A->z + B->z;
+}
 
-    R.x = Scale * B->x;
-    R.y = Scale * B->y;
-    R.z = Scale * B->z;
-    Dest->x = R.x + A->x;
-    Dest->y = R.y + A->y;
-    Dest->z = R.z + A->z;
+static void VuVecAccum(VuVec *Dest, const VuVec *A) {
+    Dest->x = Dest->x + A->x;
+    Dest->y = Dest->y + A->y;
+    Dest->z = Dest->z + A->z;
+}
+
+static void VuVecScale(VuVec *Dest, float Scale) {
+    Dest->x = Dest->x * Scale;
+    Dest->y = Dest->y * Scale;
+    Dest->z = Dest->z * Scale;
 }
 
 void DrawSpline(COLLSPLINE *Spline, float Radius, int ColA, int ColB, int DrawNow, int DrawFlags) {
@@ -1732,91 +1732,80 @@ void DrawSpline(COLLSPLINE *Spline, float Radius, int ColA, int ColB, int DrawNo
 
     if (Spline != NULL) {
         for (j = 0; j < Spline->NumPoints - 1; j++) {
-            Rel.x = Spline->Points[j + 1].x - Spline->Points[j].x;
-            Rel.y = Spline->Points[j + 1].y - Spline->Points[j].y;
-            Rel.z = Spline->Points[j + 1].z - Spline->Points[j].z;
+            Rel[0] = Spline->Points[j + 1].x - Spline->Points[j].x;
+            Rel[1] = Spline->Points[j + 1].y - Spline->Points[j].y;
+            Rel[2] = Spline->Points[j + 1].z - Spline->Points[j].z;
             NuVecCross((NUVEC *)&Temp, (NUVEC *)&Rel, (NUVEC *)&Spline->SegTan[j]);
             NuVecNorm((NUVEC *)&Temp, (NUVEC *)&Temp);
-            Temp.w = 1.0f;
-            AddScaleInl(&C, &Spline->Points[j + 1], &Temp, CollDrawNormScale);
-            AddScaleInl(&D, &Spline->Points[j], &Temp, CollDrawNormScale);
+            Temp[3] = 1.0f;
+            VuVecAddScale(&C, &Spline->Points[j + 1], &Temp, CollDrawNormScale);
+            VuVecAddScale(&D, &Spline->Points[j], &Temp, CollDrawNormScale);
             if (CollDrawLinesOnly != 0) {
                 DrawDebugLine(&Spline->Points[j], &Spline->Points[j + 1], ColA, DrawNow, DrawFlags, CollDrawViewDistSqr);
             } else {
                 DrawDebugQuad(&Spline->Points[j], &Spline->Points[j + 1], &C, &D, ColA, DrawNow, DrawFlags, CollDrawViewDistSqr);
             }
-            Mid[0] = Spline->Points[j].x + Spline->Points[j + 1].x;
-            Mid[1] = Spline->Points[j].y + Spline->Points[j + 1].y;
-            Mid[2] = Spline->Points[j].z + Spline->Points[j + 1].z;
-            Mid[0] += C.x;
-            Mid[1] += C.y;
-            Mid[2] += C.z;
-            Mid[0] += D.x;
-            Mid[1] += D.y;
-            Mid[2] += D.z;
-            Mid[0] *= 0.25f;
-            Mid[1] *= 0.25f;
-            Mid[2] *= 0.25f;
+            VuVecAdd(&Mid, &Spline->Points[j], &Spline->Points[j + 1]);
+            VuVecAccum(&Mid, &C);
+            VuVecAccum(&Mid, &D);
+            VuVecScale(&Mid, 0.25f);
             DrawDebugArrow(&Mid, &Spline->SegTan[j], -0.5f, ColB, DrawNow, DrawFlags, CollDrawViewDistSqr);
         }
     }
 }
 
 float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYDist, int Linear, int Style) {
-    float result;
     VuVec AP;
     float KVal[100];
     float YDist[100];
     float PlaneDistSqr[100];
     float PerpDist[100];
     int NumSegs;
-    int i;
     int BestIndx;
     float BestDist;
     float BestK;
-    float AlongZ = 0.0f;
+    float Dist;
+    int i;
     float AlongX;
+    float AlongZ;
     float dx;
     float dy;
-    float dz = 0.0f;
-    float Dist;
+    float dz;
     float fDot;
     float fAbs;
 
     NumSegs = Spline->NumPoints - 1;
-    for (i = 0; NumSegs > i; i++) {
-        dx = Pos->x - Spline->Points[i].x;
-        dy = Pos->y - Spline->Points[i].y;
-        dz = Pos->z - Spline->Points[i].z;
-        KVal[i] = ((dx * Spline->SegDir[i].x + dy * Spline->SegDir[i].y) + dz * Spline->SegDir[i].z) / Spline->SegMagSqr[i];
-        AlongX = dy * Axis->m[0][1] + (dz * Axis->m[0][2] + dx * Axis->m[0][0]);
-        AlongZ = dx * Axis->m[2][0] + (dy * Axis->m[2][1] + dz * Axis->m[2][2]);
-        fDot =
-            (Spline->SegDir[i].x * Axis->m[2][0] + (Spline->SegDir[i].y * Axis->m[2][1] + Spline->SegDir[i].z * Axis->m[2][2])) * AlongX -
-            ((Spline->SegDir[i].z * Axis->m[0][2] + Spline->SegDir[i].y * Axis->m[0][1]) + Spline->SegDir[i].x * Axis->m[0][0]) * AlongZ;
-        *(int *)&fAbs = *(int *)&fDot & 0x7fffffff;
-        PerpDist[i] = fAbs / Spline->SegMag[i];
-        fDot = (dx * Axis->m[1][0] + dy * Axis->m[1][1]) + dz * Axis->m[1][2];
-        *(int *)&fAbs = *(int *)&fDot & 0x7fffffff;
-        YDist[i] = fAbs;
+    for (i = 0; i < NumSegs; i++) {
+        VuVec Rel;
+        Rel.x = Pos->x - Spline->Points[i].x;
+        Rel.y = Pos->y - Spline->Points[i].y;
+        Rel.z = Pos->z - Spline->Points[i].z;
+        KVal[i] = (((Rel.x * Spline->SegDir[i].x) + (Rel.y * Spline->SegDir[i].y)) + (Rel.z * Spline->SegDir[i].z)) / Spline->SegMagSqr[i];
+        float AlongX = ((Rel.z * Axis->m[0][2]) + (Rel.x * Axis->m[0][0])) + (Rel.y * Axis->m[0][1]);
+        float AlongZ = ((Rel.y * Axis->m[2][1]) + (Rel.z * Axis->m[2][2])) + (Rel.x * Axis->m[2][0]);
+        float fPerp = FabsBits(
+            (((Spline->SegDir[i].z * Axis->m[2][2]) + (Spline->SegDir[i].y * Axis->m[2][1])) + (Spline->SegDir[i].x * Axis->m[2][0])) *
+                AlongX -
+            (((Spline->SegDir[i].y * Axis->m[0][1]) + (Spline->SegDir[i].z * Axis->m[0][2])) + (Spline->SegDir[i].x * Axis->m[0][0])) *
+                AlongZ);
+        PerpDist[i] = fPerp / Spline->SegMag[i];
+        YDist[i] = FabsBits(((Rel.x * Axis->m[1][0]) + (Rel.y * Axis->m[1][1])) + (Rel.z * Axis->m[1][2]));
         PlaneDistSqr[i] = AlongZ * AlongZ + AlongX * AlongX;
     }
     BestIndx = -1;
     BestDist = 100.0f;
     if (Style == 0 || Style == 2) {
-        i = 0;
-        while (i < NumSegs) {
+        for (int i = 0; i < NumSegs; i++) {
             if (PerpDist[i] < BestDist && KVal[i] >= 0.0f && KVal[i] <= 1.0f && YDist[i] <= MaxYDist) {
                 BestDist = PerpDist[i];
                 BestIndx = i;
                 BestK = KVal[i];
             }
-            i++;
         }
     }
     if (Style == 1 || Style == 2) {
         BestDist = BestDist * BestDist;
-        for (i = 0; i < NumSegs; i++) {
+        for (int i = 0; i < NumSegs; i++) {
             if (PlaneDistSqr[i] < BestDist && KVal[i] >= 0.0f && KVal[i] <= 1.0f && YDist[i] <= MaxYDist) {
                 BestDist = PlaneDistSqr[i];
                 BestIndx = i;
@@ -1825,41 +1814,30 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
         }
         BestDist = NuFsqrt(BestDist);
     }
-    i = 1;
-    while (i < NumSegs) {
+    for (int i = 1; i < NumSegs; i++) {
         if (KVal[i - 1] > 1.0f && KVal[i] < 0.0f && YDist[i] <= MaxYDist) {
-            AP.x = Spline->Points[i].x - Pos->x;
-            AP.y = Spline->Points[i].y - Pos->y;
-            AP.z = Spline->Points[i].z - Pos->z;
-            Dist = VuVecMagnitude(&AP);
+            Dist = VuVecDist(Pos, &Spline->Points[i]);
             if (Dist < BestDist) {
                 BestDist = Dist;
-                BestK = 0.0f;
                 BestIndx = i;
+                BestK = 0.0f;
             }
         }
-        i++;
     }
     if (BestIndx != -1) {
-        result = (float)BestIndx + BestK;
-        return result;
+        return BestIndx + BestK;
     }
     BestIndx = -1;
     BestDist = 10000.0f;
-    for (i = 0; Spline->NumPoints > i; i++) {
-        dx = Spline->Points[i].x - Pos->x;
-        dy = Spline->Points[i].y - Pos->y;
-        dz = Spline->Points[i].z - Pos->z;
-        Dist = dz * dz + dy * dy + dx * dx;
-        if (!(Dist < BestDist)) {
-            continue;
+    for (int i = 0; i < Spline->NumPoints; i++) {
+        Dist = VuVecDistSqr(Pos, &Spline->Points[i]);
+        if (Dist < BestDist) {
+            BestIndx = i;
+            BestDist = Dist;
         }
-        BestIndx = i;
-        BestDist = Dist;
     }
     if (BestIndx != -1) {
-        result = (float)BestIndx;
-        return result;
+        return (float)BestIndx;
     }
     return -10000.0f;
 }

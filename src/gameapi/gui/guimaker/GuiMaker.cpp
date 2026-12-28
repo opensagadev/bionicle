@@ -2375,8 +2375,10 @@ void GUIMaker::LoadDataSet(int set, VARIPTR *Pntr, VARIPTR *End, char *filename)
             DataSetLoaded(m_DataBankCurrent);
         }
     }
-    for (n = CurrentBank().fonts.head; n != NULL; n = n->next) {
+    n = CurrentBank().fonts.head;
+    while (n != NULL) {
         n->Load(set, Pntr, End);
+        n = n->next;
     }
     CurrentBank().LoadPakFiles();
     for (n = CurrentBank().images.head; n != NULL; n = n->next) {
@@ -2604,11 +2606,13 @@ focused:
     }
     sel = owner->childList.head;
     if (sel != NULL) {
-        for (int i = 0; i < i_selected; i++) {
+        int i = 0;
+        while (i < i_selected) {
             sel = sel->next;
             if (sel == NULL) {
                 return;
             }
+            i++;
         }
         theGuiMaker->m_CurSelInList = ((GUIWindow *)sel)->GetDepthFromParent();
         for (GUIWindow *p = ((GUIWindow *)sel)->parent; p != NULL; p = p->parent) {

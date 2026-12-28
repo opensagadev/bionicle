@@ -594,8 +594,10 @@ PickupManager::~PickupManager() {
     if (ThePickupManager == this) {
         ThePickupManager = NULL;
     }
-    for (i = 0; i < 32; i++) {
+    i = 0;
+    while (i < 32) {
         LegoPick2d[i].Active = 0;
+        i++;
     }
     RemoveMask();
 }

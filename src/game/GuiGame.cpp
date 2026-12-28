@@ -3919,9 +3919,9 @@ void ShowUnlockMessage(int type) {
 }
 
 void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
-    int SilvCansUnlocked = 0;
+    int SilvCansUnlocked;
     int CompletionId;
-    int UnlockCharId = 0;
+    int UnlockCharId;
     int Id;
     int Y;
     int i;
@@ -6623,7 +6623,7 @@ void GUI_DrawHealthBar(GUIWindow *caller, GUINamed *param) {
                     pos = *(VuVec *)Target->Mtx->m[3];
                     Distance = pos;
                     Distance -= DAT_00652cbc->GetPos();
-                    ScaleDistance = VuVecMagnitudeCall(&Distance);
+                    ScaleDistance = VuVecMagnitude(&Distance);
                     if (ScaleDistance < MinDistance) {
                         ScaleDistance = 1.0f;
                     } else if (ScaleDistance >= MinDistance && ScaleDistance <= MaxDistance) {

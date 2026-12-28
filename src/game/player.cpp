@@ -833,6 +833,11 @@ void FPSPlayer::UpdateTheMaskGivenChoice(int Character) {
     AddTheMask(Character);
 }
 
+static void NormaliseRow(VuVec *dst, VuVec *src) {
+    NuVecNorm((NUVEC *)dst, (NUVEC *)src);
+    dst->w = 1.0f;
+}
+
 /* PickupCounter's tables: the hit counter amounts and the lego values per pickup size. */
 static int HitCounterAmount[3] = {1, 10, 100};
 int LegoAmount[3] = {1, 5, 25};
@@ -930,7 +935,8 @@ inline void FPSPlayer::ResetToCheckpoint(int Indx, int KeepMasks) {
     if (KeepMasks == 0) {
         SetupMasksFromCheckpoint(Indx);
     }
-    ResetToMtx((numtx_s *)DAT_006517c0->GetCheckpointMtx(Indx));
+    numtx_s *Mtx = (numtx_s *)DAT_006517c0->GetCheckpointMtx(Indx);
+    ResetToMtx(Mtx);
     DAT_006517c0->SetCheckpointMessage(Indx);
     DAT_006517c0->ResetPuzzlesForCheckpoint(Indx);
 }
@@ -3382,11 +3388,6 @@ static int UpdateZoomTarget = 1;
 
 extern float DAT_00652cc0;
 
-static void NormaliseRow(VuVec *dst, VuVec *src) {
-    NuVecNorm((NUVEC *)dst, (NUVEC *)src);
-    dst->w = 1.0f;
-}
-
 void FPSPlayer::ProcessZoom(gamepad_s *GPad) {
     float DestZoom;
     float DestTurnScale;
@@ -4499,8 +4500,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
         Up = &TerrChar()->Upwards;
         *(VuVec *)&NewMtx.m[1][0] = *Up;
         NuVecCross((NUVEC *)&NewMtx.m[0][0], (NUVEC *)&NewMtx.m[1][0], (NUVEC *)&TerrMtx().m[2][0]);
-        NuVecNorm((NUVEC *)&NewMtx.m[0][0], (NUVEC *)&NewMtx.m[0][0]);
-        NewMtx.m[0][3] = 1.0f;
+        NormaliseRow((VuVec *)&NewMtx.m[0][0], (VuVec *)&NewMtx.m[0][0]);
         NuVecCross((NUVEC *)&NewMtx.m[2][0], (NUVEC *)&NewMtx.m[0][0], (NUVEC *)&NewMtx.m[1][0]);
         NewMtx.m[0][3] = 0.0f;
         NewMtx.m[1][3] = 0.0f;
@@ -4564,8 +4564,7 @@ void FPSPlayer::ProcessMove(gamepad_s *GPad) {
             Temp.y = GetPos().y - TPos->y;
             Temp.z = GetPos().z - TPos->z;
             NuVecCross((NUVEC *)&Temp, (NUVEC *)&Temp, (NUVEC *)Up);
-            NuVecNorm((NUVEC *)&StraffeDir, (NUVEC *)&Temp);
-            StraffeDir.w = 1.0f;
+            NormaliseRow(&StraffeDir, &Temp);
         }
         f = StraffeScale;
         float SumAbs;

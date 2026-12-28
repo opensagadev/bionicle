@@ -1437,7 +1437,7 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 Rel[0] = gp[0] - SubCanisterMtx[3][0];
                 Rel[1] = gp[1] - SubCanisterMtx[3][1];
                 Rel[2] = gp[2] - SubCanisterMtx[3][2];
-                fMag = VuVecMagnitudeCall(&Rel);
+                fMag = VuVecMagnitude(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
                     Dir[0] = Rel[0] * s;
@@ -2117,7 +2117,7 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                 Rel.x = p[0] - SubAchievementMtx[3][0];
                 Rel.y = p[1] - SubAchievementMtx[3][1];
                 Rel.z = p[2] - SubAchievementMtx[3][2];
-                fMag = VuVecMagnitudeCall(&Rel);
+                fMag = VuVecMagnitude(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
                     Dir[0] = Rel.x * s;

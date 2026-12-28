@@ -395,7 +395,8 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
     anim_buff = anim_buff2 != NULL ? anim_buff2 : globalbuffer;
     if (NULL != AnimBuffEvalData && AnimBuffEvalJoint != NULL) {
         memset(cb_data_array, 0, hgobj->num_joints * sizeof(void *));
-        for (i = 0; NULL != AnimBuffEvalData[i]; i++) {
+        i = 0;
+        while (NULL != AnimBuffEvalData[i]) {
             cindex = AnimBuffEvalJoint[i];
             if (0 <= cindex && cindex < hgobj->num_joint_ixs) {
                 cindex = hgobj->joint_ixs[cindex];
@@ -403,6 +404,7 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
                     cb_data_array[cindex] = AnimBuffEvalData[i];
                 }
             }
+            i++;
         }
     }
     WT = mtx_array;

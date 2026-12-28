@@ -36,7 +36,6 @@ void ShaderGenAppendStrings(char *buf, const char **strings, unsigned int size) 
 
 /* The comment block at the top, with the flags that are set. */
 void ShaderGenWriteHeader(char *buf, PCEFFECTINFO *info) {
-    int i;
     const unsigned int &flags = info->flags;
 
     NuStrCat(buf, "//   generated shader\n");
@@ -105,96 +104,54 @@ void ShaderGenWriteHeader(char *buf, PCEFFECTINFO *info) {
         NuStrCat(buf, "// water\n");
     }
     NuStrCat(buf, "\n\n");
-    for (i = 0; i < 32; i++) {
-        NuStrCat(buf, (char *)shadergen_strings_619e00[i]);
-        NuStrCat(buf, "\n");
-    }
+    ShaderGenAppendStrings(buf, shadergen_strings_619e00, 0x80);
     if ((flags & 0x80)) {
-        for (i = 0; i < 9; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619e80[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_619e80, 0x24);
     }
     if ((flags & 0x40) || (flags & 0x10000)) {
-        for (i = 0; i < 12; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619f04[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_619f04, 0x30);
     }
     if ((flags & 0x20000)) {
-        for (i = 0; i < 23; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619ea8[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_619ea8, 0x5c);
     }
     if ((flags & 0x1000)) {
-        for (i = 0; i < 9; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a090[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a090, 0x24);
     }
     if ((flags & 0x300)) {
         NuStrCat(buf, (char *)shadergen_strings_619ea4[0]);
         NuStrCat(buf, "\n");
     }
     if ((flags & 0x800)) {
-        for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a0c8[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a0c8, 0x20);
         shadergen_flags_bc = 1;
     }
     if ((flags & 0x400)) {
-        for (i = 0; i < 26; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a310[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a310, 0x68);
         shadergen_flags_bc = 1;
     }
     if ((flags & 0x4000)) {
-        for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a4a4[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a4a4, 0x20);
     }
     if ((flags & 0x100000)) {
-        for (i = 0; i < 10; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a4c4[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a4c4, 0x28);
     }
     if ((flags & 0x8000)) {
-        for (i = 0; i < 14; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a4ec[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a4ec, 0x38);
     }
     if ((flags & 0x41) || (flags & 0x12000)) {
         if ((flags & 0x800) || (!(flags & 0x80) && !(flags & 0x20000))) {
-            for (i = 0; i < 13; i++) {
-                NuStrCat(buf, (char *)shadergen_strings_619f54[i]);
-                NuStrCat(buf, "\n");
-            }
+            ShaderGenAppendStrings(buf, shadergen_strings_619f54, 0x34);
         }
         NuStrCat(buf, "\n\n");
     }
     if (((flags >> 10) | flags) & 0x40) {
-        for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a16c[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a16c, 0x20);
         NuStrCat(buf, "\n\n");
     }
     if (flags & SHADERGEN_MRT) {
-        for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619f44[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_619f44, 0x10);
     } else {
-        for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619f34[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_619f34, 0x10);
     }
     NuStrCat(buf, shadergen_vertex_input);
     NuStrCat(buf, "\n");
@@ -480,7 +437,6 @@ int ShaderGenWriteVertexOutput(PCEFFECTINFO *info, char *buf) {
 
 /* The vertex shader's body. */
 void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
-    int i;
     const unsigned int &flags = info->flags;
 
     NuStrCat(buf, "void VertexShader(in VSIN_TC1 vinput, out VSOUT output)\n{\n\tVSIN_TC1 input = vinput;\n\n");
@@ -489,10 +445,7 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
         NuStrCat(buf, "\n");
     }
     if (flags & SHADERGEN_ANIMBLEND) {
-        for (i = 0; i < 19; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a268[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a268, 0x4c);
     } else if (flags & SHADERGEN_SKINNING) {
         ShaderGenAppendStrings(buf, shadergen_strings_61a190, 0x44);
     } else {
@@ -558,16 +511,10 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
         }
     }
     if ((flags & SHADERGEN_BUMPMAP) || ((flags & SHADERGEN_LIGHTING) && (flags & SHADERGEN_EMBM))) {
-        for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a02c[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a02c, 0x10);
     }
     if ((flags & SHADERGEN_BUMPMAP) || ((flags & SHADERGEN_LIGHTING) && (flags & SHADERGEN_EMBM))) {
-        for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a050[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a050, 0x10);
     }
     NuStrCat(buf, "\t//\tProjection Transformation\n");
     NuStrCat(buf, "\toutput.Position = mul(worldPos, mtxViewProjection);");
@@ -612,16 +559,10 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
     }
     if (((flags & SHADERGEN_LIGHTING) && !(flags & SHADERGEN_BUMPMAP) && !(flags & SHADERGEN_EMBM)) || (flags & SHADERGEN_ENVMAP) ||
         (flags & SHADERGEN_ENVMAPLAYER)) {
-        for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a070[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a070, 0x10);
     }
     if (flags & SHADERGEN_LEGO) {
-        for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a0e8[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a0e8, 0x20);
     }
     if ((flags & SHADERGEN_ENVMAP) || (flags & SHADERGEN_ENVMAPLAYER)) {
         NuStrCat(buf, "\t//\tEnvmap reflection uv\n");
@@ -633,10 +574,7 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
         NuStrCat(buf, "\n");
     }
     if (flags & SHADERGEN_SHADOWS) {
-        for (i = 0; i < 7; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a2dc[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a2dc, 0x1c);
     }
     if (flags & SHADERGEN_WATER) {
         NuStrCat(buf, (char *)shadergen_strings_61a528[0]);
@@ -678,7 +616,6 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
 
 /* The pixel shader's body. */
 void ShaderGenWritePixelShader(char *buf, PCEFFECTINFO *info) {
-    int i;
     int water;
     const unsigned int &flags = info->flags;
 
@@ -718,10 +655,7 @@ void ShaderGenWritePixelShader(char *buf, PCEFFECTINFO *info) {
         }
     }
     if ((flags & SHADERGEN_BUMPMAP) || ((flags & SHADERGEN_LIGHTING) && (flags & SHADERGEN_EMBM))) {
-        for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619fbc[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_619fbc, 0x20);
     }
     if (flags & SHADERGEN_EMBM) {
         if (flags & 0x80000) {
@@ -729,31 +663,19 @@ void ShaderGenWritePixelShader(char *buf, PCEFFECTINFO *info) {
         } else {
             ShaderGenAppendStrings(buf, shadergen_strings_619fdc, 0x10);
         }
-        for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619ff8[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_619ff8, 0x10);
         if (!(flags & SHADERGEN_WATER)) {
             ShaderGenAppendStrings(buf, shadergen_strings_61a494, 0x10);
         }
     }
     if (flags & SHADERGEN_SHADOWS) {
-        for (i = 0; i < 6; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a2f8[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a2f8, 0x18);
     }
     if (flags & SHADERGEN_LEGO) {
-        for (i = 0; i < 22; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a108[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a108, 0x58);
     }
     if (flags & SHADERGEN_PIXELLIGHT) {
-        for (i = 0; i < 3; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a160[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a160, 0xc);
     }
     if (flags & SHADERGEN_REFRACTION) {
         if (flags & SHADERGEN_WATER) {
@@ -778,18 +700,12 @@ void ShaderGenWritePixelShader(char *buf, PCEFFECTINFO *info) {
         }
     }
     if (flags & SHADERGEN_ENVMAP) {
-        for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a378[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a378, 0x10);
     } else if (flags & SHADERGEN_ENVMAPLAYER) {
         ShaderGenAppendStrings(buf, shadergen_strings_61a388, 8);
     }
     if (flags & SHADERGEN_SPECULAR) {
-        for (i = 0; i < 3; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a060[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a060, 0xc);
     }
     if (shadergen_flags_bc) {
         NuStrCat(buf, "\n");
@@ -797,10 +713,7 @@ void ShaderGenWritePixelShader(char *buf, PCEFFECTINFO *info) {
         NuStrCat(buf, "\n");
     }
     if (flags & SHADERGEN_HDR) {
-        for (i = 0; i < 5; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a0b4[i]);
-            NuStrCat(buf, "\n");
-        }
+        ShaderGenAppendStrings(buf, shadergen_strings_61a0b4, 0x14);
     }
     NuStrCat(buf, "\n");
     NuStrCat(buf, "");

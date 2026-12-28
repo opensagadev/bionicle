@@ -15,7 +15,7 @@ __forceinline void VuVec::MagnitudeFwd(float &Length) const {
     Length = VuVecMagnitude(this);
 }
 
-/* The same as a plain function of its file: five files of the game call it instead of expanding it. */
+/* The same as a plain function of its file: GenWeapon.cpp and player.cpp keep registers that it leaves alone. */
 static float VuVecMagnitudeCall(const VuVec *v) {
     return VuVecMagnitude(v);
 }

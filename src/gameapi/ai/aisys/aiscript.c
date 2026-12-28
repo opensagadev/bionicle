@@ -851,14 +851,16 @@ void AIScriptInitConditions(AISYS *aisys) {
     }
     for (aiscript = (AISCRIPT *)NuListGetHead(&global_aiscripts); aiscript != NULL;
          aiscript = (AISCRIPT *)NuListGetNext(&global_aiscripts, &aiscript->lnk)) {
-        for (aistate = (AISTATE *)NuListGetHead(&aiscript->states); aistate != NULL;
-             aistate = (AISTATE *)NuListGetNext(&aiscript->states, &aistate->lnk)) {
-            for (aicondition = (AICONDITION *)NuListGetHead(&aistate->conditions); aicondition != NULL;
-                 aicondition = (AICONDITION *)NuListGetNext(&aistate->conditions, &aicondition->lnk)) {
+        aistate = (AISTATE *)NuListGetHead(&aiscript->states);
+        while (aistate != NULL) {
+            aicondition = (AICONDITION *)NuListGetHead(&aistate->conditions);
+            while (aicondition != NULL) {
                 if (aicondition->conditiondef->init != NULL) {
                     aicondition->varg = aicondition->conditiondef->init(aisys, aicondition->arg);
                 }
+                aicondition = (AICONDITION *)NuListGetNext(&aistate->conditions, &aicondition->lnk);
             }
+            aistate = (AISTATE *)NuListGetNext(&aiscript->states, &aistate->lnk);
         }
         aiscript->base = AIStateFind("Base", aiscript);
         AIScriptFindRefScripts(aisys, aiscript);
@@ -921,8 +923,10 @@ void AIScriptProcessorInit(AISYS *aisys, AIPACKET *ai, AISCRIPTPROCESS *processo
                 processor->base_aiscript = aiscript;
             }
             if (aicreat != NULL) {
-                for (i = 0; i != 4; i++) {
+                i = 0;
+                while (i != 4) {
                     processor->scriptparams[i] = aicreat->scriptparams[i];
+                    i++;
                 }
                 i = 0;
                 do {
@@ -3900,7 +3904,8 @@ void AIScriptProcess(AISYS *aisys, APIOBJECT *apiobj, AIPACKET *ai, AISCRIPTPROC
     }
     processor->script_timer += dt;
     {
-        for (i = 0; i < processor->nactive_refscripts; i++) {
+        i = 0;
+        while (i < processor->nactive_refscripts) {
             refscript = processor->active_refscripts[i];
             if (NuListGetHead(&refscript->conditions) != NULL &&
                 AIScriptProcessStateConditions(aisys, &refscript->conditions, apiobj, ai, processor, dt, 1) == NULL) {
@@ -3918,6 +3923,7 @@ void AIScriptProcess(AISYS *aisys, APIOBJECT *apiobj, AIPACKET *ai, AISCRIPTPROC
                 }
                 break;
             }
+            i++;
         }
     }
     if (processor->nactive_refscripts != 0 && processor->new_aistate == NULL && processor->aiscript->base == processor->aistate) {

@@ -1530,12 +1530,14 @@ void CreatureManager::ProcessCreatureSFX(AISYS_s *aisys) {
 
         if (p->x > range_min.x && p->x < range_max.x && p->y > range_min.y && p->y < range_max.y && p->z > range_min.z &&
             p->z < range_max.z) {
-            for (t = 0; t < num_nearby_types; t++) {
+            t = 0;
+            while (t < num_nearby_types) {
                 if (cr != NULL && nearby_types[t] == cr->cdata->CharDef) {
                     cr = cr->next;
                     t = -1;
                     break;
                 }
+                t++;
             }
             if (cr == NULL) {
                 break;
@@ -1549,7 +1551,8 @@ void CreatureManager::ProcessCreatureSFX(AISYS_s *aisys) {
         }
     }
     if (aisys != NULL) {
-        for (i = 0; i < aisys->ncreatures; i++) {
+        i = 0;
+        while (i < aisys->ncreatures) {
             aicreat = &aisys->creatures[i];
             cinfo = &m_CreatureInfo[i];
             if (aicreat->aitype != 0xff && cinfo->Dead == 0 && cinfo->cr == NULL) {
@@ -1557,17 +1560,20 @@ void CreatureManager::ProcessCreatureSFX(AISYS_s *aisys) {
                 vPos = VuVec(&aicreat->pos.x);
                 if (vPos.x > range_min.x && vPos.x < range_max.x && vPos.y > range_min.y && vPos.y < range_max.y && vPos.z > range_min.z &&
                     vPos.z < range_max.z && (cdata = CData.GetCData(aicreat->aitype)) != NULL) {
-                    for (t = 0; t < num_nearby_types; t++) {
+                    t = 0;
+                    while (t < num_nearby_types) {
                         if (nearby_types[t] == cdata->CharDef) {
                             t = -1;
                             break;
                         }
+                        t++;
                     }
                     if (t >= 0) {
                         nearby_types[num_nearby_types++] = cdata->CharDef;
                     }
                 }
             }
+            i++;
         }
     }
     for (t = 0; t < num_nearby_types; t++) {

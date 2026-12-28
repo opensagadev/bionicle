@@ -148,7 +148,7 @@ int DownloadManager::BGLoading() {
     return 1;
 }
 
-inline void DownloadManager::BGPostRequest(int Priority, DOWNLOADINFO *Info) {
+void DownloadManager::BGPostRequest(int Priority, DOWNLOADINFO *Info) {
     if (BGDoImmediately != 0) {
         Info->Func(Info);
     } else if (Priority > BGReq_Priority) {
@@ -168,8 +168,8 @@ void DownloadManager::BGPostRequest(int Priority, int Type, int ParamA, int Para
 
     DownloadInfo.BGAction = Type;
     DownloadInfo.BGParamA = ParamA;
-    DownloadInfo.Func = BGPostRequestCallback;
     DownloadInfo.BGParamB = ParamB;
+    DownloadInfo.Func = BGPostRequestCallback;
     BGPostRequest(Priority, &DownloadInfo);
 }
 
@@ -308,7 +308,7 @@ void DownloadManager::ProcessEvenWhenPaused(gamepad_s *GamePad, NUPAD **Pad) {
     }
 }
 
-inline void FaceResidentManager::InitialiseOnce(VARIPTR *Buffer, VARIPTR End, DownloadManager *_Parent) {
+void FaceResidentManager::InitialiseOnce(VARIPTR *Buffer, VARIPTR End, DownloadManager *_Parent) {
     Parent = _Parent;
     LoadAll(Buffer, End);
     AllLoaded = 1;
@@ -897,7 +897,6 @@ void WeaponResidentManager::ProcessEvenWhenPaused() {
     CHARACTERATTRIB *Char;
     int Level;
     int i;
-    DOWNLOADINFO Info;
 
     if (AllLoaded == 0) {
         AllLoaded = 1;
@@ -929,11 +928,7 @@ void WeaponResidentManager::ProcessEvenWhenPaused() {
     }
     if (Parent->Toy.PirakaBufferStage == 1) {
         PermWeap[6].RequestAttrib = CHARATTR_WEAPON(&DAT_0063a7c0[Parent->Toy.RequestPirakaCharacterIndx], 0);
-        Info.BGParamB = Parent->Toy.RequestPirakaCharacterIndx;
-        Info.BGAction = 4;
-        Info.BGParamA = 0;
-        Info.Func = DownloadManager::BGPostRequestCallback;
-        TheDownloadManager->BGPostRequest(1, &Info);
+        TheDownloadManager->BGPostRequest(1, 4, 0, Parent->Toy.RequestPirakaCharacterIndx);
     }
     if (Game.DebugWeaponLoading != 0 && ConsoleId == -1) {
         ConsoleId = -1;
@@ -941,15 +936,9 @@ void WeaponResidentManager::ProcessEvenWhenPaused() {
 }
 
 void FaceResidentManager::ProcessEvenWhenPaused() {
-    DOWNLOADINFO Info;
-
     if (Parent->Toy.PirakaBufferStage == 3) {
         RequestAttrib[6] = CHARATTR_FACE(&DAT_0063a7c0[Parent->Toy.RequestPirakaCharacterIndx]);
-        Info.BGAction = 1;
-        Info.BGParamA = 0;
-        Info.BGParamB = 0;
-        Info.Func = DownloadManager::BGPostRequestCallback;
-        TheDownloadManager->BGPostRequest(1, &Info);
+        TheDownloadManager->BGPostRequest(1, 1, 0, 0);
     }
     if (Game.DebugFaceLoading != 0 && ConsoleId == -1) {
         ConsoleId = -1;
@@ -957,15 +946,9 @@ void FaceResidentManager::ProcessEvenWhenPaused() {
 }
 
 void SpineResidentManager::ProcessEvenWhenPaused() {
-    DOWNLOADINFO Info;
-
     if (Parent->Toy.PirakaBufferStage == 2) {
         RequestAttrib = CHARATTR_SPINE(&DAT_0063a7c0[Parent->Toy.RequestPirakaCharacterIndx]);
-        Info.BGAction = 2;
-        Info.BGParamA = 0;
-        Info.BGParamB = 0;
-        Info.Func = DownloadManager::BGPostRequestCallback;
-        TheDownloadManager->BGPostRequest(1, &Info);
+        TheDownloadManager->BGPostRequest(1, 2, 0, 0);
     }
 }
 
@@ -1093,16 +1076,6 @@ void CharacterResidentManager::LoadLevelData(leveldata_s *Lev, VARIPTR *Pntr, VA
     }
 }
 
-static __forceinline void PostRequestInl(DownloadManager *dm, int Priority, int Type, int ParamA, int ParamB) {
-    DOWNLOADINFO DownloadInfo;
-
-    DownloadInfo.BGAction = Type;
-    DownloadInfo.BGParamA = ParamA;
-    DownloadInfo.Func = DownloadManager::BGPostRequestCallback;
-    DownloadInfo.BGParamB = ParamB;
-    dm->BGPostRequest(Priority, &DownloadInfo);
-}
-
 void CharacterResidentManager::UpdatePermCreatures() {
     int StoreRemap;
     int i;
@@ -1153,7 +1126,7 @@ void CharacterResidentManager::UpdatePermCreatures() {
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 2; j++) {
             if (PermCre[i][j].NewCData != NULL && PermCre[i][j].CData == NULL && PermCre[i][j].NewCData != PermCre[i][j].CData) {
-                PostRequestInl(Parent, 2, 6, (int)&PermCre[i][j], 0);
+                Parent->BGPostRequest(2, 6, (int)&PermCre[i][j], 0);
             }
         }
     }
@@ -1198,22 +1171,19 @@ void WeaponResidentManager::LoadAll() {
     int Level;
     CHARACTERATTRIB *Char;
     WEAPATTRIB *Attrib;
-    DOWNLOADINFO Info;
 
-    for (i = 0; i < 6; i++) {
+    i = 0;
+    while (i < 6) {
         Char = &DAT_0063a7c0[i];
         if (Char != NULL) {
             Level = TheProfile.GetToaWeaponLevel(i);
             Attrib = CHARATTR_WEAPON(Char, Level);
             PermWeap[i].RequestAttrib = Attrib;
             if (Attrib != NULL && Attrib != PermWeap[i].CurrentAttrib && Attrib->CharDef != NULL) {
-                Info.BGAction = 4;
-                Info.BGParamA = TheProfile.GetToaWeaponLevel(i);
-                Info.BGParamB = i;
-                Info.Func = DownloadManager::BGPostRequestCallback;
-                TheDownloadManager->BGPostRequest(4, &Info);
+                TheDownloadManager->BGPostRequest(4, 4, TheProfile.GetToaWeaponLevel(i), i);
             }
         }
+        i++;
     }
     Level = Parent->Toy.RequestPirakaCharacterIndx;
     if (Level != 13) {
@@ -1228,7 +1198,7 @@ void WeaponResidentManager::LoadAll() {
     }
 }
 
-inline int WeaponResidentManager::SetAnim(int newAnim, int WeapId, int Flags) {
+int WeaponResidentManager::SetAnim(int newAnim, int WeapId, int Flags) {
     CHARINST *WeaponInst;
     int Anim;
 
@@ -1243,11 +1213,11 @@ inline int WeaponResidentManager::SetAnim(int newAnim, int WeapId, int Flags) {
     return 0;
 }
 
-inline void WeaponResidentManager::MoveIdle(int WeapId) {
+void WeaponResidentManager::MoveIdle(int WeapId) {
     SetAnim(0, WeapId, 0);
 }
 
-inline void WeaponResidentManager::MoveConstract(int WeapId) {
+void WeaponResidentManager::MoveConstract(int WeapId) {
     SetAnim(1, WeapId, 0);
 }
 
@@ -1322,8 +1292,6 @@ void FaceResidentManager::LoadAll(VARIPTR *Buffer, VARIPTR End) {
     int i;
     CHARACTERATTRIB *Char;
     FACEATTRIB *Attrib;
-    DOWNLOADINFO Info;
-
     for (i = 0; i < 6; i++) {
         Char = &DAT_0063a7c0[i];
         if (Char != NULL) {
@@ -1344,11 +1312,7 @@ void FaceResidentManager::LoadAll(VARIPTR *Buffer, VARIPTR End) {
             Attrib = CHARATTR_FACE(Char);
             RequestAttrib[6] = Attrib;
             if (Attrib != NULL && Attrib != CurrentAttrib[6] && Attrib->CharDef != NULL) {
-                Info.BGParamA = 0;
-                Info.BGParamB = 0;
-                Info.BGAction = 1;
-                Info.Func = DownloadManager::BGPostRequestCallback;
-                TheDownloadManager->BGPostRequest(1, &Info);
+                TheDownloadManager->BGPostRequest(1, 1, 0, 0);
             }
         }
     }
@@ -1864,11 +1828,7 @@ void CharacterResidentManager::ProcessEvenWhenPaused(NUPAD **Pad) {
             AllDone = 1;
             for (i = 0; i < CData.m_NumCData; i++) {
                 if (CD_LOADTYPE(CData.m_CData[i]) == 1) {
-                    Info.BGParamA = (int)CData.m_CData[i];
-                    Info.BGAction = 5;
-                    Info.BGParamB = 0;
-                    Info.Func = DownloadManager::BGPostRequestCallback;
-                    TheDownloadManager->BGPostRequest(0, &Info);
+                    TheDownloadManager->BGPostRequest(0, 5, (int)CData.m_CData[i], 0);
                     AllDone = 0;
                     break;
                 }
@@ -3686,9 +3646,9 @@ void ToyResidentManager::HoldWeaponTwoHands() {
         if (LeftWrist->JointMtx != NULL && LeftElbow->JointMtx != NULL && LeftShoulder->JointMtx != NULL && RightWrist->JointMtx != NULL) {
             MtxInvTransform(&ShoulderElbow, LeftElbow->JointMtx, LeftShoulder->JointMtx);
             SubRow3(&ForearmRel, (VuVec *)&LeftWrist->JointMtx->m[3][0], (VuVec *)&LeftElbow->JointMtx->m[3][0]);
-            Scale = VuVecMagnitudeCall(&ForearmRel);
+            Scale = VuVecMagnitude(&ForearmRel);
             SubRow3(&UpperarmRel, (VuVec *)&LeftElbow->JointMtx->m[3][0], (VuVec *)&LeftShoulder->JointMtx->m[3][0]);
-            fMag = VuVecMagnitudeCall(&UpperarmRel);
+            fMag = VuVecMagnitude(&UpperarmRel);
             MtxMul(&NewWristMtx, &NewDefaultLeftHandLocMtx[CurrentWeaponAimType], RightWrist->JointMtx);
             TidyMtx(&NewWristMtx);
             for (i = 0; i < 8; i++) {
