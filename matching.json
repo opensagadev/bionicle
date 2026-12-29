@@ -4972,7 +4972,7 @@
     {"name": "NuRndrQueueGobj", "symbol": "_NuRndrQueueGobj", "address": "0x0053bf10", "units": ["src/nu2api/nu3d/pc/nurndr.c"], "target_size": 708, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuRndrQueueGobjEx", "symbol": "_NuRndrQueueGobjEx", "address": "0x0053c1e0", "units": ["src/nu2api/nu3d/pc/nurndr.c"], "target_size": 706, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuRndrItem", "symbol": "_NuRndrItem", "address": "0x0053c4b0", "units": ["src/nu2api/nu3d/pc/nurndr.c"], "target_size": 500, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "NuRndrBurstObjEnd", "symbol": "_NuRndrBurstObjEnd", "address": "0x0053c6b0", "units": ["src/nu2api/nu3d/pc/nurndr.c"], "target_size": 1530, "exact_match": false, "status": "different", "objdiff_percent": 81.0},
+    {"name": "NuRndrBurstObjEnd", "symbol": "_NuRndrBurstObjEnd", "address": "0x0053c6b0", "units": ["src/nu2api/nu3d/pc/nurndr.c"], "target_size": 1530, "exact_match": false, "status": "different", "objdiff_percent": 85.6},
     {"name": "NuRndrBurstObjAdd", "symbol": "_NuRndrBurstObjAdd", "address": "0x0053ccb0", "units": ["src/nu2api/nu3d/pc/nurndr.c"], "target_size": 199, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuRndrGScnObj", "symbol": "_NuRndrGScnObj", "address": "0x0053cd80", "units": ["src/nu2api/nu3d/pc/nurndr.c"], "target_size": 31, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuRndrInitEx", "symbol": "_NuRndrInitEx", "address": "0x0053cda0", "units": ["src/nu2api/nu3d/pc/nurndr.c"], "target_size": 23, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -5337,8 +5337,8 @@
     {"name": "RenderBufferSelect", "symbol": "_RenderBufferSelect", "address": "0x005560c0", "units": ["src/nu2api/nu3d/pc/nudlist_pc.c"], "target_size": 87, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "RenderBufferSwap", "symbol": "_RenderBufferSwap", "address": "0x00556120", "units": ["src/nu2api/nu3d/pc/nudlist_pc.c"], "target_size": 107, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuRndrStreamInit", "symbol": "_NuRndrStreamInit", "address": "0x00556190", "units": ["src/nu2api/nu3d/pc/nudlist_pc.c"], "target_size": 153, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "PCStencilCylinder", "symbol": "_PCStencilCylinder", "address": "0x00556230", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 4308, "exact_match": false, "status": "different", "objdiff_percent": 58.7},
-    {"name": "PCStencilEllipsoid", "symbol": "_PCStencilEllipsoid", "address": "0x00557310", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 1512, "exact_match": false, "status": "different", "objdiff_percent": 37.4},
+    {"name": "PCStencilCylinder", "symbol": "_PCStencilCylinder", "address": "0x00556230", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 4308, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "PCStencilEllipsoid", "symbol": "_PCStencilEllipsoid", "address": "0x00557310", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 1512, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PCStencilPols", "symbol": "_PCStencilPols", "address": "0x00557900", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 702, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PCStencilDirAngles", "symbol": "_PCStencilDirAngles", "address": "0x00557bc0", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 97, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PCStencilRotate", "symbol": "_PCStencilRotate", "address": "0x00557c30", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 182, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1654656,
-    "exact_match_percent": 95.53744489576748,
-    "fuzzy_coverage_percent": 99.58427288395417,
+    "exact_match_bytes": 1660476,
+    "exact_match_percent": 95.87348328035822,
+    "fuzzy_coverage_percent": 99.74571542398863,
     "functions": 6997,
-    "exact_functions": 6946,
-    "different_functions": 46,
+    "exact_functions": 6948,
+    "different_functions": 44,
     "unwritten_functions": 5
   }
 }

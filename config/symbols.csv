@@ -14327,6 +14327,8 @@ address,symbol,size,ctype,unit
 0x005e05fc,??_C@_0BO@PGJKDHCO@Display?5Scene?5?3?5?$CFs?5?$CIsort?3?5?$CFd?$CJ?$AA@,,,
 0x005e061c,??_C@_07OGDGLGIH@DLFIXUP?$AA@,,,
 0x005e0624,??_C@_0BA@EOJHIICM@?4?2pc?2nustream?4c?$AA@,,,
+0x005e0638,__real@bfe6a09edbf8b9bb,,,
+0x005e0640,__real@3fe6a09edbf8b9bb,,,
 0x005e0648,??_C@_0O@PJBHFIAD@?4?2pc?2nugobj?4c?$AA@,,,
 0x005e0658,__real@bfa0d97c,,,
 0x005e065c,__real@3fa0d97c,,,

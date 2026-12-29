@@ -544,28 +544,6 @@ static __forceinline void NuRndrItemFillState(NURNDRITEM *item, int idx, NUMTL *
     item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
 }
 
-/* The same, with the material passed by value (the burst queue's order of loads). */
-static __forceinline void NuRndrItemFillStateV(NURNDRITEM *item, int idx, NUMTL *mtl) {
-    item->unknown_34 = &nurndr_itemdata[idx];
-    item->unknown_34->alpha = nurndr_alpha;
-    item->unknown_34->viewproj = *NuCameraGetVPMtx();
-    item->unknown_34->view = *NuCameraGetViewMtx();
-    item->unknown_34->projection = *NuCameraGetProjectionMtx();
-    item->unknown_34->light_dir[0] = render_state.light_direction[0];
-    item->unknown_34->light_dir[1] = render_state.light_direction[1];
-    item->unknown_34->light_dir[2] = render_state.light_direction[2];
-    item->unknown_34->light_col[0].col = render_state.light_intensity[0];
-    item->unknown_34->light_col[0].one = 1.0f;
-    item->unknown_34->light_col[1].col = render_state.light_intensity[1];
-    item->unknown_34->light_col[1].one = 1.0f;
-    item->unknown_34->light_col[2].col = render_state.light_intensity[2];
-    item->unknown_34->light_col[2].one = 1.0f;
-    item->unknown_34->ambient.col = render_state.ambient_intensity;
-    item->unknown_34->ambient.one = 1.0f;
-    NuRndrGetSpecularMtx(&item->unknown_34->specular, mtl);
-    item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
-}
-
 /* Queues a graphics object to draw (the geometry as items of type 0, or 8 for the blend
  * shape ones, the face-on geometry as type 4), after its clip test against wm. outcode is
  * kept in the items. Returns the clip test's result (PC; PS2: nu3d/ps2/nurndr.c). */
@@ -752,7 +730,7 @@ void NuRndrBurstObjEnd(void) {
     NUFACEONGEOM *fgeom;
     NURNDRITEM *item;
     NUMTX *mtxs;
-    float *alphas = NULL;
+    float *alphas;
     int idx;
     int i;
 
@@ -770,16 +748,16 @@ void NuRndrBurstObjEnd(void) {
                 nurndr_unk_616a34--;
                 idx = nurndr_unk_616a34;
                 item = &nurndr_items[idx];
-                item->unknown_0c = nurndr_unk_337a288;
-                item->type = 5;
-                item->unknown_10 = nurndr_unk_2cb9f18;
-                item->unknown_1c = mtxs;
                 item->flags = nurndr_unk_337a294 | 1;
+                item->type = 5;
+                item->unknown_0c = nurndr_unk_337a288;
+                item->unknown_10 = nurndr_unk_2cb9f18;
                 item->unknown_14 = 1;
+                item->unknown_1c = mtxs;
                 item->unknown_28 = alphas;
                 item->unknown_20 = geom;
                 item->unknown_24 = NULL;
-                NuRndrItemFillStateV(item, idx, geom->mtl);
+                NuRndrItemFillState(item, idx, &geom->mtl);
                 item->effect = PCSelectEffect(item);
                 item->unknown_30 = (short)nurndr_burst_count;
                 NuMtlAddRndrItem(geom->mtl, item);
@@ -790,16 +768,16 @@ void NuRndrBurstObjEnd(void) {
                 nurndr_unk_616a34--;
                 idx = nurndr_unk_616a34;
                 item = &nurndr_items[idx];
-                item->unknown_0c = nurndr_unk_337a288;
-                item->type = 6;
                 item->flags = nurndr_unk_337a294 | 1;
+                item->type = 6;
+                item->unknown_0c = nurndr_unk_337a288;
                 item->unknown_28 = NULL;
-                item->unknown_20 = NULL;
                 item->unknown_10 = nurndr_unk_2cb9f18;
                 item->unknown_14 = 1;
                 item->unknown_1c = mtxs;
+                item->unknown_20 = NULL;
                 item->unknown_24 = (NURNDRITEMMTLREF *)fgeom;
-                NuRndrItemFillStateV(item, idx, fgeom->mtl);
+                NuRndrItemFillState(item, idx, &fgeom->mtl);
                 item->effect = 0;
                 item->unknown_30 = (short)nurndr_burst_count;
                 NuMtlAddRndrItem(fgeom->mtl, item);
