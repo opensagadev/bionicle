@@ -2014,11 +2014,13 @@ static unsigned int eduicbProcessTextPick(EDUIMENU *m, EDUIITEM *item, float fra
             tp->curpos++;
         }
         if ((pad->paddata_db & 0x80) && tp->curpos != 0) {
-            if (tp->buff[tp->curpos--] != 0) {
+            if (tp->buff[tp->curpos] != 0) {
+                tp->curpos--;
                 for (n = tp->curpos; n < 255; n++) {
                     tp->buff[n] = tp->buff[n + 1];
                 }
             } else {
+                tp->curpos--;
                 tp->buff[tp->curpos] = 0;
             }
         }

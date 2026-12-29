@@ -978,6 +978,7 @@ static void ReadTexAnimSet(NUFILE fh) {
     static int i;
     short *base;
     NUTEXANIM *tex;
+    NUTEXANIM *src;
     VARIPTR buff_after;
     NUTEXANIMPROG *prog;
     int j;
@@ -992,16 +993,17 @@ static void ReadTexAnimSet(NUFILE fh) {
         base = NuMemFileAddr(fh);
         for (i = 0; i < gscene->numtexanims; i++) {
             tex = &gscene->texanims[i];
-            tex->tids = base + (int)gscene->texanims[i].tids;
+            src = &gscene->texanims[i];
+            tex->tids = base + (int)src->tids;
             tex->succ = NULL;
             tex->prev = NULL;
             for (j = 0; j < tex->numtids; j++) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->ntaname += (int)gscene->nametable;
-            tex->scriptname += (int)gscene->nametable;
-            tex->mtl = gscene->mtls[(int)tex->mtl];
+            tex->ntaname = src->ntaname + (int)gscene->nametable;
+            tex->scriptname = src->scriptname + (int)gscene->nametable;
+            tex->mtl = gscene->mtls[(int)src->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
             buff_after.intaddr = (buffer_freeptr->intaddr + 0xf) & ~0xf;
@@ -1021,6 +1023,7 @@ static void ReadTexAnimSet2(NUFILE fh) {
     static int i;
     short *base;
     NUTEXANIM *tex;
+    NUTEXANIM *src;
     VARIPTR buff_after;
     unsigned int start;
     NUTEXANIMPROG *prog;
@@ -1036,16 +1039,17 @@ static void ReadTexAnimSet2(NUFILE fh) {
     {
         for (i = 0; i < gscene->numtexanims; i++) {
             tex = &gscene->texanims[i];
-            tex->tids = base + (int)gscene->texanims[i].tids;
+            src = &gscene->texanims[i];
+            tex->tids = base + (int)src->tids;
             tex->succ = NULL;
             tex->prev = NULL;
             for (j = 0; j < tex->numtids; j++) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->ntaname += (int)gscene->nametable;
-            tex->scriptname += (int)gscene->nametable;
-            tex->mtl = gscene->mtls[(int)tex->mtl];
+            tex->ntaname = src->ntaname + (int)gscene->nametable;
+            tex->scriptname = src->scriptname + (int)gscene->nametable;
+            tex->mtl = gscene->mtls[(int)src->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
             buff_after.intaddr = (buffer_freeptr->intaddr + 0xf) & ~0xf;
