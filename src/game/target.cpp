@@ -845,6 +845,12 @@ void TargetManager::GenerateTargetScreenCoordsFromLoc(VuVec *Pos, VuMtx *CamMtx,
     }
 }
 
+static inline void VuVecSub(VuVec *Out, const VuVec *a, const VuVec *b) {
+    Out->x = a->x - b->x;
+    Out->y = a->y - b->y;
+    Out->z = a->z - b->z;
+}
+
 TargetInfo *TargetManager::HitTarget(VuVec &Start, VuVec &Dir, float &ToFi, int FavouredTargetId, TargetInfo *Self, int *SubTargetId) {
     VuVec RVecA;
     VuVec VecMin;
@@ -921,9 +927,9 @@ TargetInfo *TargetManager::HitTarget(VuVec &Start, VuVec &Dir, float &ToFi, int 
             VecB.x = -VecB.x;
             VecB.y = -VecB.y;
             VecB.z = -VecB.z;
-            LocalDirRec.x = 1.0f / LocalDir.x;
-            LocalDirRec.y = 1.0f / LocalDir.y;
-            LocalDirRec.z = 1.0f / LocalDir.z;
+            LocalDirRec.x = (float)(1.0f / LocalDir.x);
+            LocalDirRec.y = (float)(1.0f / LocalDir.y);
+            LocalDirRec.z = (float)(1.0f / LocalDir.z);
             RVecA.x = VecA.x * LocalDirRec.x;
             RVecA.y = LocalDirRec.y * VecA.y;
             RVecA.z = LocalDirRec.z * VecA.z;
@@ -992,7 +998,7 @@ TargetInfo *TargetManager::HitTarget(VuVec &Start, VuVec &Dir, float &ToFi, int 
                     } else {
                         Ans = (Root - b) * TempDirMag;
                     }
-                    if (Ans >= 0.0f && ToFi >= Ans) {
+                    if (Ans >= 0.0f && Ans <= ToFi) {
                         ToFi = Ans;
                         HitId = Target;
                     }
@@ -1012,33 +1018,17 @@ TargetInfo *TargetManager::HitTarget(VuVec &Start, VuVec &Dir, float &ToFi, int 
             PQ.y = Stop.y - Start.y;
             PQ.z = Stop.z - Start.z;
             PQSqr = PQ.z * PQ.z + PQ.y * PQ.y + PQ.x * PQ.x;
-            if (PQSqr > 0.01f && 0 < HitId->NumSubTargets) {
-                i = 0;
-                if (HitId->NumSubTargets > i) {
-                    do {
-                        {
-                            VuVec *o = &HitId->SubTargetOffsets[i];
-                            PA.x = o->x - Start.x;
-                            PA.y = o->y - Start.y;
-                            PA.z = o->z - Start.z;
-                        }
-                        {
-                            VuVec *o;
-                            o = &HitId->SubTargetOffsets[i];
-                            QA.x = o->x - Stop.x;
-                            QA.y = o->y - Stop.y;
-                            QA.z = o->z - Stop.z;
-                        }
-                        NuVecCross((NUVEC *)&PAcrossQA, (NUVEC *)&PA, (NUVEC *)&QA);
-                        ScaleSqr =
-                            ((PAcrossQA.x * PAcrossQA.x + (PAcrossQA.y * PAcrossQA.y + PAcrossQA.z * PAcrossQA.z)) * (1.0f / PQSqr)) /
-                            (HitId->SubTargetOffsets[i].w * HitId->SubTargetOffsets[i].w);
-                        if (ScaleSqr <= BestScaleSqr) {
-                            *SubTargetId = i;
-                            BestScaleSqr = ScaleSqr;
-                        }
-                        i++;
-                    } while (i < HitId->NumSubTargets);
+            if (PQSqr > 0.01f) {
+                for (int i = 0; i < HitId->NumSubTargets; i++) {
+                    VuVecSub(&PA, &HitId->SubTargetOffsets[i], &Start);
+                    VuVecSub(&QA, &HitId->SubTargetOffsets[i], &Stop);
+                    NuVecCross((NUVEC *)&PAcrossQA, (NUVEC *)&PA, (NUVEC *)&QA);
+                    ScaleSqr = (PAcrossQA.x * PAcrossQA.x + PAcrossQA.y * PAcrossQA.y + PAcrossQA.z * PAcrossQA.z) / PQSqr /
+                               (HitId->SubTargetOffsets[i].w * HitId->SubTargetOffsets[i].w);
+                    if (ScaleSqr <= BestScaleSqr) {
+                        BestScaleSqr = ScaleSqr;
+                        *SubTargetId = i;
+                    }
                 }
             }
             DAT_006076dc = *SubTargetId;

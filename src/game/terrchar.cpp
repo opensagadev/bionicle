@@ -893,6 +893,7 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
     TerrCastEmbedError = 0;
     HitFlags = 0;
     OldPos = Mtx[3];
+
     if (CreatureCollision && TerrCreatureCollisions != 0 && ParentCreature != NULL && Game.NoAiCreatures == 0 &&
         (ParentPlayer == NULL || DAT_00652cbc->MegaJump == 0)) {
         Creature *OtherCreature;
@@ -923,7 +924,7 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
                 }
                 if (terr_pos.y + RadiusVec.y > cr_pos.y - cr_height && terr_pos.y - RadiusVec.y < cr_pos.y + cr_height) {
                     SetXZ(dv, terr_pos - cr_pos);
-                    float mindist2 = dv.Dot(dv);
+                    float mindist2 = VuVecMagnitudeSqr(&dv);
                     float mindist = CREATURE_TERRCHAR(OtherCreature)->Radius2D + Radius2D;
                     if (mindist2 < mindist * mindist) {
                         mindist2 = NuFsqrt(mindist2);
@@ -1003,9 +1004,8 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
             if (Game.GenFlags[0x9f] != 0) {
                 DrawDebugSphere3(&cr_pos, TerrColliders[i].Data->Radius, 0xff, 0, 3, 2500.0f);
             }
-            dv = terr_pos - cr_pos;
-            dv.y = 0.0f;
-            float mindist2 = dv.z * dv.z + dv.x * dv.x;
+            SetXZ(dv, terr_pos - cr_pos);
+            float mindist2 = VuVecMagnitudeSqr(&dv);
             float mindist = TerrColliders[i].Data->Radius + Radius2D;
             if (mindist2 < mindist * mindist) {
                 float dist = NuFsqrt(mindist2);

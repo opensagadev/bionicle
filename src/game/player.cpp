@@ -3824,6 +3824,16 @@ struct TerrRot {
     (*(VuVec *)TerrMtx().m[0] = *(VuVec *)(src).m[0], *(VuVec *)TerrMtx().m[1] = *(VuVec *)(src).m[1],                                     \
      *(VuVec *)TerrMtx().m[2] = *(VuVec *)(src).m[2])
 
+static inline void VuVecSub(VuVec *Out, const VuVec *a, const VuVec *b) {
+    Out->x = a->x - b->x;
+    Out->y = a->y - b->y;
+    Out->z = a->z - b->z;
+}
+
+static inline float VuVecDot(const VuVec *a, const VuVec *b) {
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
 void FPSPlayer::Terrain() {
     int Body;
     VuMtx Mtx;
@@ -3924,7 +3934,6 @@ void FPSPlayer::Terrain() {
             }
         }
     } else {
-        VuVec *Dir = (VuVec *)&AutoStraffeMtx.m[2][0];
         Mtx = TerrMtx();
         VuVec *Move = &TerrChar()->TargetMove;
         VuVecScaleAccum(Move, &TerrChar()->Velocity, FRAMETIME);
@@ -3942,10 +3951,12 @@ void FPSPlayer::Terrain() {
         PushVel.y = 0.0f;
         PushVel.z = 0.0f;
         PushVel.w = 1.0f;
-        VuVecScaleAccum(Move, Dir,
-                        -(((AutoStraffeMtx.m[3][0] - GetPos().x) * Dir->x + (AutoStraffeMtx.m[3][1] - GetPos().y) * Dir->y +
-                           (AutoStraffeMtx.m[3][2] - GetPos().z) * Dir->z) -
-                          (Dir->z * Move->z + Dir->x * Move->x + Dir->y * Move->y)) *
+        VuVec Rel;
+
+        VuVec *Pos = &GetPos();
+        VuVecSub(&Rel, &AutoStraffeMtx[3], Pos);
+        VuVecScaleAccum(Move, &AutoStraffeMtx[2],
+                        -(VuVecDot(&Rel, &AutoStraffeMtx[2]) - VuVecDot(Move, &AutoStraffeMtx[2])) *
                             DAT_006517c0->CurrentContextMoveAreaFullyEntered);
         TerrChar()->EdgeCollision = MegaJump == 0;
         if (Dead == 0) {

@@ -22,6 +22,7 @@
 #include "game/camera.h"
 #include "game/frontend.h"
 #include "game/support.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 #include "gameapi/DynoSDK/Geoms/Geom.h"
 #include "gameapi/DynoSDK/Entities/RigidBody.h"
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
@@ -6768,11 +6769,6 @@ void LevelManager::ProcessShootable() {
             }
         }
     }
-}
-
-/* VuVec::MagnitudeSqr (an out-of-line copy; VuVec has no member for it). */
-float __fastcall VuVecMagnitudeSqr(VuVec *v) {
-    return v->x * v->x + v->y * v->y + v->z * v->z;
 }
 
 void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg, gamepad_s *GamePad) {

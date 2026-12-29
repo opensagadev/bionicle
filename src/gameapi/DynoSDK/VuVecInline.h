@@ -15,7 +15,11 @@ __forceinline void VuVec::MagnitudeFwd(float &Length) const {
     Length = VuVecMagnitude(this);
 }
 
-/* The same as a plain function of its file: GenWeapon.cpp and player.cpp keep registers that it leaves alone. */
+inline float __fastcall VuVecMagnitudeSqr(VuVec *v) {
+    return v->x * v->x + v->y * v->y + v->z * v->z;
+}
+
+/* VuVecMagnitude as a plain function of its file: GenWeapon.cpp and player.cpp keep registers that it leaves alone. */
 static float VuVecMagnitudeCall(const VuVec *v) {
     return VuVecMagnitude(v);
 }

@@ -149,13 +149,11 @@ static void NuMtxCopyInline(NUMTX *dst, NUMTX *src) {
 }
 
 VuVec Creature::GetFootPos() {
-    VuVec r;
     VuVec v = -TERRCHAR(this).RadiusOffset;
-
+    VuVec r;
     NuVecMtxTransform((NUVEC *)&r, (NUVEC *)&v, (NUMTX *)&TERRCHAR(this).Mtx);
-    VuVec out;
-    out = r;
-    return out;
+    VuVec out = r;
+    return VuVec(out.x, out.y, out.z, out.w);
 }
 
 void Creature::GetFootMtx(VuMtx *Mtx) {
@@ -1425,14 +1423,14 @@ static void VuMtxMul(VuMtx *out, VuMtx *a, VuMtx *b) {
     NuMtxCopy((NUMTX *)out, (NUMTX *)&r);
 }
 
-/* The PS2's VuMtx::operator*= (in place), out of line. Declared here as a method of a
+/* VuMtx::operator*= (in place). Declared here as a method of a
  * derived stand-in: any new declaration in VuVec.h (even a free function) shifted
  * GetManifoldTerrainBox's register allocation. */
 struct VuMtxMulOps : VuMtx {
     VuMtx &MulAssign(VuMtx &b);
 };
 
-VuMtx &VuMtxMulOps::MulAssign(VuMtx &b) {
+inline VuMtx &VuMtxMulOps::MulAssign(VuMtx &b) {
     VuMtxMul(this, this, &b);
     return *this;
 }
@@ -1456,7 +1454,7 @@ void Creature::PoiObject(NUMTX *lmtx, CHARANIMPOIINFO *poi) {
     }
     if (obj->start <= time && time <= obj->end) {
         m = *(VuMtx *)lmtx;
-        VuMtxMul(&m, &m, &RenderMtx);
+        ((VuMtxMulOps &)m).MulAssign(RenderMtx);
         if (Opponent != NULL) {
             VuVec dir = Opponent->GetPos() - *(VuVec *)(m.m[3]);
             NuVecNorm((NUVEC *)&dir, (NUVEC *)&dir);
@@ -1501,7 +1499,7 @@ void Creature::PoiAttachment(NUMTX *lmtx, CHARANIMPOIINFO *poi) {
     m.m[0][3] = 0.0f;
     m.m[1][3] = 0.0f;
     m = *(VuMtx *)&CharInst->mtx;
-    VuMtxMul(&AttachedMtx, &AttachedMtx, &m);
+    ((VuMtxMulOps &)AttachedMtx).MulAssign(m);
     DrawDebugSphere3((VuVec *)AttachedMtx.m[3], 1.0f, NuRandInt(), 0, 3, 2500.0f);
 }
 
@@ -2249,23 +2247,13 @@ int ShieldGrow = 1;
 
 float ShieldGrowScale = 1.3f;
 
-#define SHIELD_SCALE_MTX(M, sxz, sy)                                                                                                       \
-    (M).m[0][0] = sxz;                                                                                                                     \
-    (M).m[0][1] = 0.0f;                                                                                                                    \
-    (M).m[0][2] = 0.0f;                                                                                                                    \
-    (M).m[0][3] = 0.0f;                                                                                                                    \
-    (M).m[1][0] = 0.0f;                                                                                                                    \
-    (M).m[1][1] = sy;                                                                                                                      \
-    (M).m[1][2] = 0.0f;                                                                                                                    \
-    (M).m[1][3] = 0.0f;                                                                                                                    \
-    (M).m[2][0] = 0.0f;                                                                                                                    \
-    (M).m[2][1] = 0.0f;                                                                                                                    \
-    (M).m[2][2] = sxz;                                                                                                                     \
-    (M).m[2][3] = 0.0f;                                                                                                                    \
-    (M).m[3][0] = 0.0f;                                                                                                                    \
-    (M).m[3][1] = 0.0f;                                                                                                                    \
-    (M).m[3][2] = 0.0f;                                                                                                                    \
-    (M).m[3][3] = Align.w;
+/* A scale matrix, row by row as whole vectors; its last element is the vector's w, which nobody sets. */
+static inline void SetScale(VuMtx &m, const VuVec &v) {
+    m[0] = VuVec(v.x, 0.0f, 0.0f, 0.0f);
+    m[1] = VuVec(0.0f, v.y, 0.0f, 0.0f);
+    m[2] = VuVec(0.0f, 0.0f, v.z, 0.0f);
+    m[3] = VuVec(0.0f, 0.0f, 0.0f, v.w);
+}
 
 void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
     VuVec Align;
@@ -2277,7 +2265,10 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
         if (ShieldGrow != 0) {
             sy = ShieldGrowScale * TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
             sxz = (float)(ShieldGrowScale * TERRCHAR(this).Radius);
-            SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
+            Align.x = sxz;
+            Align.y = sy;
+            Align.z = sxz;
+            SetScale(ShieldMtx, Align);
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
             Align.y = Align.y - (sy * 0.5f);
@@ -2287,7 +2278,10 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
         } else {
             sy = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
             sxz = TERRCHAR(this).Radius;
-            SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
+            Align.x = sxz;
+            Align.y = sy;
+            Align.z = sxz;
+            SetScale(ShieldMtx, Align);
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
             Align.y = Align.y - sy * 0.5f;
@@ -2296,9 +2290,10 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];
         }
     } else {
-        sxz = TERRCHAR(this).Radius;
-        sy = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
-        SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
+        Align.x = TERRCHAR(this).Radius;
+        Align.y = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
+        Align.z = Align.x;
+        SetScale(ShieldMtx, Align);
         if (Dir == NULL) {
             return;
         }

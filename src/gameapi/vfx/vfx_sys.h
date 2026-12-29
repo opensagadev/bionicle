@@ -129,10 +129,10 @@ typedef void vfxgamefunc();
 typedef int vfxgetnumberfn();
 typedef int vfxEditor();
 typedef char vfxRequestCutscenefn(char *name);
-typedef void vfxgetcutsceneinfofn();
+typedef void vfxgetcutsceneinfofn(int id, char **name, NUGCUTSCENE **cut);
 typedef void vfxgetcutscenenamefn();
-typedef void vfxgetparaminfofn();
-typedef void vfxgetgamefuncinfofn();
+typedef void vfxgetparaminfofn(int id, char **name, float **val);
+typedef void vfxgetgamefuncinfofn(int id, char **name, vfxgamefunc **fn);
 
 typedef struct VFX_DATA_s {
     VFX_DESC *VFXList;

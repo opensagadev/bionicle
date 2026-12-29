@@ -238,7 +238,10 @@ void CompoundGeom::GetCentreOfMass(VuVec &com) {
 }
 
 void CompoundGeom::GetInertiaTensor(float Mass, VuMtx &I) {
-    I.Zero();
+    I[0] = VuVec(0.0f, 0.0f, 0.0f, 0.0f);
+    I[1] = VuVec(0.0f, 0.0f, 0.0f, 0.0f);
+    I[2] = VuVec(0.0f, 0.0f, 0.0f, 0.0f);
+    I[3] = VuVec(0.0f, 0.0f, 0.0f, 0.0f);
     float invVol = Mass / Volume();
     for (int i = 0; i < NumChildren; i++) {
         float m = Children[i]->Volume() * invVol;
