@@ -94,10 +94,6 @@ extern NUFPCOMJMP cfgtab_LevelsAvail[5];
 extern NUFPCOMJMP cfgtab_UnlockBonus[5];
 char *readcfgStringAlloc(char *String);
 char *readcfgStringAllocBuff(char *String, VARIPTR *Buff, VARIPTR End);
-CutInfo *CreateCutInfo(MemoryBuffer &Mem);
-CutSceneInfo *CreateCutSceneInfo(MemoryBuffer &Mem);
-SceneInfo *CreateSceneInfo(MemoryBuffer &Mem);
-CharacterInfo *CreateCharacterInfo(MemoryBuffer &Mem);
 extern VARIPTR *ParseBufferPtr;
 extern VARIPTR ParseBufferEnd;
 
@@ -199,33 +195,26 @@ void xGScene(NUFPAR *Fp) {
 
     if (Lev != 0) {
         if (Lev->LevelCutscenes == 0) {
-            Lev->LevelCutscenes = CreateCutInfo(Mem);
+            Lev->LevelCutscenes = CreateObject<CutInfo>(Mem);
         }
         info = Lev->LevelCutscenes;
     } else {
         if (CutSceneManager::GlobalCutInfo == 0) {
-            CutSceneManager::GlobalCutInfo = CreateCutInfo(Mem);
+            CutSceneManager::GlobalCutInfo = CreateObject<CutInfo>(Mem);
         }
         info = CutSceneManager::GlobalCutInfo;
     }
     NuFParGetWord(Fp);
     for (si = info->sceneInfo.head; si != 0; si = si->next) {
         if (NuStrICmp(Fp->wbuff, si->file) == 0) {
-            return;
+            break;
         }
     }
-    si = CreateSceneInfo(Mem);
-    si->next = 0;
-    si->prev = info->sceneInfo.tail;
-    if (info->sceneInfo.tail != 0) {
-        info->sceneInfo.tail->next = si;
+    if (si == 0) {
+        si = CreateObject<SceneInfo>(Mem);
+        info->sceneInfo.Append(si);
+        si->file = Mem.MemAllocString(Fp->wbuff);
     }
-    info->sceneInfo.tail = si;
-    if (info->sceneInfo.head == 0) {
-        info->sceneInfo.head = si;
-    }
-    info->sceneInfo.m_count++;
-    si->file = Mem.MemAllocString(Fp->wbuff);
 }
 
 void xCutscene(NUFPAR *Fp) {
@@ -240,26 +229,17 @@ void xCutscene(NUFPAR *Fp) {
 
     if (Lev != 0) {
         if (Lev->LevelCutscenes == 0) {
-            Lev->LevelCutscenes = CreateCutInfo(Mem);
+            Lev->LevelCutscenes = CreateObject<CutInfo>(Mem);
         }
         info = Lev->LevelCutscenes;
     } else {
         if (CutSceneManager::GlobalCutInfo == 0) {
-            CutSceneManager::GlobalCutInfo = CreateCutInfo(Mem);
+            CutSceneManager::GlobalCutInfo = CreateObject<CutInfo>(Mem);
         }
         info = CutSceneManager::GlobalCutInfo;
     }
-    csi = CreateCutSceneInfo(Mem);
-    csi->next = 0;
-    csi->prev = info->cutSceneInfo.tail;
-    if (info->cutSceneInfo.tail != 0) {
-        info->cutSceneInfo.tail->next = csi;
-    }
-    info->cutSceneInfo.tail = csi;
-    if (info->cutSceneInfo.head == 0) {
-        info->cutSceneInfo.head = csi;
-    }
-    info->cutSceneInfo.m_count++;
+    csi = CreateObject<CutSceneInfo>(Mem);
+    info->cutSceneInfo.Append(csi);
     NuFParGetWord(Fp);
     csi->name = Mem.MemAllocString(Fp->wbuff);
     scanning = 2;
@@ -294,17 +274,8 @@ void xCutscene(NUFPAR *Fp) {
                             }
                         }
                         if (ci == 0) {
-                            ci = CreateCharacterInfo(Mem);
-                            ci->next = 0;
-                            ci->prev = info->characterInfo.tail;
-                            if (info->characterInfo.tail != 0) {
-                                info->characterInfo.tail->next = ci;
-                            }
-                            info->characterInfo.tail = ci;
-                            if (info->characterInfo.head == 0) {
-                                info->characterInfo.head = ci;
-                            }
-                            info->characterInfo.m_count++;
+                            ci = CreateObject<CharacterInfo>(Mem);
+                            info->characterInfo.Append(ci);
                             ci->name = Mem.MemAllocString(csi->name);
                             ci->file = Mem.MemAllocString(Fp->wbuff);
 
@@ -320,17 +291,8 @@ void xCutscene(NUFPAR *Fp) {
                             }
                         }
                         if (si == 0) {
-                            si = CreateSceneInfo(Mem);
-                            si->next = 0;
-                            si->prev = info->sceneInfo.tail;
-                            if (info->sceneInfo.tail != 0) {
-                                info->sceneInfo.tail->next = si;
-                            }
-                            info->sceneInfo.tail = si;
-                            if (info->sceneInfo.head == 0) {
-                                info->sceneInfo.head = si;
-                            }
-                            info->sceneInfo.m_count++;
+                            si = CreateObject<SceneInfo>(Mem);
+                            info->sceneInfo.Append(si);
                             si->file = Mem.MemAllocString(File);
                         }
                         csi->sceneinfo = si;

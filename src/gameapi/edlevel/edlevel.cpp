@@ -369,7 +369,7 @@ int LevelEditor::ReadStream(char *Filename, MemoryBuffer *EdMem, MemoryBuffer *T
     g_buffSize = size;
     g_filename = Filename;
     if (bytes > 0) {
-        TempMem->MemAlloc(bytes);
+        TempMem->MemAlloc(bytes, 1, 0);
         fh = NuMemFileOpen(buff_ptr, bytes, NUFILE_READ);
         if (fh) {
             stream.Open(fh, 3);

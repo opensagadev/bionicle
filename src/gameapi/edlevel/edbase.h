@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "gameapi/edlevel/edsubsys.h"
+#include "gameapi/edlevel/memorybuffer.h"
 
 extern "C" {
 #include "nu2api/nucore/nutypes.h"
@@ -17,62 +18,6 @@ extern "C" {
  * memory buffers they take memory from and the editors' base class. C++ (MSVC vtables, `this`
  * in ecx); the types and names are the PS2's, with the vtable pointer first. Only what
  * edlevel.cpp touches is here. */
-
-/* A buffer carved up from a VARIPTR pair; the pointers are shared with the owner. */
-class MemoryBuffer {
-  public:
-    VARIPTR *MemPtr;
-    VARIPTR *MemEnd;
-    int Allocated;
-    int Remaining;
-
-    __inline MemoryBuffer() {
-        MemPtr = 0;
-        MemEnd = 0;
-    }
-
-    __inline void Initialise(VARIPTR *ptr, VARIPTR *end) {
-        MemPtr = ptr;
-        MemEnd = end;
-        Allocated = 0;
-        Remaining = (int)(MemEnd->s8 - MemPtr->s8);
-    }
-
-    __inline VARIPTR *GetPtr() {
-        return MemPtr;
-    }
-
-    __inline int GetRemaining() {
-        return Remaining;
-    }
-
-    __inline void *MemAlloc(unsigned int Size) {
-        void *Mem = MemPtr->voidptr;
-
-        if (Size < MemEnd->intaddr - MemPtr->intaddr) {
-            MemPtr->intaddr += Size;
-            Allocated += Size;
-            Remaining -= Size;
-        }
-        return Mem;
-    }
-
-    /* The PS2's MemAlloc proper: aligned, and cleared. The original inlines it where the
-     * serialisers get memory for. */
-    __forceinline void *MemAllocClear(unsigned int Size, int Align) {
-        void *Mem = 0;
-
-        if (Size < MemEnd->intaddr - MemPtr->intaddr) {
-            MemPtr->intaddr = (MemPtr->intaddr + (Align - 1)) & ~(Align - 1);
-            Mem = MemPtr->voidptr;
-            MemPtr->intaddr += Size;
-            memset(Mem, 0, Size);
-            Allocated += Size;
-            Remaining -= Size;
-        }
-        return Mem;
-    }
-};
 
 class EdStream;
 

@@ -1019,7 +1019,7 @@ void SplineEditor::Serialise(EdStream &Stream) {
                     Stream.SerialiseBuffer(&spline->height, 4, 1);
                 }
                 if (Stream.Direction == 1 && EditMode == 0) {
-                    spline->knots = (EdKnot *)Stream.Mem->MemAllocClear(spline->numKnots * sizeof(EdKnot), 16);
+                    spline->knots = (EdKnot *)Stream.Mem->MemAlloc(spline->numKnots * sizeof(EdKnot), 16);
                 }
                 for (j = 0; j < spline->numKnots; j++) {
                     knot = &spline->knots[j];
@@ -1034,7 +1034,7 @@ void SplineEditor::Serialise(EdStream &Stream) {
             }
         }
         if (Stream.Direction == 1 && EditMode == 0) {
-            Pnts = (EdPnt *)Stream.Mem->MemAllocClear(numPnts * sizeof(EdPnt), 16);
+            Pnts = (EdPnt *)Stream.Mem->MemAlloc(numPnts * sizeof(EdPnt), 16);
         }
         if (Stream.BeginBlock("Points")) {
             for (i = 0; i < numPnts; i++) {

@@ -1,6 +1,7 @@
 // from matohero src/game/levelmgr.cpp
 #include "nu2api/nucore/nutypes.h"
 #include <stddef.h>
+#include <new>
 #include "game/levelmgr.h"
 #include "game/aicreat.h"
 #include "game/edshootable.h"
@@ -139,10 +140,6 @@ struct CsmVtable {
         _d[14] = _s[14];                                                                                                                   \
         _d[15] = _s[15];                                                                                                                   \
     } while (0)
-
-inline void *operator new(size_t, void *p) throw() {
-    return p;
-}
 
 #define LEV ((leveldata_s *)DAT_006509e8)
 #define GF(off) (Game.GenFlags[off])
