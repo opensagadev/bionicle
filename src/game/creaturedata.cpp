@@ -1088,8 +1088,6 @@ static void xEndCreature(NUFPAR *Fp) {
     int s;
     char state_name[128];
     int id;
-    CHARITERATOR iterator;
-    CHARANIMENTRY *entry;
 
     cd = parCData->CharDef;
     if (cd != NULL) {
@@ -1113,6 +1111,11 @@ static void xEndCreature(NUFPAR *Fp) {
         for (i = 0; i < 3; i++) {
             parCData->Joints[i] = charbaseFindJointByDef(cd, 0 <= i ? m_JointNames[i] : NULL);
         }
+    }
+    if (cd != NULL) {
+        CHARITERATOR iterator;
+        CHARANIMENTRY *entry;
+
         cd->terr_r = parCData->SCALE * cd->terr_r;
         cd->terr_off.y = parCData->SCALE * cd->terr_off.y;
         memset(&iterator, 0, sizeof(iterator));

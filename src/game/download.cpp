@@ -2910,14 +2910,28 @@ static float eyeOffsetY = 0.3f;
 static float eyeOffsetZ = 0.2f;
 static int DRAWSPINEANYWAY;
 
+static inline void VuVecNorm(VuVec *Out, const VuVec *a) {
+    NuVecNorm((NUVEC *)Out, (NUVEC *)a);
+    Out->w = 1.0f;
+}
+
+static inline void VuVecCross(VuVec *Out, const VuVec *a, const VuVec *b) {
+    NuVecCross((NUVEC *)Out, (NUVEC *)a, (NUVEC *)b);
+}
+
+static inline void VuVecSub(VuVec *Out, const VuVec *a, const VuVec *b) {
+    Out->x = a->x - b->x;
+    Out->y = a->y - b->y;
+    Out->z = a->z - b->z;
+}
+
 void FaceResidentManager::LookAt(VuMtx *target) {
     VuVec LookVec;
     NUVEC lookRay;
     VuMtx Mtx;
-    VuVec *dtp;
 
     LookVec = *(VuVec *)&v000;
-    facePos = *(VuVec *)&DrawMtx.m[3][0];
+    facePos = DrawMtx[3];
     NewSeekHalfLife(&ActHackAngLookY, HACKANGLOOKY, CALCPOW_0_3f);
     if (LaserLookOff == 0 || HACKANGLOOKY != 0) {
         if (target == NULL || HACKANGLOOKY != 0) {
@@ -2932,7 +2946,7 @@ void FaceResidentManager::LookAt(VuMtx *target) {
             } else {
                 NuMtxPreRotateX((NUMTX *)&Mtx, Parent->Toy.LookAngX);
             }
-            VuVecAddScale(&targetPos, (VuVec *)&DrawMtx.m[3][0], (VuVec *)&Mtx.m[2][0], 5.0f);
+            VuVecAddScale(&targetPos, &DrawMtx[3], &Mtx[2], 5.0f);
             NewSeekHalfLife(&deltaTargetPos, &targetPos, CALCPOW_0_05f);
         } else {
             VuVec tmp2;
@@ -2949,7 +2963,7 @@ void FaceResidentManager::LookAt(VuMtx *target) {
         lookRay.z = v000.z;
         VuVec tmp;
         VuVec *tp = &targetPos;
-        tmp = *(VuVec *)&DrawMtx.m[3][0];
+        tmp = DrawMtx[3];
         *tp = tmp;
         NuVecScale(&lookRay, (NUVEC *)&DrawMtx.m[2][0], 10.0f);
         tp->x = tp->x - lookRay.x;
@@ -2960,23 +2974,16 @@ void FaceResidentManager::LookAt(VuMtx *target) {
         hadTargetTimer = 1.0f;
         NewSeekHalfLife(&HadTargetScale, 1.0f, CALCPOW_0_0f);
     }
-    dtp = &deltaTargetPos;
-    LookVec.x = dtp->x - facePos.x;
-    LookVec.y = dtp->y - facePos.y;
-    LookVec.z = dtp->z - facePos.z;
-    VuVec *r2 = (VuVec *)&DrawMtx.m[2][0];
-    NuVecNorm((NUVEC *)r2, (NUVEC *)&LookVec);
-    r2->w = 1.0f;
-    VuVec *r0 = (VuVec *)&DrawMtx.m[0][0];
-    NuVecCross((NUVEC *)r0, (NUVEC *)&DAT_00652cbc->TerrMtx().m[1][0], (NUVEC *)r2);
-    NuVecNorm((NUVEC *)r0, (NUVEC *)r0);
-    r0->w = 1.0f;
-    NuVecCross((NUVEC *)&DrawMtx.m[1][0], (NUVEC *)r2, (NUVEC *)r0);
+    VuVecSub(&LookVec, &deltaTargetPos, &facePos);
+    VuVecNorm(&DrawMtx[2], &LookVec);
+    VuVecCross(&DrawMtx[0], &DAT_00652cbc->TerrMtx()[1], &DrawMtx[2]);
+    VuVecNorm(&DrawMtx[0], &DrawMtx[0]);
+    VuVecCross(&DrawMtx[1], &DrawMtx[2], &DrawMtx[0]);
     NuMtxPreRotateY180((NUMTX *)&DrawMtx);
-    DrawMtx.m[0][3] = 0.0f;
-    DrawMtx.m[1][3] = 0.0f;
-    r2->w = 0.0f;
-    DrawMtx.m[3][3] = 1.0f;
+    DrawMtx[0].w = 0.0f;
+    DrawMtx[1].w = 0.0f;
+    DrawMtx[2].w = 0.0f;
+    DrawMtx[3].w = 1.0f;
 }
 
 extern "C" int NuSpecialExistsFn(NUHSPECIAL *sph);
@@ -3224,11 +3231,6 @@ void SpineResidentManager::ProcessLinks() {
 
 extern VuVecData v100;
 extern VuVecData v001;
-
-static __inline void VuVecNorm(VuVec *Out, VuVec *a) {
-    NuVecNorm((NUVEC *)Out, (NUVEC *)a);
-    Out->w = 1.0f;
-}
 
 static __inline void CombineMtx(VuMtx *Out, VuMtx *Main, VuMtx *Offset) {
     CopyMtx16(Out, Main);

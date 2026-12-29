@@ -302,8 +302,11 @@ BaseCamera *DAT_0063a2c8;
 /* Clears and draws one window's level (the folded debug call takes the camera's matrix). */
 void MainRender3d(int rtarget, int ztarget, int clear, pipwindow_s *PipWindow) {
     if ((PipWindow->Flags & 1) != 0 && DAT_0063a2c8 != NULL) {
-        ((void (*)(void *))NuEmptyFolded)(DAT_0063a2c8->ChangedLastFrame != 0 ? (void *)DAT_0063a2c8->NuCam
-                                                                              : (void *)&DAT_0063a2c8->MtxLastFrame);
+        if (DAT_0063a2c8->ChangedLastFrame != 0) {
+            ((void (*)(void *))NuEmptyFolded)(DAT_0063a2c8->NuCam);
+        } else {
+            ((void (*)(void *))NuEmptyFolded)(&DAT_0063a2c8->MtxLastFrame);
+        }
     }
     if ((PipWindow->Flags & 0x40) != 0) {
         NuRndrClear(clear, Game.BackgroundColour, 1.0f);
