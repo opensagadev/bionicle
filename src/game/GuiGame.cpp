@@ -5661,6 +5661,7 @@ void RadarManager::AddBlip(LEGOSTATIC *mask) {
 void RadarManager::AddBlip(DynLegoBlock *mask) {
     RadarBlip *blip;
     int Zone;
+    int Type = mask->Type;
 
     if (mask->Type - 100 < 6 && *(float *)((char *)DAT_00652cbc + 0x113c + mask->Type * 4) == 0.0f && show_all == 0) {
         return;
@@ -6787,9 +6788,6 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                 break;
             case 19:
                 stringEntry = NuStringTableGetByName("STATUS_ACHEIVEMENT");
-                break;
-            default:
-                stringEntry = (NUWCHAR *)param;
                 break;
         }
         NuStrCpyW(buffer, stringEntry);

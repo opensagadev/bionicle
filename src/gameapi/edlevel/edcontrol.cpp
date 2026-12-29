@@ -117,17 +117,22 @@ void cbEdLevelSetBit(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 
 static void cbCreateBitFlagList(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     EDUIMENU *submenu;
-    int mask;
-    int bits;
 
     edBitToggleControl = (EdBitToggleControl *)item->uval;
     submenu = eduiMenuCreate(menu->x + 10, menu->y + 10, 180, 250, EdLevelFnt, cbEdLevelDestroy, "Bit Control");
     if (submenu) {
         for (int i = 0; edBitToggleControl->BitFlags[i].flagId != -1; i++) {
-            mask = 1 << edBitToggleControl->BitFlags[i].flagId;
+            int mask = 1 << edBitToggleControl->BitFlags[i].flagId;
+            int bits;
             edBitToggleControl->GetVal(bits);
-            eduiMenuAddItem(submenu, eduiItemCheckCreate(edBitToggleControl->BitFlags[i].flagId, &EdLevelAttr, (bits & mask) != 0, 0,
-                                                         cbEdLevelSetBit, edBitToggleControl->BitFlags[i].flagDesc));
+            int on;
+            if (bits & mask) {
+                on = 1;
+            } else {
+                on = 0;
+            }
+            eduiMenuAddItem(submenu, eduiItemCheckCreate(edBitToggleControl->BitFlags[i].flagId, &EdLevelAttr, on, 0, cbEdLevelSetBit,
+                                                         edBitToggleControl->BitFlags[i].flagDesc));
         }
         submenu->locked = 1;
         eduiMenuAttach(menu, submenu);

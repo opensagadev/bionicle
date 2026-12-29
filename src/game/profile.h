@@ -153,7 +153,25 @@ struct Profile {
     void InitialiseOnce(VARIPTR *Buff, VARIPTR End);
     int BlockingMenuInProgress();
     LOCKITEM *GetLockItem(int Indx, int Y, int X);
+
+    int GetPlayedZoneUnlockCutscene(int Zone) {
+        return PlayedZoneUnlockCutscene[Zone];
+    }
+
+    void SetPlayedZoneUnlockCutscene(int Zone) {
+        PlayedZoneUnlockCutscene[Zone] = 1;
+    }
+
+    int GetPlayedLevelUnlockCutscene(int Zone, int Level) {
+        return PlayedLevelUnlockCutscene[Zone][Level];
+    }
+
     int GetLevelUnlocked(int CompletionId);
+
+    int GetLevelCompleted(int CompletionId) {
+        return LevelsCompleted[CompletionId];
+    }
+
     int ActionPendingLegoCount(int Amount);
     void AddLegoCollected(int Amount, int Immediate);
     void AddTotalWeaponCreatureKills(int WeaponType, int Amount, int Immediate);

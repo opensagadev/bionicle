@@ -1080,7 +1080,7 @@ static void LevelSetSelectedCompletion(EDUIMENU *menu, EDUIITEM *item, unsigned 
             if (CompId != 0) {
                 sprintf(Name, "(%d) %s", CompId, Game.LevelsAvailable->LevelName[i]);
                 eduiMenuAddItem(SubMenu, eduiItemSliderCreateInt(CompId, &DAT_006052ec, 0, SliderLevelCompletion, 0, 4,
-                                                                 TheProfile.LevelsCompleted[CompId], Name));
+                                                                 TheProfile.GetLevelCompleted(CompId), Name));
                 Count++;
             }
         }

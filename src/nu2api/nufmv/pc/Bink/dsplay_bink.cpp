@@ -956,12 +956,14 @@ void BinkTexturesDrawTiled(BINKTEXTURES *tex, float x, float y, float xscale, fl
     for (row = 0; row < tex->tilesy; row++) {
         cx = x;
         for (col = 0; col < tex->tilesx; col++) {
-            tex->device->SetTexture(0, (IDirect3DBaseTexture9 *)*tiles++);
+            tex->device->SetTexture(0, (IDirect3DBaseTexture9 *)*tiles);
+            tiles++;
             BinkDrawQuad(tex->device, cx, cy, xscale, yscale, tex->tilesize, tex->tilesize, alpha);
             cx += tw;
         }
         if (tex->edgew) {
-            tex->device->SetTexture(0, (IDirect3DBaseTexture9 *)*tiles++);
+            tex->device->SetTexture(0, (IDirect3DBaseTexture9 *)*tiles);
+            tiles++;
             BinkDrawQuad(tex->device, cx, cy, xscale, yscale, tex->edgew, tex->tilesize, alpha);
         }
         cy += th;
@@ -969,7 +971,8 @@ void BinkTexturesDrawTiled(BINKTEXTURES *tex, float x, float y, float xscale, fl
     if (tex->edgeh) {
         cx = x;
         for (col = 0; col < tex->tilesx; col++) {
-            tex->device->SetTexture(0, (IDirect3DBaseTexture9 *)*tiles++);
+            tex->device->SetTexture(0, (IDirect3DBaseTexture9 *)*tiles);
+            tiles++;
             BinkDrawQuad(tex->device, cx, cy, xscale, yscale, tex->tilesize, tex->edgeh, alpha);
             cx += tw;
         }
