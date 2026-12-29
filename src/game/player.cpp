@@ -3679,10 +3679,17 @@ static int AutoLookStopOnMiss = 1;
 static int DrawAutoLook;
 static i16 DebugLookAngX;
 
-static inline float ALDot(VuVec *a, VuVec *b) {
-    float result;
-    result = (a->x * b->x + a->y * b->y) + a->z * b->z;
-    return result;
+static __inline float ALDot(VuVec *a, VuVec *b) {
+    return a->z * b->z + (a->y * b->y + (a->x * b->x));
+}
+
+static __forceinline void ALSub(VuVec *Out, VuVec *a, VuVec *b) {
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+    Out->x = x;
+    Out->y = y;
+    Out->z = z;
 }
 
 void FPSPlayer::ProcessAutoLook(gamepad_s *GPad) {
@@ -3772,9 +3779,7 @@ void FPSPlayer::ProcessAutoLook(gamepad_s *GPad) {
                                 float Up;
                                 float Fwd;
 
-                                Temp.x = ReferencePoints[i].x - Base.x;
-                                Temp.y = ReferencePoints[i].y - Base.y;
-                                Temp.z = ReferencePoints[i].z - Base.z;
+                                ALSub(&Temp, &ReferencePoints[i], &Base);
                                 Right = ALDot(&Temp, (VuVec *)&TerrMtx().m[0][0]);
                                 Up = ALDot(&Temp, (VuVec *)&TerrMtx().m[1][0]);
                                 Fwd = ALDot(&Temp, (VuVec *)&TerrMtx().m[2][0]);
@@ -3785,8 +3790,8 @@ void FPSPlayer::ProcessAutoLook(gamepad_s *GPad) {
                                     CountF += Importance;
                                 }
                             }
-                            DestAngX = CountF != 0.0f ? (int)(AngAccumF / CountF) : 0;
                         }
+                        DestAngX = CountF != 0.0f ? (int)(AngAccumF / CountF) : 0;
                     }
                     NewSeekHalfLife(&LookFloorAngX, (i16)DestAngX, CALCPOW_0_1f);
                 }

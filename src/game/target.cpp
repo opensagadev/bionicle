@@ -24,6 +24,7 @@ extern "C" {
 #include "gameapi/DynoSDK/Entities/SpecialObj.h"
 #include "gameapi/DynoSDK/Geoms/Geom.h"
 #include "game/scenemgr.h"
+#include "game/scenemgr_raylength.h"
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
 
 void NuEmptyFolded();
@@ -797,17 +798,7 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
         Time = VuVecMagnitude(&Line);
         if (Time > TargetRayStartDist) {
             Dir = Line * (1.0f / Time);
-            {
-                DynoRay Ray;
-                RayResult Result;
-                Time -= TargetRayStartDist;
-                Ray.Origin = *(VuVec *)&Mtx.m[3][0];
-                Ray.Normal = Dir;
-                Ray.Length = Time;
-                Ray.MinTime = 0.0f;
-                Ray.MaxTime = Time;
-                Geo = SceneMgr->Scene->RayCast(Ray, Result, (RayFlags)0, 6);
-            }
+            Geo = SceneMgr->RayCast(*(VuVec *)&Mtx.m[3][0], Dir, Time - TargetRayStartDist, 6);
             if (!DAT_006517c0->ShootableIsGeomMine(TempList[BestIdent]->Shootable, Geo) && Geo != NULL) {
                 TempVals[BestIdent] = 100000.0f;
             } else {

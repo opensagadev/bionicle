@@ -23,16 +23,6 @@ inline Geom *SceneManager::RayCast(VuVec &Origin, VuVec &Dir, float &Tofi, int F
     return g;
 }
 
-__forceinline Geom *SceneManager::RayCast(VuVec &Origin, VuVec &Dir, float Length, int Flags) {
-    DynoRay Ray;
-    RayResult Result;
-
-    Ray.Origin = Origin;
-    Ray.Normal = Dir;
-    Ray.Length = Length;
-    Ray.MinTime = 0.0f;
-    Ray.MaxTime = Length;
-    return Scene->RayCast(Ray, Result, (RayFlags)0, (u16)Flags);
-}
+#include "game/scenemgr_raylength.h"
 
 #endif
