@@ -1446,12 +1446,18 @@ void LevelManager::ProcessFaceOn3D(FACEON3D *FaceOn) {
     char *cut;
 
     Mtx = *(VuMtx *)NuSpecialGetDrawMtx(&FaceOn->Gfx);
-    if ((theCutSceneManager->Field0a0 != 0 || 0 != theCutSceneManager->Field0a4) && theCutSceneManager->Field0a4 != 0) {
-        cutcam = *(VuMtx *)&theCutSceneManager->Field0a4->cutscene->cameras->cutcams[theCutSceneManager->Field0a0].mtx;
-        Rel.x = Mtx.m[3][0] - cutcam.m[3][0];
-        Rel.y = Mtx.m[3][1] - cutcam.m[3][1];
-        Rel.z = Mtx.m[3][2] - cutcam.m[3][2];
-        Rel.w = 1.0f;
+    if (CutCameraInProgress(theCutSceneManager)) {
+        if (theCutSceneManager->Field0a4 != NULL) {
+            cutcam = *(VuMtx *)&theCutSceneManager->Field0a4->cutscene->cameras->cutcams[theCutSceneManager->Field0a0].mtx;
+            Rel.x = Mtx.m[3][0] - cutcam.m[3][0];
+            Rel.y = Mtx.m[3][1] - cutcam.m[3][1];
+            Rel.z = Mtx.m[3][2] - cutcam.m[3][2];
+            Rel.w = 1.0f;
+        } else {
+            Rel.x = Mtx.m[3][0] - DAT_00652cbc->UseCamMtx.m[3][0];
+            Rel.y = Mtx.m[3][1] - DAT_00652cbc->UseCamMtx.m[3][1];
+            Rel.z = Mtx.m[3][2] - DAT_00652cbc->UseCamMtx.m[3][2];
+        }
     } else {
         Rel.x = Mtx.m[3][0] - DAT_00652cbc->UseCamMtx.m[3][0];
         Rel.y = Mtx.m[3][1] - DAT_00652cbc->UseCamMtx.m[3][1];

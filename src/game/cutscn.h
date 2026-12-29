@@ -451,6 +451,13 @@ static __forceinline int CinematicInProgress(CutSceneManager *m) {
     return 0;
 }
 
+static __forceinline int CutCameraInProgress(CutSceneManager *m) {
+    if (m->Field0a0 != 0 || m->Field0a4 != NULL) {
+        return 1;
+    }
+    return 0;
+}
+
 /* The cutscene camera is on (the PS2 inlines it: PickupManager::Process, ChooseOpponent). */
 static __forceinline int CutCameraActive(CutSceneManager *m) {
     if (m->CutCameraInUseCount != 0 || m->CutCameraScene != NULL) {

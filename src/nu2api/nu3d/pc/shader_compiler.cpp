@@ -234,78 +234,82 @@ void ShaderCompilerBase::ShaderParameterDefault(NUSHADERMTLDESC *desc, int id, c
 /* What the filter view asks of the description for the plain pass (stage 0): the original's
  * inline members, each testing the stage first (the description's bit fields read through
  * inline code, so the compiler shifts and masks them). */
+static __inline bool Plain(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
+    return f->stage == 0;
+}
+
 static __inline int Stage0Flag0(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.blend;
     }
     return 0;
 }
 
 static __inline int Stage0Flag1(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.b1;
     }
     return 0;
 }
 
 static __inline int Stage0Flag3(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.b3;
     }
     return 0;
 }
 
 static __inline int Stage0Flag4(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.b4;
     }
     return 0;
 }
 
 static __inline int Stage0Flag5(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.b5;
     }
     return 0;
 }
 
 static __inline int Stage0Flag9(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.b9;
     }
     return 0;
 }
 
 static __inline int Stage0Flag10(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.b10;
     }
     return 0;
 }
 
 static __inline int Stage0Flag14(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.b14;
     }
     return 0;
 }
 
 static __inline int Stage0Flag17(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.b17;
     }
     return 0;
 }
 
 static __inline int Stage0Flag18(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.b18;
     }
     return 0;
 }
 
 static __inline int Stage0Flag19(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    if (f->stage == 0) {
+    if (Plain(f)) {
         return f->desc->fb.extra_pass;
     }
     return 0;
@@ -324,7 +328,7 @@ static __inline bool Stage0Flag18And(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
 }
 
 static __inline int Stage0Flag16(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
-    return f->stage == 0 ? *((unsigned char *)f->desc + 2) & 1 : 0;
+    return Plain(f) ? *((unsigned char *)f->desc + 2) & 1 : 0;
 }
 
 static __inline int NoVariantAndFlag(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
@@ -341,7 +345,7 @@ static __inline int Stage0BitsF8(PC_SHADER_MATERIAL_FILTER_VIEW *f) {
     bool r;
 
     r = false;
-    if (f->stage == 0) {
+    if (Plain(f)) {
         r = f->desc->bits.f8;
     }
     return r;
@@ -538,7 +542,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER_VIEW *filter, Shade
     }
 
     /* The lighting and the specular. */
-    if (filter->stage == 0 && !(filter->desc->flags & 0x1000)) {
+    if (Plain(filter) && !(filter->desc->flags & 0x1000)) {
         definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_LAMBERT", 0);
     } else {
         definitions->AddDefinition("LIGHTING_STAGE", "DISABLE", 0);
@@ -628,12 +632,12 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER_VIEW *filter, Shade
         i = 1;
     }
     definitions->AddDefinition("RENDER_TARGET_COUNT", digits[i], 1);
-    if (filter->unknown_14 && filter->stage == 0 && !(filter->desc->flags & 0x1000)) {
+    if (filter->unknown_14 && Plain(filter) && !(filter->desc->flags & 0x1000)) {
         definitions->AddDefinition("HACK_MOTION_VECTOR_NULL", NULL, 0);
     }
     definitions->AddDefinition("COLOR_FACTOR", "1.0", 1);
     definitions->AddDefinition("BIONICLE_WARM_COLOR_HACK", NULL, 0);
-    if (!BitsPlain(filter->desc->bits) && filter->stage == 0 && model != 1) {
+    if (!BitsPlain(filter->desc->bits) && Plain(filter) && model != 1) {
         definitions->AddDefinition("FOG_STAGE", "FOG_VERTEX_EXPONENTIAL2", 0);
     }
     if ((desc->unknown_100 & 8) || (desc->unknown_100 & 0x800000)) {
