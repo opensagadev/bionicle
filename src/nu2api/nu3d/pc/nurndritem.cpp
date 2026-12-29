@@ -814,13 +814,7 @@ extern "C" {
  * Intel's extreme graphics the last one is 32 square) and the vertex declaration of its quad
  * (a position, a colour and four texture coordinate pairs). */
 extern "C" void NuInitBloom(VARIPTR *buff, VARIPTR buffend) {
-    /* the original's local is 8 bytes larger than a NUTEX (its frame is 8 bytes bigger): two ints of tail */
-    struct {
-        NUTEX t;
-        int tail[2];
-    } bt;
-
-    NUTEX &tex = bt.t;
+    NUTEX tex;
     int i;
 
     if (pc_intel_extreme_graphics != 0) {

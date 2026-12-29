@@ -44,14 +44,14 @@ typedef struct nutex_s {
     int *pal;
     i16 unknown_18; /* copied into the slot (both 0xfe while nutex_unknown_348d544) */
     i16 unknown_1a;
+    int unknown_1c;
+    void *d3dsurface; /* the PC's; the slot's copy is the one that is set */
 } NUTEX;
 
 /* The PC's texture slot (the PS2's NUSYSTEX holds a PS2TEX instead of the Direct3D
  * objects; names of the PC fields are ours). */
 typedef struct nusystex_s {
     NUTEX tex;
-    int unknown_1c;
-    void *d3dsurface;
     void *d3dtexture;
     int ref;
     int unknown_2c;

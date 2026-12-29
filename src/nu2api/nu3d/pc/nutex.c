@@ -156,7 +156,7 @@ alloc:
         tinfo[id].d3dtexture = NULL;
     }
     tinfo[id].tex.bits = NULL;
-    tinfo[id].d3dsurface = NULL;
+    tinfo[id].tex.d3dsurface = NULL;
     tinfo[id].tex.type = tex->type;
     tinfo[id].tex.unknown_18 = tex->unknown_18;
     tinfo[id].tex.unknown_1a = tex->unknown_1a;
@@ -236,9 +236,9 @@ void NuTexDestroy(int tid) {
             d3dRelease(&tinfo[id].d3dtexture);
             tinfo[id].d3dtexture = NULL;
         }
-        if (tinfo[id].d3dsurface != NULL) {
-            d3dRelease(&tinfo[id].d3dsurface);
-            tinfo[id].d3dsurface = NULL;
+        if (tinfo[id].tex.d3dsurface != NULL) {
+            d3dRelease(&tinfo[id].tex.d3dsurface);
+            tinfo[id].tex.d3dsurface = NULL;
         }
         nutex_alloc_cnt--;
     }
@@ -261,9 +261,9 @@ void NuTexReleaseD3D(int tid) {
             d3dRelease(&tinfo[id].d3dtexture);
             tinfo[id].d3dtexture = NULL;
         }
-        if (tinfo[id].d3dsurface != NULL) {
-            d3dRelease(&tinfo[id].d3dsurface);
-            tinfo[id].d3dsurface = NULL;
+        if (tinfo[id].tex.d3dsurface != NULL) {
+            d3dRelease(&tinfo[id].tex.d3dsurface);
+            tinfo[id].tex.d3dsurface = NULL;
         }
     }
     PCFrameUnlock();

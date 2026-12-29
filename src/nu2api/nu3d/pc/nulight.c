@@ -331,6 +331,22 @@ void NuLgtArcLaserDraw(int paused) {
 /* Draws the lasers added this frame (NuLgtLaser) as strips of quads with
  * NuLgtArcMtl[0], each segment wobbled by the laser's seed. Paused, it redraws last
  * frame's. */
+static __inline int ColR(int c) {
+    return c & 0xff;
+}
+
+static __inline int ColG(int c) {
+    return (c >> 8) & 0xff;
+}
+
+static __inline int ColB(int c) {
+    return (c >> 16) & 0xff;
+}
+
+static __inline int ColA(int c) {
+    return (c >> 24) & 0xff;
+}
+
 void NuLgtLaserDraw(int paused) {
     float wob;
     int cb[2];
@@ -396,11 +412,10 @@ void NuLgtLaserDraw(int paused) {
         }
         if (pnts[4].w < 0.5f) {
             if (NuLgtLaserData[n].fade == 0) {
-                int col = NuLgtLaserData[n].col;
-                r = col & 0xff;
-                g = (col >> 8) & 0xff;
-                b = (col >> 16) & 0xff;
-                a = (col >> 24) & 0xff;
+                r = ColR(NuLgtLaserData[n].col);
+                g = ColG(NuLgtLaserData[n].col);
+                b = ColB(NuLgtLaserData[n].col);
+                a = ColA(NuLgtLaserData[n].col);
             } else {
                 int col = NuLgtLaserData[n].col;
                 r = (int)((float)(col & 0xff) * (pnts[5].w - 0.5f) / (pnts[5].w - pnts[4].w));
@@ -408,19 +423,18 @@ void NuLgtLaserDraw(int paused) {
                 b = (int)((float)((col >> 16) & 0xff) * (pnts[5].w - 0.5f) / (pnts[5].w - pnts[4].w));
                 a = (int)((float)((col >> 24) & 0xff) * (pnts[5].w - 0.5f) / (pnts[5].w - pnts[4].w));
             }
-            pnts[6].x = ((NuLgtLaserData[n].start.x - NuLgtLaserData[n].end.x) * (pnts[5].w - 0.5f) / (pnts[5].w - pnts[4].w)) +
+            pnts[6].x = (NuLgtLaserData[n].start.x - NuLgtLaserData[n].end.x) * (pnts[5].w - 0.5f) / (pnts[5].w - pnts[4].w) +
                         NuLgtLaserData[n].end.x;
-            pnts[6].y = ((NuLgtLaserData[n].start.y - NuLgtLaserData[n].end.y) * (pnts[5].w - 0.5f) / (pnts[5].w - pnts[4].w)) +
+            pnts[6].y = (NuLgtLaserData[n].start.y - NuLgtLaserData[n].end.y) * (pnts[5].w - 0.5f) / (pnts[5].w - pnts[4].w) +
                         NuLgtLaserData[n].end.y;
-            pnts[6].z = ((NuLgtLaserData[n].start.z - NuLgtLaserData[n].end.z) * (pnts[5].w - 0.5f) / (pnts[5].w - pnts[4].w)) +
+            pnts[6].z = (NuLgtLaserData[n].start.z - NuLgtLaserData[n].end.z) * (pnts[5].w - 0.5f) / (pnts[5].w - pnts[4].w) +
                         NuLgtLaserData[n].end.z;
             pnts[6].w = 1.0f;
         } else {
-            int col = NuLgtLaserData[n].col;
-            r = col & 0xff;
-            g = (col >> 8) & 0xff;
-            b = (col >> 16) & 0xff;
-            a = (col >> 24) & 0xff;
+            r = ColR(NuLgtLaserData[n].col);
+            g = ColG(NuLgtLaserData[n].col);
+            b = ColB(NuLgtLaserData[n].col);
+            a = ColA(NuLgtLaserData[n].col);
             pnts[6].x = NuLgtLaserData[n].start.x;
             pnts[6].y = NuLgtLaserData[n].start.y;
             pnts[6].z = NuLgtLaserData[n].start.z;
@@ -431,11 +445,11 @@ void NuLgtLaserDraw(int paused) {
         dx = pnts[6].x - NuLgtLaserData[n].end.x;
         len = NuFsqrt((dy * dy) + (dx * dx) + (dz * dz));
         if (pnts[5].w < 0.5f) {
-            pnts[7].x = ((NuLgtLaserData[n].end.x - NuLgtLaserData[n].start.x) * (pnts[4].w - 0.5f) / (pnts[4].w - pnts[5].w)) +
+            pnts[7].x = (((NuLgtLaserData[n].end.x - NuLgtLaserData[n].start.x) * (pnts[4].w - 0.5f)) / (pnts[4].w - pnts[5].w)) +
                         NuLgtLaserData[n].start.x;
-            pnts[7].y = ((NuLgtLaserData[n].end.y - NuLgtLaserData[n].start.y) * (pnts[4].w - 0.5f) / (pnts[4].w - pnts[5].w)) +
+            pnts[7].y = (((NuLgtLaserData[n].end.y - NuLgtLaserData[n].start.y) * (pnts[4].w - 0.5f)) / (pnts[4].w - pnts[5].w)) +
                         NuLgtLaserData[n].start.y;
-            pnts[7].z = ((NuLgtLaserData[n].end.z - NuLgtLaserData[n].start.z) * (pnts[4].w - 0.5f) / (pnts[4].w - pnts[5].w)) +
+            pnts[7].z = (((NuLgtLaserData[n].end.z - NuLgtLaserData[n].start.z) * (pnts[4].w - 0.5f)) / (pnts[4].w - pnts[5].w)) +
                         NuLgtLaserData[n].start.z;
             pnts[7].w = 1.0f;
         } else {
@@ -462,7 +476,7 @@ void NuLgtLaserDraw(int paused) {
             continue;
         }
         norm.x = (pnts[5].y - pnts[4].y) * aspect;
-        norm.y = pnts[4].x - pnts[5].x;
+        norm.y = (pnts[4].x - pnts[5].x);
         norm.z = 0.0f;
         NuVecNorm(&norm, &norm);
         norm.x = norm.x * NuLgtLaserData[n].sizew * aspect;
