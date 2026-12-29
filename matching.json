@@ -6644,7 +6644,7 @@
     {"name": "Initialise", "symbol": "?Initialise@RigidMass@@QAEXXZ", "address": "0x005a1400", "units": ["src/gameapi/DynoSDK/Engine/RigidMass.cpp"], "target_size": 128, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SetInertia", "symbol": "?SetInertia@RigidMass@@QAEXAAUVuMtx@@@Z", "address": "0x005a1480", "units": ["src/gameapi/DynoSDK/Engine/RigidMass.cpp"], "target_size": 100, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ApplyImpulseForce", "symbol": "?ApplyImpulseForce@RigidMass@@QAEXAAUVuVec@@0@Z", "address": "0x005a14f0", "units": ["src/gameapi/DynoSDK/Engine/RigidMass.cpp"], "target_size": 277, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "ApplyContactImpulse", "symbol": "?ApplyContactImpulse@RigidMass@@QAEXAAUVuVec@@00MM@Z", "address": "0x005a1610", "units": ["src/gameapi/DynoSDK/Engine/RigidMass.cpp"], "target_size": 669, "exact_match": false, "status": "different", "objdiff_percent": 95.6},
+    {"name": "ApplyContactImpulse", "symbol": "?ApplyContactImpulse@RigidMass@@QAEXAAUVuVec@@00MM@Z", "address": "0x005a1610", "units": ["src/gameapi/DynoSDK/Engine/RigidMass.cpp"], "target_size": 669, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?0RigidMass", "symbol": "??0RigidMass@@QAE@XZ", "address": "0x005a18b0", "units": ["src/gameapi/DynoSDK/Engine/RigidMass.cpp"], "target_size": 8, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?0RigidMass", "symbol": "??0RigidMass@@QAE@MAAUVuMtx@@@Z", "address": "0x005a18c0", "units": ["src/gameapi/DynoSDK/Engine/RigidMass.cpp"], "target_size": 92, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?0RigidMass", "symbol": "??0RigidMass@@QAE@MM@Z", "address": "0x005a1920", "units": ["src/gameapi/DynoSDK/Engine/RigidMass.cpp"], "target_size": 25, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6829,7 +6829,7 @@
     {"name": "EllipseCast", "symbol": "?EllipseCast@MeshGeom@@UAE_NAAUDynoRay@@AAURayResult@@W4RayFlags@@@Z", "address": "0x005b0d20", "units": ["src/gameapi/DynoSDK/Geoms/MeshGeom.cpp"], "target_size": 1000, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?0MeshGeom", "symbol": "??0MeshGeom@@QAE@HPAUVuVec@@HPAG@Z", "address": "0x005b1110", "units": ["src/gameapi/DynoSDK/Geoms/MeshGeom.cpp"], "target_size": 81, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GetManifoldTriangleSphere", "symbol": "?GetManifoldTriangleSphere@@YAXAAPAUContactPoint2@@AAUVuVec@@11PAUGeom@@HH@Z", "address": "0x005b1170", "units": ["src/gameapi/DynoSDK/Contact/ContactTriangleSphere.cpp"], "target_size": 285, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "GetManifoldTriangleBox", "symbol": "?GetManifoldTriangleBox@@YAXAAPAUContactPoint2@@AAUVuVec@@11PAUGeom@@HH@Z", "address": "0x005b1290", "units": ["src/gameapi/DynoSDK/Contact/ContactTriangleBox.cpp"], "target_size": 2838, "exact_match": false, "status": "different", "objdiff_percent": 96.6},
+    {"name": "GetManifoldTriangleBox", "symbol": "?GetManifoldTriangleBox@@YAXAAPAUContactPoint2@@AAUVuVec@@11PAUGeom@@HH@Z", "address": "0x005b1290", "units": ["src/gameapi/DynoSDK/Contact/ContactTriangleBox.cpp"], "target_size": 2838, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateMinMax", "symbol": "?UpdateMinMax@TriangleGeom@@UAEXXZ", "address": "0x005b1db0", "units": ["src/gameapi/DynoSDK/Contact/ContactTriangleCapsule.cpp"], "target_size": 286, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ClosestPointOnTriangle", "symbol": "?ClosestPointOnTriangle@@YAMPAUVuVec@@0000@Z", "address": "0x005b1ed0", "units": ["src/gameapi/DynoSDK/Contact/ContactTriangleCapsule.cpp"], "target_size": 1548, "exact_match": false, "status": "different", "objdiff_percent": 99.1},
     {"name": "Render", "symbol": "?Render@TriangleGeom@@UAEXXZ", "address": "0x005b24e0", "units": ["src/gameapi/DynoSDK/Geoms/TriangleGeom.cpp"], "target_size": 51, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1606726,
-    "exact_match_percent": 92.77003599998845,
-    "fuzzy_coverage_percent": 99.35184165778934,
+    "exact_match_bytes": 1610233,
+    "exact_match_percent": 92.97252510905369,
+    "fuzzy_coverage_percent": 99.35911255842417,
     "functions": 6997,
-    "exact_functions": 6907,
-    "different_functions": 85,
+    "exact_functions": 6909,
+    "different_functions": 83,
     "unwritten_functions": 5
   }
 }
