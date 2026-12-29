@@ -58,86 +58,97 @@ void HingeJoint::GetLamdas(Constraint *C) {
     Lamdas[4] = Base[4].Lamda * 0.5f;
 }
 
+/* D = V rotated by W (as a row vector). */
+static __inline void Rotate(VuVec &D, const VuMtx &W, const VuVec &V) {
+    D.z = (W.m[0][2] * V.x) + (W.m[1][2] * V.y) + (W.m[2][2] * V.z);
+    D.x = (W.m[0][0] * V.x) + (W.m[1][0] * V.y) + (W.m[2][0] * V.z);
+    D.y = (W.m[0][1] * V.x) + (W.m[1][1] * V.y) + (W.m[2][1] * V.z);
+}
+
+/* The same, worked out before D is written. */
+static __inline void RotateAxis(VuVec &D, const VuMtx &W, const VuVec &V) {
+    float x = (W.m[0][0] * V.x) + (W.m[1][0] * V.y) + (W.m[2][0] * V.z);
+    float y = (W.m[0][1] * V.x) + (W.m[1][1] * V.y) + (W.m[2][1] * V.z);
+    float z = (W.m[0][2] * V.x) + (W.m[1][2] * V.y) + (W.m[2][2] * V.z);
+    D.z = z;
+    D.x = x;
+    D.y = y;
+}
+
+/* Both with the vector first. */
+static __inline void RotateBy(VuVec &D, const VuVec &V, const VuMtx &W) {
+    Rotate(D, W, V);
+}
+
+static __inline void RotateAxisBy(VuVec &D, const VuVec &V, const VuMtx &W) {
+    RotateAxis(D, W, V);
+}
+
+static __inline void Assign(VuVec &D, const VuVec &V) {
+    D = V;
+}
+
+static __inline float Dot(const VuVec &a, const VuVec &b) {
+    return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
+}
+
 void HingeJoint::AddConstraints(Constraint *C) {
-    VuVec R1;
+    VuVec LeverA;
+    VuVec LeverB;
     VuVec AxisA = HingeAxisA;
     VuVec AxisB = HingeAxisB;
-    VuVec LeverA = HingeLeverA;
-    VuVec LeverB = HingeLeverB;
+    VuVec PointA = HingeLeverA;
+    VuVec PointB = HingeLeverB;
+    VuVec HingeError;
+    VuVec d;
+    VuVec u1;
+    VuVec u2;
     if (Body1) {
-        VuMtx *T = &Body1->GetTransform();
-        R1.z = (T->m[2][2] * HingeLeverA.z + T->m[1][2] * HingeLeverA.y) + T->m[0][2] * HingeLeverA.x;
-        R1.x = (T->m[2][0] * HingeLeverA.z + T->m[1][0] * HingeLeverA.y) + HingeLeverA.x * T->m[0][0];
-        R1.y = (T->m[2][1] * HingeLeverA.z + T->m[1][1] * HingeLeverA.y) + T->m[0][1] * HingeLeverA.x;
-        T = &Body1->GetTransform();
-        VuVec *Ha = &HingeAxisA;
-        float ax = (T->m[2][0] * Ha->z + T->m[1][0] * Ha->y) + T->m[0][0] * Ha->x;
-        float ay = (T->m[2][1] * Ha->z + T->m[0][1] * Ha->x) + T->m[1][1] * Ha->y;
-        float az = (T->m[2][2] * Ha->z + T->m[0][2] * Ha->x) + T->m[1][2] * Ha->y;
-        AxisA.z = az;
-        AxisA.x = ax;
-        AxisA.y = ay;
-        VuVec *Com = &Body1->MyRigidMass->WorldCom;
-        VuVec W1 = R1.AddFwd(*Com);
-        LeverA.y = W1.y;
-        LeverA.z = W1.z;
-        LeverA[0] = W1[0];
+        RotateBy(LeverA, HingeLeverA, Body1->GetTransform());
+        RotateAxisBy(AxisA, HingeAxisA, Body1->GetTransform());
+        PointA = LeverA + Body1->MyRigidMass->WorldCom;
     }
-    VuVec R2;
     if (Body2) {
-        VuMtx *T = &Body2->GetTransform();
-        R2.z = (T->m[0][2] * HingeLeverB.x + T->m[2][2] * HingeLeverB.z) + HingeLeverB.y * T->m[1][2];
-        R2.x = (T->m[2][0] * HingeLeverB.z + T->m[1][0] * HingeLeverB.y) + T->m[0][0] * HingeLeverB.x;
-        R2.y = (T->m[0][1] * HingeLeverB.x + T->m[2][1] * HingeLeverB.z) + T->m[1][1] * HingeLeverB.y;
-        T = &Body2->GetTransform();
-        float bx = (T->m[2][0] * HingeAxisB.z + T->m[1][0] * HingeAxisB.y) + T->m[0][0] * HingeAxisB.x;
-        float by = (T->m[0][1] * HingeAxisB.x + HingeAxisB.z * T->m[2][1]) + T->m[1][1] * HingeAxisB.y;
-        AxisB.z = ((T->m[0][2] * HingeAxisB.x + HingeAxisB.z * T->m[2][2]) + T->m[1][2] * HingeAxisB.y);
-        AxisB.x = bx;
-        AxisB.y = by;
-        VuVec *Com = &Body2->MyRigidMass->WorldCom;
-        VuVec W2 = R2.AddFwd(*Com);
-        LeverB.z = W2.z;
-        LeverB.y = W2.y;
-        LeverB.x = W2.x;
+        VuMtx &T = Body2->GetTransform();
+        Rotate(LeverB, T, HingeLeverB);
+        RotateAxis(AxisB, Body2->GetTransform(), HingeAxisB);
+        PointB = LeverB + Body2->MyRigidMass->WorldCom;
     }
-    VuVec Diff = SubFwd(LeverB, LeverA);
-    VuVec Cross;
-    NuVecCross((NUVEC *)&Cross, (NUVEC *)&AxisA, (NUVEC *)&AxisB);
+    HingeError = PointB - PointA;
+    NuVecCross((NUVEC *)&d, (NUVEC *)&AxisA, (NUVEC *)&AxisB);
     LinearErp = 0.3f;
     AngularErp = 0.5f;
-    Joint::PlaneSpace(AxisA, LeverB, LeverA);
+    Joint::PlaneSpace(AxisA, u1, u2);
 
     C[0].J1l.Set(1.0f, 0.0f, 0.0f);
-    C[0].J1a.Set(0.0f, -R1.z, R1.y);
+    C[0].J1a.Set(0.0f, -LeverA.z, LeverA.y);
     C[0].J2l.Set(-1.0f, 0.0f, 0.0f);
-    C[0].J2a.Set(0.0f, R2.z, -R2.y);
-    C[0].c = LinearErp * Diff.x;
+    C[0].J2a.Set(0.0f, LeverB.z, -LeverB.y);
+    C[0].c = LinearErp * HingeError.x;
 
     C[1].J1l.Set(0.0f, 1.0f, 0.0f);
-    C[1].J1a.Set(R1.z, 0.0f, -R1.x);
+    C[1].J1a.Set(LeverA.z, 0.0f, -LeverA.x);
     C[1].J2l.Set(0.0f, -1.0f, 0.0f);
-    C[1].J2a.Set(-R2.z, 0.0f, R2.x);
-    C[1].c = Diff.y * LinearErp;
+    C[1].J2a.Set(-LeverB.z, 0.0f, LeverB.x);
+    C[1].c = HingeError.y * LinearErp;
 
     C[2].J1l.Set(0.0f, 0.0f, 1.0f);
-    C[2].J1a.Set(-R1.y, R1.x, 0.0f);
+    C[2].J1a.Set(-LeverA.y, LeverA.x, 0.0f);
     C[2].J2l.Set(0.0f, 0.0f, -1.0f);
-    C[2].J2a.Set(R2.y, -R2.x, 0.0f);
-    C[2].c = Diff.z * LinearErp;
+    C[2].J2a.Set(LeverB.y, -LeverB.x, 0.0f);
+    C[2].c = HingeError.z * LinearErp;
 
     C[3].J1l.Set(0.0f, 0.0f, 0.0f);
-    C[3].J1a = LeverB;
+    Assign(C[3].J1a, u1);
     C[3].J2l.Set(0.0f, 0.0f, 0.0f);
-    C[3].J2a = -LeverB;
-    C[3].c = -((Cross.y * LeverB.y + (Cross.z * LeverB.z + Cross.x * LeverB.x)) * AngularErp);
+    C[3].J2a = -u1;
+    C[3].c = -(Dot(u1, d) * AngularErp);
 
     C[4].J1l.Set(0.0f, 0.0f, 0.0f);
-    C[4].J1a = LeverA;
+    Assign(C[4].J1a, u2);
     C[4].J2l.Set(0.0f, 0.0f, 0.0f);
-    C[4].J2a = -LeverA;
-    float pa = LeverA.x * Cross.x + LeverA.z * Cross.z;
-    C[4].c = -((pa + LeverA.y * Cross.y) * AngularErp);
+    C[4].J2a = -u2;
+    C[4].c = -(Dot(u2, d) * AngularErp);
 
     RigidMass *M1 = Body1 ? Body1->MyRigidMass : 0;
     RigidMass *M2 = Body2 ? Body2->MyRigidMass : 0;

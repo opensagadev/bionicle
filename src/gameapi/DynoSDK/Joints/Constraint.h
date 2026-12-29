@@ -25,19 +25,19 @@ struct Constraint {
     Constraint *Dependency;
 
     float &lo() {
-        return J1l.w;
+        return J1l[3];
     }
 
     float &hi() {
-        return J1a.w;
+        return J1a[3];
     }
 
     float &invd() {
-        return J2l.w;
+        return J2l[3];
     }
 
     float &friction() {
-        return J2a.w;
+        return J2a[3];
     }
 };
 

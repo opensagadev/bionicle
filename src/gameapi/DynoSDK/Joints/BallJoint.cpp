@@ -104,8 +104,8 @@ void BallJoint::AddConstraints(Constraint *C) {
     C->J1a = VuVec(R1.z, 0.0f, -R1.x);
     C->J2l = VuVec(0.0f, -1.0f, 0.0f);
     C->J2a = VuVec(-R2.z, 0.0f, R2.x);
-    C->hi() = FLT_MAX;
     C->c = d.y * Erp;
+    C->hi() = FLT_MAX;
     C->lo() = -FLT_MAX;
     C->Dependency = 0;
     C->Lamda = Lamdas.y;

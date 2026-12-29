@@ -3112,9 +3112,9 @@ static inline int AnimIsLocked(charinst_s *Inst) {
 }
 
 static __forceinline void RotateByMtx(VuVec &Out, const VuVec &In, const VuMtx &Mtx) {
-    Out.z = Mtx.m[2][2] * In.z + Mtx.m[0][2] * In.x + Mtx.m[1][2] * In.y;
-    Out.x = Mtx.m[2][0] * In.z + Mtx.m[0][0] * In.x + Mtx.m[1][0] * In.y;
-    Out.y = Mtx.m[2][1] * In.z + Mtx.m[0][1] * In.x + Mtx.m[1][1] * In.y;
+    Out.z = Mtx.m[2][2] * In.z + Mtx.m[0][2] * In.x + In.y * Mtx.m[1][2];
+    Out.x = Mtx.m[2][0] * In.z + Mtx.m[0][0] * In.x + In.y * Mtx.m[1][0];
+    Out.y = Mtx.m[2][1] * In.z + Mtx.m[0][1] * In.x + In.y * Mtx.m[1][1];
 }
 
 void Creature::NewDefaultMove() {
@@ -3298,7 +3298,7 @@ void Creature::NewDefaultMove() {
     MovePhysicsShadow(GetPos());
     NuMtxCopy((NUMTX *)&TargetMtx, (NUMTX *)&TERRCHAR(this).Mtx);
     if (cdata->TARGETHEIGHT != 0.0f) {
-        TargetMtx[3].y += cdata->TARGETHEIGHT;
+        TargetMtx[3].Set(TargetMtx[3].x, TargetMtx[3].y + cdata->TARGETHEIGHT, TargetMtx[3].z, TargetMtx[3].w);
     }
     if (JumpFlag && JumpTime < Game.LevelTime && TERRCHAR(this).OnGround && up.Dot(TERRCHAR(this).Upwards) > 0.9f) {
         JumpFlag = 0;

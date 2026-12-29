@@ -4955,8 +4955,8 @@ static int Action_MoveToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACK
 
 static int Action_FollowSpline(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
-    VuVec pnt;
     VuVec pos;
+    VuVec pnt;
     char *c;
     char *name;
     int i;
@@ -4992,8 +4992,9 @@ static int Action_FollowSpline(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKE
         name = (char *)processor->action_data3;
         {
             VuVec dv = cr->GetFootPos();
-            pos = dv - ((BIOSPLINE *)cr->aispline)->Points[splineix];
+            pos = dv;
         }
+        pos = pos - ((BIOSPLINE *)cr->aispline)->Points[splineix];
         if (pos.x * pos.x + pos.y * pos.y + pos.z * pos.z < range * range) {
             splineix++;
             if (splineix >= ((BIOSPLINE *)cr->aispline)->NumPoints) {

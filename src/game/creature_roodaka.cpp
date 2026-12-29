@@ -51,8 +51,8 @@ void Creature::RoodakaMove() {
         AimUp.w = 1.0f;
         VuVec vSource = GetFootPos();
         if (fJumpDelay > 0.0f) {
-            *(VuVec *)&NewMtx.m[3][0] = TERRCHAR(this).OldPos;
             fJumpTime = 0.0f;
+            *(VuVec *)&NewMtx.m[3][0] = TERRCHAR(this).OldPos;
         } else if (fEnd - fStart <= fJumpTime) {
             AIGravityAccel = -19.6f;
             *(VuVec *)&NewMtx.m[3][0] = TERRCHAR(this).OldPos;
