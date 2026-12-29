@@ -5,8 +5,7 @@
 
 /* One axis of the broad phase's sweep and prune (PS2: gameapi/DynoSDK/Engine/
  * EndPointList.cpp): the colliders' interval ends in order, each with a count of the
- * intervals stabbed at it. The members the PS2 inlines (UpperBound, Stab, Range,
- * DistanceToInterval, and the collider set's Insert) are out of line in the PC build. */
+ * intervals stabbed at it. */
 
 EndPointList::EndPointList() {
     MaxPoints = 0;
@@ -27,94 +26,6 @@ void EndPointList::RemovePoints(int MinIndex, int MaxIndex) {
     for (i16 i = 0; i < NumPoints; i++) {
         Points[i].SetIndex(Axis, i);
     }
-}
-
-int EndPointList::UpperBound(EndPoint &Point) {
-    int Left = 0;
-    int Right = NumPoints;
-    while (Left < Right) {
-        int Mid = (Left + Right) / 2;
-        if (Points[Mid] <= Point) {
-            Left = Mid + 1;
-        } else {
-            Right = Mid;
-        }
-    }
-    return Right;
-}
-
-template <> Collider **NuSet<Collider *>::Insert(Collider *&Item) {
-    int Left = 0;
-    int Right = NumItems - 1;
-    while (Left <= Right) {
-        int Mid = (Left + Right) / 2;
-        if (Data[Mid] == Item) {
-            return &Data[Mid];
-        }
-        if (Data[Mid] < Item) {
-            Left = Mid + 1;
-        } else {
-            Right = Mid - 1;
-        }
-    }
-    if (Left != NumItems) {
-        if (Data[Left] == Item) {
-            return &Data[Left];
-        }
-        memmove(&Data[Left + 1], &Data[Left], (NumItems - Left) * sizeof(Collider *));
-    }
-    Data[Left] = Item;
-    NumItems++;
-    return &Data[Left];
-}
-
-int EndPointList::Stab(EndPoint &Point, ColliderList &List) {
-    int Index = UpperBound(Point);
-    if (Index != 0 && Index != NumPoints) {
-        int Count = Points[Index].StabCounter;
-        int i = Index - 1;
-        while (Count > 0) {
-            EndPoint &P = Points[i];
-            i--;
-            if (P.Type == 0) {
-                Collider *C = P.Owner;
-                if (Point < Points[C->PointIndex[Axis][1]]) {
-                    C->Counter++;
-                    List.Insert(C);
-                    Count--;
-                }
-            }
-        }
-    }
-    return Index;
-}
-
-void EndPointList::Range(EndPoint &Min, EndPoint &Max, int &MinIndex, int &MaxIndex, ColliderList &List) {
-    MinIndex = Stab(Min, List);
-    MaxIndex = UpperBound(Max);
-    for (int i = MinIndex; i < MaxIndex; i++) {
-        EndPoint &P = Points[i];
-        if (P.Type == 0) {
-            Collider *C = P.Owner;
-            List.Insert(C);
-            C->Counter++;
-        }
-    }
-}
-
-float EndPointList::DistanceToInterval(int &Index, float Origin, float Extent, float Dir) {
-    if (Dir != 0.0f) {
-        if (Dir < 0.0f) {
-            if (Index > 0) {
-                return (Points[--Index].Pos - (Origin - Extent)) / Dir;
-            }
-        } else if (Index < NumPoints) {
-            EndPoint &P = Points[Index];
-            Index++;
-            return (P.Pos - (Origin + Extent)) / Dir;
-        }
-    }
-    return 3.4028235e+38f;
 }
 
 void EndPointList::AddInterval(EndPoint &Min, EndPoint &Max, ColliderList &List) {

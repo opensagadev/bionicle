@@ -336,7 +336,7 @@ template <class T, int N> struct CStack {
 /* Actions are what buttons do (GuiActions.cpp), queries what text and state ask for. A query
  * writes its answer through `destination`: an int or a pointer, by the query. */
 typedef void GUIACTIONFN(GUIWindow *caller, GUINamed *param);
-typedef void GUIQUERYFN(GUIWindow *caller, void *destination, int param);
+typedef void GUIQUERYFN(GUIWindow *caller, VARIPTR destination, int param);
 
 class GUIAction : public GUINamed {
   public:

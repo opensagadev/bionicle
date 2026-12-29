@@ -39,4 +39,29 @@ template <class T> struct NuSet {
     void Erase(T &Item);
 };
 
+template <class T> T *NuSet<T>::Insert(T &Item) {
+    int Left = 0;
+    int Right = NumItems - 1;
+    while (Left <= Right) {
+        int Mid = (Left + Right) / 2;
+        if (Data[Mid] == Item) {
+            return &Data[Mid];
+        }
+        if (Data[Mid] < Item) {
+            Left = Mid + 1;
+        } else {
+            Right = Mid - 1;
+        }
+    }
+    if (Left != NumItems) {
+        if (Data[Left] == Item) {
+            return &Data[Left];
+        }
+        memmove(&Data[Left + 1], &Data[Left], (NumItems - Left) * sizeof(T));
+    }
+    Data[Left] = Item;
+    NumItems++;
+    return &Data[Left];
+}
+
 #endif

@@ -1311,7 +1311,9 @@ void GUIWindow::SetState(STATE newState) {
                 if (q != NULL) {
                     int result;
 
-                    q->fn(this, &result, 0);
+                    VARIPTR dest;
+                    dest.s32 = &result;
+                    q->fn(this, dest, 0);
                     if (result != 0) {
                         if (newState == SELECTED || newState == DSELECTED) {
                             state = SELECTED;
@@ -1655,7 +1657,8 @@ void GUIButton::Draw() {
                 GUIQuery *q = owner->bolt_on_interaction->query[i];
 
                 if (q != NULL) {
-                    int *result = (int *)&tooltip[owner->state];
+                    VARIPTR result;
+                    result.voidptr = &tooltip[owner->state];
 
                     q->fn(owner, result, owner->GetDepthFromParent());
                 }
@@ -2124,7 +2127,9 @@ done:
 void GUIList::CreateDynamicEntries() {
     if (dynamic != NULL) {
         current_count = 0;
-        dynamic->fn(owner, &current_count, 0);
+        VARIPTR dest;
+        dest.s32 = &current_count;
+        dynamic->fn(owner, dest, 0);
         if (current_count < owner->childList.m_count) {
             while (current_count < owner->childList.m_count) {
                 GUIWindow *w = (GUIWindow *)owner->childList.tail;
@@ -2976,37 +2981,44 @@ void GUIWindow::Render() {
     }
     q = GetQueryForType(Q_POSX, NULL);
     if (q != NULL) {
-        float *dest = &x;
+        VARIPTR dest;
+        dest.f32 = &x;
         q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_POSY, NULL);
     if (q != NULL) {
-        float *dest = &y;
+        VARIPTR dest;
+        dest.f32 = &y;
         q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_WIDTH, NULL);
     if (q != NULL) {
-        float *dest = &w;
+        VARIPTR dest;
+        dest.f32 = &w;
         q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_HEIGHT, NULL);
     if (q != NULL) {
-        float *dest = &h;
+        VARIPTR dest;
+        dest.f32 = &h;
         q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_ANGLE, NULL);
     if (q != NULL) {
-        float *dest = &angle;
+        VARIPTR dest;
+        dest.f32 = &angle;
         q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_ALPHA, NULL);
     if (q != NULL) {
-        float *dest = &alpha;
+        VARIPTR dest;
+        dest.f32 = &alpha;
         q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_STYLE, NULL);
     if (q != NULL) {
-        GUIStyle **dest = &style[0];
+        VARIPTR dest;
+        dest.voidptr = &style[0];
         q->fn(this, dest, -1);
     }
     if (animdir >= 0.0f) {
@@ -3015,7 +3027,9 @@ void GUIWindow::Render() {
             GUIIcon *old = icon_prev;
 
             icon_prev = icon;
-            q->fn(this, &icon, -1);
+            VARIPTR dest;
+            dest.voidptr = &icon;
+            q->fn(this, dest, -1);
             if (icon != icon_prev) {
                 if (old != icon) {
                     if (icon != NULL && icon->image != NULL) {
@@ -3333,7 +3347,9 @@ void GUIText::Draw() {
     param = 0;
     q = owner->GetQueryForType(Q_TEXT, &param);
     if (q != NULL) {
-        q->fn(owner, &wtext, param);
+        VARIPTR dest;
+        dest.voidptr = &wtext;
+        q->fn(owner, dest, param);
     }
     mw = owner->w;
     txt = wtext;
