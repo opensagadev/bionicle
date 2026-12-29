@@ -1,14 +1,14 @@
 # BIONICLE Heroes
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 87.914%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 75.647%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 7,057 / 7,345" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 87.915%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 75.678%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 7,060 / 7,345" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean</summary>
 
 - **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
-- **Exact match**: 1,707,767 of 2,257,543 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 81.10%, data alone: 53.80%.
-- **Functions**: 7,057 of 7,345 are exact, 276 are written but not exact, 12 are not written. 348 of them are from the libraries that the original is linked with, such as the C runtime; 341 of those are exact.
+- **Exact match**: 1,708,429 of 2,257,507 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 81.11%, data alone: 53.93%.
+- **Functions**: 7,060 of 7,345 are exact, 273 are written but not exact, 12 are not written. 348 of them are from the libraries that the original is linked with, such as the C runtime; 341 of those are exact.
 - Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>
