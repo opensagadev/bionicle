@@ -41,79 +41,22 @@ static int NewStatSfx[6];
 static int LOOPLEVELBOSS;
 static int LOOPBOSS3D;
 static int LOOPLEGOCOUNT;
-/* The 3D boss stage's constants and positions (PS2 BOSS3D*, PIRAKAPREVIEWTURNTIME). */
+/* How long the Piraka preview turns (PS2 PIRAKAPREVIEWTURNTIME). */
 static float PIRAKAPREVIEWTURNTIME = 6.0f;
-static float BOSS3DOFFSIDEVAL = 3.0f;
-static float BOSS3DUPSPEED = 6.0f;
-static float BOSS3DTOENDSPEED = 6.0f;
-static float DROPSPEEDY = -6.0f;
-static VuVecData BOSS3DMIDDLEPOS = {0.0f, -2.2f, 6.8f, 1.0f};
-static VuVecData BOSS3DSTARTPOS = {0.0f, 3.5f, 6.8f, 1.0f};
-static VuVecData BOSS3DENDPOS = {-5.5f, -4.5f, 20.0f, 1.0f};
 /* Set while the stages that count lego run (PS2 BlockLegoCounter). */
 static int BlockLegoCounter;
 
-static float NEWLEGOACTIONSPEEDB = 1000.0f;
-static float NEWLEGOACTIONAPEEDDELTA = 150.0f;
 static float lego_sfx_rate = 0.008f;
 static float LEGOACTIONSPEEDA;
 int LegoCountGot;
 int LegoFinishedCounting;
-/* The canister stages' constants (PS2 ICONCANISTER*, GGRIDSIZE, GOLDOBJSCALE, SGRIDSIZE,
- * SILOBJSCALE) and the icon canister's position. */
-static i16 ICONCANISTERANGX = 0x1000;
-static float GGRIDSIZE = 0.15f;
-static float GOLDOBJSCALE = 1.0f;
-static float ICONCANISTERSCALE = 1.0f;
-static float SGRIDSIZE = 0.15f;
-static float SILOBJSCALE = 1.0f;
-static int ICONCANISTERDRAW = 1;
-static VuVecData ICONCANISTERPOS = {-1.2f, -0.7f, 0.0f, 1.0f};
-static VuVecData TARGETBASEPOS = {0.0f, -0.45f, 0.0f, 1.0f};
-/* The achievements stage's constants (PS2 names; the PC's data keeps them in this order). */
-static float TARGETGRIDSIZE = 0.2f;
-static float SUBACHTOSCREENSPEED = 80.0f;
-static float SUBACHTOGRIDSPEED = 20.0f;
-static float WIBBLEINTERESTINGMINVAL = 4.0f;
-static float WIBBLEINTERESTINGMAXVAL = 7.0f;
-static float WIBBLEHITSCREENMINVAL = 7.0f;
-static float WIBBLEHITSCREENMAXVAL = 15.0f;
-static float WIBBLEHITGRIDMINVAL = 7.0f;
-static float WIBBLEHITGRIDMAXVAL = 15.0f;
-static float CLOSEZVAL = -0.25f;
-static float MAXWIBBLEVAL = 3.0f;
-static float FORCEVALA = -4.0f;
-static float FORCEVALB = 1.0f;
-static float FORCEVALC = 0.707f;
-static float VALTESTY = 2.0f;
-static float VALTESTX = 2.0f;
-static i16 NEWANGOFFY = -16384;
-static i16 NEWANGOFFX = -16384;
-static float TIMEACHWAIT2 = 1.75f;
-static float GRIDUPSPEED = 1.0f;
-static float GRIDSTOPY = -0.1f;
-static float WIBBLEINTERESTTIMEA = 5.0f;
-static float WIBBLEINTERESTTIMEB = 7.0f;
-static VuVecData TARGETSCREENPOS = {0.0f, 3.75f, -16.0f, 1.0f};
-static VuVecData STARTSCREENPOS = {0.0f, 8.0f, 20.0f, 1.0f};
 static int FORCELOOPACH;
-static float ACHOBJSCALE = 0.94f;
-static float QUESTIONOFF = 0.1f;
 /* A debug draw of the screen target (PS2 DRAWTARGETPOS, ANGX/ANGY/ANGZ). */
 static i16 ANGX;
 static i16 ANGY;
 static i16 ANGZ;
 static int DRAWTARGETPOS;
 float NewStatus_NewAchievementAlpha;
-static VuVecData GoldTargetBase = {-1.1f, 0.9f, 0.0f, 1.0f};
-static VuVecData SilverTargetBase = {-1.1f, 0.9f, 0.0f, 1.0f};
-/* Where the gold canisters' masks sit (PS2 MASKPOS1-4). */
-static VuVecData MASKPOS1 = {0.95f, -0.5f, 0.0f, 1.0f};
-static VuVecData MASKPOS2 = {1.25f, -0.5f, 0.0f, 1.0f};
-static VuVecData MASKPOS3 = {0.95f, -0.8f, 0.0f, 1.0f};
-static VuVecData MASKPOS4 = {1.25f, -0.8f, 0.0f, 1.0f};
-static float ICONCANISTERANGYSPEED = 65536.0f;
-static float ICONCANISTERANGYSPEEDSLOW = 32768.0f;
 float NewStatus_NewCanisterAlpha;
 int NewStatus_NewCanisterPulse;
 int GoldCanistersGot[5];
@@ -138,26 +81,9 @@ static __inline void CopyMtx(VuMtx *Dest, VuMtx *Src) {
     Dest->m[3][3] = Src->m[3][3];
 }
 
-/* The gold canisters' flight (PS2 CANTARGSTART/END, SUBCANTOSCREENSPEED, SUBCANTOGRIDSPEED,
- * DELTAANGX, GOLDTIMECANWAIT2, FORCELOOPGCAN). */
-static VuVecData CANTARGSTART = {0.0f, 0.0f, 20.0f, 1.0f};
-static VuVecData CANTARGEND = {0.0f, 0.0f, -2.75f, 1.0f};
-static float GOLDTIMECANWAIT2 = 1.0f;
-float SUBCANTOSCREENSPEED = 30.0f;
-static float SUBCANTOGRIDSPEED = 4.0f;
-static float DELTAANGX = 65536.0f;
+/* The debug flag that loops the gold canisters' flight (PS2 FORCELOOPGCAN). */
 static int FORCELOOPGCAN;
-/* The silver canisters' flight (PS2 SCANTARGSTART/END, SILVCANPTLPOSA-E, TIMECANWAIT2,
- * SCREENBLIPSIZE, BLIPNOW, FORCELOOPSCAN). */
-static VuVecData SCANTARGSTART = {0.0f, 0.0f, 20.0f, 1.0f};
-static VuVecData SCANTARGEND = {0.0f, 0.0f, -2.75f, 1.0f};
-static VuVecData SILVCANPTLPOSA = {-1.25f, -0.75f, 0.0f, 1.0f};
-static VuVecData SILVCANPTLPOSB = {-0.95f, -0.75f, 0.0f, 1.0f};
-static VuVecData SILVCANPTLPOSC = {-1.25f, -0.45f, 0.0f, 1.0f};
-static VuVecData SILVCANPTLPOSD = {-0.95f, -0.45f, 0.0f, 1.0f};
-static VuVecData SILVCANPTLPOSE = {-1.1f, -0.6f, 0.0f, 1.0f};
-static float TIMECANWAIT2 = 1.0f;
-static float SCREENBLIPSIZE = 0.8f;
+/* The silver canisters' blip and debug flag (PS2 BLIPNOW, FORCELOOPSCAN). */
 static float BLIPNOW;
 static int FORCELOOPSCAN;
 float NewStatus_NewGoldCanisterAlpha;
@@ -174,12 +100,6 @@ int NewStatusAllDone;
 int NumSilverCanisters;
 int NumGoldCanisters;
 int SilverCanistersGot[5];
-/* The level boss stage's particle bursts (PS2 LEVBOSSPTLPOSA-E). */
-static float LEVBOSSPTLPOSA[4] = {-1.25f, 0.2f, 0.0f, 1.0f};
-static float LEVBOSSPTLPOSB[4] = {-0.95f, 0.2f, 0.0f, 1.0f};
-static float LEVBOSSPTLPOSC[4] = {-1.25f, -0.2f, 0.0f, 1.0f};
-static float LEVBOSSPTLPOSD[4] = {-0.95f, -0.2f, 0.0f, 1.0f};
-static float LEVBOSSPTLPOSE[4] = {-1.1f, 0.0f, 0.0f, 1.0f};
 int ZonePirakaType(int slot);
 void TidyMtx(VuMtx *Mtx);
 extern unsigned int DAT_006518d4;
@@ -187,16 +107,21 @@ extern unsigned int DAT_006518d4;
  * access is a memory access). */
 volatile int DAT_006518d8;
 static volatile int DAT_0065183c;
-extern float DAT_00604de8;
 
 /* This file's statics (the PS2's SparkleTimer and SfxId1..6). */
 float SparkleTimer;
+extern float DAT_00604de8;
 int SfxId1 = -1;
 int SfxId2 = -1;
 int SfxId3 = -1;
 int SfxId4 = -1;
 int SfxId5 = -1;
 int SfxId6 = -1;
+/* Nothing uses these four: a seventh sound and three constants. */
+int DAT_00604dc8 = -1;
+int DAT_00604dcc = 1000;
+int DAT_00604dd0 = 500;
+float DAT_00604dd4 = 0.75f;
 
 static void MtxMul(VuMtx *dst, VuMtx *A, VuMtx *B) {
     VuMtx r;
@@ -457,19 +382,123 @@ static char *LoadScreens[10][6] = {
         "gui\\gfx\\SplashScreen\\Loading_Piraka2.pnt",
     },
 };
+char *DAT_00604ca0 = "gui\\gfx\\SplashScreen\\Heroes.pnt"; /* nothing uses it */
 static char *PegiScreenName = "gui\\gfx\\splashscreen\\pegi.pnt";
 
 LOADITEM LoadOrder_PC[3] = {{PegiScreenName, 1, 5.0f, 0}, {LoadScreens[0][0], 1, 20.0f, 0}, {NULL}};
-/* The other versions' (nothing uses them on PC; the names of the first three are the PS2 version's). */
-LOADITEM LoadOrder_NGC[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
+/* The other versions' (nothing uses them on PC). NTSC and PAL are the PS2 version's names. PSP and E3 are guesses: the
+ * compiler sorts the tables by a hash of their names, and with these they are in the exe's order. */
+LOADITEM LoadOrder_PSP[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
 LOADITEM LoadOrder_NTSC[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
 LOADITEM LoadOrder_PAL[3] = {{LoadScreens[0][0], 1, 5.0f, 0}, {PegiScreenName, 1, 5.0f, 0}, {NULL}};
-LOADITEM LoadOrder_Logos[5] = {{"gui\\gfx\\splashscreen\\LOADING_EIDOS.pnt", 1, 10.0f, 0},
-                               {"gui\\gfx\\splashscreen\\LOADING_TTGAMES.pnt", 1, 5.0f, 0},
-                               {"gui\\gfx\\splashscreen\\LOADING_LEGO.pnt", 1, 5.0f, 0},
-                               {LoadScreens[0][0], 1, 1.0f, 0},
-                               {NULL}};
+LOADITEM LoadOrder_E3[5] = {{"gui\\gfx\\splashscreen\\LOADING_EIDOS.pnt", 1, 10.0f, 0},
+                            {"gui\\gfx\\splashscreen\\LOADING_TTGAMES.pnt", 1, 5.0f, 0},
+                            {"gui\\gfx\\splashscreen\\LOADING_LEGO.pnt", 1, 5.0f, 0},
+                            {LoadScreens[0][0], 1, 1.0f, 0},
+                            {NULL}};
+static float RotationSpeedY = 1024.0f;
+static float TEMPSPECINTENSITY = 1.0f;
+static NUCOLOUR3 BaseCol = {2.0f, 2.0f, 2.0f};
+static float LEGOACTIONSPEEDB = 10000.0f;
+static float LEGOACTIONAPEEDDELTA = 1000.0f;
+static int UnlockPiraka3DStage = 10;
+static float status_debris_fudge = 0.95f;
+static int LoadingRectH = 0xe00;
+static int LoadingRectW = 0x2800;
+static float UnlockPiraka3DStageTimer = 5.0f;
+float DAT_00604de8 = 1.5f;
 static LOADITEM *CurrentLoadItem = LoadOrder_PC;
+
+/* The constants of the screens (PS2 names, but for the DAT_ ones and the canister windows' scales, which GuiGame.cpp uses), in
+ * the exe's order: the numbers first, then the positions and directions. Nothing uses the DAT_ ones. */
+static int RENDERBG = 1;
+float SilvScale = 1.0f;
+float GoldScale[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+static float BOSS3DOFFSIDEVAL = 3.0f;
+static float BOSS3DUPSPEED = 6.0f;
+static float BOSS3DTOENDSPEED = 6.0f;
+static float DROPSPEEDY = -6.0f;
+static float NEWLEGOACTIONSPEEDB = 1000.0f;
+static float NEWLEGOACTIONAPEEDDELTA = 150.0f;
+static i16 ICONCANISTERANGX = 0x1000;
+static float ICONCANISTERANGYSPEED = 65536.0f;
+static float ICONCANISTERANGYSPEEDSLOW = 32768.0f;
+static float GOLDTIMECANWAIT2 = 1.0f;
+static float GGRIDSIZE = 0.15f;
+float DAT_00604e34 = 1.0f;
+float SUBCANTOSCREENSPEED = 30.0f;
+static float SUBCANTOGRIDSPEED = 4.0f;
+static float DELTAANGX = 65536.0f;
+static float GOLDOBJSCALE = 1.0f;
+static float ICONCANISTERSCALE = 1.0f;
+static float TIMECANWAIT2 = 1.0f;
+static float SCREENBLIPSIZE = 0.8f;
+static float SGRIDSIZE = 0.15f;
+static float SILOBJSCALE = 1.0f;
+static int ICONCANISTERDRAW = 1;
+static float TARGETGRIDSIZE = 0.2f;
+static float SUBACHTOSCREENSPEED = 80.0f;
+static float SUBACHTOGRIDSPEED = 20.0f;
+static float WIBBLEINTERESTINGMINVAL = 4.0f;
+static float WIBBLEINTERESTINGMAXVAL = 7.0f;
+static float WIBBLEHITSCREENMINVAL = 7.0f;
+static float WIBBLEHITSCREENMAXVAL = 15.0f;
+static float WIBBLEHITGRIDMINVAL = 7.0f;
+static float WIBBLEHITGRIDMAXVAL = 15.0f;
+static float CLOSEZVAL = -0.25f;
+static float MAXWIBBLEVAL = 3.0f;
+static float FORCEVALA = -4.0f;
+static float FORCEVALB = 1.0f;
+static float FORCEVALC = 0.707f;
+static float VALTESTY = 2.0f;
+static float VALTESTX = 2.0f;
+static i16 NEWANGOFFY = -16384;
+static i16 NEWANGOFFX = -16384;
+static float TIMEACHWAIT2 = 1.75f;
+static float GRIDUPSPEED = 1.0f;
+static float GRIDSTOPY = -0.1f;
+static float WIBBLEINTERESTTIMEA = 5.0f;
+static float WIBBLEINTERESTTIMEB = 7.0f;
+static float ACHOBJSCALE = 0.94f;
+static float QUESTIONOFF = 0.1f;
+
+static VuVec BasePirakaPos(0.0f, -2.2f, 6.8f, 1.0f);
+static VuVec BaseColDir(0.0f, -1.0f, 0.0f, 1.0f);
+static VuVec BaseSpecDir(0.0f, 0.0f, 1.0f, 1.0f);
+static VuVec BaseSpecAmb(0.5f, 0.5f, 0.5f, 1.0f);
+static VuVec NewBaseColDir(0.0f, 0.707f, -0.707f, 1.0f);
+static VuVec LEVBOSSPTLPOSA(-1.25f, 0.2f, 0.0f, 1.0f);
+static VuVec LEVBOSSPTLPOSB(-0.95f, 0.2f, 0.0f, 1.0f);
+static VuVec LEVBOSSPTLPOSC(-1.25f, -0.2f, 0.0f, 1.0f);
+static VuVec LEVBOSSPTLPOSD(-0.95f, -0.2f, 0.0f, 1.0f);
+static VuVec LEVBOSSPTLPOSE(-1.1f, 0.0f, 0.0f, 1.0f);
+static VuVec BOSS3DMIDDLEPOS(0.0f, -2.2f, 6.8f, 1.0f);
+static VuVec BOSS3DSTARTPOS(0.0f, 3.5f, 6.8f, 1.0f);
+static VuVec BOSS3DENDPOS(-5.5f, -4.5f, 20.0f, 1.0f);
+static VuVec ICONCANISTERPOS(-1.2f, -0.7f, 0.0f, 1.0f);
+static VuVec GoldTargetBase(-1.1f, 0.9f, 0.0f, 1.0f);
+static VuVec MASKPOS1(0.95f, -0.5f, 0.0f, 1.0f);
+static VuVec MASKPOS2(1.25f, -0.5f, 0.0f, 1.0f);
+static VuVec MASKPOS3(0.95f, -0.8f, 0.0f, 1.0f);
+static VuVec MASKPOS4(1.25f, -0.8f, 0.0f, 1.0f);
+static VuVec CANTARGSTART(0.0f, 0.0f, 20.0f, 1.0f);
+static VuVec CANTARGEND(0.0f, 0.0f, -2.75f, 1.0f);
+VuVec DAT_00605020(0.0f, 0.0f, 0.0f, 1.0f);
+VuVec DAT_00605030(0.0f, 0.0f, 0.0f, 1.0f);
+static VuVec SilverTargetBase(-1.1f, 0.9f, 0.0f, 1.0f);
+static VuVec SCANTARGSTART(0.0f, 0.0f, 20.0f, 1.0f);
+static VuVec SCANTARGEND(0.0f, 0.0f, -2.75f, 1.0f);
+static VuVec SILVCANPTLPOSA(-1.25f, -0.75f, 0.0f, 1.0f);
+static VuVec SILVCANPTLPOSB(-0.95f, -0.75f, 0.0f, 1.0f);
+static VuVec SILVCANPTLPOSC(-1.25f, -0.45f, 0.0f, 1.0f);
+static VuVec SILVCANPTLPOSD(-0.95f, -0.45f, 0.0f, 1.0f);
+static VuVec SILVCANPTLPOSE(-1.1f, -0.6f, 0.0f, 1.0f);
+VuVec DAT_006050c0(0.0f, 0.0f, 0.0f, 1.0f);
+static VuVec TARGETBASEPOS(0.0f, -0.45f, 0.0f, 1.0f);
+VuVec DAT_006050e0(0.0f, 3.0f, 10.0f, 1.0f);
+static VuVec TARGETSCREENPOS(0.0f, 3.75f, -16.0f, 1.0f);
+static VuVec STARTSCREENPOS(0.0f, 8.0f, 20.0f, 1.0f);
+
 static LOADITEM *LastLoadItem;
 static float LoadItemTimer;
 /* The progress through the intro (PS2 LoadDebug: written at each step of the loop). */
@@ -705,7 +734,6 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
 }
 
 /* Level-complete sparkle: a debris burst (page spblastsilver/gold/all) at pos, scaled down. */
-static float status_debris_fudge = 0.95f;
 
 void TriggerLoadingPtl(int id, VuVec *pos) {
     int type;
@@ -790,11 +818,11 @@ int NewStatusLevelBoss::Process(int Flags) {
         if (GotLevelBoss == 0) {
             PlaySfxById(NewStatSfx[1], NULL);
             PlaySfxById(NewStatSfx[2], NULL);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSA);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSB);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSC);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSD);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSE);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSA);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSB);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSC);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSD);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSE);
         }
         GotLevelBoss = Getting;
         Skipping = 1;
@@ -833,11 +861,11 @@ int NewStatusLevelBoss::Process(int Flags) {
             if (ProcessTimer(Timer) != 0 || Skipping != 0) {
                 PlaySfxById(NewStatSfx[1], NULL);
                 PlaySfxById(NewStatSfx[2], NULL);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSA);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSB);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSC);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSD);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSE);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSA);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSB);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSC);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSD);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSE);
                 GotLevelBoss = Getting;
                 Timer = 3.0f;
                 Stage++;
@@ -933,7 +961,7 @@ int NewStatusBoss3D::Process(int Flags) {
             NewRotationSpeedY = 0.0f;
             NewPirakaTurnStage = 0;
             NewPirakaTurnTimer = 0.0f;
-            NewBasePirakaPos = *(VuVec *)&BOSS3DSTARTPOS;
+            NewBasePirakaPos = BOSS3DSTARTPOS;
             NewBasePirakaVel = *(VuVec *)&v000;
             if (Getting == 0) {
                 Ret |= 8;
@@ -941,7 +969,7 @@ int NewStatusBoss3D::Process(int Flags) {
                 Ret |= 1;
                 Timer = 1.0f;
                 if (Got != 0) {
-                    NewBasePirakaPos = *(VuVec *)&BOSS3DENDPOS;
+                    NewBasePirakaPos = BOSS3DENDPOS;
                     NewBasePirakaPos.x = NewBasePirakaPos.x - BOSS3DOFFSIDEVAL;
                     Stage = 6;
                 } else {
@@ -974,7 +1002,7 @@ int NewStatusBoss3D::Process(int Flags) {
             if (ProcessTimer(Timer) != 0 || Skipping != 0) {
                 Timer = 1.0f;
                 Stage++;
-                VuVecSub(&Rel, (VuVec *)&BOSS3DENDPOS, &NewBasePirakaPos);
+                VuVecSub(&Rel, &BOSS3DENDPOS, &NewBasePirakaPos);
                 NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
                 NewBasePirakaVel.x = BOSS3DTOENDSPEED * Rel.x;
                 NewBasePirakaVel.y = BOSS3DTOENDSPEED * Rel.y;
@@ -992,7 +1020,7 @@ int NewStatusBoss3D::Process(int Flags) {
             Ret |= 1;
             VuVecScaleAccum(&NewBasePirakaPos, &NewBasePirakaVel, FRAMETIME);
             if (NewBasePirakaPos.x < BOSS3DENDPOS.x) {
-                NewBasePirakaPos = *(VuVec *)&BOSS3DENDPOS;
+                NewBasePirakaPos = BOSS3DENDPOS;
                 NewBasePirakaVel = *(VuVec *)&v000;
                 if (LOOPBOSS3D != 0 && Skipping == 0) {
                     Stage = 1;
@@ -1010,7 +1038,7 @@ int NewStatusBoss3D::Process(int Flags) {
                     NewPirakaTurnStage = 1;
                 }
             }
-            NewBasePirakaPos = *(VuVec *)&BOSS3DENDPOS;
+            NewBasePirakaPos = BOSS3DENDPOS;
             if (ProcessTimer(Timer) != 0) {
                 if (NewStatWindow[13] != NULL) {
                     NewStatWindow[13]->Activate(0);
@@ -1148,13 +1176,6 @@ int NewStatusLegoCount::Process(int Flags) {
 
 /* The loading screen's Piraka preview (PS2: PirakaDrawAngleY/TurnTimer/TurnStage, RotationSpeedY,
  * TEMPSPECINTENSITY, BaseCol, BasePirakaPos, BaseColDir, BaseSpecDir, BaseSpecAmb). */
-static float RotationSpeedY = 1024.0f;
-static float TEMPSPECINTENSITY = 1.0f;
-static NUCOLOUR3 BaseCol = {2.0f, 2.0f, 2.0f};
-static VuVecData BasePirakaPos = {0.0f, -2.2f, 6.8f, 1.0f};
-static VuVecData BaseColDir = {0.0f, -1.0f, 0.0f, 1.0f};
-static VuVecData BaseSpecDir = {0.0f, 0.0f, 1.0f, 1.0f};
-static VuVecData BaseSpecAmb = {0.5f, 0.5f, 0.5f, 1.0f};
 static float PirakaTurnTimer;
 static int PirakaTurnStage;
 static i16 PirakaDrawAngleY;
@@ -1192,7 +1213,7 @@ static void DrawLoadingPiraka() {
             PirakaTurnTimer = PIRAKAPREVIEWTURNTIME;
             PirakaTurnStage = (PirakaTurnStage + 1) & 3;
         }
-        *(VuVec *)DrawMtx.m[3] = *(VuVec *)&BasePirakaPos;
+        *(VuVec *)DrawMtx.m[3] = BasePirakaPos;
         Inst = TheDownloadManager->Toy.BodyCharInst[1];
         if (Inst == NULL) {
             return;
@@ -1365,13 +1386,13 @@ void NewStatusGoldCanisters::Init() {
         GridMtx[i].m[3][1] = 0.0f;
         GridMtx[i].m[3][2] = 0.0f;
         GridMtx[i].m[3][3] = 1.0f;
-        VuVecAddScale((VuVec *)GridMtx[i].m[3], (VuVec *)&GoldTargetBase, (VuVec *)GridMtx[i].m[3], GridSize);
-        *(VuVec *)GridMtx[i].m[3] = *(VuVec *)&ICONCANISTERPOS;
+        VuVecAddScale((VuVec *)GridMtx[i].m[3], &GoldTargetBase, (VuVec *)GridMtx[i].m[3], GridSize);
+        *(VuVec *)GridMtx[i].m[3] = ICONCANISTERPOS;
     }
-    *(VuVec *)GridMtx[0].m[3] = *(VuVec *)&MASKPOS1;
-    *(VuVec *)GridMtx[1].m[3] = *(VuVec *)&MASKPOS2;
-    *(VuVec *)GridMtx[2].m[3] = *(VuVec *)&MASKPOS3;
-    *(VuVec *)GridMtx[3].m[3] = *(VuVec *)&MASKPOS4;
+    *(VuVec *)GridMtx[0].m[3] = MASKPOS1;
+    *(VuVec *)GridMtx[1].m[3] = MASKPOS2;
+    *(VuVec *)GridMtx[2].m[3] = MASKPOS3;
+    *(VuVec *)GridMtx[3].m[3] = MASKPOS4;
 }
 
 int NewStatusGoldCanisters::SubProcess(int SkipNow) {
@@ -1412,7 +1433,7 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
             if (Skipping == 0 && SubCanisterId != -1) {
                 VuVec Rel;
                 NuMtxCopy((NUMTX *)&SubCanisterMtx, &numtx_identity);
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&CANTARGSTART;
+                *(VuVec *)SubCanisterMtx.m[3] = CANTARGSTART;
                 SubCanisterVelAngX = 0.0f;
                 SubCanisterAngX = (i16)(int)-DELTAANGX;
                 Rel[0] = CANTARGEND.x - CANTARGSTART.x;
@@ -1430,7 +1451,7 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
         case 1:
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
             if (SubCanisterMtx[3][2] <= CANTARGEND.z) {
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&CANTARGEND;
+                *(VuVec *)SubCanisterMtx.m[3] = CANTARGEND;
                 SubTimer = 1.0f;
                 SubStage++;
                 NewStatus_NewGoldCanisterAlpha = 1.0f;
@@ -1577,7 +1598,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
             SilverCanistersGot[i] = Getting[i];
         }
         SubStage = 3;
-        *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&ICONCANISTERPOS;
+        *(VuVec *)SubCanisterMtx.m[3] = ICONCANISTERPOS;
         SubCanisterAngX = 0;
         SubCanisterVelAngX = 0.0f;
         SubCanisterVel = *(VuVec *)&v000;
@@ -1605,7 +1626,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
             if (Skipping == 0 && SubCanisterId != -1) {
                 VuVec Rel;
                 NuMtxCopy((NUMTX *)&SubCanisterMtx, &numtx_identity);
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&SCANTARGSTART;
+                *(VuVec *)SubCanisterMtx.m[3] = SCANTARGSTART;
                 SubCanisterVelAngX = 0.0f;
                 SubCanisterAngX = (i16)(int)-DELTAANGX;
                 Rel[0] = SCANTARGEND.x - SCANTARGSTART.x;
@@ -1624,7 +1645,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
             if (SubCanisterMtx[3][2] <= SCANTARGEND.z) {
                 IconCanisterScale = SCREENBLIPSIZE;
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&SCANTARGEND;
+                *(VuVec *)SubCanisterMtx.m[3] = SCANTARGEND;
                 SubTimer = 1.0f;
                 SubStage++;
                 NewStatus_NewCanisterAlpha = 1.0f;
@@ -1666,7 +1687,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
             SubCanisterAngX += (i16)(int)(FRAMETIME * SubCanisterVelAngX);
             if (SubCanisterMtx[3][2] >= 0.0f) {
                 SilverCanistersGot[SubCanisterId] = Getting[SubCanisterId];
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&ICONCANISTERPOS;
+                *(VuVec *)SubCanisterMtx.m[3] = ICONCANISTERPOS;
                 SubCanisterId = -1;
                 SubStage++;
                 SubTimer = TIMECANWAIT2;
@@ -1686,11 +1707,11 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                     if (NewStatWindow[2] != NULL) {
                         NewStatWindow[2]->ActivateWithoutAnim(0);
                     }
-                    TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSA);
-                    TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSB);
-                    TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSC);
-                    TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSD);
-                    TriggerLoadingPtl(2, (VuVec *)&SILVCANPTLPOSE);
+                    TriggerLoadingPtl(0, &SILVCANPTLPOSA);
+                    TriggerLoadingPtl(0, &SILVCANPTLPOSB);
+                    TriggerLoadingPtl(0, &SILVCANPTLPOSC);
+                    TriggerLoadingPtl(0, &SILVCANPTLPOSD);
+                    TriggerLoadingPtl(2, &SILVCANPTLPOSE);
                 } else {
                     PlaySfxById(NewStatSfx[2], NULL);
                     break;
@@ -1843,7 +1864,7 @@ void NewStatusSilverCanisters::Render() {
             if (Skipping == 0 && Draw != 0) {
                 NuMtxSetRotationX((NUMTX *)&Mtx, ICONCANISTERANGX);
                 NuMtxRotateY((NUMTX *)&Mtx, IconCanisterAngY);
-                *(VuVec *)Mtx.m[3] = *(VuVec *)&ICONCANISTERPOS;
+                *(VuVec *)Mtx.m[3] = ICONCANISTERPOS;
                 s = IconCanisterScale * GridSize * ICONCANISTERSCALE * SILOBJSCALE;
                 ScaleRow3b(Mtx.m[0], Mtx.m[0], s);
                 ScaleRow3b(Mtx.m[1], Mtx.m[1], s);
@@ -1890,8 +1911,8 @@ void NewStatusSilverCanisters::Init() {
         GridMtx[i].m[3][1] = 0.0f;
         GridMtx[i].m[3][2] = 0.0f;
         GridMtx[i].m[3][3] = 1.0f;
-        VuVecAddScale((VuVec *)GridMtx[i].m[3], (VuVec *)&SilverTargetBase, (VuVec *)GridMtx[i].m[3], GridSize);
-        *(VuVec *)GridMtx[i].m[3] = *(VuVec *)&ICONCANISTERPOS;
+        VuVecAddScale((VuVec *)GridMtx[i].m[3], &SilverTargetBase, (VuVec *)GridMtx[i].m[3], GridSize);
+        *(VuVec *)GridMtx[i].m[3] = ICONCANISTERPOS;
     }
 }
 
@@ -1951,7 +1972,7 @@ void NewStatusAchievements::Render() {
         NuMtxRotateX((NUMTX *)&Mtx, ANGX);
         NuMtxRotateY((NUMTX *)&Mtx, ANGY);
         NuMtxRotateZ((NUMTX *)&Mtx, ANGZ);
-        VuVecAddScale((VuVec *)Mtx.m[3], &TargetBasePos, (VuVec *)&TARGETSCREENPOS, GridSize);
+        VuVecAddScale((VuVec *)Mtx.m[3], &TargetBasePos, &TARGETSCREENPOS, GridSize);
         TidyMtx(&Mtx);
         NuSpecialDrawAt(&TheEffectsManager->AchievementObj[4], (NUMTX *)&Mtx);
     }
@@ -1966,7 +1987,7 @@ void NewStatusAchievements::Init() {
     SkipTimer = 0.0f;
     SubAchievementScale = 1.0f;
     GridSize = 0.0f;
-    TargetBasePos = *(VuVec *)&TARGETBASEPOS;
+    TargetBasePos = TARGETBASEPOS;
     for (i = 3; i > -4; i--) {
         for (j = 0; j < 7; j++) {
             GridVelZ[3 - i][j] = 0.0f;
@@ -2086,12 +2107,12 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                 VuVec Rel;
                 SubStage++;
                 NuMtxCopy((NUMTX *)&SubAchievementMtx, &numtx_identity);
-                *(VuVec *)SubAchievementMtx.m[3] = *(VuVec *)&STARTSCREENPOS;
+                *(VuVec *)SubAchievementMtx.m[3] = STARTSCREENPOS;
                 SubAchievementAngX = (i16)(int)-DELTAANGX;
                 SubAchievementAngY = 0;
                 SubAchievementVelAngX = 0.0f;
                 SubAchievementVelAngY = 0.0f;
-                VuVecSub(&Rel, (VuVec *)&TARGETSCREENPOS, (VuVec *)&STARTSCREENPOS);
+                VuVecSub(&Rel, &TARGETSCREENPOS, &STARTSCREENPOS);
                 VuVecNorm(&Rel, &Rel);
                 VuVecScale(&SubAchievementVel, &Rel, SUBACHTOSCREENSPEED);
                 theGuiMaker->ActivateWindow("NewAchievement", 1);
@@ -2101,7 +2122,7 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
             NewStatus_NewAchievementAlpha = 0.0f;
             VuVecScaleAccum((VuVec *)SubAchievementMtx.m[3], &SubAchievementVel, FRAMETIME);
             if (SubAchievementMtx[3][2] <= TARGETSCREENPOS.z) {
-                *(VuVec *)SubAchievementMtx.m[3] = *(VuVec *)&TARGETSCREENPOS;
+                *(VuVec *)SubAchievementMtx.m[3] = TARGETSCREENPOS;
                 AddWibble(-1, WIBBLEHITSCREENMINVAL, WIBBLEHITSCREENMAXVAL);
                 SubTimer = 1.0f;
                 SubStage++;
@@ -2310,11 +2331,6 @@ int LoadingLinkUpStageA;
 int LoadingLinkUpStageB;
 static int LoadingRectX;
 static int LoadingRectY;
-static int LoadingRectW = 0x2800;
-static int LoadingRectH = 0xe00;
-static int RENDERBG = 1;
-/* The lighting of the status screens' 3D stages (PS2 NewBaseColDir). */
-static VuVecData NewBaseColDir = {0.0f, 0.707f, -0.707f, 1.0f};
 extern int DAT_00652554;
 extern int LastDeadCount;
 
@@ -2736,10 +2752,6 @@ extern "C" int multithreaded;
 /* Set once the status screen has nothing left to show (PS2 StatusScreenFinished). */
 int StatusScreenFinished;
 static int NOLOADINGSCREENGFX;
-static float LEGOACTIONSPEEDB = 10000.0f;
-static float LEGOACTIONAPEEDDELTA = 1000.0f;
-static int UnlockPiraka3DStage = 10;
-static float UnlockPiraka3DStageTimer = 5.0f;
 
 void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     int Stage;

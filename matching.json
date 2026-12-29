@@ -5260,7 +5260,7 @@
     {"name": "NuTexAnimRemoveList", "symbol": "_NuTexAnimRemoveList", "address": "0x0054f3b0", "units": ["src/nu2api/nu3d/nutexanm.c"], "target_size": 93, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuTexAnimSetMask", "symbol": "_NuTexAnimSetMask", "address": "0x0054f410", "units": ["src/nu2api/nu3d/nutexanm.c"], "target_size": 12, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuTexAnimProcess", "symbol": "_NuTexAnimProcess", "address": "0x0054f420", "units": ["src/nu2api/nu3d/nutexanm.c"], "target_size": 86, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "NuPartSetRepeatBox", "symbol": "_NuPartSetRepeatBox", "address": "0x0054f480", "units": ["src/nu2api/gamelib/pc/debris_pc.c"], "target_size": 800, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "NuPartSetRepeatBox", "symbol": "_NuPartSetRepeatBox", "address": "0x0054f480", "units": ["src/nu2api/nu3d/nurndr_gen.c"], "target_size": 800, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuRndrSphere", "symbol": "_NuRndrSphere", "address": "0x0054f7a0", "units": ["src/nu2api/nu3d/nurndr_gen.c"], "target_size": 551, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuRndrSphereEx", "symbol": "_NuRndrSphereEx", "address": "0x0054f9d0", "units": ["src/nu2api/nu3d/nurndr_gen.c"], "target_size": 551, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuRndIsReflectionGobj", "symbol": "_NuRndIsReflectionGobj", "address": "0x0054fc00", "units": ["src/nu2api/nu3d/nurndr_gen.c"], "target_size": 6, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},

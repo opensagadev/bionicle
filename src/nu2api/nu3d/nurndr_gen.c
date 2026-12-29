@@ -5,6 +5,8 @@
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nurand.h"
 #include "nu2api/numath/nutrig.h"
+#include "nu2api/gamelib/debris.h"
+#include "nu2api/nu3d/nucamera.h"
 
 /* Generic renderer helpers (PS2: nu3d/nurndr_gen.c): the post-effect parameters, the
  * render-pass flags and the wind shear of specials so far; in PC order. The PC has no
@@ -25,6 +27,87 @@ float global_windscale = 1.0f;
 float global_windspeed = 1.0f;
 
 unsigned int global_frame_count;
+
+/* A box the particles repeat in: its corner and its size. */
+NUVEC debris_box_origin;
+
+NUVEC debris_box_size;
+
+/* Set once the box has its own view of the camera: until then NuPartSetRepeatBox takes the
+ * camera's matrix (name ours). */
+int debris_box_fixed;
+
+/* The reciprocal of the box's size. */
+NUVEC debris_box_invsize;
+
+/* The camera's matrix as the box was last set up with it. */
+NUMTX debris_cam_mtx;
+
+/* The corners of the volume in front of the camera that the box has to cover (a small
+ * rectangle near it, a larger one far off). */
+NUVEC debris_view_corners[8] = {
+    {-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f}, {-0.2f, 0.2f, -0.05f}, {0.2f, 0.2f, -0.05f},
+    {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},   {-0.5f, 0.5f, 0.8f},   {0.5f, 0.5f, 0.8f},
+};
+
+/* Sets the box particles repeat within, the size given: the box is placed so it covers the
+ * volume in front of the camera. */
+void NuPartSetRepeatBox(NUVEC *box) {
+    NUVEC size;
+    NUVEC min;
+    NUVEC max;
+    NUVEC origin;
+    NUVEC pts[8];
+    int i;
+
+    if (debris_box_fixed == 0) {
+        debris_cam_mtx = global_camera.mtx;
+    }
+    size = *box;
+    min.x = debris_cam_mtx._00 * debris_view_corners[0].x * size.x + debris_cam_mtx._10 * debris_view_corners[0].y * size.y +
+            debris_cam_mtx._20 * debris_view_corners[0].z * size.z + debris_cam_mtx._30;
+    max.x = min.x;
+    min.y = debris_cam_mtx._01 * debris_view_corners[0].x * size.x + debris_cam_mtx._11 * debris_view_corners[0].y * size.y +
+            debris_cam_mtx._21 * debris_view_corners[0].z * size.z + debris_cam_mtx._31;
+    max.y = min.y;
+    min.z = debris_cam_mtx._02 * debris_view_corners[0].x * size.x + debris_cam_mtx._12 * debris_view_corners[0].y * size.y +
+            debris_cam_mtx._22 * debris_view_corners[0].z * size.z + debris_cam_mtx._32;
+    max.z = min.z;
+    for (i = 1; i < 8; i++) {
+        pts[i].x = debris_cam_mtx._00 * debris_view_corners[i].x * size.x + debris_cam_mtx._10 * debris_view_corners[i].y * size.y +
+                   debris_cam_mtx._20 * debris_view_corners[i].z * size.z + debris_cam_mtx._30;
+        pts[i].y = debris_cam_mtx._01 * debris_view_corners[i].x * size.x + debris_cam_mtx._11 * debris_view_corners[i].y * size.y +
+                   debris_cam_mtx._21 * debris_view_corners[i].z * size.z + debris_cam_mtx._31;
+        pts[i].z = debris_cam_mtx._02 * debris_view_corners[i].x * size.x + debris_cam_mtx._12 * debris_view_corners[i].y * size.y +
+                   debris_cam_mtx._22 * debris_view_corners[i].z * size.z + debris_cam_mtx._32;
+        if (pts[i].x < min.x) {
+            min.x = pts[i].x;
+        }
+        if (pts[i].y < min.y) {
+            min.y = pts[i].y;
+        }
+        if (pts[i].z < min.z) {
+            min.z = pts[i].z;
+        }
+        if (pts[i].x > max.x) {
+            max.x = pts[i].x;
+        }
+        if (pts[i].y > max.y) {
+            max.y = pts[i].y;
+        }
+        if (pts[i].z > max.z) {
+            max.z = pts[i].z;
+        }
+    }
+    origin.x = (max.x + min.x) * 0.5f - size.x * 0.5f;
+    origin.y = (max.y + min.y) * 0.5f - size.y * 0.5f;
+    origin.z = (max.z + min.z) * 0.5f - size.z * 0.5f;
+    debris_box_origin = origin;
+    debris_box_size = size;
+    debris_box_invsize.x = 1.0f / debris_box_size.x;
+    debris_box_invsize.y = 1.0f / debris_box_size.y;
+    debris_box_invsize.z = 1.0f / debris_box_size.z;
+}
 
 /* Sine and cosine of an angle in radians through NuTrigTable (65536 units a turn). */
 #define WIND_SIN(x) NuTrigTable[((int)((x) * 10430.378f) >> 1) & 0x7fff]

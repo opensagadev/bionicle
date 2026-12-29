@@ -1049,9 +1049,9 @@ static float GoldPulse[4];
 
 static int GoldState[4];
 
-static float SilvScale = 1.0f;
+extern float SilvScale; /* LoadingScreen.cpp */
 
-static float GoldScale[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+extern float GoldScale[4];
 
 extern int NumSilverCanisters;
 extern int SilverCanistersGot[6];

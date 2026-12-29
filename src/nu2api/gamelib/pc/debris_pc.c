@@ -9,30 +9,12 @@
 /* The PC version of gamelib/ps2/debris_ps.c (the PS2's draws through the VU1 and DMA):
  * the emitter's particle batch builder, in pieces. Names ours. */
 
-/* A box the particles repeat in: its corner and its size. */
-NUVEC debris_box_origin;
-
-NUVEC debris_box_size;
+/* The box the particles repeat in (nurndr_gen.c). */
+extern NUVEC debris_box_origin;
+extern NUVEC debris_box_size;
 
 /* The matrix the batch's particles are placed with. */
 NUMTX debris_mtx;
-
-/* Set once the box has its own view of the camera: until then NuPartSetRepeatBox takes the
- * camera's matrix (name ours). */
-int debris_box_fixed;
-
-/* The reciprocal of the box's size. */
-NUVEC debris_box_invsize;
-
-/* The camera's matrix as the box was last set up with it. */
-NUMTX debris_cam_mtx;
-
-/* The corners of the volume in front of the camera that the box has to cover (a small
- * rectangle near it, a larger one far off). */
-NUVEC debris_view_corners[8] = {
-    {-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f}, {-0.2f, 0.2f, -0.05f}, {0.2f, 0.2f, -0.05f},
-    {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},   {-0.5f, 0.5f, 0.8f},   {0.5f, 0.5f, 0.8f},
-};
 
 /* Wraps a position into the box, so particles loop around the camera. */
 #pragma optimize("p", on) // NOLINT(clang-diagnostic-ignored-pragmas)
@@ -350,65 +332,6 @@ void NuPartDrawChunk(void *chunk, PartHeader *hdr, NUMTL *mtl, float ltime, NUMT
         }
         n++;
     } while (n <= 0x100 && !done);
-}
-
-/* Sets the box particles repeat within, the size given: the box is placed so it covers the
- * volume in front of the camera. */
-void NuPartSetRepeatBox(NUVEC *box) {
-    NUVEC size;
-    NUVEC min;
-    NUVEC max;
-    NUVEC origin;
-    NUVEC pts[8];
-    int i;
-
-    if (debris_box_fixed == 0) {
-        debris_cam_mtx = global_camera.mtx;
-    }
-    size = *box;
-    min.x = debris_cam_mtx._00 * debris_view_corners[0].x * size.x + debris_cam_mtx._10 * debris_view_corners[0].y * size.y +
-            debris_cam_mtx._20 * debris_view_corners[0].z * size.z + debris_cam_mtx._30;
-    max.x = min.x;
-    min.y = debris_cam_mtx._01 * debris_view_corners[0].x * size.x + debris_cam_mtx._11 * debris_view_corners[0].y * size.y +
-            debris_cam_mtx._21 * debris_view_corners[0].z * size.z + debris_cam_mtx._31;
-    max.y = min.y;
-    min.z = debris_cam_mtx._02 * debris_view_corners[0].x * size.x + debris_cam_mtx._12 * debris_view_corners[0].y * size.y +
-            debris_cam_mtx._22 * debris_view_corners[0].z * size.z + debris_cam_mtx._32;
-    max.z = min.z;
-    for (i = 1; i < 8; i++) {
-        pts[i].x = debris_cam_mtx._00 * debris_view_corners[i].x * size.x + debris_cam_mtx._10 * debris_view_corners[i].y * size.y +
-                   debris_cam_mtx._20 * debris_view_corners[i].z * size.z + debris_cam_mtx._30;
-        pts[i].y = debris_cam_mtx._01 * debris_view_corners[i].x * size.x + debris_cam_mtx._11 * debris_view_corners[i].y * size.y +
-                   debris_cam_mtx._21 * debris_view_corners[i].z * size.z + debris_cam_mtx._31;
-        pts[i].z = debris_cam_mtx._02 * debris_view_corners[i].x * size.x + debris_cam_mtx._12 * debris_view_corners[i].y * size.y +
-                   debris_cam_mtx._22 * debris_view_corners[i].z * size.z + debris_cam_mtx._32;
-        if (pts[i].x < min.x) {
-            min.x = pts[i].x;
-        }
-        if (pts[i].y < min.y) {
-            min.y = pts[i].y;
-        }
-        if (pts[i].z < min.z) {
-            min.z = pts[i].z;
-        }
-        if (pts[i].x > max.x) {
-            max.x = pts[i].x;
-        }
-        if (pts[i].y > max.y) {
-            max.y = pts[i].y;
-        }
-        if (pts[i].z > max.z) {
-            max.z = pts[i].z;
-        }
-    }
-    origin.x = (max.x + min.x) * 0.5f - size.x * 0.5f;
-    origin.y = (max.y + min.y) * 0.5f - size.y * 0.5f;
-    origin.z = (max.z + min.z) * 0.5f - size.z * 0.5f;
-    debris_box_origin = origin;
-    debris_box_size = size;
-    debris_box_invsize.x = 1.0f / debris_box_size.x;
-    debris_box_invsize.y = 1.0f / debris_box_size.y;
-    debris_box_invsize.z = 1.0f / debris_box_size.z;
 }
 
 /* Placed in the exe's .bss in this order: the queue of vertices (100000 of them), the
