@@ -162,6 +162,7 @@ int NuRndrLineStrip2d(NUVTX_TLTC1 *vtx, NUMTL *mtl, int cnt) {
 }
 
 void NuRndrLineRect2di(int x, int y, int w, int h, NUCOLOUR32 col, NUMTL *mtl) {
+    NUCOLOUR32 lineCol;
     float fx;
     float fy;
     float fw;
@@ -171,20 +172,21 @@ void NuRndrLineRect2di(int x, int y, int w, int h, NUCOLOUR32 col, NUMTL *mtl) {
     fy = y * 0.0625f;
     fw = w * 0.0625f;
     fh = h * 0.0625f;
+    lineCol = col;
     NuRndrBegin2d(3, 7, mtl);
-    NuRndrVtxCol2d(col);
+    NuRndrVtxCol2d(lineCol);
     NuRndrVtxUV2d(0.0f, 0.0f);
     NuRndrAddVtx2d(fx, fy);
-    NuRndrVtxCol2d(col);
+    NuRndrVtxCol2d(lineCol);
     NuRndrVtxUV2d(1.0f, 0.0f);
     NuRndrAddVtx2d(fx + fw, fy);
-    NuRndrVtxCol2d(col);
+    NuRndrVtxCol2d(lineCol);
     NuRndrVtxUV2d(1.0f, 1.0f);
     NuRndrAddVtx2d(fx + fw, fy + fh);
-    NuRndrVtxCol2d(col);
+    NuRndrVtxCol2d(lineCol);
     NuRndrVtxUV2d(0.0f, 1.0f);
     NuRndrAddVtx2d(fx, fy + fh);
-    NuRndrVtxCol2d(col);
+    NuRndrVtxCol2d(lineCol);
     NuRndrVtxUV2d(0.0f, 0.0f);
     NuRndrAddVtx2d(fx, fy);
     NuRndrEnd2d();

@@ -7459,6 +7459,7 @@ address,symbol,size,ctype,unit
 0x005c6590,gameapi/DynoSDK/Contact/ContactTerrainConvex.cpp:__unwindfunclet$?GetManifoldTerrainConvex@@YAPAUContactPoint2@@PAUGeom@@0@Z$0,21,,
 0x005c659b,gameapi/DynoSDK/Contact/ContactTerrainConvex.cpp:__ehhandler$?GetManifoldTerrainConvex@@YAPAUContactPoint2@@PAUGeom@@0@Z,,,
 0x005c65b0,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp:__unwindfunclet$?ClipFeatures@@YAXAAPAUContactPoint2@@PAUGjkFeature@@1AAUVuVec@@M@Z$0,24,,
+0x005c65be,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp:__ehhandler$?ClipFeatures@@YAXAAPAUContactPoint2@@PAUGjkFeature@@1AAUVuVec@@M@Z,,,
 0x005c65d0,gameapi/DynoSDK/Gjk/GjkConvex.cpp:__unwindfunclet$?TimeOfImpact@GjkConvex@@SA_NAAU1@0AAUVuVec@@1AAM@Z$0,18,,
 0x005c65d8,gameapi/DynoSDK/Gjk/GjkConvex.cpp:__ehhandler$?TimeOfImpact@GjkConvex@@SA_NAAU1@0AAUVuVec@@1AAM@Z,,,
 0x005c65f0,gameapi/DynoSDK/Agents/Agent.cpp:__unwindfunclet$?UpdateManifold@Agent@@QAE_NPAUDynoScene@@@Z$0,21,,
@@ -11752,6 +11753,7 @@ address,symbol,size,ctype,unit
 0x005d50f0,??_C@_0O@NCCKHIMA@DynamicPickup?$AA@,,,
 0x005d5100,??_7PickupManager@@6B@,,,
 0x005d514c,??_C@_0O@DLDNCCFF@MaskCollected?$AA@,,,
+0x005d515c,??_C@_0O@HEOJDFFN@FenrahkComing?$AA@,,,
 0x005d5170,??_C@_0L@GCLCPEIH@lego_score?$AA@,,,
 0x005d517c,??_C@_05DFILDJHP@Scope?$AA@,,,
 0x005d5184,??_C@_08DAAFCKEO@hex_char?$AA@,,,
@@ -11762,6 +11764,8 @@ address,symbol,size,ctype,unit
 0x005d51a0,??_C@_0P@CIAFCEFC@wpn_sniper_off?$AA@,,,
 0x005d51b0,__real@c1100000,,,
 0x005d51b4,__real@43fa0000,,,
+0x005d51b8,__real@c3fa0000,,,
+0x005d51bc,??_C@_08FOPCFLJE@hit_zone?$AA@,,,
 0x005d51c8,??_C@_0L@CFEFNGEG@BOSSKILLED?$AA@,,,
 0x005d51d4,??_C@_0O@EHLHONHJ@MaskLostBlack?$AA@,,,
 0x005d51e4,??_C@_0O@BOOAEMEA@MaskLostBrown?$AA@,,,
@@ -15152,6 +15156,7 @@ address,symbol,size,ctype,unit
 0x005ea6dc,??_C@_0BN@FLOPIJFB@Shader?5data?5buffer?5too?5small?$AA@,,,
 0x005ea6fc,??_C@_0BF@CMNLABHA@No?5shader?5parameters?$AA@,,,
 0x005ea714,??_C@_0BE@IMJEBAJ@Should?5not?5get?5here?$AA@,,,
+0x005ea728,__real@4008000000000000,,,
 0x005ea730,??_C@_0BE@FKEKOEFD@?9?9?5Log?5Started?5?9?9?6?6?$AA@,,,
 0x005ea744,??_C@_0BM@OAICNIEF@failed?5to?5create?5log?5file?$CB?$CB?$AA@,,,
 0x005ea760,??_C@_07HPNNHGO@Log?4txt?$AA@,,,
@@ -15927,6 +15932,7 @@ address,symbol,size,ctype,unit
 0x005f1274,??_C@_0O@NMHCLLJJ@Rad?$CI?$CFf?0?$CFf?0?$CFf?$CJ?$AA@,,,
 0x005f1284,??_C@_0BF@EPCAAIHM@?4?2Geoms?2MeshGeom?4cpp?$AA@,,,
 0x005f129c,??_C@_0BC@JMGEFNKM@Extents?$CI?$CFf?0?$CFf?0?$CFf?$CJ?$AA@,,,
+0x005f12b0,gameapi/DynoSDK/Gjk/GjkSimplex.cpp:_PenEps,4,,
 0x005f12b8,??_7logic_error@std@@6B@,,,
 0x005f12c4,??_7length_error@std@@6B@,,,
 0x005f5f64,__real@00000000,,,
@@ -15953,8 +15959,8 @@ address,symbol,size,ctype,unit
 0x005f6a00,game/help.cpp:$T18553,,,
 0x005f6a3c,game/levelmgr.cpp:$T32561,,,
 0x005f6a60,game/levelmgr.cpp:$T32808,,,
-0x005f6a8c,game/pickup.cpp:$T24781,,,
-0x005f6a8c,game/pickup.cpp:$T24818,,,
+0x005f6a8c,game/pickup.cpp:$T24783,,,
+0x005f6a8c,game/pickup.cpp:$T24820,,,
 0x005f6ab0,game/player.cpp:$T27785,,,
 0x005f6adc,game/player.cpp:$T27691,,,
 0x005f6b08,game/player.cpp:$T28944,,,
@@ -16025,7 +16031,7 @@ address,symbol,size,ctype,unit
 0x005f7540,gameapi/DynoSDK/Geoms/BoxGeom.cpp:$T1890,,,
 0x005f7564,gameapi/DynoSDK/Contact/ContactTerrainBox.cpp:$T1508,,,
 0x005f7588,gameapi/DynoSDK/Contact/ContactTerrainConvex.cpp:$T1411,,,
-0x005f75ac,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp:$T2272,,,
+0x005f75ac,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp:$T2281,,,
 0x005f75d0,gameapi/DynoSDK/Gjk/GjkConvex.cpp:$T2605,,,
 0x005f75f4,gameapi/DynoSDK/Agents/Agent.cpp:$T4913,,,
 0x005f7618,gameapi/DynoSDK/Geoms/CapsuleGeom.cpp:$T2544,,,
@@ -19869,6 +19875,8 @@ address,symbol,size,ctype,unit
 0x03543170,gameapi/DynoSDK/Geoms/KdTerrain.cpp:?$S2@?BB@??BionicleCast@KdTerrain@@UAE_NAAUDynoRay@@AAURayResult@@W4RayFlags@@@Z@4IA,4,,
 0x03543174,?theRigidHelper@@3URigidHelper@@A,16,,unplaced/unk_03543174.cpp
 0x03543184,?TriIndex@@3HA,4,,gameapi/DynoSDK/Contact/ContactTerrainBox.cpp
+0x03543190,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp:?Contacts@?BC@??ClipFeatures@@YAXAAPAUContactPoint2@@PAUGjkFeature@@1AAUVuVec@@M@Z@4UContactsHolder@@A,800,,
+0x035434b0,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp:?Planes@?N@??ClipFeatures@@YAXAAPAUContactPoint2@@PAUGjkFeature@@1AAUVuVec@@M@Z@4PAU4@A,320,,
 0x035435f0,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp:?$S5@?N@??ClipFeatures@@YAXAAPAUContactPoint2@@PAUGjkFeature@@1AAUVuVec@@M@Z@4IA,4,,
 0x03543600,?FeatureB@@3UGjkFeature@@A,368,,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp
 0x03543770,?FeatureA@@3UGjkFeature@@A,368,,gameapi/DynoSDK/Contact/ContactConvexConvex.cpp
@@ -19883,6 +19891,7 @@ address,symbol,size,ctype,unit
 0x03544100,gameapi/DynoSDK/Gjk/GjkSimplex.cpp:_facetBuf,1920,,
 0x03544880,gameapi/DynoSDK/Gjk/GjkSimplex.cpp:_qBuf,160,,
 0x03544920,gameapi/DynoSDK/Gjk/GjkSimplex.cpp:?sin_60@?4??penDepth@GjkSimplex@@QAE_NAAUGjkConvex@@0AAUVuVec@@11@Z@4MA,4,,
+0x03544924,gameapi/DynoSDK/Gjk/GjkSimplex.cpp:?$S11@?4??penDepth@GjkSimplex@@QAE_NAAUGjkConvex@@0AAUVuVec@@11@Z@4IA,4,,
 0x03544e6c,_pc_unk_3544e6c,12,,nu2api/numath/nugamma.c
 0x03544ed8,_pc_dbg_text,1024,,nu2api/nucore/nudbgprint.c
 0x035452d8,_pc_dbg_file,4,,nu2api/nucore/nudbgprint.c

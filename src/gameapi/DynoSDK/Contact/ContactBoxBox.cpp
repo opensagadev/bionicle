@@ -210,7 +210,8 @@ ContactPoint2 *GetManifoldBoxBox(Geom *Box0, Geom *Box1) {
                 MaxCosTheta = FabsCosTheta;
             }
         }
-        VuVec T = (*BoxB->Transform)[3] - (*BoxA->Transform)[3];
+        VuVec T;
+        T = (*BoxB->Transform)[3] - (*BoxA->Transform)[3];
         NormalB = (*BoxB->Transform)[FaceB];
         if (T.Dot(NormalA) < 0.0f) {
             NormalA = -NormalA;
@@ -224,19 +225,19 @@ ContactPoint2 *GetManifoldBoxBox(Geom *Box0, Geom *Box1) {
         VuVec UV = (*BoxB->Transform)[U] * BoxB->Extents[U];
         VuVec VV = (*BoxB->Transform)[V] * BoxB->Extents[V];
         VuVec FaceBCentre = NormalB * BoxB->Extents[FaceB] + (*BoxB->Transform)[3];
-        QuadB[0] = VV + (UV + FaceBCentre);
-        QuadB[1] = FaceBCentre + UV - VV;
-        QuadB[2] = FaceBCentre - UV - VV;
-        QuadB[3] = FaceBCentre - UV + VV;
+        VuVec &EdgeV = VV;
+        QuadB[0] = EdgeV + (UV + FaceBCentre);
+        QuadB[1] = FaceBCentre + UV - EdgeV;
+        QuadB[2] = FaceBCentre - UV - EdgeV;
+        QuadB[3] = FaceBCentre - UV + EdgeV;
         for (int j = 0; j < 4; j++) {
             QuadB[j] -= (*BoxA->Transform)[3];
             NuVecInvMtxRotate((NUVEC *)&QuadB[j], (NUVEC *)&QuadB[j], (NUMTX *)BoxA->Transform);
         }
         VuVec Buffer[16];
         int NumPoints = ClipQuadToBoxFace(*BoxA, SepAxis % 3, QuadB, Buffer);
-        int Axis = SepAxis % 3;
         for (int k = 0; k < NumPoints; k++) {
-            float Depth = BoxA->Extents[Axis] - FabsBits(Buffer[k][Axis]);
+            float Depth = BoxA->Extents[SepAxis % 3] - FabsBits(Buffer[k][SepAxis % 3]);
             if (Depth >= 0.0f) {
                 VuMtx *MA = BoxA->Transform;
                 VuVec P;

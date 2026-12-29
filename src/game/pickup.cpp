@@ -2071,24 +2071,26 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                 Vel = &p->Velocity;
                 RayDir[0] = ToFi * Vel->x;
                 RayDir.y = ToFi * Vel->y;
-                RayDir[2] = ToFi * Vel->z;
-                RayDir[1] = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + RayDir[1];
+                VuVec &Dir = RayDir;
+                Dir[2] = ToFi * Vel->z;
+                Dir[1] = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + Dir[1];
                 p->NextCollisionTime = (Game.LevelTime - FRAMETIME) + ToFi;
-                fMag = VuVecMagnitude(&RayDir);
+                fMag = VuVecMagnitude(&Dir);
                 OrigToFi = fMag;
                 if (fMag != 0.0f) {
-                    RayDir *= 1.0f / fMag;
+                    Dir *= 1.0f / fMag;
                     Geom *C;
-                    C = p->Type >= 0x12 ? SceneMgr->SphereCast(*(VuVec *)&p->Mtx.m[3][0], RayDir, p->Radius, 1.0f, OrigToFi, &Result)
-                                        : SceneMgr->SphereCast(*(VuVec *)&p->Mtx.m[3][0], RayDir, p->Radius, OrigToFi, 2, &Result);
+                    RayResult &Hit = Result;
+                    C = p->Type >= 0x12 ? SceneMgr->SphereCast(*(VuVec *)&p->Mtx.m[3][0], Dir, p->Radius, 1.0f, OrigToFi, &Hit)
+                                        : SceneMgr->SphereCast(*(VuVec *)&p->Mtx.m[3][0], Dir, p->Radius, OrigToFi, 2, &Hit);
                     if (C != NULL) {
-                        if (Result.Embedded != 0 && p->Type >= 0x12) {
+                        if (Hit.Embedded != 0 && p->Type >= 0x12) {
                             p->Sleeping = 1;
                         } else {
                             p->NextCollisionTime = (Game.LevelTime - FRAMETIME) + (1.0f / fMag) * OrigToFi * ToFi;
                             if (Game.LevelTime >= p->NextCollisionTime) {
-                                Normal = &Result.HitNormal;
-                                if (Result.HitNormal.y > FLOORNORMALY) {
+                                Normal = &Hit.HitNormal;
+                                if (Hit.HitNormal.y > FLOORNORMALY) {
                                     Normal = (VuVec *)&v010;
                                 }
                                 fDot = p->Velocity.Dot(*Normal);
@@ -2107,9 +2109,9 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                                         p->BounceIndx = p->BounceIndx + 1;
                                     }
                                     if (p->Type >= 100) {
-                                        p->Mtx.m[3][1] = OrigToFi * RayDir[1] + p->Mtx.m[3][1];
+                                        p->Mtx.m[3][1] = OrigToFi * Dir[1] + p->Mtx.m[3][1];
                                     } else {
-                                        VuVecScaleAccum((VuVec *)&p->Mtx.m[3][0], &RayDir, OrigToFi);
+                                        VuVecScaleAccum((VuVec *)&p->Mtx.m[3][0], &Dir, OrigToFi);
                                     }
                                     NormalMove = 0;
                                 }

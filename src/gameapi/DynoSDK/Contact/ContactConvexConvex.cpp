@@ -78,6 +78,14 @@ struct __declspec(align(16)) ContactsHolder {
     }
 };
 
+static __inline float PlaneDist(VuVec &a, VuVec &b) {
+    return a.x * b.x + (a.y * b.y) + (a.z * b.z);
+}
+
+static __inline float NormalDot(VuVec &a, VuVec &b) {
+    return (a.x * b.x) + (a.y * b.y) + a.z * b.z;
+}
+
 /* Contact points for two features, A's against B's, along Normal (A to B). */
 void ClipFeatures(ContactPoint2 *&Manifold, GjkFeature *Fa, GjkFeature *Fb, VuVec &Normal, float Depth) {
     VuVec OrigonalNorm = -Normal;
@@ -89,8 +97,7 @@ void ClipFeatures(ContactPoint2 *&Manifold, GjkFeature *Fa, GjkFeature *Fb, VuVe
         Normal = -Normal;
     }
     if (Fa->NumPoints == 1) {
-        VuVec v = ScaleFwd(Fa->Radius, Normal);
-        VuVec Point = v.AddFwd(Fa->Cp);
+        VuVec Point = Fa->Cp + Normal * Fa->Radius;
         ContactPoint2 *Cp = new (0) ContactPoint2(Point, OrigonalNorm, Depth, 0, 0, 0, 0);
         Cp->Next = Manifold;
         Manifold = Cp;
@@ -115,9 +122,12 @@ void ClipFeatures(ContactPoint2 *&Manifold, GjkFeature *Fa, GjkFeature *Fb, VuVe
         int NumContacts = ClipPolyToPlanes(Fb->NumPoints, Fa->NumPoints, Fa->Points, Planes, Contacts);
         float RadSum = Fb->Radius + Fa->Radius;
         for (int i = 0; i < NumContacts; i++) {
-            VuVec Delta = SubFwd(((VuVec *)Contacts)[i], Fb->Points[0]);
-            float PDepth = ClipDot(Delta, Fb->Normal);
-            float fDot = ClipDot(Fb->Normal, Normal);
+            VuVec Delta;
+            Delta = SubFwd(((VuVec *)Contacts)[i], Fb->Points[0]);
+            VuVec &FaceNorm = Fb->Normal;
+            VuVec &Norm = Normal;
+            float PDepth = PlaneDist(Delta, FaceNorm);
+            float fDot = NormalDot(FaceNorm, Norm);
             if (fDot != 0.0f) {
                 float depth = PDepth / fDot + RadSum;
                 if (depth > 0.0f) {

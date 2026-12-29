@@ -1752,12 +1752,12 @@ void FPSPlayer::ProcessHitZone() {
         {
             float fMag;
             fMag = VuVecMagnitudeCall(&hitVec);
-            hitVec.y = hitVec.y / fMag;
+            hitVec.y = (hitVec.y / fMag);
         }
         {
             float fMag;
             fMag = VuVecMagnitudeCall(&hitVec);
-            hitVec.z = hitVec.z / fMag;
+            hitVec.z = (hitVec.z / fMag);
         }
         {
             VuVec ZLook;
@@ -1766,8 +1766,8 @@ void FPSPlayer::ProcessHitZone() {
 
             ZLook.x = CameraMtx.m[2][0];
             ZLook.z = CameraMtx.m[2][2];
-            hitAngle = ((float)NuAtan2D(hitVec.x, hitVec.z) * 1.5258789e-05f) * 360.0f;
-            lookAngle = ((float)NuAtan2D(ZLook.x, ZLook.z) * 1.5258789e-05f) * 360.0f;
+            hitAngle = (((float)NuAtan2D(hitVec.x, hitVec.z) * 1.5258789e-05f) * 360.0f);
+            lookAngle = (((float)NuAtan2D(ZLook.x, ZLook.z) * 1.5258789e-05f) * 360.0f);
             Angle = (hitAngle - lookAngle) + 180.0f;
         }
         hitWin->aangle[0] = Angle;

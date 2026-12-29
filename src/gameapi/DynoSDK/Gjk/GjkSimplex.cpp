@@ -230,6 +230,25 @@ void RotMtxFromQuart(VuMtx &M, VuVec &q) {
 /* GJK found the origin inside A - B; this expands the simplex into a polytope (the EPA) and
  * grows it towards the origin's nearest face of the Minkowski difference: v is the
  * penetration direction, pa and pb the contact points on A and B. */
+static const float PenEps = 0.00001f;
+
+static __inline float VuVecDot(const VuVec &a, const VuVec &b) {
+    float x = a.x * b.x;
+    float y = a.y * b.y;
+    float z = a.z * b.z;
+    return x + y + z;
+}
+
+static __inline VuVec RotateVec(VuVec &v, VuMtx &m) {
+    VuVec Temp;
+    NuVecMtxTransform((NUVEC *)&Temp, (NUVEC *)&v, (NUMTX *)&m);
+    return Temp;
+}
+
+static __inline bool LinkFacets(GjkFacet *Facet, int Edge, GjkFacet *Other, int OtherEdge) {
+    return Facet->link(Edge, Other, OtherEdge);
+}
+
 bool GjkSimplex::penDepth(GjkConvex &a, GjkConvex &b, VuVec &v, VuVec &pa, VuVec &pb) {
     GjkFacet *facet;
     int num_verts;
@@ -247,40 +266,23 @@ bool GjkSimplex::penDepth(GjkConvex &a, GjkConvex &b, VuVec &v, VuVec &pa, VuVec
             return false;
         case 2: {
             VuVec dir = SubFwd(yBuf[1], yBuf[0]);
-            int axis;
             VuMtx rot_mat;
-            VuVec Quart;
-            VuVec Temp;
             VuVec aux1;
-            VuVec aux2;
-            VuVec aux3;
             VuVec vNeg;
-
             NuVecNorm((NUVEC *)&dir, (NUVEC *)&dir);
             dir[3] = 1.0f;
-            axis = SmallestAxis(dir);
+            int axis = SmallestAxis(dir);
             static float sin_60 = (float)sqrt(3.0) * 0.5f;
+            VuVec Quart;
             Quart.x = dir[0] * sin_60;
             Quart.y = dir[1] * sin_60;
             Quart.w = 0.5f;
             Quart.z = dir[2] * sin_60;
             RotMtxFromQuart(rot_mat, Quart);
-            {
-                VuVec axisVec;
-
-                axisVec.x = (float)(axis == 0);
-                axisVec.y = (float)(axis == 1);
-                axisVec.z = (float)(axis == 2);
-                axisVec.w = 1.0f;
-                NuVecCross((NUVEC *)&aux1, (NUVEC *)&dir, (NUVEC *)&axisVec);
-            }
-            NuVecMtxTransform((NUVEC *)&Temp, (NUVEC *)&aux1, (NUMTX *)&rot_mat);
-            aux2.x = Temp.x;
-            aux2.y = Temp.y;
-            aux2.z = Temp.z;
-            aux2.w = Temp.w;
-            NuVecMtxTransform((NUVEC *)&Temp, (NUVEC *)&aux2, (NUMTX *)&rot_mat);
-            aux3 = Temp;
+            VuVec axisVec((float)(axis == 0), (float)(axis == 1), (float)(axis == 2), 1.0f);
+            NuVecCross((NUVEC *)&aux1, (NUVEC *)&dir, (NUVEC *)&axisVec);
+            VuVec aux2 = RotateVec(aux1, rot_mat);
+            VuVec aux3 = RotateVec(aux2, rot_mat);
             pBuf[2] = a.SupportPoint(aux1);
             vNeg = -aux1;
             qBuf[2] = b.SupportPoint(vNeg);
@@ -313,7 +315,6 @@ bool GjkSimplex::penDepth(GjkConvex &a, GjkConvex &b, VuVec &v, VuVec &pa, VuVec
             VuVec v2 = SubFwd(yBuf[2], yBuf[0]);
             VuVec vv;
             VuVec vNeg;
-
             NuVecCross((NUVEC *)&vv, (NUVEC *)&v1, (NUVEC *)&v2);
             pBuf[3] = a.SupportPoint(vv);
             vNeg = -vv;
@@ -357,45 +358,38 @@ bool GjkSimplex::penDepth(GjkConvex &a, GjkConvex &b, VuVec &v, VuVec &pa, VuVec
                 do {
                     facet = PopFacet();
                     if (!facet->m_obsolete) {
-                        int index;
-                        float far_dist;
-                        GjkFacet *first;
-                        GjkFacet *last;
-                        GjkFacet *nf;
-                        int i;
-
                         VuVec vNeg = -facet->getClosest();
-
                         pBuf[num_verts] = a.SupportPoint(facet->getClosest());
                         qBuf[num_verts] = b.SupportPoint(vNeg);
                         yBuf[num_verts] = pBuf[num_verts] - qBuf[num_verts];
-                        index = num_verts++;
-                        far_dist = yBuf[index].Dot(facet->getClosest());
+                        int index = num_verts++;
+                        float far_dist = VuVecDot(facet->getClosest(), yBuf[index]);
                         far_dist = far_dist / facet->m_dist2 * far_dist;
                         if (!(upper_bound2 < far_dist)) {
                             upper_bound2 = far_dist;
                         }
-                        if (upper_bound2 <= facet->m_dist2 * 9.99999975e-06f) {
+                        if (upper_bound2 <= facet->m_dist2 * PenEps) {
                             goto done;
                         }
                         facet->silhouette(yBuf[index], EdgeBuffer, NumEdges);
                         if (NumEdges == 0) {
                             return false;
                         }
-                        first = AddFacet(EdgeBuffer[0].getTarget(), EdgeBuffer[0].getSource(), index, facet->getDist2(), upper_bound2);
+                        GjkFacet *first =
+                            AddFacet(EdgeBuffer[0].getTarget(), EdgeBuffer[0].getSource(), index, facet->getDist2(), upper_bound2);
                         if (!first) {
                             goto done;
                         }
                         first->link(0, EdgeBuffer[0].m_facet, EdgeBuffer[0].m_index);
-                        i = 1;
-                        last = first;
-                        while (i != NumEdges) {
-                            nf = AddFacet(EdgeBuffer[i].getTarget(), EdgeBuffer[i].getSource(), index, facet->getDist2(), upper_bound2);
-                            if (!nf || !nf->link(0, EdgeBuffer[i].m_facet, EdgeBuffer[i].m_index) || !nf->link(2, last, 1)) {
+                        int i = 1;
+                        GjkFacet *last = first;
+                        for (; i != NumEdges; i++) {
+                            GjkFacet *nf =
+                                AddFacet(EdgeBuffer[i].getTarget(), EdgeBuffer[i].getSource(), index, facet->getDist2(), upper_bound2);
+                            if (!nf || !LinkFacets(nf, 0, EdgeBuffer[i].m_facet, EdgeBuffer[i].m_index) || !LinkFacets(nf, 2, last, 1)) {
                                 break;
                             }
                             last = nf;
-                            i++;
                         }
                         if (i != NumEdges) {
                             goto done;
