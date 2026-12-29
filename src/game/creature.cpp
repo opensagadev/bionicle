@@ -794,17 +794,12 @@ static int AnimPriority(int id) {
 VuVecData BadJumpPos;
 
 void Creature::UpdateAiJump() {
-    float Ratio = 0.0f;
-    float Sxz;
-    float Jxz;
-    float Sy;
-    int Flags;
-    int mask;
+    int Flags = *(int *)((char *)&CPad + 0x28);
 
-    Flags = *(int *)((char *)&CPad + 0x28);
-    int i;
     if (CPad.aijump != 0 || (Flags & 0x30) != 0) {
         if (ContextMove == 0) {
+            int mask;
+
             ContextMove = 1;
             ContextStage = 0;
             if (CPad.aijump != 0) {
@@ -831,12 +826,11 @@ void Creature::UpdateAiJump() {
                     mask = 2;
                 }
             }
-            for (i = 0; i < cdata->NumJumps; i++) {
-                if (!(cdata->Jumps[i]->Set == AnimSet && (mask & cdata->Jumps[i]->Flags) != 0)) {
-                    continue;
+            for (int i = 0; i < cdata->NumJumps; i++) {
+                if (cdata->Jumps[i]->Set == AnimSet && (mask & cdata->Jumps[i]->Flags) != 0) {
+                    JumpData = cdata->Jumps[i];
+                    break;
                 }
-                JumpData = cdata->Jumps[i];
-                break;
             }
         }
         *(int *)((char *)&CPad + 0x28) = Flags & ~0x38;
@@ -845,62 +839,70 @@ void Creature::UpdateAiJump() {
         return;
     }
     if (ContextStage == 0) {
-        AnimQueue.PushRaw(1, 0, JumpData->Anim[0], 0, 1.0f, 3);
-        if (((1 << CData.AF_JUMP) & CharInst->anim_flags) == 0) {
-            return;
-        }
-        ContextStage = 1;
-        if (ai_x218 == NULL && JumpToPos == NULL) {
-            *(VuVec *)&BadJumpPos = GetPos();
-            return;
-        }
+        AnimQueue.PushState(JumpData->Anim[0], 0, 0, 1.0f, 3);
+        if ((CharInst->anim_flags & (1 << CData.AF_JUMP)) != 0) {
+            ContextStage = 1;
+            if (ai_x218 == NULL && JumpToPos == NULL) {
+                *(VuVec *)&BadJumpPos = GetPos();
+            } else {
+                float Ratio;
+                float Sxz;
+                float Sy;
+                float Jxz;
+                VuVec Rel;
 
-        VuVec Dest;
-        if (JumpToPos != NULL) {
-            *(NUVEC *)&Dest = *JumpToPos;
-        } else {
-            *(NUVEC *)&Dest = *(NUVEC *)(ai_x218 + 4);
+                {
+                    VuVec Dest;
+                    if (JumpToPos != NULL) {
+                        Dest[0] = (&JumpToPos->x)[0];
+                        Dest[1] = (&JumpToPos->x)[1];
+                        Dest[2] = (&JumpToPos->x)[2];
+                    } else {
+                        *(NUVEC *)&Dest = *(NUVEC *)(ai_x218 + 4);
+                    }
+                    VuVec &Pos = GetPos();
+                    Rel.x = Dest.x - Pos.x;
+                    Rel.y = Dest.y - Pos.y;
+                    Rel.z = Dest.z - Pos.z;
+                }
+                Rel += TERRCHAR(this).RadiusOffset;
+                Sxz = NuFsqrt(Rel.x * Rel.x + Rel.z * Rel.z);
+                if (Sxz == 0.0f) {
+                    Sxz = 0.0001f;
+                }
+                VuVec Nrm = Rel;
+                NuVecNorm((NUVEC *)&Nrm, (NUVEC *)&Nrm);
+                Nrm.w = 1.0f;
+                VuVec Up = VuVec(0.0f, 1.0f, 0.0f);
+                VuVec JumpDir;
+                JumpDir = Nrm + Up;
+                NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
+                JumpDir.w = 1.0f;
+                if (JumpRatio == 2) {
+                    JumpDir += Up;
+                    NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
+                    JumpDir.w = 1.0f;
+                } else if (JumpRatio == 1) {
+                    JumpDir += Nrm;
+                    NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
+                    JumpDir.w = 1.0f;
+                }
+                Jxz = NuFsqrt(JumpDir.x * JumpDir.x + JumpDir.z * JumpDir.z);
+                if (Jxz == 0.0f) {
+                    Jxz = 0.001f;
+                }
+                Ratio = JumpDir.y / Jxz;
+                Sy = Rel.y - Sxz * Ratio;
+                Sy = NuFsqrt(Sxz * AIGravityAccel * Sxz / (Sy + Sy));
+                VuVec *Vel = &TERRCHAR(this).Velocity;
+                Vel->x = Rel.x * (Sy / Sxz);
+                Vel->y = 0.0f * (Sy / Sxz);
+                Vel->z = (Sy / Sxz) * Rel.z;
+                VuVecScaleAccum(Vel, (VuVec *)&v010, Sy * Ratio);
+                JumpFlag = 1;
+                JumpTime = Game.LevelTime + 0.5f;
+            }
         }
-        VuVec Rel;
-        Rel.x = Dest.x - GetPos().x;
-        Rel.y = Dest.y - GetPos().y;
-        Rel.z = Dest.z - GetPos().z;
-        Rel += TERRCHAR(this).RadiusOffset;
-        Sxz = NuFsqrt(Rel.x * Rel.x + Rel.z * Rel.z);
-        if (Sxz == 0.0f) {
-            Sxz = 0.0001f;
-        }
-        VuVec Nrm = Rel;
-        NuVecNorm((NUVEC *)&Nrm, (NUVEC *)&Nrm);
-        Nrm.w = 1.0f;
-        VuVec Up = VuVec(0.0f, 1.0f, 0.0f);
-        VuVec JumpDir;
-        JumpDir = Nrm + Up;
-        NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
-        JumpDir.w = 1.0f;
-        if (JumpRatio == 2) {
-            JumpDir += Up;
-            NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
-            JumpDir.w = 1.0f;
-        } else if (JumpRatio == 1) {
-            JumpDir += Nrm;
-            NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
-            JumpDir.w = 1.0f;
-        }
-        Jxz = NuFsqrt(JumpDir.x * JumpDir.x + JumpDir.z * JumpDir.z);
-        if (Jxz == 0.0f) {
-            Jxz = 0.001f;
-        }
-        Ratio = JumpDir.y / Jxz;
-        Sy = Rel.y - Sxz * Ratio;
-        Sy = NuFsqrt(Sxz * AIGravityAccel * Sxz / (Sy + Sy));
-        VuVec *Vel = &TERRCHAR(this).Velocity;
-        Vel->x = Rel.x * (Sy / Sxz);
-        Vel->y = 0.0f * (Sy / Sxz);
-        Vel->z = (Sy / Sxz) * Rel.z;
-        VuVecScaleAccum(Vel, (VuVec *)&v010, Sy * Ratio);
-        JumpFlag = 1;
-        JumpTime = Game.LevelTime + 0.5f;
         return;
     }
     if (ContextStage == 1) {
@@ -908,9 +910,9 @@ void Creature::UpdateAiJump() {
             ContextMove = 0;
             ContextStage = 0;
             JumpToPos = NULL;
-            AnimQueue.PushRaw(1, 0, JumpData->Anim[2], 0, 1.0f, 3);
+            AnimQueue.PushState(JumpData->Anim[2], 0, 0, 1.0f, 3);
         } else {
-            AnimQueue.PushRaw(1, 0, JumpData->Anim[1], 0, 1.0f, 3);
+            AnimQueue.PushState(JumpData->Anim[1], 0, 0, 1.0f, 3);
         }
     }
 }

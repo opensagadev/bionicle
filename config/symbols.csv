@@ -19867,7 +19867,7 @@ address,symbol,size,ctype,unit
 0x0351fbbc,?shadergen_flags_bc@@3HA,4,,nu2api/nu3d/pc/shadergen.cpp
 0x0351fbc0,?shadergen_line@@3PADA,128,,nu2api/nu3d/pc/shadergen.cpp
 0x0351fc40,?BigBuffer@@3UGuiMemBuf@@A,16,,unplaced/unk_0351fc40.cpp
-0x0351fc50,?pc_vertex_declarations_by_flags@@3PAPAXA,77760,,nu2api/nu3d/pc/nushaderdecl.cpp
+0x0351fc50,?pc_vertex_declarations_by_flags@@3PAY8222114221PAXA,77760,,nu2api/nu3d/pc/nushaderdecl.cpp
 0x03532c10,?pc_shader_manager@@3PAUPC_SHADER_MANAGER_VIEW@@A,4,,nu2api/nu3d/pc/nushadermanager_gen.cpp
 0x03532c20,?water_table@@3PAUnuvec4_s@@A,512,,nu2api/nu3d/pc/nushaderobjectbase.cpp
 0x03532e20,?water_table_mtl@@3PAUnumtl_s@@A,4,,nu2api/nu3d/pc/nushaderobjectbase.cpp

@@ -317,7 +317,7 @@ char *GenSplineGetName(SPLINEHOLDER *Holder) {
 }
 
 int GenSplineGetNumPoints(SPLINEHOLDER *Holder, int AllPoints) {
-    if (Holder != NULL && Holder->Data != NULL) {
+    if (Holder != NULL) {
         return GenSplineGetNumPoints(Holder->Data, Holder->Type, AllPoints);
     }
     return 0;
@@ -1579,10 +1579,13 @@ COLLSPLINE *GenerateCollSpline(SPLINEHOLDER *Holder, SPLINEHOLDER *MatchHolder, 
     int NumMatchPoints;
     int i;
 
-    if (Holder == NULL || Holder->Data == NULL) {
+    if (Holder == NULL) {
         return NULL;
     }
-    NumOriginalPoints = GenSplineGetNumPoints(Holder->Data, Holder->Type, 1);
+    if (Holder->Data == NULL) {
+        return NULL;
+    }
+    NumOriginalPoints = GenSplineGetNumPoints(Holder, 1);
     NumMatchPoints = GenSplineGetNumPoints(MatchHolder, 1);
     if (NumOriginalPoints < 2 || (NumMatchPoints != 0 && NumOriginalPoints != NumMatchPoints)) {
         return NULL;
