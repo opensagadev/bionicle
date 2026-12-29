@@ -5339,6 +5339,23 @@ void LevelManager::FindPuzzleCutscenes(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     }
 }
 
+static __inline void VuVecSub(VuVec *Out, VuVec *a, VuVec *b) {
+    Out->x = a->x - b->x;
+    Out->y = a->y - b->y;
+    Out->z = a->z - b->z;
+}
+
+static __inline void VuVecAdd(VuVec *Out, VuVec *a, VuVec *b) {
+    Out->x = a->x + b->x;
+    Out->y = a->y + b->y;
+    Out->z = a->z + b->z;
+}
+
+static __inline void SetTrans(VuMtx *Mtx, VuVec *Pos) {
+    Copy4((VuVec *)&Mtx->m[3][0], Pos);
+    Mtx->m[3][3] = 1.0f;
+}
+
 void LevelManager::FindContextMovement(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     TARGETHOLDER *TargetH;
     SPLINEHOLDER Spline;
@@ -5406,13 +5423,13 @@ void LevelManager::FindContextMovement(VARIPTR *Buffer, VARIPTR *BufferEnd) {
             Data->TargetHolder = TargetH;
             Buffer->intaddr = ((Buffer->intaddr + 15) & ~15) + MemSize;
             memset(Data->TargetHolder, 0, MemSize);
-            i = 0;
-            while (i < Data->NumTargets) {
+            for (i = 0; i < Data->NumTargets; i++, TargetH++, Point++) {
                 TargetH->Radius = 1.0f;
-                TargetH->RadiusYScale = 1.0f;
                 TargetH->RadiusSqr = 1.0f;
+                TargetH->RadiusYScale = 1.0f;
                 TargetH->MaxTargetRange = 160.0f;
                 TargetH->NumSubTargets = 0;
+                TargetH->pMin = &TargetH->Min;
                 TargetH->pMax = &TargetH->Max;
                 TargetH->Mtx = &TargetH->Mtx0;
                 TargetH->Targetable = 1;
@@ -5420,18 +5437,9 @@ void LevelManager::FindContextMovement(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 TargetH->ContextInterest = 1;
                 TargetH->DamageFn = NULL;
                 TargetH->DamageFnDataParent = NULL;
-                TargetH->Min.x = Point->x - v111.x;
-                TargetH->pMin = &TargetH->Min;
-                TargetH->Min.y = Point->y - v111.y;
-                TargetH->Min.z = Point->z - v111.z;
-                TargetH->pMax->x = v111.x + Point->x;
-                TargetH->pMax->y = v111.y + Point->y;
-                TargetH->pMax->z = v111.z + Point->z;
-                Copy4((VuVec *)&TargetH->Mtx0.m[3][0], Point);
-                i++;
-                TargetH++;
-                TargetH->Mtx0.m[3][3] = 1.0f;
-                Point++;
+                VuVecSub(TargetH->pMin, Point, (VuVec *)&v111);
+                VuVecAdd(TargetH->pMax, Point, (VuVec *)&v111);
+                SetTrans(&TargetH->Mtx0, Point);
             }
         }
         Data->Active = Data->InitialActive;

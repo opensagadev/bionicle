@@ -2832,6 +2832,12 @@ static int NUMSPINESDRAW = 4;
 static int DRAWLINKSMETHOD = 1;
 
 /* A matrix copied float by float (the compiler copies each through a register). */
+static __inline void VuVecAdd(VuVec *Out, VuVec *a, VuVec *b) {
+    Out->x = a->x + b->x;
+    Out->y = a->y + b->y;
+    Out->z = a->z + b->z;
+}
+
 static void CopyMtx16(VuMtx *d, VuMtx *s) {
     d->m[0][0] = s->m[0][0];
     d->m[0][1] = s->m[0][1];
@@ -2851,6 +2857,12 @@ static void CopyMtx16(VuMtx *d, VuMtx *s) {
     d->m[3][3] = s->m[3][3];
 }
 
+static __inline void OffsetJointMtx(VuMtx *Out, VuMtx *Main, VuMtx *Offset) {
+    CopyMtx16(Out, Main);
+    MtxMul(Out, Offset, Main);
+    VuVecAdd((VuVec *)Out->m[3], (VuVec *)Offset->m[3], (VuVec *)Main->m[3]);
+}
+
 void SpineResidentManager::DrawLinks() {
     int NumLinks;
     VuMtx Mtx[20];
@@ -2861,12 +2873,7 @@ void SpineResidentManager::DrawLinks() {
 
     for (i = 0; i < 20; i++) {
         MtxMul(&OrigMtx[i], &Parent->Toy.SpineJointsMtx[i], &Parent->Toy.DrawMtx);
-        CopyMtx16(&Mtx[i], &Parent->Toy.SpineJointsMtx[i]);
-        MtxMul(&Mtx[i], &JointOffsetMtx[i], &Parent->Toy.SpineJointsMtx[i]);
-        VuMtx *pJointOffsetMtx = &JointOffsetMtx[i];
-        Mtx[i].m[3][0] = pJointOffsetMtx->m[3][0] + Parent->Toy.SpineJointsMtx[i].m[3][0];
-        Mtx[i].m[3][1] = pJointOffsetMtx->m[3][1] + Parent->Toy.SpineJointsMtx[i].m[3][1];
-        Mtx[i].m[3][2] = Parent->Toy.SpineJointsMtx[i].m[3][2] + pJointOffsetMtx->m[3][2];
+        OffsetJointMtx(&Mtx[i], &Parent->Toy.SpineJointsMtx[i], &JointOffsetMtx[i]);
         MtxMul(&Mtx[i], &Mtx[i], &Parent->Toy.DrawMtx);
     }
     if (DRAWLINKSMETHOD == 0) {
@@ -3218,6 +3225,19 @@ void SpineResidentManager::ProcessLinks() {
 extern VuVecData v100;
 extern VuVecData v001;
 
+static __inline void VuVecNorm(VuVec *Out, VuVec *a) {
+    NuVecNorm((NUVEC *)Out, (NUVEC *)a);
+    Out->w = 1.0f;
+}
+
+static __inline void CombineMtx(VuMtx *Out, VuMtx *Main, VuMtx *Offset) {
+    CopyMtx16(Out, Main);
+    MtxMul(Out, Offset, Main);
+    (*Out)[3][0] = (*Offset)[3][0] + (*Main)[3][0];
+    (*Out)[3][1] = (*Offset)[3][1] + (*Main)[3][1];
+    (*Out)[3][2] = (*Offset)[3][2] + (*Main)[3][2];
+}
+
 void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, float TweenMultDelta, float InitialTween) {
     VuVec TempVec;
     VuVec TweenVec;
@@ -3231,8 +3251,6 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
     VuVec DefaultLocalPos[20];
     VuMtx *LinkMtxCurrent;
     VuMtx *LinkMtxLast;
-    VuMtx *OffsetLast;
-    VuMtx *OffsetCurrent;
     VuMtx *First;
     int i;
     int JointIdCurrent;
@@ -3243,10 +3261,8 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
         VuVecTween(&ROW(*First, 0), &ROW(*First, 0), (VuVec *)&v100, InitialTween);
         VuVecTween(&ROW(*First, 1), &ROW(*First, 1), (VuVec *)&v010, InitialTween);
         VuVecTween(&ROW(*First, 2), &ROW(*First, 2), (VuVec *)&v001, InitialTween);
-        NuVecNorm((NUVEC *)&ROW(*First, 0), (NUVEC *)&ROW(*First, 0));
-        (*First)[0][3] = 1.0f;
-        NuVecNorm((NUVEC *)&ROW(*First, 1), (NUVEC *)&ROW(*First, 1));
-        (*First)[1][3] = 1.0f;
+        VuVecNorm(&ROW(*First, 0), &ROW(*First, 0));
+        VuVecNorm(&ROW(*First, 1), &ROW(*First, 1));
         NuVecCross((NUVEC *)&ROW(*First, 2), (NUVEC *)&ROW(*First, 0), (NUVEC *)&ROW(*First, 1));
         NuVecCross((NUVEC *)&ROW(*First, 1), (NUVEC *)&ROW(*First, 2), (NUVEC *)&ROW(*First, 0));
         for (i = 0; i < 3; i++) {
@@ -3265,29 +3281,18 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
         if (i1 == 1) {
             CopyMtx16(&LastJointMtx, LinkMtxLast);
         } else {
-            OffsetLast = &JointOffsetMtx[JointIdLast];
-            CopyMtx16(&LastJointMtx, LinkMtxLast);
-            MtxMul(&LastJointMtx, OffsetLast, LinkMtxLast);
-            for (i = 0; i < 3; i++) {
-                LastJointMtx[3][i] = (*OffsetLast)[3][i] + (*LinkMtxLast)[3][i];
-            }
+            CombineMtx(&LastJointMtx, LinkMtxLast, &JointOffsetMtx[JointIdLast]);
         }
-        OffsetCurrent = &JointOffsetMtx[JointIdCurrent];
-        CopyMtx16(&CurrentJointMtx, LinkMtxCurrent);
-        MtxMul(&CurrentJointMtx, OffsetCurrent, LinkMtxCurrent);
-        CurrentJointMtx[3][0] = (*OffsetCurrent)[3][0] + (*LinkMtxCurrent)[3][0];
-        CurrentJointMtx[3][1] = (*OffsetCurrent)[3][1] + (*LinkMtxCurrent)[3][1];
-        CurrentJointMtx[3][2] = (*OffsetCurrent)[3][2] + (*LinkMtxCurrent)[3][2];
+        CombineMtx(&CurrentJointMtx, LinkMtxCurrent, &JointOffsetMtx[JointIdCurrent]);
         NuVecInvMtxTransform((NUVEC *)&DefaultLocalPos[JointIdCurrent], (NUVEC *)&ROW(CurrentJointMtx, 3), (NUMTX *)&LastJointMtx);
-        NuVecNorm((NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 2), (NUVEC *)&DefaultLocalPos[JointIdCurrent]);
-        DefaultLocalMtx[JointIdCurrent].m[2][3] = 1.0f;
+        VuVecNorm(&ROW(DefaultLocalMtx[JointIdCurrent], 2), &DefaultLocalPos[JointIdCurrent]);
         NuVecCross((NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 0), (NUVEC *)&v010, (NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 2));
         NuVecCross((NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 1), (NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 2),
                    (NUVEC *)&ROW(DefaultLocalMtx[JointIdCurrent], 0));
-        for (i = 0; i < 3; i++) {
-            DefaultLocalMtx[JointIdCurrent].m[i][3] = 0.0f;
-        }
-        SetTransInl(&DefaultLocalMtx[JointIdCurrent], *(VuVec *)&v000);
+        DefaultLocalMtx[JointIdCurrent].m[0][3] = 0.0f;
+        DefaultLocalMtx[JointIdCurrent].m[1][3] = 0.0f;
+        DefaultLocalMtx[JointIdCurrent].m[2][3] = 0.0f;
+        *(VuVec *)&DefaultLocalMtx[JointIdCurrent].m[3] = *(VuVec *)&v000;
         DefaultLocalMtx[JointIdCurrent].m[3][3] = 1.0f;
     }
     SetTransInl(&DefaultLocalMtx[0], *(VuVec *)&v000);
@@ -3304,21 +3309,12 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
     VuVec TempVec2;
     for (i = 1; NumLinks > i; i++) {
         if (Links[i] >= 0) {
-            JointIdLast = abs(Links[i - 1]);
             JointIdCurrent = abs(Links[i]);
+            JointIdLast = abs(Links[i - 1]);
             LinkMtxCurrent = &Parent->Toy.SpineJointsMtx[JointIdCurrent];
             LinkMtxLast = &Parent->Toy.SpineJointsMtx[JointIdLast];
-            CopyMtx16(&LastJointMtx, LinkMtxLast);
-            MtxMul(&LastJointMtx, &JointOffsetMtx[JointIdLast], LinkMtxLast);
-            LastJointMtx[3][0] = JointOffsetMtx[JointIdLast].m[3][0] + (*LinkMtxLast)[3][0];
-            LastJointMtx[3][1] = JointOffsetMtx[JointIdLast].m[3][1] + (*LinkMtxLast)[3][1];
-            LastJointMtx[3][2] = JointOffsetMtx[JointIdLast].m[3][2] + (*LinkMtxLast)[3][2];
-            CopyMtx16(&CurrentJointMtx, LinkMtxCurrent);
-            OffsetCurrent = &JointOffsetMtx[JointIdCurrent];
-            MtxMul(&CurrentJointMtx, OffsetCurrent, LinkMtxCurrent);
-            CurrentJointMtx[3][0] = (*OffsetCurrent)[3][0] + (*LinkMtxCurrent)[3][0];
-            CurrentJointMtx[3][1] = (*OffsetCurrent)[3][1] + (*LinkMtxCurrent)[3][1];
-            CurrentJointMtx[3][2] = (*OffsetCurrent)[3][2] + (*LinkMtxCurrent)[3][2];
+            CombineMtx(&LastJointMtx, LinkMtxLast, &JointOffsetMtx[JointIdLast]);
+            CombineMtx(&CurrentJointMtx, LinkMtxCurrent, &JointOffsetMtx[JointIdCurrent]);
             NuVecMtxTransform((NUVEC *)&TempVec, (NUVEC *)&DefaultLocalPos[JointIdCurrent], (NUMTX *)&LastJointMtx);
             VuVecTween(&TweenVec, &TempVec, &ROW(CurrentJointMtx, 3), BaseTweenVal);
             MtxMul(&DMtx, &DefaultLocalMtx[JointIdCurrent], &LastJointMtx);
@@ -3327,8 +3323,7 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
             DMtx[2][3] = 0.0f;
             DMtx[3][3] = 1.0f;
             NuVecInvMtxTransform((NUVEC *)&TempVec2, (NUVEC *)&TweenVec, (NUMTX *)&DMtx);
-            NuVecNorm((NUVEC *)&ROW(TempMtx, 2), (NUVEC *)&TempVec2);
-            TempMtx[2][3] = 1.0f;
+            VuVecNorm(&ROW(TempMtx, 2), &TempVec2);
             NuVecCross((NUVEC *)&ROW(TempMtx, 0), (NUVEC *)&v010, (NUVEC *)&ROW(TempMtx, 2));
             NuVecCross((NUVEC *)&ROW(TempMtx, 1), (NUVEC *)&ROW(TempMtx, 2), (NUVEC *)&ROW(TempMtx, 0));
             ROW(TempMtx, 3) = *(VuVec *)&v000;
@@ -3338,13 +3333,13 @@ void SpineResidentManager::ProcessLink(int LockLast, int *Links, int NumLinks, f
             NewTempVec.x = TweenVec.x - (*LinkMtxCurrent)[3][0];
             NewTempVec.y = TweenVec.y - (*LinkMtxCurrent)[3][1];
             NewTempVec.z = TweenVec.z - (*LinkMtxCurrent)[3][2];
-            SetMtxIdentityInl(OffsetCurrent);
-            CopyMtx16(OffsetCurrent, &TempMtx);
-            *(_VUVEC *)&ROW(*OffsetCurrent, 3) = *(_VUVEC *)&NewTempVec;
-            (*OffsetCurrent)[0][3] = 0.0f;
-            (*OffsetCurrent)[1][3] = 0.0f;
-            (*OffsetCurrent)[2][3] = 0.0f;
-            (*OffsetCurrent)[3][3] = 1.0f;
+            SetMtxIdentityInl(&JointOffsetMtx[JointIdCurrent]);
+            CopyMtx16(&JointOffsetMtx[JointIdCurrent], &TempMtx);
+            *(_VUVEC *)&ROW(JointOffsetMtx[JointIdCurrent], 3) = *(_VUVEC *)&NewTempVec;
+            (JointOffsetMtx[JointIdCurrent])[0][3] = 0.0f;
+            (JointOffsetMtx[JointIdCurrent])[1][3] = 0.0f;
+            (JointOffsetMtx[JointIdCurrent])[2][3] = 0.0f;
+            (JointOffsetMtx[JointIdCurrent])[3][3] = 1.0f;
         }
         BaseTweenVal = BaseTweenVal * TweenMultDelta;
     }

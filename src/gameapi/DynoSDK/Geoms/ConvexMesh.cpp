@@ -224,39 +224,38 @@ VuVec ConvexMesh::SupportPoint(const VuVec &v) {
     return InlineMtxTransform(Verts[Maxi], *Transform);
 }
 
+/* Turns a vector by the matrix's three axes (name ours). */
+static __inline void VuVecRotate(VuVec *Out, VuVec *In, VuMtx *Mtx) {
+    float x = Mtx->m[2][0] * In->z + Mtx->m[1][0] * In->y + Mtx->m[0][0] * In->x;
+    float y = Mtx->m[2][1] * In->z + Mtx->m[1][1] * In->y + Mtx->m[0][1] * In->x;
+    Out->z = Mtx->m[2][2] * In->z + Mtx->m[1][2] * In->y + Mtx->m[0][2] * In->x;
+    Out->x = x;
+    Out->y = y;
+}
+
 void ConvexMesh::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
-    VuVec L;
-    NuVecInvMtxRotate((NUVEC *)&L, (NUVEC *)&Normal, (NUMTX *)Transform);
-    int Best = -1;
-    float MaxV = -3.4028235e38f;
-    for (int i = 0; i < NumTris; i++) {
-        float d = L.y * Normals[i].y + L.z * Normals[i].z + L.x * Normals[i].x;
-        if (d > MaxV) {
-            Best = i;
-            MaxV = d;
+    VuVec Norm;
+    NuVecInvMtxRotate((NUVEC *)&Norm, (NUVEC *)&Normal, (NUMTX *)Transform);
+    float MaxDot = -3.4028235e38f;
+    int BestFace = -1;
+    for (int t = 0; t < NumTris; t++) {
+        VuVec *Nt = &Normals[t];
+        float Dot = Norm.y * Nt->y + Norm.z * Nt->z + Norm.x * Nt->x;
+        if (Dot > MaxDot) {
+            MaxDot = Norm.y * Nt->y + Norm.z * Nt->z + Norm.x * Nt->x;
+            BestFace = t;
         }
     }
-    Feature.Radius = GetRadius();
+    float FeatureRadius = GetRadius();
+    Feature.Radius = FeatureRadius;
     Feature.NumPoints = 0;
-    VuMtx *T = Transform;
-    VuVec &Nb = Normals[Best];
-    float nx = T->m[0][0] * Nb.x + T->m[1][0] * Nb.y + T->m[2][0] * Nb.z;
-    float ny = (Transform->m[0][1] * Nb.x + Transform->m[2][1] * Nb.z) + Transform->m[1][1] * Nb.y;
-    Feature.Normal[2] = ((Transform->m[0][2] * Nb.x + Transform->m[2][2] * Nb.z) + Transform->m[1][2] * Nb.y);
-    Feature.Normal[0] = nx;
-    Feature.Normal[1] = ny;
+    VuVecRotate((VuVec *)&Feature.Normal, &Normals[BestFace], Transform);
     Feature.ReverseWinding = false;
-    dynoPolygon *P = &Polys[Best];
-    for (int j = 0; j < P->NumPoints; j++) {
-        T = Transform;
-        VuVec &V = Verts[Indeces[P->IndeciesIndex + j]];
-        VuVec &Out = Feature.Points[Feature.NumPoints];
-        float px = T->m[0][0] * V.x + T->m[1][0] * V.y + T->m[2][0] * V.z;
-        float py = (T->m[0][1] * V.x + T->m[2][1] * V.z) + T->m[1][1] * V.y;
-        Out.z = ((T->m[0][2] * V.x + T->m[2][2] * V.z) + T->m[1][2] * V.y);
-        Out.x = px;
-        Out.y = py;
-        Feature.Points[Feature.NumPoints] += *(VuVec *)Transform->m[3];
+    dynoPolygon &P = Polys[BestFace];
+    for (int i = 0; i < P.NumPoints; i++) {
+        int Idx = Indeces[P.IndeciesIndex + i];
+        VuVecRotate(&Feature.Points[Feature.NumPoints], &Verts[Idx], Transform);
+        Feature.Points[Feature.NumPoints] += Position();
         Feature.NumPoints++;
     }
     if (Feature.NumPoints <= 1) {

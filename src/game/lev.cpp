@@ -1598,7 +1598,7 @@ void xLevel(NUFPAR *Fp) {
     signed char Masks[4];
     int i;
     int Indx;
-    int Pos;
+    int j;
 
     NuFParGetWord(Fp);
     char *CFGPath;
@@ -1694,31 +1694,27 @@ void xLevel(NUFPAR *Fp) {
         if (NuStrNICmp("STAGERULES", Fp->wbuff, -1) == 0) {
             Rules = NuFParGetInt(Fp);
         }
-        Pos = LevelSetInsertIndx;
         Indx = LevelsAvail->NumLevelsAvail;
-        if (Indx < 50) {
+        if (LevelsAvail->NumLevelsAvail < 50) {
             if (LevelSetInsert != 0) {
-                if (Indx > LevelsAvail->LevelSet[Pos].Indx) {
-                    do {
-                        LevelsAvail->LevelName[Indx] = LevelsAvail->LevelName[Indx - 1];
-                        LevelsAvail->RemapName[Indx] = LevelsAvail->RemapName[Indx - 1];
-                        LevelsAvail->LevelCFGPath[Indx] = LevelsAvail->LevelCFGPath[Indx - 1];
-                        LevelsAvail->Status[Indx] = LevelsAvail->Status[Indx - 1];
-                        LevelsAvail->RulesType[Indx] = Rules;
-                        Indx--;
-                    } while (Indx > LevelsAvail->LevelSet[Pos].Indx);
+                for (j = LevelsAvail->NumLevelsAvail; j > LevelsAvail->LevelSet[LevelSetInsertIndx].Indx; j--) {
+                    LevelsAvail->LevelName[j] = LevelsAvail->LevelName[j - 1];
+                    LevelsAvail->RemapName[j] = LevelsAvail->RemapName[j - 1];
+                    LevelsAvail->LevelCFGPath[j] = LevelsAvail->LevelCFGPath[j - 1];
+                    LevelsAvail->Status[j] = LevelsAvail->Status[j - 1];
+                    LevelsAvail->RulesType[j] = Rules;
                 }
-                LevelsAvail->RemapName[Indx] = RemapName;
-                LevelsAvail->LevelCFGPath[Indx] = CFGPath;
-                LevelsAvail->Status[Indx] = Status;
-                LevelsAvail->LevelName[Indx] = Name;
-                for (Pos++; Pos < LevelsAvail->NumLevelSets; Pos++) {
-                    LevelsAvail->LevelSet[Pos].Indx++;
+                LevelsAvail->LevelName[j] = Name;
+                LevelsAvail->RemapName[j] = RemapName;
+                LevelsAvail->LevelCFGPath[j] = CFGPath;
+                LevelsAvail->Status[j] = Status;
+                for (j = LevelSetInsertIndx + 1; j < LevelsAvail->NumLevelSets; j++) {
+                    LevelsAvail->LevelSet[j].Indx++;
                 }
                 LevelsAvail->NumLevelsAvail++;
             } else {
+                LevelsAvail->LevelName[LevelsAvail->NumLevelsAvail] = Name;
                 LevelsAvail->RemapName[LevelsAvail->NumLevelsAvail] = RemapName;
-                LevelsAvail->LevelName[Indx] = Name;
                 if (UnlockName != 0) {
                     LevelsAvail->UnlockBonusId[Indx] = ConvertNameToId(BossCDataNameList, UnlockName);
                 } else {

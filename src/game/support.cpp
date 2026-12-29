@@ -690,9 +690,10 @@ float VuVecDotXZNormFirst(VuVec *NormA, VuVec *NormB) {
 
 /* The float's absolute value by masking its sign bit. */
 float FabsBits(float f) {
-    int i = *(int *)&f & 0x7fffffff;
+    float result;
 
-    return *(float *)&i;
+    *(int *)&result = *(int *)&f & 0x7fffffff;
+    return result;
 }
 
 void VuVecWorldSpaceExtents(VuVec *wmin, VuVec *wmax, VuMtx *wm, VuVec *Range) {

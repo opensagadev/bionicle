@@ -7069,7 +7069,8 @@ void GUI_WordWrap(GUIWindow *caller, GUINamed *param) {
             q->fn(caller, &caller->bolt_on_text->wtext, 0);
             NuStrCpyW(OrigString, caller->bolt_on_text->wtext);
         }
-        strLen = OrigStrLen = NuStrLenW(caller->bolt_on_text->wtext);
+        strLen = NuStrLenW(caller->bolt_on_text->wtext);
+        OrigStrLen = strLen;
         lastLineEnd = 0;
         while (strLen > MAXCHARSPERLINE) {
             curNumPerLine = MAXCHARSPERLINE;
@@ -7085,16 +7086,17 @@ void GUI_WordWrap(GUIWindow *caller, GUINamed *param) {
             lastLineEnd = curNumPerLine;
         }
         charsinLine[numLines] = strLen;
-        strLen = OrigStrLen;
         numLines++;
+        strLen = OrigStrLen;
         for (j = numLines - 1; j >= 0; j--) {
             strLen -= charsinLine[j];
             NuStrCpyW(strings[j], &OrigString[strLen]);
             OrigString[strLen] = 0;
         }
         for (line = 0; line < numLines; line++) {
+            float x = caller->x - (charsinLine[line] * CHARDISTAPART) * 0.5f;
             if (line > 0) {
-                y = WWLINEDISTAPART + y;
+                y += WWLINEDISTAPART;
             }
             theGuiMaker->DrawChar(windowMid, y, 2, caller->style[0]->fontColour, strings[line], caller->style[0]);
         }
