@@ -219,18 +219,22 @@ inline void GjkSimplex::UpdateEdgeCache() {
     }
 }
 
+static __forceinline VuVec Negated(const VuVec &v) {
+    return -v;
+}
+
 float GjkConvex::Distance(GjkConvex &A, GjkConvex &B, VuVec &Pa, VuVec &Pb, float SqrMaxDist) {
     VuVec v;
     float SqrDist;
-    float fDot;
 
     v.Set(1.0f, 0.0f, 0.0f);
     SqrDist = FLOAT_MAX;
     do {
-        VuVec p = A.SupportPoint(-v);
+        VuVec vNeg = Negated(v);
+        VuVec p = A.SupportPoint(vNeg);
         VuVec q = B.SupportPoint(v);
         VuVec w = p - q;
-        fDot = w.x * v.x + v.y * w.y + v.z * w.z;
+        float fDot = w.x * v.x + v.y * w.y + v.z * w.z;
         if (fDot > 0.0f && fDot * fDot > SqrDist * SqrMaxDist) {
             return FLOAT_MAX;
         }
@@ -243,7 +247,7 @@ float GjkConvex::Distance(GjkConvex &A, GjkConvex &B, VuVec &Pa, VuVec &Pb, floa
         if (!Simplex.GetClosestPoint(v)) {
             break;
         }
-        SqrDist = (v.z * v.z + v.y * v.y) + v.x * v.x;
+        SqrDist = v.Dot(v);
     } while (Simplex.SimplexMap != 0xf && Simplex.MaxLengthSqr * EPS < SqrDist);
     if (SqrDist <= SqrMaxDist) {
         Simplex.GetClosestPoints(Pa, Pb);

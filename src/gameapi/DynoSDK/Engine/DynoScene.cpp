@@ -39,7 +39,7 @@ template <> struct DynoEarlyNew<CapsuleGeom> {
 };
 
 template <> struct DynoEarlyNew<ConvexMesh> {
-    enum { value = 1 };
+    enum { value = 2 };
 };
 
 template <> struct DynoEarlyNew<CompoundGeom> {
@@ -1337,13 +1337,12 @@ void DynoScene::SolveConstraints() {
 /* Builds the shape of body RigidIndex from the level's physics data: every geom and mesh
  * that names the body's special, as a compound if there are several. */
 Geom *CreateShape(int RigidIndex, DynoSetData *Set) {
-    int i;
     Geom *CompoundBuffer[20];
     int TransformIndex[20];
     int SpecialIndex = Set->Bodies[RigidIndex].specialIndex;
     int NumShapes = 0;
 
-    for (i = 0; i < Set->NumGeoms; i++) {
+    for (int i = 0; i < Set->NumGeoms; i++) {
         if (Set->Geoms[i].specialIndex == SpecialIndex) {
             VuVec Extents;
             VuVec Size = VuVec(Set->Geoms[i].Extents);
@@ -1366,25 +1365,22 @@ Geom *CreateShape(int RigidIndex, DynoSetData *Set) {
             }
         }
     }
-    i = 0;
-    while (i < Set->NumMeshes) {
-        dynoConvexMesh &M = Set->MeshGeoms[i];
-        if (M.specialIndex == SpecialIndex) {
-            TransformIndex[NumShapes] = M.TransformIndex;
-            CompoundBuffer[NumShapes] = (Geom *)new ConvexMesh(M);
-            NumShapes++;
+    for (int i = 0; i < Set->NumMeshes; i++) {
+        if (Set->MeshGeoms[i].specialIndex == SpecialIndex) {
+            TransformIndex[NumShapes] = Set->MeshGeoms[i].TransformIndex;
+            CompoundBuffer[NumShapes++] = (Geom *)new ConvexMesh(Set->MeshGeoms[i]);
         }
-        i++;
     }
     if (NumShapes == 1) {
         return CompoundBuffer[0];
     }
     CompoundGeom *Compound = new CompoundGeom(NumShapes);
-    for (i = 0; i < NumShapes; i++) {
-        if (TransformIndex[i] == -1) {
+    for (int i = 0; i < NumShapes; i++) {
+        int Index = TransformIndex[i];
+        if (Index == -1) {
             Compound->AddChild(CompoundBuffer[i]);
         } else {
-            Compound->AddChild(CompoundBuffer[i], Set->Transforms[TransformIndex[i]]);
+            Compound->AddChild(CompoundBuffer[i], Set->Transforms[Index]);
         }
     }
     return (Geom *)Compound;

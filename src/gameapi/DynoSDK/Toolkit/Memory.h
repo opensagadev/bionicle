@@ -112,6 +112,17 @@ template <class T> struct DynoMemSel<T, 1> : DynoMemBase {
     }
 };
 
+/* The same with the allocation that reads the pool's head each time (DynoScene's ConvexMesh). */
+template <class T> struct DynoMemSel<T, 2> : DynoMemBase {
+    __forceinline static void *operator new(size_t size) {
+        return Memory::Alloc(size);
+    }
+
+    __forceinline static void *operator new(size_t size, int i) {
+        return DynoMemBase::operator new(size, i);
+    }
+};
+
 template <class T> struct DynoMem : DynoMemSel<T> {
     static void operator delete(void *p) {
         Memory::Free(p, sizeof(T));

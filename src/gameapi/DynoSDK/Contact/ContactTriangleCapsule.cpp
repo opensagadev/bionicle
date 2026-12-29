@@ -20,26 +20,31 @@ void TriangleGeom::UpdateMinMax() {
     }
 }
 
+static __forceinline float DotNamed(const VuVec &a, const VuVec &b) {
+    float fDot = b.x * a.x + a.y * b.y + a.z * b.z;
+    return fDot;
+}
+
 float ClosestPointOnTriangle(VuVec *P, VuVec *Out, VuVec *A, VuVec *B, VuVec *C) {
     VuVec ab = *B - *A;
     VuVec ac = *C - *A;
     VuVec ap = *P - *A;
-    float d1 = ab.Dot(ap);
-    float d2 = ac.Dot(ap);
+    float d1 = DotNamed(ab, ap);
+    float d2 = DotNamed(ac, ap);
     if (d1 <= 0.0f && d2 <= 0.0f) {
         *Out = *A;
         return ap.Dot(ap);
     }
     VuVec bp = *P - *B;
-    float d3 = ab.Dot(bp);
-    float d4 = ac.Dot(bp);
+    float d3 = DotNamed(ab, bp);
+    float d4 = DotNamed(ac, bp);
     if (d3 >= 0.0f && d4 <= d3) {
         *Out = *B;
         return bp.Dot(bp);
     }
     VuVec cp = *P - *C;
-    float d5 = ab.Dot(cp);
-    float d6 = ac.Dot(cp);
+    float d5 = DotNamed(ab, cp);
+    float d6 = DotNamed(ac, cp);
     if (d6 >= 0.0f && d5 <= d6) {
         *Out = *C;
         return cp.Dot(cp);

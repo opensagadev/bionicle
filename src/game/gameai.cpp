@@ -1213,6 +1213,14 @@ static __inline VuVec MakeVuVec(float x, float y, float z) {
     return r;
 }
 
+/* How far a thing launched with velocity Vel has moved after t. */
+static __forceinline VuVec LaunchOffset(const VuVec &Vel, const VuVec &Acc, float t) {
+    VuVec Fall = Acc * t * t;
+    VuVec Move;
+    Move = Vel * t;
+    return Move + Fall;
+}
+
 void GlobalCharacterRender(NUVEC *p, i16 roty, int id, int highlight, EDCREATURE *edcreat) {
     NUMTX m;
     int layerbits;
@@ -1222,13 +1230,9 @@ void GlobalCharacterRender(NUVEC *p, i16 roty, int id, int highlight, EDCREATURE
     int count;
     VuVec pos;
     VuVec loc;
-    VuVec s;
     VuVec u;
-    VuVec a;
     VuVec p0;
     VuVec p1;
-    VuVec v2;
-    VuVec v3;
     float t;
     float dt;
     int i;
@@ -1250,16 +1254,12 @@ void GlobalCharacterRender(NUVEC *p, i16 roty, int id, int highlight, EDCREATURE
             *(NUVEC *)&pos = edcreat->pos;
             p0 = pos;
             *(NUVEC *)&loc = edcreat->edlocator->pos;
-            s = (loc - pos) * AIFloat_6009fc;
+            u = (loc - pos) * AIFloat_6009fc;
             dt = AILaunchTime / (float)AINumLaunchSteps;
             for (i = 0; i < AINumLaunchSteps; i++) {
                 t = (float)i * dt;
-                a = MakeVuVec(0.0f, -9.8f, 0.0f);
-                u = a * t;
-                VuVec v1 = u * t;
-                v2 = s * t;
-                v3 = v2 + v1;
-                p1 = pos + v3;
+                VuVec a = MakeVuVec(0.0f, -9.8f, 0.0f);
+                p1 = pos + LaunchOffset(u, a, t);
                 AiRndrLine3dDbg(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, 0x80800000);
                 p0 = p1;
             }
