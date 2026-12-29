@@ -5264,7 +5264,7 @@ void LevelManager::ResetPuzzleSegmentLocators(PUZZLESEGMENT *seg) {
         }
         if (seg->TargetLocIx < 0 && seg->ICut != NULL && seg->ICut->cutscene != NULL && seg->ICut->cutscene->rigids != NULL &&
             seg->ICut->cutscene->rigids->nrigids != 0) {
-            avg = 1.0f / (float)seg->ICut->cutscene->rigids->nrigids;
+            avg = (float)(1.0f / (float)seg->ICut->cutscene->rigids->nrigids);
             NuMtxCopy((NUMTX *)&mtx, &numtx_identity);
             for (i = 0; i < seg->ICut->cutscene->rigids->nrigids; i++) {
                 mtx.m[3][0] += seg->ICut->cutscene->rigids->rigids[i].mtx._30;

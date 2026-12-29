@@ -2276,7 +2276,7 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
     if (MTXPOS(InvulnerableMtx).Magnitude() > 0.0f) {
         if (ShieldGrow != 0) {
             sy = ShieldGrowScale * TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
-            sxz = ShieldGrowScale * TERRCHAR(this).Radius;
+            sxz = (float)(ShieldGrowScale * TERRCHAR(this).Radius);
             SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
@@ -2286,7 +2286,8 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];
         } else {
             sy = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
-            SHIELD_SCALE_MTX(ShieldMtx, TERRCHAR(this).Radius, sy)
+            sxz = TERRCHAR(this).Radius;
+            SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
             Align.y = Align.y - sy * 0.5f;
@@ -2295,7 +2296,9 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];
         }
     } else {
-        SHIELD_SCALE_MTX(ShieldMtx, TERRCHAR(this).Radius, (TERRCHAR(this).ScaleY * TERRCHAR(this).Radius))
+        sxz = TERRCHAR(this).Radius;
+        sy = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
+        SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
         if (Dir == NULL) {
             return;
         }
@@ -2310,8 +2313,8 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
         Dir->w = 1.0f;
     }
     if (Dir != NULL) {
-        Align = *Dir;
-        NuMtxAlignZ((NUMTX *)&ShieldMtx, (NUVEC *)&Align);
+        VuVec dv = *Dir;
+        NuMtxAlignZ((NUMTX *)&ShieldMtx, (NUVEC *)&dv);
     }
 }
 

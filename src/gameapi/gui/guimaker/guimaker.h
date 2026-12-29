@@ -923,6 +923,9 @@ class GUIMaker : public MemoryPoolAllocator {
         m_WideMultiplier = Widescreen != 0 ? 0.75f : 1.0f;
     }
 
+    /* Where the next window goes on a wide screen: 0 stretched, 1 centred, 2 left, 3 right. */
+    void SetWidescreenMode(int mode);
+
     void CreateDataBanks(int NumDataBanks) {
         m_DataBankCount = NumDataBanks;
         m_DataBankCurrent = 0;

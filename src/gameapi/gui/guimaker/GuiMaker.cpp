@@ -501,6 +501,29 @@ static float gui_wide_y_6a7b74;
 static float gui_phys_w_607bb4 = 1.0f;
 static float gui_phys_h_607bb8 = 1.0f;
 
+/* Where the next window goes on a wide screen: 0 stretched, 1 centred, 2 left, 3 right. */
+inline void GUIMaker::SetWidescreenMode(int mode) {
+    m_CurrentWidescreenMode = mode;
+    switch (mode) {
+        case 0:
+            PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_4_3;
+            physicalDisplay.x = gui_wide_x_6a7b70;
+            break;
+        case 1:
+            PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_16_9;
+            physicalDisplay.x = gui_wide_x_6a7b70 + PhysToVirtualOffset_16_9;
+            break;
+        case 2:
+            PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_16_9;
+            physicalDisplay.x = gui_wide_x_6a7b70;
+            break;
+        case 3:
+            PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_16_9;
+            physicalDisplay.x = gui_wide_x_6a7b70 + PhysToVirtualOffset_16_9 * 2.0f;
+            break;
+    }
+}
+
 /* Debug override for the 16:9 offset; never set. */
 static float widescreen_offset_override;
 
@@ -2888,8 +2911,8 @@ void GUIWindow::Animate(float dt) {
             end = 2;
         }
         if (animtype == JUDDER) {
-            x = (NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ax[end]) + (t * ax[start]));
-            y = (NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ay[end]) + (t * ay[start]));
+            x = (float)((NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ax[end]) + (t * ax[start])));
+            y = (float)((NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ay[end]) + (t * ay[start])));
         } else {
             x = ((1.0f - t) * ax[end]) + (t * ax[start]);
             y = ((1.0f - t) * ay[end]) + (t * ay[start]);
@@ -2942,51 +2965,49 @@ void GUIWindow::Render() {
 
     if (parent == NULL && theGuiMaker->m_Widescreen != 0) {
         if (flags & FLAG_WIDESCREEN_LEFT) {
-            theGuiMaker->m_CurrentWidescreenMode = 2;
-            theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
-            theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70;
+            theGuiMaker->SetWidescreenMode(2);
         } else if (flags & FLAG_WIDESCREEN_RIGHT) {
-            GUIMaker *pTheGuiMaker = theGuiMaker;
-            pTheGuiMaker->m_CurrentWidescreenMode = 3;
-            pTheGuiMaker->PhysToVirtualRatioWidth = pTheGuiMaker->PhysToVirtualRatioWidth_16_9;
-            pTheGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70 + pTheGuiMaker->PhysToVirtualOffset_16_9 * 2.0f;
+            theGuiMaker->SetWidescreenMode(3);
         } else if (flags & FLAG_WIDESCREEN_CENTRE) {
-            theGuiMaker->m_CurrentWidescreenMode = 1;
-            theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
-            theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70 + theGuiMaker->PhysToVirtualOffset_16_9;
+            theGuiMaker->SetWidescreenMode(1);
         } else {
-            theGuiMaker->m_CurrentWidescreenMode = 0;
-            theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_4_3;
-            theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70;
+            theGuiMaker->SetWidescreenMode(0);
         }
     }
     q = GetQueryForType(Q_POSX, NULL);
     if (q != NULL) {
-        q->fn(this, &x, -1);
+        float *dest = &x;
+        q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_POSY, NULL);
     if (q != NULL) {
-        q->fn(this, &y, -1);
+        float *dest = &y;
+        q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_WIDTH, NULL);
     if (q != NULL) {
-        q->fn(this, &w, -1);
+        float *dest = &w;
+        q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_HEIGHT, NULL);
     if (q != NULL) {
-        q->fn(this, &h, -1);
+        float *dest = &h;
+        q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_ANGLE, NULL);
     if (q != NULL) {
-        q->fn(this, &angle, -1);
+        float *dest = &angle;
+        q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_ALPHA, NULL);
     if (q != NULL) {
-        q->fn(this, &alpha, -1);
+        float *dest = &alpha;
+        q->fn(this, dest, -1);
     }
     q = GetQueryForType(Q_STYLE, NULL);
     if (q != NULL) {
-        q->fn(this, &style[0], -1);
+        GUIStyle **dest = &style[0];
+        q->fn(this, dest, -1);
     }
     if (animdir >= 0.0f) {
         q = GetQueryForType(Q_ICON, NULL);
@@ -3700,8 +3721,8 @@ void GUIMaker::DrawText(float x, float y, int origin, NUCOLOUR32 c, NUWCHAR *fmt
         float oy;
 
         max_width = s->outline + s->outline;
-        ox = max_width / virtualDisplay.w;
-        oy = max_width / virtualDisplay.h;
+        ox = (float)(max_width / virtualDisplay.w);
+        oy = (float)(max_width / virtualDisplay.h);
         NuQFntSetColour((NUQFNT *)s->font->qfnt, (s->outlineColour & 0xffffff) | alpha24);
         NuQFntMove((NUQFNT *)s->font->qfnt, ox + x, oy + y, 0.0f);
         NuQFntPrintW((NUQFNT *)s->font->qfnt, gui_text_buf_6a7348);
@@ -3777,8 +3798,8 @@ float GUIMaker::DrawChar(float x, float y, int origin, NUCOLOUR32 c, NUWCHAR *fm
         }
         if (s->outline > 0.0f) {
             ox = s->outline + s->outline;
-            oy = ox / virtualDisplay.w;
-            ox = ox / virtualDisplay.h;
+            oy = (float)(ox / virtualDisplay.w);
+            ox = (float)(ox / virtualDisplay.h);
             NuQFntSetColour((NUQFNT *)s->font->qfnt, (s->outlineColour & 0xffffff) | (alpha << 24));
             ty = ox + y;
             tx = oy + x;
@@ -3819,8 +3840,7 @@ void GUIMaker::Render() {
         NuRndrPushCoordMode(gui_coord_mode_607bb0);
         int ws = gui_widescreen_607bbc;
         if (ws >= 0) {
-            m_Widescreen = ws;
-            m_WideMultiplier = ws != 0 ? 0.75f : 1.0f;
+            SetWidescreen(ws);
         }
         wide_x = gui_wide_x_6a7b70;
         physicalDisplay.y = gui_wide_y_6a7b74;
@@ -3830,9 +3850,7 @@ void GUIMaker::Render() {
         SetVirtualDisplaySize(virtualDisplay.w, virtualDisplay.h);
         theGuiMaker->currentDisplay.ix = 0;
         theGuiMaker->currentDisplay.Push(virtualDisplay);
-        m_CurrentWidescreenMode = 0;
-        PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_4_3;
-        physicalDisplay.x = wide_x;
+        SetWidescreenMode(0);
         for (i = 0; i < m_ActiveWindowCount; i++) {
             if (m_ActiveWindowList[i] != NULL) {
                 m_ActiveWindowList[i]->Render();
@@ -4077,18 +4095,26 @@ GUIWindow *GUIWindow::ContainsRotRectPoint(float px, float py, int *depth) {
         gui_rotrect_corners_6a7b50[i * 2] = points[i][0];
         gui_rotrect_corners_6a7b50[(i * 2) + 1] = points[i][1];
     }
-    for (i = 0; i < 4; i++) {
-        sides[i][0] = points[(i + 1) % 4][0] - points[i][0];
-        sides[i][1] = points[(i + 1) % 4][1] - points[i][1];
-    }
+    sides[0][0] = points[1][0] - points[0][0];
+    sides[0][1] = points[1][1] - points[0][1];
+    sides[1][0] = points[2][0] - points[1][0];
+    sides[1][1] = points[2][1] - points[1][1];
+    sides[2][0] = points[3][0] - points[2][0];
+    sides[2][1] = points[3][1] - points[2][1];
+    sides[3][0] = points[0][0] - points[3][0];
+    sides[3][1] = points[0][1] - points[3][1];
     for (i = 0; i < 4; i++) {
         normals[i][0] = -sides[i][1];
         normals[i][1] = sides[i][0];
     }
-    for (i = 0; i < 4; i++) {
-        corners[i][0] = px - points[i][0];
-        corners[i][1] = py - points[i][1];
-    }
+    corners[0][0] = px - points[0][0];
+    corners[0][1] = py - points[0][1];
+    corners[1][0] = px - points[1][0];
+    corners[1][1] = py - points[1][1];
+    corners[2][0] = px - points[2][0];
+    corners[2][1] = py - points[2][1];
+    corners[3][0] = px - points[3][0];
+    corners[3][1] = py - points[3][1];
     for (i = 0; i < 4; i++) {
         result[i] = (normals[i][0] * corners[i][0]) + (normals[i][1] * corners[i][1]);
     }

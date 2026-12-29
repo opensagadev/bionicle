@@ -490,12 +490,13 @@ extern VARIPTR *DAT_0064ecd0;
 extern int LoadingProgress;
 extern "C" void DrawMenu(int paused);
 
-void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
-    struct {
-        float DemoExitTimer;
-        char *StaticScreenList[8];
-    } Intro;
+/* The game only sets the demo's exit timer; the part that ran it is compiled out. The name and what stands
+ * behind the switch are guesses. */
+static const int DemoBuild = 0;
 
+void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
+    float DemoExitTimer;
+    char *StaticScreenList[8];
     float FadeTimer;
     int NumStaticScreens;
     LOADITEM *LoadItem;
@@ -514,7 +515,7 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
     Finished = 0;
     Done = 0;
     AlmostFinished = 0;
-    Intro.DemoExitTimer = 10.0f;
+    DemoExitTimer = 10.0f;
     FadeTimer = 0.0f;
     DAT_006518d8 = 0;
     DAT_00651918 = 0;
@@ -528,11 +529,11 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
     NumStaticScreens = 0;
     for (LoadItem = CurrentLoadItem; LoadItem->Name != NULL && NumStaticScreens < 8; LoadItem++) {
         if (LoadItem->Type == 1) {
-            Intro.StaticScreenList[NumStaticScreens] = LoadItem->Name;
+            StaticScreenList[NumStaticScreens] = LoadItem->Name;
             NumStaticScreens++;
         }
     }
-    Game.LoadLoadingScreen(Intro.StaticScreenList, Game.LoadingScreenMtl, Game.LoadingScreenTexId, NumStaticScreens, DAT_0064ecd0,
+    Game.LoadLoadingScreen(StaticScreenList, Game.LoadingScreenMtl, Game.LoadingScreenTexId, NumStaticScreens, DAT_0064ecd0,
                            (VARIPTR *)&DAT_0064eccc, NumStaticScreens << 21, &Game.LoadingScreenBufferStart, &Game.LoadingScreenBufferEnd,
                            &Game.LoadingMasksPntr);
     DAT_00652558 = total;
@@ -660,6 +661,11 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
             Finished = 1;
         }
         ProcessInputs();
+        if (DemoBuild) {
+            if (ProcessTimer(DemoExitTimer) != 0) {
+                Finished = 1;
+            }
+        }
         ProcessBuildInfoStage(BuildInfoStage);
         LoadDebug = 13.0f;
         if (CheckHardware != 0) {

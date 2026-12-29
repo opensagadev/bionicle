@@ -1076,7 +1076,7 @@ TargetInfo *TargetManager::HitTargetElectric(VuVec &Start, VuVec &Dir, float &To
     int i;
     int j;
 
-    fWidthSq = fWidth * fWidth;
+    fWidthSq = (float)(fWidth * fWidth);
     TargetList = Targets[1 - CurrentTargetList];
     NewToFi = ToFi;
     HitId = NULL;
