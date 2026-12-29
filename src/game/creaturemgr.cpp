@@ -109,9 +109,9 @@ int DAT_00648c1c;
 
 inline void CreatureManager::SetLOS(Creature *cr0, Creature *cr1, int b) {
     if (b) {
-        m_LOSTable[cr0->m_id] |= (u64)1 << cr1->m_id;
+        m_LOSTable[cr0->GetId()] |= (u64)1 << cr1->GetId();
     } else {
-        m_LOSTable[cr0->m_id] &= ~((u64)1 << cr1->m_id);
+        m_LOSTable[cr0->GetId()] &= ~((u64)1 << cr1->GetId());
     }
 }
 

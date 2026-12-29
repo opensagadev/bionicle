@@ -297,6 +297,10 @@ struct CreatureLink {
 struct CreatureIdent {
     int m_ok;
     int m_id;
+
+    int GetId() {
+        return m_id;
+    }
 };
 
 struct Creature : CreatureLink, CreatureIdent {

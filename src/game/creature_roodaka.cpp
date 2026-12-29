@@ -30,6 +30,23 @@ int Creature::RoodakaMoveAnim() {
     return 1;
 }
 
+/* Turns Mtx's forward axis from the named spline towards Pos. */
+static __forceinline void FaceSpline(char *name, VuVec &Pos, VuMtx &Mtx) {
+    BIOSPLINE *Spline = NULL;
+    ((GameAI *)DAT_0064dc80)->GetAllSplinePaths(name, &Spline, 1);
+    if (Spline != NULL) {
+        VuVec vSplinePos;
+        float fKVal = FindBestSplineKVal3d(Spline, &Pos);
+        FindBestSplinePoint(Spline, fKVal, &vSplinePos, 0);
+        *(VuVec *)&Mtx.m[2][0] = Pos - vSplinePos;
+        NuVecNorm((NUVEC *)&Mtx.m[2][0], (NUVEC *)&Mtx.m[2][0]);
+    } else {
+        Mtx.m[2][0] = 1.0f;
+        Mtx.m[2][1] = 0.0f;
+        Mtx.m[2][2] = 0.0f;
+    }
+}
+
 void Creature::RoodakaMove() {
     VuMtx NewMtx;
 
@@ -42,13 +59,10 @@ void Creature::RoodakaMove() {
         if (ai_action_pos.z != 0.0f) {
             fJumpEnd = ai_action_pos.z;
         }
-        float fJumpDelay = ai_action_pos.y;
         float fStart = fJumpStart;
+        float fJumpDelay = ai_action_pos.y;
         float fEnd = fJumpEnd;
-        AimUp.x = 0.0f;
-        AimUp.y = 1.0f;
-        AimUp.z = 0.0f;
-        AimUp.w = 1.0f;
+        AimUp.Set(0.0f, 1.0f, 0.0f);
         VuVec vSource = GetFootPos();
         if (fJumpDelay > 0.0f) {
             fJumpTime = 0.0f;
@@ -66,21 +80,7 @@ void Creature::RoodakaMove() {
             TERRCHAR(this).Velocity += ((*(VuVec *)&v010) * AIGravityAccel) * FRAMETIME;
             *(VuVec *)&NewMtx.m[3][0] = TERRCHAR(this).OldPos + TERRCHAR(this).Velocity * FRAMETIME;
         }
-        BIOSPLINE *pCentre;
-        pCentre = NULL;
-        ((GameAI *)DAT_0064dc80)->GetAllSplinePaths("spathRoodakaCentre", &pCentre, 1);
-        if (pCentre != NULL) {
-            float fKVal;
-            VuVec vSplinePos;
-            fKVal = FindBestSplineKVal3d(pCentre, &vSource);
-            FindBestSplinePoint(pCentre, fKVal, &vSplinePos, 0);
-            *(VuVec *)&NewMtx.m[2][0] = vSource - vSplinePos;
-            NuVecNorm((NUVEC *)&NewMtx.m[2][0], (NUVEC *)&NewMtx.m[2][0]);
-        } else {
-            NewMtx.m[2][0] = 1.0f;
-            NewMtx.m[2][1] = 0.0f;
-            NewMtx.m[2][2] = 0.0f;
-        }
+        FaceSpline("spathRoodakaCentre", vSource, NewMtx);
         NewMtx.m[2][3] = 1.0f;
         NewMtx.m[1][0] = 0.0f;
         NewMtx.m[1][1] = 1.0f;

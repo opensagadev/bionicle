@@ -226,11 +226,19 @@ VuVec ConvexMesh::SupportPoint(const VuVec &v) {
 
 /* Turns a vector by the matrix's three axes (name ours). */
 static __inline void VuVecRotate(VuVec *Out, VuVec *In, VuMtx *Mtx) {
-    float x = Mtx->m[2][0] * In->z + Mtx->m[1][0] * In->y + Mtx->m[0][0] * In->x;
-    float y = Mtx->m[2][1] * In->z + Mtx->m[1][1] * In->y + Mtx->m[0][1] * In->x;
-    Out->z = Mtx->m[2][2] * In->z + Mtx->m[1][2] * In->y + Mtx->m[0][2] * In->x;
+    float x = Mtx->m[2][0] * In->z + Mtx->m[1][0] * In->y + In->x * Mtx->m[0][0];
+    float y = Mtx->m[2][1] * In->z + Mtx->m[1][1] * In->y + In->x * Mtx->m[0][1];
+    float z = Mtx->m[2][2] * In->z + Mtx->m[1][2] * In->y + In->x * Mtx->m[0][2];
+    Out->z = z;
     Out->x = x;
     Out->y = y;
+}
+
+static __inline float DotParts(const VuVec &a, const VuVec &b) {
+    float x = a.x * b.x;
+    float y = a.y * b.y;
+    float z = a.z * b.z;
+    return y + z + x;
 }
 
 void ConvexMesh::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
@@ -239,15 +247,13 @@ void ConvexMesh::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
     float MaxDot = -3.4028235e38f;
     int BestFace = -1;
     for (int t = 0; t < NumTris; t++) {
-        VuVec *Nt = &Normals[t];
-        float Dot = Norm.y * Nt->y + Norm.z * Nt->z + Norm.x * Nt->x;
-        if (Dot > MaxDot) {
-            MaxDot = Norm.y * Nt->y + Norm.z * Nt->z + Norm.x * Nt->x;
+        float fDot = DotParts(Norm, Normals[t]);
+        if (fDot > MaxDot) {
+            MaxDot = fDot;
             BestFace = t;
         }
     }
-    float FeatureRadius = GetRadius();
-    Feature.Radius = FeatureRadius;
+    Feature.Radius = GetRadius();
     Feature.NumPoints = 0;
     VuVecRotate((VuVec *)&Feature.Normal, &Normals[BestFace], Transform);
     Feature.ReverseWinding = false;
