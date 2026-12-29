@@ -1394,21 +1394,16 @@ void AIPathNodeUpdatePos(AISYS *aisys, AIPATH *path, AIPATHNODE *node1) {
  * connection's own frame: the swept-circle between its two nodes. Fills in pathinfo. */
 __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *cnx, int ground, AIPATHCNX *current_cnx, int current_route,
                               int objid, AIPATHINFO *pathinfo, float r, int check_checksum) {
+    unsigned char start_ix;
     AIPATHNODE *node1;
     AIPATHNODE *node2;
-    float miny;
-    float maxy;
     NUVEC rotdp;
     NUVEC vec;
-    NUVEC rotdp2;
-    NUANG theta;
-    NUVEC dp;
     float r1;
     float r2;
     int narrow_path;
     float result;
     float rng;
-    float maxz;
 
     if (check_checksum) {
         if (cnx->last_checksum == path->search_checksum) {
@@ -1431,7 +1426,8 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
             return 0;
         }
     }
-    node1 = &path->nodes[cnx->ix[0]];
+    start_ix = cnx->ix[0];
+    node1 = &path->nodes[start_ix];
     node2 = &path->nodes[cnx->ix[1]];
     narrow_path = 0;
     if (node1->r > pathtol + r) {
@@ -1446,7 +1442,7 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
         narrow_path = 1;
         r2 = node2->r;
     }
-    if (node1->on_platform && !(path->updatedpos[cnx->ix[0] / 8] & (1 << (cnx->ix[0] % 8)))) {
+    if (node1->on_platform && !(path->updatedpos[start_ix / 8] & (1 << (start_ix % 8)))) {
         AIPathNodeUpdatePos(aisys, path, node1);
     }
     if (node2->on_platform && !(path->updatedpos[cnx->ix[1] / 8] & (1 << (cnx->ix[1] % 8)))) {
@@ -1472,10 +1468,12 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
         }
         return 0;
     } else {
+        NUANG theta;
+        NUVEC rotdp2;
+        NUVEC dp;
+        float maxz;
         if (rotdp.x < 0.0f) {
-            float negx = -rotdp.x;
-
-            if (negx > r1 && negx > r2) {
+            if (-rotdp.x > r1 && -rotdp.x > r2) {
                 return 0;
             }
         } else if (rotdp.x > r1 && rotdp.x > r2) {
@@ -1512,6 +1510,8 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
             }
             return 0;
         } else {
+            float miny;
+            float maxy;
             if (rotdp.z < r1) {
                 miny = node1->miny;
                 maxy = node1->maxy;
@@ -1519,10 +1519,10 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
                 miny = node2->miny;
                 maxy = node2->maxy;
             } else {
-                float t = (rotdp.z - r1) / (cnx->xzdist - (r2 + r1));
+                float t = (rotdp.z - r1) / (cnx->xzdist - (r1 + r2));
 
-                miny = (1.0f - t) * node1->miny + (t * node2->miny);
-                maxy = (1.0f - t) * node1->maxy + (t * node2->maxy);
+                miny = node2->miny * t + node1->miny * (1.0f - t);
+                maxy = node2->maxy * t + node1->maxy * (1.0f - t);
             }
             if (p->y < miny || p->y > maxy) {
                 return 0;

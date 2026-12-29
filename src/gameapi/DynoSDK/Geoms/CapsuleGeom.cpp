@@ -3,7 +3,6 @@ extern "C" {
 #include "nu2api/numath/nuvec.h"
 }
 #include <math.h>
-/* Clone calls the pool's `operator new` out of line. */
 #include "gameapi/DynoSDK/Geoms/CapsuleGeom.h"
 #include "gameapi/DynoSDK/Engine/Collider.h"
 #include "gameapi/DynoSDK/Toolkit/DynoDraw.h"
@@ -22,13 +21,6 @@ static __inline float AbsF(float f) {
 }
 
 // CapsuleGeom::`scalar deleting destructor'
-
-CapsuleGeom::CapsuleGeom(float SphereRadius, float Length) {
-    Type = CAPSULE;
-    Radius = SphereRadius;
-    SqrRadius = SphereRadius * SphereRadius;
-    HalfLength = Length * 0.5f;
-}
 
 float CapsuleGeom::GetRadius() {
     return Radius;
@@ -140,6 +132,9 @@ void CapsuleGeom::GetInertiaTensor(float Mass, VuMtx &I) {
     I[2].z = CapsuleIxx;
 }
 
-Geom *CapsuleGeom::Clone() {
-    return new CapsuleGeom(Radius, HalfLength + HalfLength);
+CapsuleGeom::CapsuleGeom(float SphereRadius, float Length) {
+    Type = CAPSULE;
+    Radius = SphereRadius;
+    SqrRadius = SphereRadius * SphereRadius;
+    HalfLength = Length * 0.5f;
 }

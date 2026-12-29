@@ -2746,9 +2746,6 @@ void ToyResidentManager::toyMoveIdle() {
                     PlaySfxById(Sfx, (NUVEC *)&DAT_00652cbc->GetPos());
                     Anim = 0x34;
                     break;
-                default:
-                    Sfx = PirakaAnimIdle;
-                    break;
             }
         } else if (*(int *)(DAT_0063a2cc + 0x1e8) == 0) {
             Sfx = GetSfxId("screen_grab_idle_01");
@@ -2756,7 +2753,6 @@ void ToyResidentManager::toyMoveIdle() {
             PirakaAnimIdle = 1;
         } else {
             IdleTimer = 30.0f;
-            Sfx = PirakaAnimIdle;
         }
         RemapAnim(&Anim);
         if (DAT_00652cbc == NULL || DAT_00652cbc->CurrentCharacterSlot < 6) {
@@ -2796,17 +2792,14 @@ void ToyResidentManager::toyMoveIdle() {
         Parent->Toy.WeaponAimOff = 0;
         if (DAT_00652cbc->ScopeOn != 0) {
             Anim = 0x3b;
-            RemapAnim(&Anim);
         } else if ((DAT_00652cbc->Flags2 & 0x8000000) != 0) {
             Anim = 0x8e;
-            RemapAnim(&Anim);
-        } else if (DAT_00652cbc->StrafeOn == 0) {
-            Anim = 0x11;
-            RemapAnim(&Anim);
+        } else if (DAT_00652cbc->StrafeOn != 0) {
+            Anim = DAT_00652cbc->CurrentCharacterSlot != 6 ? 0x18 : 0x11;
         } else {
-            Anim = ((DAT_00652cbc->CurrentCharacterSlot == 6) - 1 & 7) + 0x11;
-            RemapAnim(&Anim);
+            Anim = 0x11;
         }
+        RemapAnim(&Anim);
     }
     SetBodyAnim(Anim, 0);
     if (PirakaAnimIdle != 0) {

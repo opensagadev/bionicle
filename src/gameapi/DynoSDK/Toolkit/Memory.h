@@ -33,7 +33,7 @@ struct Memory {
     static void *AllocLarge(size_t size);
 
     /* DynoMem<T>::operator new for a constant size. */
-    static __inline void *Alloc(size_t size) {
+    static __forceinline void *Alloc(size_t size) {
         int c = ((int)size - 1) / 16;
         if (Memory_Pools[c] == 0) {
             Memory_MemPool->addr += 0xf;

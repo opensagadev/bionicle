@@ -55,22 +55,21 @@ extern "C" int PartRayCast(VuVec *vpos, VuVec *vvel, float size, int camignore) 
  * point, normal, the time left). */
 extern "C" void CastPart(PART *part, float time) {
     int hit;
+    float mag;
+    float radius;
     NUVEC v;
     NUVEC v0;
-    float radius;
-    float mag;
-
-    v.x = time * part->mom.x;
     part->impact = 0;
     part->time = time;
-    v.y = ((time * time) * part->gravity) * 0.5f + (time * part->mom.y);
-    v.z = time * part->mom.z;
+    v.x = part->mom.x * time;
+    v.y = ((time * time) * part->gravity) * 0.5f + (part->mom.y * time);
+    v.z = part->mom.z * time;
     if (part->mom.y > 0.0f && v.y <= 0.0f) {
-        time = -(part->mom.y / part->gravity);
+        time = -part->mom.y / part->gravity;
         part->time = time;
-        v.x = time * part->mom.x;
-        v.y = ((time * time) * part->gravity) * 0.5f + (time * part->mom.y);
-        v.z = time * part->mom.z;
+        v.x = part->mom.x * time;
+        v.y = ((time * time) * part->gravity) * 0.5f + (part->mom.y * time);
+        v.z = part->mom.z * time;
     }
     mag = NuVecMagSqr(&v);
     if (mag < 0.001f) {
@@ -84,26 +83,27 @@ extern "C" void CastPart(PART *part, float time) {
         }
         v0 = v;
         hit = PartRayCast((VuVec *)&part->mtx._30, (VuVec *)&v0, radius, 0);
-        if (hit == 0) {
+        if (hit != 0) {
+            part->hit_tertype = (signed char)NewRayCastGetImpactTerrainType();
+            if ((NewRayCastGetTOFI() > 0.0f || part_ray_normal.y > 0.5f) && (!(part->flags & 0x10000000) || NuZeroFolded() != 4)) {
+                part->impacted_platform = 0;
+                part->terrainId = -1;
+                part->impact = 1;
+                part->time *= NewRayCastGetTOFI();
+                part->impact_pos.x = part->mtx._30 + v0.x;
+                part->impact_pos.y = part->mtx._31 + v0.y;
+                part->impact_pos.z = part->mtx._32 + v0.z;
+                part->impact_norm = part_ray_normal;
+                return;
+            }
+            if (hit > 0x10) {
+                part->mtx._30 -= part_ray_normal.x * NewRayCastGetEmbedDist() * 1.05f;
+                part->mtx._31 -= part_ray_normal.y * NewRayCastGetEmbedDist() * 1.05f;
+                part->mtx._32 -= part_ray_normal.z * NewRayCastGetEmbedDist() * 1.05f;
+            }
+        } else {
             part->hit_tertype = -1;
             return;
-        }
-        part->hit_tertype = (signed char)NewRayCastGetImpactTerrainType();
-        if ((NewRayCastGetTOFI() > 0.0f || part_ray_normal.y > 0.5f) && (!(part->flags & 0x10000000) || NuZeroFolded() != 4)) {
-            part->impacted_platform = 0;
-            part->impact = 1;
-            part->terrainId = -1;
-            part->time = NewRayCastGetTOFI() * part->time;
-            part->impact_pos.x = v0.x + part->mtx._30;
-            part->impact_pos.y = v0.y + part->mtx._31;
-            part->impact_pos.z = v0.z + part->mtx._32;
-            part->impact_norm = part_ray_normal;
-            return;
-        }
-        if (hit > 0x10) {
-            part->mtx._30 = part->mtx._30 - NewRayCastGetEmbedDist() * part_ray_normal.x * 1.05f;
-            part->mtx._31 = part->mtx._31 - NewRayCastGetEmbedDist() * part_ray_normal.y * 1.05f;
-            part->mtx._32 = part->mtx._32 - NewRayCastGetEmbedDist() * part_ray_normal.z * 1.05f;
         }
     }
     part->scaledir = 0;
@@ -115,40 +115,40 @@ extern "C" void CastPart(PART *part, float time) {
             part->impacted_platform = 0;
             part->terrainId = -1;
             part->impact = 1;
-            part->time = NewRayCastGetTOFI() * part->time;
-            part->impact_pos.x = v0.x + part->mtx._30;
-            part->impact_pos.y = v0.y + part->mtx._31;
-            part->impact_pos.z = v0.z + part->mtx._32;
+            part->time *= NewRayCastGetTOFI();
+            part->impact_pos.x = part->mtx._30 + v0.x;
+            part->impact_pos.y = part->mtx._31 + v0.y;
+            part->impact_pos.z = part->mtx._32 + v0.z;
             part->impact_norm = part_ray_normal;
             return;
         }
         if (hit > 0x10) {
-            part->mtx._30 = part->mtx._30 - NewRayCastGetEmbedDist() * part_ray_normal.x * 1.05f;
-            part->mtx._31 = part->mtx._31 - NewRayCastGetEmbedDist() * part_ray_normal.y * 1.05f;
-            part->mtx._32 = part->mtx._32 - NewRayCastGetEmbedDist() * part_ray_normal.z * 1.05f;
+            part->mtx._30 -= part_ray_normal.x * NewRayCastGetEmbedDist() * 1.05f;
+            part->mtx._31 -= part_ray_normal.y * NewRayCastGetEmbedDist() * 1.05f;
+            part->mtx._32 -= part_ray_normal.z * NewRayCastGetEmbedDist() * 1.05f;
         }
-        radius = (part->scaletime - time) / PARTSCALEUPTIME * part->target_radius;
-        if (!(radius > 0.0f)) {
-            return;
-        }
+    } else {
+        part->hit_tertype = -1;
+        return;
+    }
+    radius = (part->scaletime - time) / PARTSCALEUPTIME * part->target_radius;
+    if (radius > 0.0f) {
         part->scaledir = 2;
         v0 = v;
-        hit = PartRayCast((VuVec *)&part->mtx._30, (VuVec *)&v0, radius, 0);
-        if (hit != 0) {
+        if (PartRayCast((VuVec *)&part->mtx._30, (VuVec *)&v0, radius, 0) != 0) {
             part->hit_tertype = (signed char)NewRayCastGetImpactTerrainType();
-            if ((part->flags & 0x10000000) && NuZeroFolded() == 4) {
-                return;
+            if (!(part->flags & 0x10000000) || NuZeroFolded() != 4) {
+                part->impacted_platform = 0;
+                part->terrainId = -1;
+                part->impact = 1;
+                part->time *= NewRayCastGetTOFI();
+                part->impact_pos.x = part->mtx._30 + v0.x;
+                part->impact_pos.y = part->mtx._31 + v0.y;
+                part->impact_pos.z = part->mtx._32 + v0.z;
+                part->impact_norm = part_ray_normal;
             }
-            part->impacted_platform = 0;
-            part->impact = 1;
-            part->terrainId = -1;
-            part->time = NewRayCastGetTOFI() * part->time;
-            part->impact_pos.x = v0.x + part->mtx._30;
-            part->impact_pos.y = v0.y + part->mtx._31;
-            part->impact_pos.z = v0.z + part->mtx._32;
-            part->impact_norm = part_ray_normal;
-            return;
+        } else {
+            part->hit_tertype = -1;
         }
     }
-    part->hit_tertype = -1;
 }

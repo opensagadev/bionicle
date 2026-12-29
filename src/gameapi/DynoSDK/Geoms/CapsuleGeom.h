@@ -20,7 +20,11 @@ struct CapsuleGeom : GjkConvex, DynoMem<CapsuleGeom> {
     virtual void GetMinMax(VuVec &min, VuVec &max);
     virtual void Render();
     virtual bool RayCast(DynoRay &R, RayResult &Result, RayFlags Flags);
-    virtual Geom *Clone();
+
+    virtual Geom *Clone() {
+        return new CapsuleGeom(Radius, HalfLength + HalfLength);
+    }
+
     virtual float Volume();
     virtual void GetInertiaTensor(float Mass, VuMtx &I);
     virtual float GetRadius();

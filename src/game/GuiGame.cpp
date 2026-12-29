@@ -6951,14 +6951,11 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                         }
                         i++;
                     } else {
-                        if (isEnd == 0 && i != iProgress) {
-                            letter[0] = buffer[i];
-                            alpha = caller->alpha * CurrentUnlockTimer[i];
-                        } else if ((int)param == 0 ? (float)stringLength * 0.0009765625f > fProgress
-                                                   : ((int)param > 0 &&
-                                                      ((top->age - 0.33333334f * PREPRINTWAIT) / TELEPRINTSPEEDPERCHAR) * 0.0009765625f >
-                                                          0.01171875f) ||
-                                                         ((int)param == -1 && isEnd != 0)) {
+                        if ((isEnd != 0 || i == iProgress) &&
+                            (((int)param == 0 && (float)stringLength * 0.0009765625f > fProgress) ||
+                             ((int)param > 0 &&
+                              ((top->age - 0.33333334f * PREPRINTWAIT) / TELEPRINTSPEEDPERCHAR) * 0.0009765625f > 0.01171875f) ||
+                             ((int)param == -1 && isEnd != 0))) {
                             letter[0] = 0xa3;
                             float cycle = NuFmod(top->age, 1.0f);
                             if (i == iProgress && age != 0.0f) {

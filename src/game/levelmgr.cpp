@@ -6823,8 +6823,9 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
             theRadar->AddBlip(seg);
         }
     }
-    if ((seg->Automatic != 0 && seg->Stage == puzz->Progress) ||
-        (seg->NoPressButton != 0 && seg->Stage == puzz->Progress && (seg->TriggerBounds == NULL || within_spline))) {
+    if (seg->Automatic != 0 && seg->Stage == puzz->Progress) {
+        triggered = 1;
+    } else if (seg->NoPressButton != 0 && seg->Stage == puzz->Progress && (seg->TriggerBounds == NULL || within_spline)) {
         triggered = 1;
     } else if (&seg->Trigger == DAT_00652cbc->AbilityTargetInfo && seg->NoPressButton == 0) {
         CanDo = 1;
@@ -6871,6 +6872,7 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
         return;
     }
     if (puzz->FromRef != 0) {
+        PUZZLESEGMENT **Owner = seg->InstCutScenes->CurOwner;
         for (i = 0; i < 4; i++) {
             if (seg->InstCutScenes->CurOwner[i] == seg) {
                 if (seg->ICut != seg->InstCutScenes->RefCuts[i + 2]) {
@@ -6887,8 +6889,8 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
             }
             seg->ICut = seg->InstCutScenes->RefCuts[i + 1];
             if (seg->ICut != NULL) {
+                Owner[i] = seg;
                 seg->RefPuzzleLink = i;
-                seg->InstCutScenes->CurOwner[i] = seg;
                 instNuGCutSceneReset(seg->ICut);
                 instNuGCutSceneEnable(seg->ICut);
             }
@@ -6909,22 +6911,16 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
     if (seg->SpawnMode == 0 && seg->CritterSpawned == 0 && seg->SpawnMax > 0 && seg->SpawnCount > 0) {
         VuVec pos;
         int roty;
-        NumCritters = NuRandIntRange(seg->SpawnMin, seg->SpawnMax);
-        if (NumCritters > 0) {
-            do {
-                k = NuRandInt();
-                name = seg->SpawnCritters[(unsigned int)k % seg->SpawnCount];
-                id = CData.GetID(name);
-                pos.x = seg->CritterPos.x;
-                pos.y = seg->CritterPos.y;
-                pos.z = seg->CritterPos.z;
-                pos.x = NuRandFloatRange(-0.5f, 0.5f) + pos.x;
-                pos.y = NuRandFloatRange(-0.5f, 0.5f) + pos.y;
-                pos.z = NuRandFloatRange(-0.5f, 0.5f) + pos.z;
-                roty = NuRandInt() & 0x10000;
-                theCreatureManager->AddDynamicCreature(id, pos, roty, name, NULL, NULL, 0, 0);
-                NumCritters--;
-            } while (NumCritters != 0);
+        for (i = NuRandIntRange(seg->SpawnMin, seg->SpawnMax); i > 0; i--) {
+            k = NuRandInt();
+            name = seg->SpawnCritters[(unsigned int)k % seg->SpawnCount];
+            id = CData.GetID(name);
+            pos = *(VuVec *)&seg->CritterPos;
+            pos.x = NuRandFloatRange(-0.5f, 0.5f) + pos.x;
+            pos.y = NuRandFloatRange(-0.5f, 0.5f) + pos.y;
+            pos.z = NuRandFloatRange(-0.5f, 0.5f) + pos.z;
+            roty = NuRandInt() & 0x10000;
+            theCreatureManager->AddDynamicCreature(id, pos, roty, name, NULL, NULL, 0, 0);
         }
         seg->CritterSpawned = 1;
     }
@@ -6951,14 +6947,15 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
                 DAT_00652cbc->ForceLookAtTarget((int)seg);
                 TheDownloadManager->Toy.toyAnmBeginConstract(DAT_00652cbc->MoveState);
             }
-            if (!(seg->FailTime >= seg->HoldDuration)) {
-                seg->FailTime = FRAMETIME + seg->FailTime;
-                goto done;
+            if (seg->FailTime >= seg->HoldDuration) {
+                PuzzleSegmentCompleted(puzz, seg);
+            } else {
+                seg->FailTime = seg->FailTime + FRAMETIME;
             }
+        } else {
+            PuzzleSegmentCompleted(puzz, seg);
         }
-        PuzzleSegmentCompleted(puzz, seg);
     }
-done:
     if (seg->ShockwaveName != NULL) {
         SceneMgr->AddShockWave(seg->ShockwaveName, DAT_00652cbc->GetPos(), (TargetInfo *)DAT_00652cbc->Target, 0);
     }

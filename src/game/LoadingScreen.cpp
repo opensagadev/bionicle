@@ -978,14 +978,8 @@ int NewStatusBoss3D::Process(int Flags) {
             Ret = 1;
             VuVecScaleAccum(&NewBasePirakaPos, &NewBasePirakaVel, FRAMETIME);
             if (NewBasePirakaPos.x < BOSS3DENDPOS.x) {
-                NewBasePirakaPos.x = BOSS3DENDPOS.x;
-                NewBasePirakaPos.w = BOSS3DENDPOS.w;
-                NewBasePirakaPos.y = BOSS3DENDPOS.y;
-                NewBasePirakaPos.z = BOSS3DENDPOS.z;
-                NewBasePirakaVel.x = ((VuVec *)&v000)->x;
-                NewBasePirakaVel.y = ((VuVec *)&v000)->y;
-                NewBasePirakaVel.z = ((VuVec *)&v000)->z;
-                NewBasePirakaVel.w = ((VuVec *)&v000)->w;
+                NewBasePirakaPos = *(VuVec *)&BOSS3DENDPOS;
+                NewBasePirakaVel = *(VuVec *)&v000;
                 if (LOOPBOSS3D != 0 && Skipping == 0) {
                     Stage = 1;
                     return Ret;

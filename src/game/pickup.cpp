@@ -1512,6 +1512,7 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     SPLINEHOLDER GenSplines[256];
     int NumStaticLegoSplines;
     int ObjType;
+    int MemSize;
     int NumInSpline;
     i16 RoomId[1000];
     LEGOSTATIC *LegoBlock;
@@ -1557,18 +1558,19 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     for (i = 0; i < NumStaticLegoSplines; i++) {
         NumStatic += GenSplineGetNumPoints(&GenSplines[i], 1);
     }
+    MemSize = NumStatic * sizeof(LEGOSTATIC);
     StaticPickups = (LEGOSTATIC *)((Buffer->intaddr + 0xf) & ~0xf);
-    Buffer->intaddr = ((Buffer->intaddr + 0xf) & ~0xf) + NumStatic * sizeof(LEGOSTATIC);
-    memset(StaticPickups, 0, NumStatic * sizeof(LEGOSTATIC));
+    Buffer->intaddr = ((Buffer->intaddr + 0xf) & ~0xf) + MemSize;
+    memset(StaticPickups, 0, MemSize);
     LegoBlock = StaticPickups;
     BounceValIndx = 0;
     NumStatic = 0;
     for (i = 0; i < NumStaticLegoSplines; i++) {
         UnlockId = -1;
         Valid = 1;
-        RegenPuzzle = NULL;
-        SplineName = GenSplineGetName(&GenSplines[i]);
         PickupRadiusIndx = 0;
+        SplineName = GenSplineGetName(&GenSplines[i]);
+        RegenPuzzle = NULL;
         NumInSpline = GenSplineGetNumPoints(&GenSplines[i], 1);
         ObjType = -1;
         SubName = NuStrIStr(SplineName, "Puzzle");
@@ -1614,11 +1616,10 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 if (NumGoldMasksFound < 4) {
                     Game.LevelsAvailable->OriginalGoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound] = UnlockId;
                     if (Game.GenFlags[0x90] != 0) {
-                        Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound] = UnlockId;
+                        Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound++] = UnlockId;
                     } else {
-                        UnlockId = Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound];
+                        UnlockId = Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound++];
                     }
-                    NumGoldMasksFound++;
                 }
             } else {
                 ObjType = 0x12;
@@ -1632,10 +1633,8 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                     break;
                 }
             }
-            if (j == 6) {
-                if (NuStrIStr(SplineName, "Next") != NULL || NuStrIStr(SplineName, "Boss") != NULL) {
-                    ObjType = 0x6a;
-                }
+            if (j == 6 && (NuStrIStr(SplineName, "Next") != NULL || NuStrIStr(SplineName, "Boss") != NULL)) {
+                ObjType = 0x6a;
             }
         } else {
             ObjType = 0x19;
@@ -1654,7 +1653,7 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
             }
         }
         if (Valid != 0) {
-            for (j = 0; j < NumInSpline; j++) {
+            for (j = 0; j < NumInSpline; j++, LegoBlock++) {
                 NumStatic++;
                 LegoBlock->ActiveState = 1;
                 LegoBlock->BeenCollected = 0;
@@ -1673,18 +1672,21 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 }
                 if (UnlockId == -2) {
                     LegoBlock->UnlockId = j + 100;
-                    Temp = Game.LevelsAvailable->UnlockBonusId[Game.LevelsAvailable->CurrentLevelSlot];
-                    if (Temp != -1) {
-                        Temp = TheProfile.GetRequirement(1, Temp / 6, Temp - Temp / 6 * 6, j);
-                        goto GotReq;
+                    int LevelUnlockId = Game.LevelsAvailable->UnlockBonusId[Game.LevelsAvailable->CurrentLevelSlot];
+                    if (LevelUnlockId != -1) {
+                        int Y = LevelUnlockId / 6;
+                        int X = LevelUnlockId - Y * 6;
+                        if (TheProfile.GetRequirement(1, Y, X, j) != 0) {
+                            LegoBlock->ActiveState = 0;
+                            LegoBlock->BeenCollected = 2;
+                        }
                     }
                 } else {
                     LegoBlock->UnlockId = UnlockId;
                     if (LegoBlock->UnlockId >= 0) {
-                        Temp =
-                            TheProfile.GetRequirement(0, LegoBlock->UnlockId / 10, LegoBlock->UnlockId - LegoBlock->UnlockId / 10 * 10, 0);
-                    GotReq:
-                        if (Temp != 0) {
+                        int Y = LegoBlock->UnlockId / 10;
+                        int X = LegoBlock->UnlockId - Y * 10;
+                        if (TheProfile.GetRequirement(0, Y, X, 0) != 0) {
                             LegoBlock->ActiveState = 0;
                             LegoBlock->BeenCollected = 2;
                         }
@@ -1719,7 +1721,6 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                     LegoBlock->Obj = NULL;
                 }
                 LegoBlock->PickRadIndx = PickupRadiusIndx;
-                LegoBlock++;
             }
         }
     }
@@ -1742,8 +1743,10 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
             NumStaticMasks++;
         }
     }
+    MemSize = NumStaticMasks * 4;
     MaskStaticPickups = (LEGOSTATIC **)((Buffer->intaddr + 3) & ~3);
-    Buffer->intaddr = ((Buffer->intaddr + 3) & ~3) + NumStaticMasks * 4;
+    Buffer->intaddr = ((Buffer->intaddr + 3) & ~3);
+    Buffer->intaddr += MemSize;
     NumStaticMasks = 0;
     LegoBlock = StaticPickups;
     for (i = 0; i < NumStatic; i++, LegoBlock++) {
