@@ -652,10 +652,10 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
     ID3DXEffect *effect;
     NUMTL *mtl = NULL;
     NUMTX face;
-    NUVEC rot;
     NUVEC pos;
+    NUVEC rot;
     unsigned int passes;
-    DWORD state_alpha;
+    DWORD state;
     DWORD state_z;
     float magsqr;
     float magsqr2;
@@ -673,11 +673,11 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
     float rx;
     float ry;
     float rz;
-    float uvx;
+    float ux;
     float uy;
     float uz;
-    float ux;
-    float vx;
+    float width;
+    float height;
 
     nverts = 0;
     fgeom = (NUFACEONGEOM *)item->unknown_24;
@@ -688,7 +688,8 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
     mtx._30 = 0.0f;
     mtx._31 = 0.0f;
     mtx._32 = 0.0f;
-    scale = (float)(sqrt((magsqr2 + magsqr) * 0.5f)) * 0.5f;
+    scale = (magsqr2 + magsqr) * 0.5f;
+    scale = sqrtf(scale) * 0.5f;
     unsigned int pass;
     if (pc_effects[item->effect].effect != NULL) {
         PCSetVertexDeclaration(0x14);
@@ -714,40 +715,42 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
                     sprite = fgeom->faceons;
                     n = fgeom->nfaceons;
                     while (n > 0) {
-                        ux = scale * sprite->width;
-                        vx = scale * sprite->height;
+                        width = scale * sprite->width;
+                        height = scale * sprite->height;
                         NuVecMtxRotate(&rot, &sprite->pos, &mtx);
                         pos.x = rot.x + ((NUMTX *)item->unknown_1c)->_30;
                         pos.y = rot.y + ((NUMTX *)item->unknown_1c)->_31;
                         pos.z = rot.z + ((NUMTX *)item->unknown_1c)->_32;
                         NuMtxCalcCheapFaceOn(&face, &pos);
-                        rx = face._00 * ux;
-                        uvx = face._10 * vx;
-                        ry = face._01 * ux;
-                        uy = face._11 * vx;
-                        rz = face._02 * ux;
-                        uz = face._12 * vx;
+                        rx = face._00 * width;
+                        ux = face._10 * height;
+                        ry = face._01 * width;
+                        uy = face._11 * height;
+                        rz = face._02 * width;
+                        uz = face._12 * height;
                         // The corners are built about the sprite's world position, face's translation row
-
-                        p0x = t.x = (face._30 - rx) + uvx;
-                        p0y = t.y = (face._31 - ry) + uy;
-                        p0z = t.z = (face._32 - rz) + uz;
+                        t.x = p0x = face._30 - rx + ux;
+                        t.y = p0y = face._31 - ry + uy;
+                        t.z = p0z = face._32 - rz + uz;
                         ADD_VERT(t, 1.0f, 0.0f);
-                        p1y = t.y = (ry - uy) + face._31;
-                        p1x = t.x = (rx - uvx) + face._30;
-                        p1z = t.z = (rz - uz) + face._32;
+                        t.x = p1x = rx - ux + face._30;
+                        t.y = p1y = ry - uy + face._31;
+                        t.z = p1z = rz - uz + face._32;
                         ADD_VERT(t, 0.0f, 1.0f);
-                        t.x = (face._30 + uvx) + rx;
-                        t.y = (face._31 + uy) + ry;
-                        t.z = (face._32 + uz) + rz;
+                        t.x = face._30 + ux + rx;
+                        t.y = face._31 + uy + ry;
+                        t.z = face._32 + uz + rz;
                         ADD_VERT(t, 0.0f, 0.0f);
-                        t.y = p0y;
                         t.x = p0x;
+                        t.y = p0y;
                         t.z = p0z;
                         ADD_VERT(t, 1.0f, 0.0f);
-                        t.x = face._30 - (uvx + rx);
-                        t.z = face._32 - (uz + rz);
-                        t.y = face._31 - (uy + ry);
+                        t.x = face._30;
+                        t.y = face._31;
+                        t.z = face._32;
+                        t.x -= ux + rx;
+                        t.y -= uy + ry;
+                        t.z -= uz + rz;
                         ADD_VERT(t, 1.0f, 1.0f);
                         t.x = p1x;
                         t.y = p1y;
@@ -763,18 +766,18 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
                             d3dSetRenderState(25, 7);
                             d3dSetRenderState(24, 0x80);
                         }
-                        d3dGetRenderState(14, &state_z);
+                        d3dGetRenderState(14, &state);
                         d3dSetRenderState(14, 1);
                         d3dDrawPrimitiveUP(4, nverts / 3, pc_faceon_verts, NuPCVertexSize(0x51));
-                        d3dSetRenderState(14, state_z);
+                        d3dSetRenderState(14, state);
                     } else {
                         d3dDrawPrimitiveUP(4, nverts / 3, pc_faceon_verts, NuPCVertexSize(0x51));
                         if (mtl->attrib.alpha != 0 && mtl->attrib.atst != 1) {
-                            d3dGetRenderState(168, &state_alpha);
+                            d3dGetRenderState(168, &state);
                             d3dGetRenderState(14, &state_z);
                             NuMtlSetAlphaFail(mtl);
                             d3dDrawPrimitiveUP(4, nverts / 3, pc_faceon_verts, NuPCVertexSize(0x51));
-                            d3dSetRenderState(168, state_alpha);
+                            d3dSetRenderState(168, state);
                             d3dSetRenderState(14, state_z);
                         }
                     }

@@ -392,6 +392,7 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
     int idx;
     int cur;
     int nverts;
+    int vert;
     int i;
     char same = 0;
     char used;
@@ -400,14 +401,14 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
         return NULL;
     }
     deb = (uv1deb *)((char *)start + 0x20);
-    zclip = hdr->ZClip;
-    g = zclip / debris_zclip_div;
+    g = hdr->ZClip;
+    g = g / debris_zclip_div;
     D3DXMatrixScaling(scale, distortx * 25.0f, distorty * 25.0f, 1.0f);
     NuMtxCalcDebrisFaceOn(&debris_mtx);
-    v1 = hdr->v1;
     u0 = hdr->u0;
-    u1 = hdr->u1;
     v0 = hdr->v0;
+    u1 = hdr->u1;
+    v1 = hdr->v1;
     if (debris_nbatches > 0) {
         same = 1;
         if (debris_batches[debris_nbatches - 1].mtl.tid != mtl->tid) {
@@ -455,7 +456,7 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
     }
     if (!same) {
         cur = debris_nbatches;
-        if (cur >= 0x200) {
+        if (debris_nbatches >= 0x200) {
             return deb;
         }
         debris_batches[cur].start = debris_nverts;
@@ -471,6 +472,7 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
         debris_batches[cur].distorty = distorty;
     }
     nverts = debris_nverts;
+    vert = nverts;
     used = 0;
     for (i = 0x20; i != 0; i--) {
         dt = ltime - deb->time;
@@ -501,78 +503,84 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
             DebrisTransformPoint(&pa, pp);
             pp++;
             debris_verts[nverts].pos = pa;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 0.0f;
-                debris_verts[nverts].v = 1.0f;
+                debris_verts[vert].u = 0.0f;
+                debris_verts[vert].v = 1.0f;
             } else {
-                debris_verts[nverts].u = u1;
-                debris_verts[nverts].v = v1;
+                debris_verts[vert].u = u1;
+                debris_verts[vert].v = v1;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             DebrisTransformPoint(&pb, pp);
             pp++;
             debris_verts[nverts].pos = pb;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 0.0f;
-                debris_verts[nverts].v = 0.0f;
+                debris_verts[vert].u = 0.0f;
+                debris_verts[vert].v = 0.0f;
             } else {
-                debris_verts[nverts].u = u1;
-                debris_verts[nverts].v = v0;
+                debris_verts[vert].u = u1;
+                debris_verts[vert].v = v0;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             DebrisTransformPoint(&pc, pp);
             pp++;
             debris_verts[nverts].pos = pc;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 1.0f;
-                debris_verts[nverts].v = 0.0f;
+                debris_verts[vert].u = 1.0f;
+                debris_verts[vert].v = 0.0f;
             } else {
-                debris_verts[nverts].u = u0;
-                debris_verts[nverts].v = v0;
+                debris_verts[vert].u = u0;
+                debris_verts[vert].v = v0;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             debris_verts[nverts].pos = pa;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 0.0f;
-                debris_verts[nverts].v = 1.0f;
+                debris_verts[vert].u = 0.0f;
+                debris_verts[vert].v = 1.0f;
             } else {
-                debris_verts[nverts].u = u1;
-                debris_verts[nverts].v = v1;
+                debris_verts[vert].u = u1;
+                debris_verts[vert].v = v1;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             debris_verts[nverts].pos = pc;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 1.0f;
-                debris_verts[nverts].v = 0.0f;
+                debris_verts[vert].u = 1.0f;
+                debris_verts[vert].v = 0.0f;
             } else {
-                debris_verts[nverts].u = u0;
-                debris_verts[nverts].v = v0;
+                debris_verts[vert].u = u0;
+                debris_verts[vert].v = v0;
             }
             debris_nverts++;
             nverts++;
-            pd.x = pc.x - pb.x + pa.x;
-            pd.y = pc.y - pb.y + pa.y;
-            pd.z = pc.z - pb.z + pa.z;
+            vert++;
+            pd.x = (pc.x - pb.x) + pa.x;
+            pd.y = (pc.y - pb.y) + pa.y;
+            pd.z = (pc.z - pb.z) + pa.z;
             debris_verts[nverts].pos = pd;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 1.0f;
-                debris_verts[nverts].v = 1.0f;
+                debris_verts[vert].u = 1.0f;
+                debris_verts[vert].v = 1.0f;
             } else {
-                debris_verts[nverts].u = u0;
-                debris_verts[nverts].v = v1;
+                debris_verts[vert].u = u0;
+                debris_verts[vert].v = v1;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             debris_batches[cur].nverts += 6;
         }
         deb++;

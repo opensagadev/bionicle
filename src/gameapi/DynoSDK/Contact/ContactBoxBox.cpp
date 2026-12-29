@@ -40,9 +40,9 @@ bool IntersectBoxBox(BoxGeom &A, BoxGeom &B, int &MinAxis) {
         NuVecInvMtxRotate((NUVEC *)&R[i], (NUVEC *)&(*A.Transform)[i], (NUMTX *)B.Transform);
         float absValue = FabsBits((&R[0][0])[i * 4]);
         (&AbsR[0][0])[i * 4] = absValue + 0.1f;
-        (&AbsR[0][0])[i * 4 + 1] = FabsBits((&R[0][0])[i * 4 + 1]) + 0.1f;
-        (&AbsR[0][0])[i * 4 + 2] = FabsBits((&R[0][0])[i * 4 + 2]) + 0.1f;
-        Depths[i] = (((&AbsR[0][0])[i * 4 + 2] * B.Extents[2] + AbsR[i][1] * B.Extents[1]) + (AbsR[i][0] * B.Extents[0]) + A.Extents[i]) -
+        (&AbsR[0][0])[i * 4 + 1] = FabsBits(R[i][1]) + 0.1f;
+        (&AbsR[0][0])[i * 4 + 2] = FabsBits(R[i][2]) + 0.1f;
+        Depths[i] = (((&AbsR[0][0])[i * 4 + 2] * B.Extents[2] + AbsR[i].y * B.Extents[1]) + (AbsR[i].x * B.Extents[0]) + A.Extents[i]) -
                     FabsBits(T[i]);
         if (Depths[i] < 0.0f) {
             return false;
@@ -50,54 +50,54 @@ bool IntersectBoxBox(BoxGeom &A, BoxGeom &B, int &MinAxis) {
     }
     for (int i = 0; i < 3; i++) {
         float t = FabsBits(T.z * R[2][i] + T.y * R[1][i] + T.x * R[0][i]);
-        Depths[3 + i] = (((AbsR[1][i] * A.Extents[1] + AbsR[0][i] * A.Extents[0]) + AbsR[2][i] * A.Extents[2]) + B.Extents[i]) - t;
+        Depths[3 + i] = (A.Extents[1] * AbsR[1][i] + A.Extents[0] * AbsR[0][i] + A.Extents[2] * AbsR[2][i] + B.Extents[i]) - t;
         if (Depths[3 + i] < 0.0f) {
             return false;
         }
     }
-    float f = ((A.Extents[1] * AbsR[2][0] + A.Extents[2] * AbsR[1][0]) + (B.Extents[1] * AbsR[0][2] + B.Extents[2] * AbsR[0][1])) -
-              FabsBits(R[1][0] * T.z - R[2][0] * T.y);
-    if (f < 0.0f) {
+    float RadiusA = A.Extents[1] * AbsR[2][0] + A.Extents[2] * AbsR[1][0];
+    float RadiusB = B.Extents[1] * AbsR[0][2] + (B.Extents[2] * AbsR[0][1]);
+    if (RadiusA + RadiusB - FabsBits(R[1][0] * T.z - R[2][0] * T.y) < 0.0f) {
         return false;
     }
-    f = ((A.Extents[1] * AbsR[2][1] + A.Extents[2] * AbsR[1][1]) + (B.Extents[0] * AbsR[0][2] + B.Extents[2] * AbsR[0][0])) -
-        FabsBits(R[1][1] * T.z - R[2][1] * T.y);
-    if (f < 0.0f) {
+    RadiusA = A.Extents[1] * AbsR[2][1] + A.Extents[2] * AbsR[1][1];
+    RadiusB = (B.Extents[2] * AbsR[0][0]) + B.Extents[0] * AbsR[0][2];
+    if (RadiusA + RadiusB - FabsBits(R[1][1] * T.z - R[2][1] * T.y) < 0.0f) {
         return false;
     }
-    f = ((A.Extents[1] * AbsR[2][2] + A.Extents[2] * AbsR[1][2]) + (B.Extents[0] * AbsR[0][1] + B.Extents[1] * AbsR[0][0])) -
-        FabsBits(R[1][2] * T.z - R[2][2] * T.y);
-    if (f < 0.0f) {
+    RadiusA = (A.Extents[1] * AbsR[2][2]) + (A.Extents[2] * AbsR[1][2]);
+    RadiusB = (B.Extents[0] * AbsR[0][1]) + B.Extents[1] * AbsR[0][0];
+    if (RadiusA + RadiusB - FabsBits(R[1][2] * T.z - R[2][2] * T.y) < 0.0f) {
         return false;
     }
-    f = ((A.Extents[0] * AbsR[2][0] + A.Extents[2] * AbsR[0][0]) + (B.Extents[1] * AbsR[1][2] + B.Extents[2] * AbsR[1][1])) -
-        FabsBits(R[2][0] * T.x - R[0][0] * T.z);
-    if (f < 0.0f) {
+    RadiusA = A.Extents[0] * AbsR[2][0] + A.Extents[2] * AbsR[0][0];
+    RadiusB = B.Extents[1] * AbsR[1][2] + B.Extents[2] * AbsR[1][1];
+    if (RadiusA + RadiusB - FabsBits(R[2][0] * T.x - R[0][0] * T.z) < 0.0f) {
         return false;
     }
-    f = ((A.Extents[0] * AbsR[2][1] + A.Extents[2] * AbsR[0][1]) + (B.Extents[0] * AbsR[1][2] + B.Extents[2] * AbsR[1][0])) -
-        FabsBits(R[2][1] * T.x - R[0][1] * T.z);
-    if (f < 0.0f) {
+    RadiusA = A.Extents[0] * AbsR[2][1] + A.Extents[2] * AbsR[0][1];
+    RadiusB = B.Extents[2] * AbsR[1][0] + B.Extents[0] * AbsR[1][2];
+    if (RadiusA + RadiusB - FabsBits(R[2][1] * T.x - R[0][1] * T.z) < 0.0f) {
         return false;
     }
-    f = ((A.Extents[0] * AbsR[2][2] + A.Extents[2] * AbsR[0][2]) + (B.Extents[0] * AbsR[1][1] + B.Extents[1] * AbsR[1][0])) -
-        FabsBits(R[2][2] * T.x - R[0][2] * T.z);
-    if (f < 0.0f) {
+    RadiusA = A.Extents[0] * AbsR[2][2] + A.Extents[2] * AbsR[0][2];
+    RadiusB = B.Extents[0] * AbsR[1][1] + B.Extents[1] * AbsR[1][0];
+    if (RadiusA + RadiusB - FabsBits(R[2][2] * T.x - R[0][2] * T.z) < 0.0f) {
         return false;
     }
-    f = ((A.Extents[0] * AbsR[1][0] + A.Extents[1] * AbsR[0][0]) + (B.Extents[1] * AbsR[2][2] + B.Extents[2] * AbsR[2][1])) -
-        FabsBits(R[0][0] * T.y - R[1][0] * T.x);
-    if (f < 0.0f) {
+    RadiusA = A.Extents[1] * AbsR[0][0] + A.Extents[0] * AbsR[1][0];
+    RadiusB = (B.Extents[2] * AbsR[2][1]) + B.Extents[1] * AbsR[2][2];
+    if ((RadiusA + RadiusB) - FabsBits((R[0][0] * T.y) - R[1][0] * T.x) < 0.0f) {
         return false;
     }
-    f = ((A.Extents[0] * AbsR[1][1] + A.Extents[1] * AbsR[0][1]) + (B.Extents[0] * AbsR[2][2] + B.Extents[2] * AbsR[2][0])) -
-        FabsBits(R[0][1] * T.y - R[1][1] * T.x);
-    if (f < 0.0f) {
+    RadiusA = A.Extents[0] * AbsR[1][1] + A.Extents[1] * AbsR[0][1];
+    RadiusB = B.Extents[0] * AbsR[2][2] + B.Extents[2] * AbsR[2][0];
+    if (RadiusA + RadiusB - FabsBits(R[0][1] * T.y - R[1][1] * T.x) < 0.0f) {
         return false;
     }
-    f = ((A.Extents[0] * AbsR[1][2] + A.Extents[1] * AbsR[0][2]) + (B.Extents[0] * AbsR[2][1] + B.Extents[1] * AbsR[2][0])) -
-        FabsBits(R[0][2] * T.y - R[1][2] * T.x);
-    if (f < 0.0f) {
+    RadiusA = A.Extents[0] * AbsR[1][2] + A.Extents[1] * AbsR[0][2];
+    RadiusB = B.Extents[0] * AbsR[2][1] + B.Extents[1] * AbsR[2][0];
+    if (RadiusA + RadiusB - FabsBits(R[0][2] * T.y - R[1][2] * T.x) < 0.0f) {
         return false;
     }
 
