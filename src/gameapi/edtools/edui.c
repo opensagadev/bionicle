@@ -1120,7 +1120,7 @@ static int eduicbRenderColourPick(EDUIMENU *menu, EDUIITEM *item, int x, int y, 
     eduiRenderGradBox(x, y, w, h, 0.5f, 0.6666667f, 0x80000000, 0x80000000, 0x80ffff00, 0x80ff0000, 8);
     eduiRenderGradBox(x, y, w, h, 0.6666667f, 0.8333333f, 0x80000000, 0x80000000, 0x80ff0000, 0x80ff00ff, 8);
     eduiRenderGradBox(x, y, w, h, 0.8333333f, 1.0f, 0x80000000, 0x80000000, 0x80ff00ff, 0x800000ff, 8);
-    NuRndrLine2di(x << 4, (int)((float)y + (float)(int)(float)h * cp->y) << 3, (x + w - 1) << 4, (int)((float)y + (float)h * cp->y) << 3,
+    NuRndrLine2di(x << 4, (int)((float)y + ((float)(int)(float)h) * cp->y) << 3, (x + w - 1) << 4, (int)((float)y + (float)h * cp->y) << 3,
                   0x80ffffff, uimtls[UIMTL_SOLID]);
     NuRndrLine2di((int)((float)x + (float)w * cp->x) << 4, y << 3, (int)((float)x + (float)w * cp->x) << 4, (y + h - 1) << 3, 0x80ffffff,
                   uimtls[UIMTL_SOLID]);
@@ -1271,8 +1271,8 @@ static int eduicbRenderTexturePick(EDUIMENU *menu, EDUIITEM *item, int x, int y,
     item->yp = y;
     tx = ((EDUIITEM_TEXTUREPICK *)item)->x[((EDUIITEM_TEXTUREPICK *)item)->which] - 0.5 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
     ty = ((EDUIITEM_TEXTUREPICK *)item)->y[((EDUIITEM_TEXTUREPICK *)item)->which] - 0.5 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
-    tw = 1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
-    th = 1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
+    tw = (1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom);
+    th = (1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom);
     tx = MIN(1.0f - tw, MAX(0.0f, tx));
     ty = MIN(1.0f - th, MAX(0.0f, ty));
     for (i = 0; i < 2; i++) {
@@ -1286,7 +1286,7 @@ static int eduicbRenderTexturePick(EDUIMENU *menu, EDUIITEM *item, int x, int y,
     col[((EDUIITEM_TEXTUREPICK *)item)->which] = 0x80ffffff;
     NuRndrRectUV2di(x << 4, y << 3, w << 4, w << 3, tx, ty, tw + tx, th + ty, 0x80808080, ((EDUIITEM_TEXTUREPICK *)item)->mtl);
     for (i = 0; i < 2; i++) {
-        NuRndrLine2di(x << 4, (int)((float)(int)(float)w * oy[i] + (float)y) << 3, ((x + w) << 4) - 16,
+        NuRndrLine2di(x << 4, (int)((float)(int)(float)w * oy[i] + (float)y) << 3, (((x + w) << 4) - 16),
                       (int)((float)w * oy[i] + (float)y) << 3, col[i], uimtls[UIMTL_SOLID]);
         NuRndrLine2di((int)((float)w * ox[i] + (float)x) << 4, y << 3, (int)((float)w * ox[i] + (float)x) << 4, ((y + w) << 3) - 8, col[i],
                       uimtls[UIMTL_SOLID]);

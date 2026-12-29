@@ -44,6 +44,13 @@ struct __declspec(align(16)) VuVec {
         w = 1.0f;
     }
 
+    void Set(float vx, float vy, float vz, float vw) {
+        x = vx;
+        y = vy;
+        z = vz;
+        w = vw;
+    }
+
     VuVec &operator=(const VuVec &v);
 
     /* The component by index (the PS2's float &operator[]). */

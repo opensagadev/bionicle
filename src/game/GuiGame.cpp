@@ -6832,7 +6832,7 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                 } else if (buffer[i + 1] == 'Z') {
                     GUI_GetStatusUnlockedAchievment(NULL, &tempBuff, 0);
                 }
-                NuStrCatW(&buffer[stringLength], tempBuff);
+                NuStrCatW(&buffer[stringLength - 2], tempBuff);
                 stringLength = NuStrLenW(buffer);
             }
         }

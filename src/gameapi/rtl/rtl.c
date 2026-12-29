@@ -1476,9 +1476,9 @@ static void RefreshUI(void) {
         eduiItemSliderSetValEx(fogendpsp_item, curr_fog->psp_end, 0, 0);
         eduiItemSliderSetValEx(fogstart_item, curr_fog->start, 0, 0);
         eduiItemSliderSetValEx(fogend_item, curr_fog->end, 0, 0);
-        eduiItemSliderSetValEx(dof_fstop_item, (float)curr_fog->dof_fstop / 10.0f, 0, 0);
+        eduiItemSliderSetValEx(dof_fstop_item, ((float)curr_fog->dof_fstop) / 10.0f, 0, 0);
         eduiItemSliderSetValEx(hazedensity_item, (float)(curr_fog->haze >> 24), 0, 0);
-        eduiItemSliderSetValEx(blurdensity_item, (float)curr_fog->blur * 0.0078125f, 0, 0);
+        eduiItemSliderSetValEx(blurdensity_item, ((float)curr_fog->blur) * 0.0078125f, 0, 0);
         fog_item->disabled = 0;
         fog_copy_item->disabled = 0;
     }
