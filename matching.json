@@ -218,7 +218,7 @@
     {"name": "Display", "symbol": "?Display@CreatureList@@QAEXXZ", "address": "0x0040edc0", "units": ["src/game/creature.cpp"], "target_size": 22, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ProcessOnPlayerDeath", "symbol": "?ProcessOnPlayerDeath@CreatureList@@QAEXXZ", "address": "0x0040ede0", "units": ["src/game/creature.cpp"], "target_size": 79, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "TargetDamageCallback", "symbol": "?TargetDamageCallback@Creature@@SAXPAUTargetInfo@@HHH0HPAUVuVec@@@Z", "address": "0x0040ee30", "units": ["src/game/creature.cpp"], "target_size": 43, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "?0Creature", "symbol": "??0Creature@@QAE@HH@Z", "address": "0x0040ee60", "units": ["src/game/creature.cpp"], "target_size": 1760, "exact_match": false, "status": "different", "objdiff_percent": 79.9},
+    {"name": "?0Creature", "symbol": "??0Creature@@QAE@HH@Z", "address": "0x0040ee60", "units": ["src/game/creature.cpp"], "target_size": 1760, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ResetAICreature", "symbol": "?ResetAICreature@Creature@@QAEXPAUAISYS_s@@@Z", "address": "0x0040f540", "units": ["src/game/creature.cpp"], "target_size": 417, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ManageAiState", "symbol": "?ManageAiState@Creature@@QAEHXZ", "address": "0x0040f6f0", "units": ["src/game/creature.cpp"], "target_size": 579, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ProcessAi", "symbol": "?ProcessAi@Creature@@QAEXXZ", "address": "0x0040f940", "units": ["src/game/creature.cpp"], "target_size": 352, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1650020,
-    "exact_match_percent": 95.26976895917595,
-    "fuzzy_coverage_percent": 99.53561677766902,
+    "exact_match_bytes": 1651780,
+    "exact_match_percent": 95.37138881430992,
+    "fuzzy_coverage_percent": 99.55604236855093,
     "functions": 6997,
-    "exact_functions": 6942,
-    "different_functions": 50,
+    "exact_functions": 6943,
+    "different_functions": 49,
     "unwritten_functions": 5
   }
 }

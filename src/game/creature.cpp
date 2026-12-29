@@ -3955,23 +3955,25 @@ Creature::Creature(int id, int isplayer) {
     if (0 > id) {
         return;
     }
-    cdata = CData.m_CData[id];
-    if (cdata == NULL) {
+    creaturedata_s *Data = CData.m_CData[id];
+    cdata = Data;
+    if (Data == NULL) {
         return;
     }
     if (cdata->CharDef != NULL && SetCharInst() == NULL) {
         return;
     }
-    ApiAi = &ai_base_aiscript;
-    ApiPos = startpos;
-    ApiFlags = (ApiFlags & ~4) | 0x1001;
-    ApiId = (unsigned char)m_id;
     LastTimeDamaged = 0.0f;
     LastTimeTargeted = 0.0f;
     ApiOwner = this;
+    ApiAi = &ai_base_aiscript;
+    ApiFlags |= 1;
+    ApiFlags |= 0x1000;
     ApiFlags0 = 0;
     ApiType = 0xff;
-
+    ApiPos = startpos;
+    ApiFlags &= ~4;
+    ApiId = (unsigned char)m_id;
     ApiRadius = cdata->RADIUS;
     ApiPushPriority = (i16)cdata->PUSHPRIORITY * 64 + (i16)m_id;
     ApiAngZ = 0;
@@ -4004,30 +4006,25 @@ Creature::Creature(int id, int isplayer) {
     NuMtxCopy((NUMTX *)&TERRCHAR(this).Mtx, &numtx_identity);
     TERRCHAR(this).EdgeCollision = cdata->EDGECOLLISION;
     TERRCHAR(this).UpSeekSpeed = CALCPOW_0_05f;
-    TERRCHAR(this).ParentCreature = this;
     TERRCHAR(this).CreatureCollision = 1;
+    TERRCHAR(this).ParentCreature = this;
     TERRCHAR(this).TerrainMode = cdata->TERRAINMODE;
-    LookJoints[0].Owner = this;
-    LookJoints[1].Owner = this;
-    LookJoints[1].Data = &cdata->LookJoints[1];
-    LookJoints[0].Data = &cdata->LookJoints[0];
-    LookJoints[2].Data = &cdata->LookJoints[2];
-    LookJoints[3].Owner = this;
-    LookJoints[2].Owner = this;
-    LookJoints[3].Data = &cdata->LookJoints[3];
+    for (i = 0; i < 4; i++) {
+        LookJoints[i].Data = &cdata->LookJoints[i];
+        LookJoints[i].Owner = this;
+    }
     TargVel = *(VuVec *)&v000;
-    ((TargetInfo *)Target)->Velocity = &TargVel;
     ((TargetInfo *)Target)->Radius = 1.0f;
     ((TargetInfo *)Target)->RadiusSqr = 1.0f;
     ((TargetInfo *)Target)->RadiusYScale = 1.0f;
     ((TargetInfo *)Target)->Creature = (isplayer == 0);
+    ((TargetInfo *)Target)->Velocity = &TargVel;
     if (cdata->TARGETHEIGHT == 0.0f) {
         ((TargetInfo *)Target)->Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
-        ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     } else {
         ((TargetInfo *)Target)->Mtx = (VuMtx *)((char *)this + 0x8e0);
-        ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     }
+    ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     ((TargetInfo *)Target)->Max = (VuVec *)&AABBMax;
     ((TargetInfo *)Target)->Lockable = 1;
     ((TargetInfo *)Target)->Targetable = 1;
@@ -4036,15 +4033,15 @@ Creature::Creature(int id, int isplayer) {
     ((TargetInfo *)Target)->DamageFnDataParent = this;
     ((TargetInfo *)Target)->type = 1;
     ((TargetInfo *)Target)->AbilityTarget = cdata->AbilityTarget;
-    if (0 != cdata->AbilityTarget) {
-        ((TargetInfo *)Target)->Lockable = 0;
+    if (cdata->AbilityTarget) {
         ((TargetInfo *)Target)->LowPriority = 1;
         ((TargetInfo *)Target)->Critter = 1;
+        ((TargetInfo *)Target)->Lockable = 0;
         ((TargetInfo *)Target)->MaxTargetRange = 20.0f;
     }
     if (cdata->SubTargets != NULL) {
-        HitTargets = HitTargetBuffer;
         HitTargetBufferUsed = 1;
+        HitTargets = HitTargetBuffer;
         for (i = 0; i < cdata->NumSubTargets; i++) {
             HitTargets[i].Owner = this;
             HitTargets[i].Data = &cdata->SubTargets[i];
@@ -4081,10 +4078,11 @@ Creature::Creature(int id, int isplayer) {
         ((TargetInfo *)Target)->type = 2;
     }
 
-    MaxHealth = Health = cdata->HEALTH;
+    MaxHealth = cdata->HEALTH;
+    Health = MaxHealth;
     NoShockwaveImpulse = cdata->NoShockwaveImpulse;
-    Magnetised = 0;
     DropLegoOnDamage = cdata->DropLegoOnDamage;
+    Magnetised = 0;
     WasMagnetised = 0;
     Targetable = 1;
     Pushable = 1;
@@ -4101,10 +4099,10 @@ Creature::Creature(int id, int isplayer) {
     FrozenVFX = -1;
     ShieldVfxHandle = -1;
     ShieldHitVfxHandle = -1;
+    ShowHealthTimer = 0.0f;
+    SpeedOverride = 0.0f;
     ForceGlassOn = 0;
     ForceGlassOff = 0;
     ForceLookAtOpponent = 0;
     m_ok = 1;
-    ShowHealthTimer = 0.0f;
-    SpeedOverride = 0.0f;
 }

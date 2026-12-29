@@ -7942,6 +7942,8 @@ address,symbol,size,ctype,unit
 0x005c872c,__real@3c000000,,,
 0x005c8730,??_C@_06NFEDFCL@centre?$AA@,,,
 0x005c8738,??_C@_0O@JCENDJDN@OnPlayerDeath?$AA@,,,
+0x005c8748,??_C@_0O@EAPJAGFD@WATER_RIPPLES?$AA@,,,
+0x005c8758,??_C@_0BA@FKDDADBG@NME_WATERSPLASH?$AA@,,,
 0x005c8768,??_C@_0L@BFIHDEOL@BossDamage?$AA@,,,
 0x005c8774,??_C@_0O@ECGJDNFN@BrutakaVanish?$AA@,,,
 0x005c8784,??_C@_05LOPJBLNH@?$CFs_?$CFi?$AA@,,,
