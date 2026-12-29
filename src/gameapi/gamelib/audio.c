@@ -117,16 +117,24 @@ void SetSfxBit_On(int sfx) {
     }
 }
 
+/* Whether bit i of SfxBits is set (-1 for a bad index). The name is ours. */
+static __inline int TestSfxBit(int i) {
+    if (i >= 0 && i < 1020 && i / 16 < 64) {
+        if (SfxBits[i / 16] & (unsigned short)(1 << (i & 15))) {
+            return 1;
+        }
+        return 0;
+    }
+    return -1;
+}
+
 /* Whether a sound is marked in SfxBits (0 for no sound, -1 for a bad index). */
 int SfxBit(int sfx) {
     int i;
 
     if (sfx >= 0) {
         i = g_soundInfo[sfx].index;
-        if (i >= 0 && i < 1020 && i / 16 < 64) {
-            return (SfxBits[i / 16] & (1 << (i & 15))) != 0;
-        }
-        return -1;
+        return TestSfxBit(i);
     }
     return 0;
 }

@@ -1760,11 +1760,15 @@ static void edgraInitOptMenu(void) {
     }
 }
 
+/* A new random arrangement for a clump. */
+static __inline void edgraClumpReseed(int i) {
+    GrassClumps[i].seed = NuRand(0);
+}
+
 /* The cursor's pad input: picks clumps and units, places, creates and destroys them, and
  * resizes or tilts them with the d-pad. */
 void edgraDoInput(NUPAD *pad) {
     int index;
-    int i;
     NUVEC tvec;
 
     if ((pad->paddata & 0x100) == 0) {
@@ -1772,8 +1776,7 @@ void edgraDoInput(NUPAD *pad) {
     }
     if (pad->paddata & 0x100) {
         if ((pad->paddata_db & 0x20) && edgra_nearest != -1) {
-            i = edgra_nearest;
-            GrassClumps[i].seed = NuRand(0);
+            edgraClumpReseed(edgra_nearest);
             edgraInitAllClumps();
         }
         if ((pad->paddata_db & 0x40) && edgra_nearest != -1) {

@@ -2088,13 +2088,14 @@ void InitShootableInit(SHOOTABLEINIT *ShootableInit, SHOOTABLEINIT *InitFrom, ch
         return;
     }
     memset(ShootableInit, 0, sizeof(SHOOTABLEINIT));
-    ShootableInit->NotVulnerable = 0;
-    ShootableInit->HealthPickupChance = 0.0f;
+    ShootableInit->InitialActive = 1;
     ShootableInit->CollRadius = 1.0f;
-    ShootableInit->bits |= 0x300;
     ShootableInit->CollRadiusYScale = 1.0f;
     ShootableInit->Vulnerable = 0xe4007f;
+    ShootableInit->NotVulnerable = 0;
+    ShootableInit->Targetable = 1;
     ShootableInit->WobbleScale = 1.0f;
+    ShootableInit->HealthPickupChance = 0.0f;
     ShootableInit->LegoTarget = 100;
     ShootableInit->Name = Name;
 }
@@ -5438,7 +5439,7 @@ void LevelManager::FindContextMovement(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     }
 }
 
-char *DefaultPuzzleShootableName = "Default*";
+static char *DefaultPuzzleShootableName = "Default*";
 
 void LevelManager::FindShootable(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     SHOOTABLEINIT *Init;
@@ -5458,21 +5459,10 @@ void LevelManager::FindShootable(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     OrganisePuzzleList();
     {
         int Counts[3][2];
-        Init = &DefaultPuzzleShootableInit;
         NumShootable = 0;
         ShootableCount = 0;
         S2CCount = 0;
-        memset(Init, 0, sizeof(SHOOTABLEINIT));
-        Init->InitialActive = 1;
-        Init->Targetable = 1;
-        Init->CollRadius = 1.0f;
-        Init->CollRadiusYScale = 1.0f;
-        Init->WobbleScale = 1.0f;
-        Init->Name = DefaultPuzzleShootableName;
-        Init->Vulnerable = 0xe4007f;
-        Init->NotVulnerable = 0;
-        Init->HealthPickupChance = 0.0f;
-        Init->LegoTarget = 100;
+        InitShootableInit(&DefaultPuzzleShootableInit, 0, DefaultPuzzleShootableName);
         DefaultPuzzleShootableInit.InitialHits = 25;
         DefaultPuzzleShootableInit.InitialActive = 0;
         DefaultPuzzleShootableInit.RefOnly = 1;

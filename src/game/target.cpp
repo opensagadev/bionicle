@@ -338,11 +338,15 @@ void TargetManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
     ProcessTargetDamage();
 }
 
-VuVec *GetTargetPos(int TargetId) {
+inline VuVec *GetTargetPos(int TargetId) {
     if (TargetId != 0) {
         return (VuVec *)&((TargetInfo *)TargetId)->Mtx->m[3][0];
     }
     return NULL;
+}
+
+inline void TargetManager::GenerateTargetScreenCoords(int TargetId, VuMtx *CamMtx, float *XPos, float *YPos) {
+    GenerateTargetScreenCoordsFromLoc(GetTargetPos(TargetId), CamMtx, XPos, YPos);
 }
 
 int TargetManager::NumTargetsWithinBounds(BIOSPLINE *Bounds, int CreaturesOnly) {
@@ -1360,11 +1364,12 @@ void TargetManager::Render(int Flags) {
                     NuQFntSet(NULL);
                     NuQFntSetScale(NULL, 2.0f, 2.0f);
                     NuQFntSetColour(NULL, col);
-                    GenerateTargetScreenCoordsFromLoc((VuVec *)&Target->Mtx->m[3][0], &DAT_00652cbc->CameraMtx, &x, &y);
+                    GenerateTargetScreenCoords((int)Target, &DAT_00652cbc->CameraMtx, &x, &y);
                     x = x * 0.0015625f;
+                    x = x + x - 1.0f;
                     y = y * 0.0020833334f;
                     y = -(y + y - 1.0f);
-                    NuQFntMove(NULL, (x + x - 1.0f), y, 0.0f);
+                    NuQFntMove(NULL, x, y, 0.0f);
                     NuQFntPrintU(NULL, Text);
                     NuQFntSetScale(NULL, 1.0f, 1.0f);
                     NuQFntPopPrintMode();

@@ -185,86 +185,71 @@ static VuVec NegFwd(const VuVec &v) {
 
 ContactPoint2 *GetManifoldBoxBox(Geom *Box0, Geom *Box1) {
     ContactPoint2 *Manifold = 0;
-    int SepAxis = 0;
+    int SepAxis;
 
     if (IntersectBoxBox(*(BoxGeom *)Box0, *(BoxGeom *)Box1, SepAxis) && SepAxis < 6) {
-        BoxGeom *BoxB;
-        int Face;
         BoxGeom *BoxA;
+        BoxGeom *BoxB;
+        VuVec NormalA;
+        VuVec NormalB;
         if (SepAxis < 3) {
-            Face = SepAxis;
             BoxA = (BoxGeom *)Box0;
+            NormalA = (*BoxA->Transform)[SepAxis];
             BoxB = (BoxGeom *)Box1;
         } else {
-            Face = SepAxis - 3;
             BoxA = (BoxGeom *)Box1;
+            NormalA = (*BoxA->Transform)[SepAxis - 3];
             BoxB = (BoxGeom *)Box0;
         }
-        VuMtx *&MA = BoxA->Transform;
-        VuMtx *MB;
-        MB = BoxB->Transform;
-        VuVec NormalA = *(VuVec *)&MA->m[Face][0];
-        float *mb = &MB->m[0][0];
         int FaceB = 0;
         float MaxCosTheta = -FLT_MAX;
         for (int i = 0; i < 3; i++) {
-            if (fabsf(NormalA.x * mb[i * 4] + NormalA.z * mb[i * 4 + 2] + NormalA.y * mb[i * 4 + 1]) > MaxCosTheta) {
+            float FabsCosTheta = fabsf(NormalA.Dot((*BoxB->Transform)[i]));
+            if (FabsCosTheta > MaxCosTheta) {
                 FaceB = i;
-                MaxCosTheta = fabsf(NormalA.x * mb[i * 4] + NormalA.z * mb[i * 4 + 2] + NormalA.y * mb[i * 4 + 1]);
+                MaxCosTheta = FabsCosTheta;
             }
         }
+        VuVec T = (*BoxB->Transform)[3] - (*BoxA->Transform)[3];
+        NormalB = (*BoxB->Transform)[FaceB];
+        if (T.Dot(NormalA) < 0.0f) {
+            NormalA = -NormalA;
+        }
+        if (NormalA.Dot(NormalB) > 0.0f) {
+            NormalB = -NormalB;
+        }
+        int U = (FaceB + 1) % 3;
+        int V = (FaceB + 2) % 3;
         VuVec QuadB[4];
-        VuVec Buffer[16];
-        {
-            VuVec NormalB;
-            {
-                VuVec T = SubFwd(*(VuVec *)&mb[12], *(VuVec *)&MA->m[3][0]);
-                NormalB.y = mb[FaceB * 4 + 1];
-                NormalB[0] = mb[FaceB * 4];
-                NormalB.z = mb[FaceB * 4 + 2];
-                float TN = T.x * NormalA.x + T.y * NormalA.y;
-                if (TN + T.z * NormalA.z < 0.0f) {
-                    NormalA = NegFwd(NormalA);
-                }
-            }
-            if (0.0f < (NormalA.x * NormalB.x + NormalB.y * NormalA.y) + NormalB.z * NormalA.z) {
-                NormalB = NegFwd(NormalB);
-            }
-            int U = (FaceB + 1) % 3;
-            int Vi = (FaceB + 2) % 3;
-            float ExtV = (&BoxB->Extents.x)[Vi];
-            float ExtU = (&BoxB->Extents.x)[U];
-            VuVec UV = ScaleFwd(ExtU, *(VuVec *)&mb[4 * U]);
-            VuVec VV = ScaleFwd(ExtV, *(VuVec *)&mb[Vi * 4]);
-            VuVec Offs = ScaleFwd((&BoxB->Extents.x)[FaceB], NormalB);
-            VuVec FaceBCentre = Offs.AddFwd(*(VuVec *)&mb[12]);
-            QuadB[0] = VV.AddFwd(UV.AddFwd(FaceBCentre));
-            QuadB[1] = SubFwd(UV.AddFwd(FaceBCentre), VV);
-            QuadB[2] = SubFwd(SubFwd(FaceBCentre, UV), VV);
-            QuadB[3] = VV.AddFwd(SubFwd(FaceBCentre, UV));
-            for (int i = 0; i < 4; i++) {
-                QuadB[i].x = QuadB[i].x - MA->m[3][0];
-                QuadB[i].y = QuadB[i].y - MA->m[3][1];
-                QuadB[i].z = QuadB[i].z - MA->m[3][2];
-                NuVecInvMtxRotate((NUVEC *)&QuadB[i], (NUVEC *)&QuadB[i], (NUMTX *)MA);
-            }
+        VuVec UV = (*BoxB->Transform)[U] * BoxB->Extents[U];
+        VuVec VV = (*BoxB->Transform)[V] * BoxB->Extents[V];
+        VuVec FaceBCentre = NormalB * BoxB->Extents[FaceB] + (*BoxB->Transform)[3];
+        QuadB[0] = VV + (UV + FaceBCentre);
+        QuadB[1] = FaceBCentre + UV - VV;
+        QuadB[2] = FaceBCentre - UV - VV;
+        QuadB[3] = FaceBCentre - UV + VV;
+        for (int j = 0; j < 4; j++) {
+            QuadB[j] -= (*BoxA->Transform)[3];
+            NuVecInvMtxRotate((NUVEC *)&QuadB[j], (NUVEC *)&QuadB[j], (NUMTX *)BoxA->Transform);
         }
+        VuVec Buffer[16];
+        int NumPoints = ClipQuadToBoxFace(*BoxA, SepAxis % 3, QuadB, Buffer);
         int Axis = SepAxis % 3;
-        int NumPoints = ClipQuadToBoxFace(*BoxA, (char)Axis, QuadB, Buffer);
-        for (int i = 0; i < NumPoints; i++) {
-            float Depth = (&BoxA->Extents.x)[Axis] - FabsBits((&Buffer[i].x)[Axis]);
+        for (int k = 0; k < NumPoints; k++) {
+            float Depth = BoxA->Extents[Axis] - FabsBits(Buffer[k][Axis]);
             if (Depth >= 0.0f) {
+                VuMtx *MA = BoxA->Transform;
                 VuVec P;
-                P.z = (MA->m[2][2] * Buffer[i].z + MA->m[1][2] * Buffer[i].y) + MA->m[0][2] * Buffer[i].x;
-                P.x = (MA->m[2][0] * Buffer[i].z + MA->m[1][0] * Buffer[i].y) + MA->m[0][0] * Buffer[i].x;
-                P.y = (MA->m[2][1] * Buffer[i].z + MA->m[1][1] * Buffer[i].y) + MA->m[0][1] * Buffer[i].x;
+                P.z = (MA->m[2][2] * Buffer[k].z + MA->m[1][2] * Buffer[k].y) + MA->m[0][2] * Buffer[k].x;
+                P.x = (MA->m[2][0] * Buffer[k].z + MA->m[1][0] * Buffer[k].y) + MA->m[0][0] * Buffer[k].x;
+                P.y = (MA->m[2][1] * Buffer[k].z + MA->m[1][1] * Buffer[k].y) + MA->m[0][1] * Buffer[k].x;
                 P += *(VuVec *)MA->m[3];
                 VuVec Norm = NormalA;
                 if (SepAxis < 3) {
                     Norm = -NormalA;
                     P -= Norm * Depth;
                 }
-                ContactPoint2 *Cp = new ContactPoint2(P, Norm, Depth, i, Box0->GetMaterial(), Box1->GetMaterial(), 0);
+                ContactPoint2 *Cp = new ContactPoint2(P, Norm, Depth, k, Box0->GetMaterial(), Box1->GetMaterial(), 0);
                 if (Cp) {
                     Cp->Next = Manifold;
                     Manifold = Cp;

@@ -133,9 +133,9 @@ typedef char chk_player_floorang[offsetof(FPSPlayer, LookFloorAngX) == 0x1e4c ? 
 
 DownloadManager *TheDownloadManager;
 
-int BGRequestsPending;
+static int BGRequestsPending;
 
-int BGRequestsPosted;
+static int BGRequestsPosted;
 
 void ToyResidentManager::ResetIdleTimer() {
     IdleTimer = 30.0f;
@@ -2228,7 +2228,8 @@ static char *ToaDonorName = "Toys\\Toa\\Toa_Materials.Gsc";
 static char *PirakaDonorName = "Toys\\Piraka\\Piraka_Material_%s.Gsc";
 
 /* The Toa body parts' objects, by ToaBodyPartObj slot (PS2: BodyPartList). */
-NAMEID BodyPartList[8] = {{0, "Body"}, {1, "Arm_Upper"}, {2, "Fore_Arm"}, {3, "Thigh"}, {4, "Shin"}, {5, "Hand"}, {6, "Foot"}, {-1, NULL}};
+static NAMEID BodyPartList[8] = {{0, "Body"}, {1, "Arm_Upper"}, {2, "Fore_Arm"}, {3, "Thigh"},
+                                 {4, "Shin"}, {5, "Hand"},      {6, "Foot"},     {-1, NULL}};
 
 /* The body materials' colour names (PS2: BodyMtlColourList). */
 static NAMEID BodyMtlColourList[14] = {{0, "Red"},  {1, "Blue"},  {2, "Green"}, {3, "White"},  {4, "Brown"},  {5, "Black"},  {6, "Red"},
@@ -2550,19 +2551,19 @@ void ToyResidentManager::toyAnmBeginHero() {
 int SpineJointConversion[20] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 0, 1, 2, 3, 4};
 
 /* The spine's joints by id (PS2: SpineTwinningList). */
-NAMEID SpineTwinningList[21] = {{0, "Tail1"},     {1, "Tail2"},     {2, "Tail3"},     {3, "Tail4"},     {4, "Tail5"},     {5, "Spine1"},
-                                {6, "Spine2"},    {7, "Spine3"},    {8, "Spine4"},    {9, "Spine5"},    {10, "R_Spine1"}, {11, "R_Spine2"},
-                                {12, "R_Spine3"}, {13, "R_Spine4"}, {14, "R_Spine5"}, {15, "L_Spine1"}, {16, "L_Spine2"}, {17, "L_Spine3"},
-                                {18, "L_Spine4"}, {19, "L_Spine5"}, {-1, NULL}};
+static NAMEID SpineTwinningList[21] = {
+    {0, "Tail1"},     {1, "Tail2"},     {2, "Tail3"},     {3, "Tail4"},     {4, "Tail5"},     {5, "Spine1"},    {6, "Spine2"},
+    {7, "Spine3"},    {8, "Spine4"},    {9, "Spine5"},    {10, "R_Spine1"}, {11, "R_Spine2"}, {12, "R_Spine3"}, {13, "R_Spine4"},
+    {14, "R_Spine5"}, {15, "L_Spine1"}, {16, "L_Spine2"}, {17, "L_Spine3"}, {18, "L_Spine4"}, {19, "L_Spine5"}, {-1, NULL}};
 
 /* Which of BodyPartList's parts each of the 13 unique body parts hangs on (PS2: BodyPartRemapTable). */
-int BodyPartRemapTable[13] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6};
+static int BodyPartRemapTable[13] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6};
 
 /* The 13 unique body parts' names (PS2: UniqueBodyPartList). */
-NAMEID UniqueBodyPartList[14] = {{0, "Body"},          {1, "LeftUpperArm"}, {2, "RightUpperArm"}, {3, "LeftLowerArm"},
-                                 {4, "RightLowerArm"}, {5, "LeftUpperLeg"}, {6, "RightUpperLeg"}, {7, "LeftLowerLeg"},
-                                 {8, "RightLowerLeg"}, {9, "LeftHand"},     {10, "RightHand"},    {11, "LeftFoot"},
-                                 {12, "RightFoot"},    {-1, NULL}};
+static NAMEID UniqueBodyPartList[14] = {{0, "Body"},          {1, "LeftUpperArm"}, {2, "RightUpperArm"}, {3, "LeftLowerArm"},
+                                        {4, "RightLowerArm"}, {5, "LeftUpperLeg"}, {6, "RightUpperLeg"}, {7, "LeftLowerLeg"},
+                                        {8, "RightLowerLeg"}, {9, "LeftHand"},     {10, "RightHand"},    {11, "LeftFoot"},
+                                        {12, "RightFoot"},    {-1, NULL}};
 
 void FaceResidentManager::PoiFaceSpineLinkCallback(CHARINST *i, NUMTX *lmtx, void *Data, CHARANIMPOIINFO *poi) {
     TheDownloadManager->Face.SpineLinkMtx = *(VuMtx *)lmtx;

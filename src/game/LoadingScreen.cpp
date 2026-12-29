@@ -902,6 +902,24 @@ void NewStatusBoss3D::Init() {
     }
 }
 
+/* Small vector helpers of the original's own vector header; it expands them everywhere here. */
+static __inline void VuVecSub(VuVec *Out, VuVec *a, VuVec *b) {
+    Out->x = a->x - b->x;
+    Out->y = a->y - b->y;
+    Out->z = a->z - b->z;
+}
+
+static __inline void VuVecScale(VuVec *Out, VuVec *a, float s) {
+    Out->x = a->x * s;
+    Out->y = a->y * s;
+    Out->z = a->z * s;
+}
+
+static __inline void VuVecNorm(VuVec *Out, VuVec *a) {
+    NuVecNorm((NUVEC *)Out, (NUVEC *)a);
+    Out->w = 1.0f;
+}
+
 int NewStatusBoss3D::Process(int Flags) {
     VuVec Rel;
 
@@ -915,27 +933,25 @@ int NewStatusBoss3D::Process(int Flags) {
             NewRotationSpeedY = 0.0f;
             NewPirakaTurnStage = 0;
             NewPirakaTurnTimer = 0.0f;
-            NewBasePirakaPos.x = ((VuVec *)&BOSS3DSTARTPOS)->x;
-            NewBasePirakaPos.y = ((VuVec *)&BOSS3DSTARTPOS)->y;
-            NewBasePirakaPos.z = ((VuVec *)&BOSS3DSTARTPOS)->z;
+            NewBasePirakaPos = *(VuVec *)&BOSS3DSTARTPOS;
             NewBasePirakaVel = *(VuVec *)&v000;
             if (Getting == 0) {
-                Ret = 8;
+                Ret |= 8;
             } else {
-                Ret = 1;
+                Ret |= 1;
                 Timer = 1.0f;
                 if (Got != 0) {
                     NewBasePirakaPos = *(VuVec *)&BOSS3DENDPOS;
                     NewBasePirakaPos.x = NewBasePirakaPos.x - BOSS3DOFFSIDEVAL;
                     Stage = 6;
-                    return Ret;
+                } else {
+                    NewBasePirakaVel.y = DROPSPEEDY;
+                    Stage = Stage + 1;
                 }
-                NewBasePirakaVel.y = DROPSPEEDY;
-                Stage = Stage + 1;
             }
             break;
         case 2:
-            Ret = 1;
+            Ret |= 1;
             if (ProcessTimer(Timer) != 0) {
                 if (NewStatWindow[13] != NULL) {
                     NewStatWindow[13]->Activate(1);
@@ -958,15 +974,13 @@ int NewStatusBoss3D::Process(int Flags) {
             if (ProcessTimer(Timer) != 0 || Skipping != 0) {
                 Timer = 1.0f;
                 Stage++;
-                Rel.x = BOSS3DENDPOS.x - NewBasePirakaPos.x;
-                Rel.y = BOSS3DENDPOS.y - NewBasePirakaPos.y;
-                Rel.z = BOSS3DENDPOS.z - NewBasePirakaPos.z;
+                VuVecSub(&Rel, (VuVec *)&BOSS3DENDPOS, &NewBasePirakaPos);
                 NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
                 NewBasePirakaVel.x = BOSS3DTOENDSPEED * Rel.x;
                 NewBasePirakaVel.y = BOSS3DTOENDSPEED * Rel.y;
                 NewBasePirakaVel.z = Rel.z * BOSS3DTOENDSPEED;
             }
-            Ret = 3;
+            Ret |= 3;
             break;
         case 4:
             if (NewPirakaTurnStage != 1) {
@@ -975,21 +989,21 @@ int NewStatusBoss3D::Process(int Flags) {
                     NewPirakaTurnStage = 1;
                 }
             }
-            Ret = 1;
+            Ret |= 1;
             VuVecScaleAccum(&NewBasePirakaPos, &NewBasePirakaVel, FRAMETIME);
             if (NewBasePirakaPos.x < BOSS3DENDPOS.x) {
                 NewBasePirakaPos = *(VuVec *)&BOSS3DENDPOS;
                 NewBasePirakaVel = *(VuVec *)&v000;
                 if (LOOPBOSS3D != 0 && Skipping == 0) {
                     Stage = 1;
-                    return Ret;
+                } else {
+                    Timer = 1.0f;
+                    Stage++;
                 }
-                Timer = 1.0f;
-                Stage++;
             }
             break;
         case 5:
-            Ret = 1;
+            Ret |= 1;
             if (NewPirakaTurnStage != 1) {
                 if (ProcessTimer(NewPirakaTurnTimer) != 0) {
                     NewPirakaTurnTimer = PIRAKAPREVIEWTURNTIME;
@@ -1001,14 +1015,15 @@ int NewStatusBoss3D::Process(int Flags) {
                 if (NewStatWindow[13] != NULL) {
                     NewStatWindow[13]->Activate(0);
                 }
+                Ret |= 8;
                 Stage = 7;
-                return 9;
+                break;
             }
             break;
         case 6:
             NewPirakaTurnStage = 1;
             NewPirakaTurnTimer = PIRAKAPREVIEWTURNTIME;
-            Ret = 1;
+            Ret |= 1;
             NewBasePirakaPos.x = 5.0f * FRAMETIME + NewBasePirakaPos.x;
             if (NewBasePirakaPos.x >= BOSS3DENDPOS.x) {
                 NewBasePirakaPos.x = BOSS3DENDPOS.x;
@@ -1022,10 +1037,10 @@ int NewStatusBoss3D::Process(int Flags) {
                     NewPirakaTurnStage = 1;
                 }
             }
-            Ret = 8;
+            Ret |= 8;
             break;
     }
-    if (2 <= Stage && Stage <= 5) {
+    if (Stage >= 2 && Stage <= 5) {
         BlockLegoCounter = 1;
     }
     return Ret;
@@ -2076,14 +2091,9 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                 SubAchievementAngY = 0;
                 SubAchievementVelAngX = 0.0f;
                 SubAchievementVelAngY = 0.0f;
-                Rel.x = TARGETSCREENPOS.x - STARTSCREENPOS.x;
-                Rel.y = TARGETSCREENPOS.y - STARTSCREENPOS.y;
-                Rel.z = TARGETSCREENPOS.z - STARTSCREENPOS.z;
-                NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
-                Rel.w = 1.0f;
-                SubAchievementVel[0] = Rel.x * SUBACHTOSCREENSPEED;
-                SubAchievementVel[1] = Rel.y * SUBACHTOSCREENSPEED;
-                SubAchievementVel[2] = Rel.z * SUBACHTOSCREENSPEED;
+                VuVecSub(&Rel, (VuVec *)&TARGETSCREENPOS, (VuVec *)&STARTSCREENPOS);
+                VuVecNorm(&Rel, &Rel);
+                VuVecScale(&SubAchievementVel, &Rel, SUBACHTOSCREENSPEED);
                 theGuiMaker->ActivateWindow("NewAchievement", 1);
             }
             break;
@@ -2114,9 +2124,7 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                 SubAchievementY = SubAchievementId / 7;
                 SubAchievementX = SubAchievementId - SubAchievementY * 7;
                 p = GridMtx[SubAchievementY][SubAchievementX].m[3];
-                Rel.x = p[0] - SubAchievementMtx[3][0];
-                Rel.y = p[1] - SubAchievementMtx[3][1];
-                Rel.z = p[2] - SubAchievementMtx[3][2];
+                VuVecSub(&Rel, (VuVec *)p, (VuVec *)SubAchievementMtx.m[3]);
                 fMag = VuVecMagnitude(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
@@ -2124,9 +2132,7 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                     Dir[1] = Rel.y * s;
                     Dir[2] = s * Rel.z;
                 }
-                SubAchievementVel[0] = Dir.x * SUBACHTOGRIDSPEED;
-                SubAchievementVel[1] = Dir[1] * SUBACHTOGRIDSPEED;
-                SubAchievementVel[2] = Dir[2] * SUBACHTOGRIDSPEED;
+                VuVecScale(&SubAchievementVel, &Dir, SUBACHTOGRIDSPEED);
                 SubAchievementVelAngY = 0.0f;
                 SubStage++;
                 SubAchievementVelAngX = DELTAANGX / (fMag / SUBACHTOGRIDSPEED);

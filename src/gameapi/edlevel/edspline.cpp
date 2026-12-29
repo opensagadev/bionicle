@@ -735,16 +735,17 @@ void SplineEditor::ReverseSpline(int ix) {
 
 void SplineEditor::GenBezierPoints(int ix) {
     EdBSpline *spline;
-    VuVec pnts[2][3];
-    int px;
-    unsigned int b;
-    int kx;
-    int full;
+    VuVec cp[2][3];
+    int newPnts;
+    int n;
+    int k;
+    int j;
+    int error;
     float dist;
     float len;
 
     spline = &Splines[ix];
-    full = 0;
+    error = 0;
     if (spline->numPnts == 0) {
         spline->pntIx = numPnts;
     } else {
@@ -754,49 +755,47 @@ void SplineEditor::GenBezierPoints(int ix) {
         numPnts -= spline->numPnts;
         spline->numPnts = 0;
     }
-    px = numPnts;
-    pnts[0][0] = Splines[ix].knots[0].cp[0];
-    pnts[0][1] = Splines[ix].knots[0].cp[1];
-    pnts[0][2] = Splines[ix].knots[0].cp[2];
+    newPnts = numPnts;
+    n = 0;
+    for (k = 0; k < 3; k++) {
+        GetPos(&cp[n][k], ix, 0, k);
+    }
     dist = 0.0f;
-    b = 1;
-    for (kx = 1; kx < spline->numKnots; kx++) {
-        pnts[b][0].x = Splines[ix].knots[kx].cp[0].x;
-        pnts[b][0].y = Splines[ix].knots[kx].cp[0].y;
-        pnts[b][0].z = Splines[ix].knots[kx].cp[0].z;
-        pnts[b][0].w = Splines[ix].knots[kx].cp[0].w;
-        pnts[b][1].x = Splines[ix].knots[kx].cp[1].x;
-        pnts[b][1].y = Splines[ix].knots[kx].cp[1].y;
-        pnts[b][1].z = Splines[ix].knots[kx].cp[1].z;
-        pnts[b][1].w = Splines[ix].knots[kx].cp[1].w;
-        pnts[b][2].x = Splines[ix].knots[kx].cp[2].x;
-        pnts[b][2].y = Splines[ix].knots[kx].cp[2].y;
-        pnts[b][2].z = Splines[ix].knots[kx].cp[2].z;
-        len = BezierLineLength(&pnts[b ^ 1][0], &pnts[b ^ 1][2], &pnts[b][0], &pnts[b][1]);
+    for (j = 1; j < spline->numKnots; j++) {
+        n ^= 1;
+        for (k = 0; k < 3; k++) {
+            GetPos(&cp[n][k], ix, j, k);
+        }
+        len = BezierLineLength(&cp[n ^ 1][0], &cp[n ^ 1][2], &cp[n][0], &cp[n][1]);
         while (dist < len) {
-            BezierLinePos(&Pnts[px].pos, &pnts[b ^ 1][0], &pnts[b ^ 1][2], &pnts[b][0], &pnts[b][1], dist);
+            BezierLinePos(&Pnts[newPnts].pos, &cp[n ^ 1][0], &cp[n ^ 1][2], &cp[n][0], &cp[n][1], dist);
             if (theLevelEditor.Settings.SnapTerrain) {
-                SnapTerrainHeight(&Pnts[px].pos, spline);
+                SnapTerrainHeight(&Pnts[newPnts].pos, spline);
             }
             spline->numPnts++;
-            px++;
-            if (spline->numPnts >= 256 || px >= MaxPnts) {
-                full = 1;
+            newPnts++;
+            if (spline->numPnts >= 256) {
+                error = 1;
+                break;
+            }
+            if (newPnts >= MaxPnts) {
+                error = 1;
                 break;
             }
             dist += spline->step;
         }
-        dist = dist - len;
+        dist -= len;
         if (spline->numPnts >= 256) {
-            return;
+            error = 1;
+            break;
         }
-        if (px >= MaxPnts) {
-            return;
+        if (newPnts >= MaxPnts) {
+            error = 1;
+            break;
         }
-        b ^= 1;
     }
-    if (!full) {
-        numPnts = px;
+    if (!error) {
+        numPnts = newPnts;
     }
 }
 
@@ -938,33 +937,40 @@ void SplineEditor::DrawBezierSpline(int sx, float h, int hilight) {
 
 void SplineEditor::DrawLinearSpline(int sx, float h, int hilight) {
     EdBSpline *spline;
-    Pt4 pnts[2][3];
-    int a;
+    VuVec cp[2][3];
+    int j;
     int k;
-    int i;
+    int n;
+    int cols[3] = {0x80008000, 0x80800000, 0x80000080};
 
     spline = &Splines[sx];
-    pnts[0][0] = *(Pt4 *)&spline->knots[0].cp[0];
-    pnts[0][0].y += h;
-    a = 0;
-    if (hilight) {
-        EdDrawCircle((VuVec &)pnts[0][0], 0.2f, 0x80008000);
+    n = 0;
+    for (k = 0; k < 1; k++) {
+        GetPos(&cp[n][k], sx, 0, k);
+        cp[n][k].y += h;
+        if (hilight && k != 1 && (spline->numKnots != 1 || k != 2)) {
+            EdDrawCircle(cp[n][k], 0.2f, cols[k]);
+        }
     }
-    EdDrawCross((VuVec &)pnts[0][0], 0.5f, NuRandInt());
-    for (k = 1; k < spline->numKnots; k++) {
-        a ^= 1;
-        pnts[a][0].y += h;
-        pnts[a][0] = *(Pt4 *)&Splines[sx].knots[k].cp[0];
+    EdDrawCross(cp[n][0], 0.5f, NuRandInt());
+    for (j = 1; j < spline->numKnots; j++) {
+        n ^= 1;
+        for (k = 0; k < 1; k++) {
+            GetPos(&cp[n][k], sx, j, k);
+            cp[n][k].y += h;
+            if (hilight && (j != spline->numKnots - 1 || k != 2)) {
+                EdDrawCircle(cp[n][k], 0.2f, cols[k]);
+            }
+        }
         if (hilight) {
-            EdDrawCircle((VuVec &)pnts[a][0], 0.2f, 0x80008000);
-            EdDrawLine((VuVec &)pnts[a ^ 1][0], (VuVec &)pnts[a][0], 0x80008080);
+            EdDrawLine(cp[n ^ 1][0], cp[n][0], 0x80008080);
         } else {
-            EdDrawLine((VuVec &)pnts[a ^ 1][0], (VuVec &)pnts[a][0], 0x80808080);
+            EdDrawLine(cp[n ^ 1][0], cp[n][0], 0x80808080);
         }
     }
     if (hilight) {
-        for (i = 0; i < spline->numPnts; i++) {
-            EdDrawCross(Pnts[spline->pntIx + i].pos, 0.5f, 0xffffffff);
+        for (k = 0; k < spline->numPnts; k++) {
+            EdDrawCross(Pnts[spline->pntIx + k].pos, 0.5f, 0xffffffff);
         }
     }
 }

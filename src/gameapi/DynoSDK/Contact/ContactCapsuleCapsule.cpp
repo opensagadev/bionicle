@@ -77,53 +77,42 @@ int ClosestPointsLineLine(VuVec *P1, VuVec *D1, VuVec *P2, VuVec *D2, float *s, 
 ContactPoint2 *GetManifoldCapsuleCapsule(Geom *CapsuleA, Geom *CapsuleB) {
     CapsuleView *A = (CapsuleView *)CapsuleA;
     CapsuleView *B = (CapsuleView *)CapsuleB;
-    VuVec &AxisA = *(VuVec *)&CapsuleA->Transform->m[1][0];
-    VuVec &PosA = *(VuVec *)&CapsuleA->Transform->m[3][0];
+
+    VuVec P0 = CapsuleA->Position() - (*(VuVec *)&CapsuleA->Transform->m[1][0]) * A->HalfLength;
+    VuVec P1 = CapsuleA->Position() + (*(VuVec *)&CapsuleA->Transform->m[1][0]) * A->HalfLength;
+    VuVec Q0 = CapsuleB->Position() - (*(VuVec *)&CapsuleB->Transform->m[1][0]) * B->HalfLength;
+    VuVec Q1 = CapsuleB->Position() + (*(VuVec *)&CapsuleB->Transform->m[1][0]) * B->HalfLength;
+    VuVec Pn = P1 - P0;
+    VuVec Qn = Q1 - Q0;
+    ContactPoint2 *Manifold = 0;
     float Alpha;
     float Beta;
     float Alpha2;
-
-    VuVec P0 = SubFwd(PosA, ScaleFwd(A->HalfLength, AxisA));
-    VuVec P1 = ScaleFwd(A->HalfLength, AxisA).AddFwd(PosA);
-    VuVec &AxisB = *(VuVec *)&CapsuleB->Transform->m[1][0];
-    VuVec &PosB = *(VuVec *)&CapsuleB->Transform->m[3][0];
-    VuVec Q0 = SubFwd(PosB, ScaleFwd(B->HalfLength, AxisB));
-    VuVec Q1 = ScaleFwd(B->HalfLength, AxisB).AddFwd(PosB);
-    VuVec Pn = SubFwd(P1, P0);
-    VuVec Qn = SubFwd(Q1, Q0);
-    ContactPoint2 *Manifold = 0;
-    int NumPoints;
-    NumPoints = ClosestPointsLineLine(&P0, &Pn, &Q0, &Qn, &Alpha, &Beta, &Alpha2, (float *)&NumPoints);
-    VuVec PointA = ScaleBack(Pn, Alpha);
-    PointA = PointA.AddFwd(P0);
-    VuVec &PointB = Qn;
-    PointB = ScaleBack(Qn, Beta);
-    PointB = PointB.AddFwd(Q0);
-    VuVec Normal = SubFwd(PointA, PointB);
-    float RadSum = B->Radius + A->Radius;
-
-    float SqrZY = Normal.y * Normal.y + Normal[2] * Normal[2];
-    float Sqr = SqrZY + Normal.x * Normal.x;
-    if (Sqr != 0.0f && !(RadSum * RadSum < Sqr)) {
-        float Depth = RadSum - sqrtf(Sqr);
-        float inv = 1.0f / sqrtf(Sqr);
-        Normal[0] = Normal[0] * inv;
-        Normal[1] = Normal[1] * inv;
-        Normal[2] = Normal[2] * inv;
-        VuVec Point = ScaleFwd(A->Radius, Normal);
-        VuVec Point1 = SubFwd(PointA, Point);
-        ContactPoint2 *Cp = new ContactPoint2(Point1, Normal, Depth, 0, CapsuleA->GetMaterial(), CapsuleB->GetMaterial(), 0);
-        if (Cp) {
-            Cp->Next = 0;
-            Manifold = Cp;
+    float Beta2;
+    int NumPoints = ClosestPointsLineLine(&P0, &Pn, &Q0, &Qn, &Alpha, &Beta, &Alpha2, &Beta2);
+    VuVec Point0 = P0 + Pn * Alpha;
+    VuVec Point1 = Q0 + Qn * Beta;
+    VuVec Normal = Point0 - Point1;
+    float SumRad = A->Radius + B->Radius;
+    float SqrSumRad = SumRad * SumRad;
+    float fMagSqr = Normal.Dot(Normal);
+    if (fMagSqr != 0.0f && !(SqrSumRad < fMagSqr)) {
+        float fMag = sqrtf(fMagSqr);
+        float Depth = SumRad - fMag;
+        float inv = 1.0f / fMag;
+        Normal *= inv;
+        VuVec Cp = Point0 - Normal * A->Radius;
+        ContactPoint2 *Point = new ContactPoint2(Cp, Normal, Depth, 0, CapsuleA->GetMaterial(), CapsuleB->GetMaterial(), 0);
+        if (Point) {
+            Point->Next = 0;
+            Manifold = Point;
         }
         if (NumPoints == 2) {
-            VuVec (VuVec::*Mul)(float) const = &VuVec::operator*;
-            VuVec Point2 = P0 + (Pn.*Mul)(Alpha2);
-            Cp = new ContactPoint2(Point2, Normal, Depth, 0, CapsuleA->GetMaterial(), CapsuleB->GetMaterial(), 0);
-            if (Cp) {
-                Cp->Next = Manifold;
-                Manifold = Cp;
+            VuVec Cp = P0 + Pn * Alpha2;
+            Point = new ContactPoint2(Cp, Normal, Depth, 0, CapsuleA->GetMaterial(), CapsuleB->GetMaterial(), 0);
+            if (Point) {
+                Point->Next = Manifold;
+                Manifold = Point;
             }
         }
         return Manifold;
