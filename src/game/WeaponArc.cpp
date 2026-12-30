@@ -203,43 +203,41 @@ void WaterArc::Render() {
     offset = 0.0f;
     seg_length = 0.0f;
     traverse_beam = m_BackEdge;
+    segment = 0;
     particle_step = 0;
-    if (0.0f < m_FrontEdge) {
-        segment = 1;
-        do {
-            if (seg_changed) {
-                if (segment >= m_VisibleCount) {
-                    return;
-                }
-                seg = m_VisiblePoints[segment] - m_VisiblePoints[segment - 1];
-                seg_length = VuVecMagnitude(&seg);
-                if (seg_length == 0.0f) {
-                    seg_length = 0.01f;
-                }
-                seg_changed = 0;
-                f = 1.0f / seg_length;
-                seg *= f;
+    while (offset < m_FrontEdge) {
+        if (seg_changed) {
+            if (segment + 1 >= m_VisibleCount) {
+                return;
             }
-            pos = m_VisiblePoints[segment - 1] + seg * traverse_beam;
+            seg = m_VisiblePoints[segment + 1] - m_VisiblePoints[segment];
+            seg_length = VuVecMagnitude(&seg);
+            if (seg_length == 0.0f) {
+                seg_length = 0.01f;
+            }
+            seg_changed = 0;
+            f = 1.0f / seg_length;
+            seg *= f;
+        }
+        pos = m_VisiblePoints[segment] + seg * traverse_beam;
 
-            *(V128 *)&mtx.m[3][0] = *(V128 *)&pos;
-            mtx.m[3][3] = 1.0f;
-            NuSpecialDrawAtAlpha(&m_Bullet->Object, (NUMTX *)&mtx, m_Timeout);
-            if (Game.Field3c0 == 0 && particle_step == 0) {
-                AddVariableShotDebrisEffectTimed1(m_Bullet->TrailParticle[0], (NUVEC *)&pos, 30, FRAMETIME, 0, 0, NULL);
-            }
-            particle_step++;
-            if (particle_step > particle_density) {
-                particle_step = 0;
-            }
-            offset += m_Spacing;
-            traverse_beam += m_Spacing;
-            if (traverse_beam > seg_length) {
-                traverse_beam -= seg_length;
-                segment++;
-                seg_changed = 1;
-            }
-        } while (offset < m_FrontEdge);
+        *(V128 *)&mtx.m[3][0] = *(V128 *)&pos;
+        mtx.m[3][3] = 1.0f;
+        NuSpecialDrawAtAlpha(&m_Bullet->Object, (NUMTX *)&mtx, m_Timeout);
+        if (Game.Field3c0 == 0 && particle_step == 0) {
+            AddVariableShotDebrisEffectTimed1(m_Bullet->TrailParticle[0], (NUVEC *)&pos, 30, FRAMETIME, 0, 0, NULL);
+        }
+        particle_step++;
+        if (particle_step > particle_density) {
+            particle_step = 0;
+        }
+        offset += m_Spacing;
+        traverse_beam += m_Spacing;
+        if (traverse_beam > seg_length) {
+            traverse_beam -= seg_length;
+            segment++;
+            seg_changed = 1;
+        }
     }
 }
 

@@ -6779,7 +6779,6 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
     int k;
     char triggered;
     char within_spline;
-    int CanDo;
     VuVec range;
     int NumCritters;
     int id;
@@ -6825,20 +6824,16 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
     } else if (seg->NoPressButton != 0 && seg->Stage == puzz->Progress && (seg->TriggerBounds == NULL || within_spline)) {
         triggered = 1;
     } else if (&seg->Trigger == DAT_00652cbc->AbilityTargetInfo && seg->NoPressButton == 0) {
-        CanDo = 1;
+        int CanDo = 1;
         m_NewHaloOn[0] = 1;
         m_NewHaloScaleX[0] = seg->HaloX;
         m_NewHaloScaleY[0] = seg->HaloY;
         ((VuMtxAt *)&m_NewHaloMtx[0])->SetIdentityAt(seg->HaloPos);
         if (seg->SegColour >= 14) {
-            if (DAT_00652cbc->CharacterDeathTime[6] != 0.0f || DAT_00652cbc->CurrentCharacterSlot != 6 ||
-                TheDownloadManager->Toy.PirakaCharacterIndx != 12) {
-                CanDo = 0;
-            }
+            CanDo = DAT_00652cbc->CharacterDeathTime[6] == 0.0f && DAT_00652cbc->CurrentCharacterSlot == 6 &&
+                    TheDownloadManager->Toy.PirakaCharacterIndx == 12;
         } else if (seg->SegColour >= 8) {
-            if (DAT_00652cbc->CharacterDeathTime[6] != 0.0f || DAT_00652cbc->CurrentCharacterSlot != 6) {
-                CanDo = 0;
-            }
+            CanDo = DAT_00652cbc->CharacterDeathTime[6] == 0.0f && DAT_00652cbc->CurrentCharacterSlot == 6;
         } else if (seg->SegColour == 7) {
             CanDo = DAT_00652cbc->GoldMode;
         } else {
@@ -6857,11 +6852,11 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
         }
         range = *(VuVec *)&seg->Trigger.Mtx->m[3][0];
         range = DAT_00652cbc->GetPos() - range;
-        if (IsGamePadAbility(GamePad, seg, 1) != 0 && CanDo != 0 && VuVecMagnitudeSqr(&range) < seg->TriggerRadius * seg->TriggerRadius) {
+        if (IsGamePadAbility(GamePad, seg, 1) && CanDo && VuVecMagnitudeSqr(&range) < seg->TriggerRadius * seg->TriggerRadius) {
             GamePad->SpecialAbilityDB = 0;
             triggered = 1;
         }
-        if (IsGamePadAbilityDB(GamePad, seg, 1) != 0 && CanDo != 0 && seg->Shootable != NULL) {
+        if (IsGamePadAbilityDB(GamePad, seg, 1) && CanDo && seg->Shootable != NULL) {
             triggered = 1;
         }
     }
@@ -6869,7 +6864,6 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
         return;
     }
     if (puzz->FromRef != 0) {
-        PUZZLESEGMENT **Owner = seg->InstCutScenes->CurOwner;
         for (i = 0; i < 4; i++) {
             if (seg->InstCutScenes->CurOwner[i] == seg) {
                 if (seg->ICut != seg->InstCutScenes->RefCuts[i + 2]) {
@@ -6886,7 +6880,7 @@ void LevelManager::PuzzleSegmentWaitingToStart(PUZZLE *puzz, PUZZLESEGMENT *seg,
             }
             seg->ICut = seg->InstCutScenes->RefCuts[i + 1];
             if (seg->ICut != NULL) {
-                Owner[i] = seg;
+                seg->InstCutScenes->CurOwner[i] = seg;
                 seg->RefPuzzleLink = i;
                 instNuGCutSceneReset(seg->ICut);
                 instNuGCutSceneEnable(seg->ICut);
