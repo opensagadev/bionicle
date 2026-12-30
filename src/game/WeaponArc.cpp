@@ -31,6 +31,9 @@ void NuEmptyFolded();
 extern VuVecData v010;
 #define V010 (*(VuVec *)&v010)
 
+/* Nothing reads it (name ours). */
+extern const float DAT_005d8c10 = 1.0f;
+
 /* Seconds between two damage steps of an arc. */
 static const float WaterDamageTime = 0.15f;
 

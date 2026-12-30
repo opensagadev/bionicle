@@ -5348,7 +5348,7 @@ float boss_radius = 6.0f;
 
 float RadarBlipSizeLarge = 6.0f;
 
-unsigned int RadarColours[8] = {0x80000080, 0x80800000, 0x80008000, 0x80808080, 0x80286480, 0x80000000, 0x80000080, 0x80007680};
+unsigned int RadarColours[9] = {0x80000080, 0x80800000, 0x80008000, 0x80808080, 0x80286480, 0x80000000, 0x80000080, 0x80007680};
 
 float RadarSizeX = 9500.0f;
 

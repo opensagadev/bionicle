@@ -68,7 +68,7 @@ extern "C" {
 static int DAT_00616c68 = 1;
 
 /* A flag the game start-up sets (name unknown). */
-static int DAT_00616c6c = 1;
+static int DAT_00616c6c[3] = {1};
 
 static int DAT_00618afc = 8;
 
@@ -802,7 +802,7 @@ void PlayFMV(char *fname, int skippable, int FinalClear, VARIPTR *BuffStart, VAR
 /* How long the logo movie can't be skipped (PS2: a local of PlayIntro). */
 float LogoSkipDelay = 50.0f;
 static float DAT_006055ac = 0.0333333351f;
-static int build_y = 3552;
+static int DAT_006055b0[3] = {3552};
 int AttractCount;
 
 /* The attract mode's movie: the logo on odd runs, the intro on even ones. */
@@ -1904,7 +1904,7 @@ int NuMain(int argc, char **argv) {
     ((void (*)())NuEmptyFolded)();
     InitSpecialMaterials(DAT_0064ecd0, *(VARIPTR *)&DAT_0064eccc);
     DAT_0348f7dc = 0;
-    DAT_00616c6c = 1;
+    DAT_00616c6c[0] = 1;
     DAT_00616c68 = 1;
     StartGame();
 }

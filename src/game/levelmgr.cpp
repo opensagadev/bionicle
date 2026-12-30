@@ -5451,6 +5451,9 @@ void LevelManager::FindContextMovement(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     }
 }
 
+/* Nothing reads it (name ours). */
+extern const float DAT_005d3800 = 0.3f;
+
 static char *DefaultPuzzleShootableName = "Default*";
 
 void LevelManager::FindShootable(VARIPTR *Buffer, VARIPTR *BufferEnd) {

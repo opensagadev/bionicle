@@ -7313,6 +7313,7 @@ address,symbol,size,ctype,unit
 0x005b73bb,__control87,50,,libcmt.lib:ieee87.obj
 0x005b73ed,__controlfp,22,,libcmt.lib:ieee87.obj
 0x005b7410,__CIsqrt,186,,libcmt.lib:sqrt.obj
+0x005b74cc,libcmt#00278:$$000000,8,,libcmt.lib:exsup3.obj
 0x005b74d4,__except_handler3,230,,libcmt.lib:exsup3.obj
 0x005b75ba,__seh_longjmp_unwind@4,27,,libcmt.lib:exsup3.obj
 0x005b75d5,libcmt#00358:_siglookup,46,,libcmt.lib:winsig.obj
@@ -7797,7 +7798,8 @@ address,symbol,size,ctype,unit
 0x005c669b,gameapi/DynoSDK/Geoms/ConvexMesh.cpp:__ehhandler$?Clone@ConvexMesh@@UAEPAUGeom@@XZ,,,
 0x005c66b0,gameapi/DynoSDK/Entities/Platform.cpp:__unwindfunclet$??0Platform@@QAE@AAUdynoPlatform@@PAUnugscn_s@@_N@Z$0,43,,
 0x005c66d1,gameapi/DynoSDK/Entities/Platform.cpp:__ehhandler$??0Platform@@QAE@AAUdynoPlatform@@PAUnugscn_s@@_N@Z,,,
-0x005c66e3,libcpmt#00018:__ehhandler$?_Xlen@_String_base@std@@QBEXXZ,,,
+0x005c66db,libcpmt#00018:$L11876,8,,libcpmt.lib:string.obj
+0x005c66e3,libcpmt#00018:__ehhandler$?_Xlen@_String_base@std@@QBEXXZ,10,,libcpmt.lib:string.obj
 0x005c66e3,libcpmt#00018:__ehhandler$?_Xran@_String_base@std@@QBEXXZ,,,
 0x005c66f0,game/creaturedata.cpp:_$E1,11,,
 0x005c6700,game/creaturedata.cpp:_$E5,93,,
@@ -11826,6 +11828,7 @@ address,symbol,size,ctype,unit
 0x005d37e4,??_C@_07CLEHDIEJ@replace?$AA@,8,,
 0x005d37ec,??_C@_06GFPLNGOC@search?$AA@,7,,
 0x005d37f4,??_C@_09BMGKGKBI@instanced?$AA@,10,,
+0x005d3800,?DAT_005d3800@@3MB,4,,game/levelmgr.cpp
 0x005d3804,??_C@_08FFBMJJAF@Default?$CK?$AA@,9,,
 0x005d3810,??_C@_0L@PMNLNGFC@LightFade_?$AA@,11,,
 0x005d381c,??_C@_0M@OIDOLEKE@TINT_?$CFs_OUT?$AA@,12,,
@@ -12741,6 +12744,7 @@ address,symbol,size,ctype,unit
 0x005d8bf8,??_C@_03GCDBBDDL@Off?$AA@,4,,
 0x005d8bfc,??_C@_06DFPPABGF@Tremor?$AA@,7,,
 0x005d8c04,??_C@_0M@FDGKHBIN@FlashScreen?$AA@,12,,
+0x005d8c10,?DAT_005d8c10@@3MB,4,,game/WeaponArc.cpp
 0x005d8c14,game/WeaponArc.cpp:_WaterDamageTime,4,,
 0x005d8c18,__real@47c34ff3,4,,
 0x005d8c1c,__real@42c00000,4,,
@@ -14140,6 +14144,7 @@ address,symbol,size,ctype,unit
 0x005ddf4c,??_C@_07CHAGMOBK@Deutsch?$AA@,8,,
 0x005ddf54,??_C@_09DLJPJMA@Fran?C?$KHais?$AA@,10,,
 0x005ddf60,??_C@_07NEKHPBCG@English?$AA@,8,,
+0x005ddf68,_DAT_005ddf68,4,,gameapi/gui/gamemenu/apimenu.c
 0x005ddf6c,??_C@_04IBBNLEM@Game?$AA@,5,,
 0x005ddf74,__real@3c75c28f,4,,
 0x005ddf78,??_C@_0P@NAHCBIFD@Menus?5used?3?5?$CFd?$AA@,15,,
@@ -15699,6 +15704,7 @@ address,symbol,size,ctype,unit
 0x005ea730,??_C@_0BE@FKEKOEFD@?9?9?5Log?5Started?5?9?9?6?6?$AA@,20,,
 0x005ea744,??_C@_0BM@OAICNIEF@failed?5to?5create?5log?5file?$CB?$CB?$AA@,28,,
 0x005ea760,??_C@_07HPNNHGO@Log?4txt?$AA@,8,,
+0x005ea768,?DAT_005ea768@@3HB,4,,nu2api/nuwin32/nudebug_pc.cpp
 0x005ea76c,??_C@_0N@GIPICIG@Fatal?5Error?$CB?$AA@,13,,
 0x005ea77c,??_C@_04EINJHBMM@?6?$CFs?6?$AA@,5,,
 0x005ea784,??_C@_0O@BKDLEBMD@NUERROR?3?5?$CFs?$AN?6?$AA@,14,,
@@ -16582,8 +16588,8 @@ address,symbol,size,ctype,unit
 0x005f1284,??_C@_0BF@EPCAAIHM@?4?2Geoms?2MeshGeom?4cpp?$AA@,21,,
 0x005f129c,??_C@_0BC@JMGEFNKM@Extents?$CI?$CFf?0?$CFf?0?$CFf?$CJ?$AA@,18,,
 0x005f12b0,gameapi/DynoSDK/Gjk/GjkSimplex.cpp:_PenEps,4,,
-0x005f12b8,??_7logic_error@std@@6B@,8,,nu2api/nu3d/pc/shader_parser.cpp
-0x005f12c4,??_7length_error@std@@6B@,8,,nu2api/nu3d/pc/shader_parser.cpp
+0x005f12b8,??_7logic_error@std@@6B@,8,,libcpmt.lib:string.obj
+0x005f12c4,??_7length_error@std@@6B@,8,,libcpmt.lib:string.obj
 0x005f12d0,??_7out_of_range@std@@6B@,8,,libcpmt.lib:string.obj
 0x005f12d8,??_C@_0BI@CFPLBAOH@invalid?5string?5position?$AA@,24,,libcpmt.lib:string.obj
 0x005f12f0,??_C@_0BA@JFNIOLAK@string?5too?5long?$AA@,16,,libcpmt.lib:string.obj
@@ -16896,10 +16902,10 @@ address,symbol,size,ctype,unit
 0x005f69dc,game/GuiGame.cpp:$T87166,28,,
 0x005f69f8,game/help.cpp:$T18822,8,,
 0x005f6a00,game/help.cpp:$T18817,28,,
-0x005f6a1c,game/levelmgr.cpp:$T33003,32,,
-0x005f6a3c,game/levelmgr.cpp:$T32975,28,,
-0x005f6a58,game/levelmgr.cpp:$T33224,8,,
-0x005f6a60,game/levelmgr.cpp:$T33222,28,,
+0x005f6a1c,game/levelmgr.cpp:$T33004,32,,
+0x005f6a3c,game/levelmgr.cpp:$T32976,28,,
+0x005f6a58,game/levelmgr.cpp:$T33225,8,,
+0x005f6a60,game/levelmgr.cpp:$T33223,28,,
 0x005f6a7c,game/pickup.cpp:$T25871,16,,
 0x005f6a7c,game/pickup.cpp:$T25909,16,,
 0x005f6a8c,game/pickup.cpp:$T25866,28,,
@@ -16924,8 +16930,8 @@ address,symbol,size,ctype,unit
 0x005f6c68,game/things.cpp:$T22772,28,,
 0x005f6c84,game/things.cpp:$T22813,8,,
 0x005f6c8c,game/things.cpp:$T22808,28,,
-0x005f6ca8,game/WeaponArc.cpp:$T18237,8,,
-0x005f6cb0,game/WeaponArc.cpp:$T18219,28,,
+0x005f6ca8,game/WeaponArc.cpp:$T18238,8,,
+0x005f6cb0,game/WeaponArc.cpp:$T18220,28,,
 0x005f6ccc,game/WeaponManager.cpp:$T22139,8,,
 0x005f6cd4,game/WeaponManager.cpp:$T22135,28,,
 0x005f6cf0,game/WeaponManager.cpp:$T22469,16,,
@@ -16972,8 +16978,8 @@ address,symbol,size,ctype,unit
 0x005f6eec,gameapi/edlevel/edspecial.cpp:$T8651,28,,
 0x005f6f08,nu2api/nusound3/pc/nusound.cpp:$T60928,16,,
 0x005f6f18,nu2api/nusound3/pc/nusound.cpp:$T60924,28,,
-0x005f6f34,nu2api/nuwin32/pcapi.cpp:$T90622,8,,
-0x005f6f3c,nu2api/nuwin32/pcapi.cpp:$T90619,28,,
+0x005f6f34,nu2api/nuwin32/pcapi.cpp:$T90623,8,,
+0x005f6f3c,nu2api/nuwin32/pcapi.cpp:$T90620,28,,
 0x005f6f58,nu2api/nu3d/pc/nushadermanager.cpp:$T64811,24,,
 0x005f6f70,nu2api/nu3d/pc/nushadermanager.cpp:$T64808,28,,
 0x005f6f8c,nu2api/nu3d/pc/nushadermanager.cpp:$T64918,16,,
@@ -17599,7 +17605,7 @@ address,symbol,size,ctype,unit
 0x00603d6c,?RadarBlipSize@@3MA,4,,game/GuiGame.cpp
 0x00603d70,?boss_radius@@3MA,4,,game/GuiGame.cpp
 0x00603d74,?RadarBlipSizeLarge@@3MA,4,,game/GuiGame.cpp
-0x00603d78,?RadarColours@@3PAIA,32,,game/GuiGame.cpp
+0x00603d78,?RadarColours@@3PAIA,36,,game/GuiGame.cpp
 0x00603d9c,game/GuiGame.cpp:_lastSelected,4,,
 0x00603da0,game/GuiGame.cpp:_ZamorPulseScale,28,,
 0x00603dc0,game/GuiGame.cpp:_GoldOffset,32,,
@@ -17932,7 +17938,7 @@ address,symbol,size,ctype,unit
 0x006055a4,?LoadingStage@@3MA,4,,game/main.cpp
 0x006055a8,?LogoSkipDelay@@3MA,4,,game/main.cpp
 0x006055ac,game/main.cpp:_DAT_006055ac,4,,
-0x006055b0,game/main.cpp:_build_y,4,,
+0x006055b0,game/main.cpp:_DAT_006055b0,12,,
 0x006055bc,game/main.cpp:_DAT_006055bc,4,,
 0x006055c0,game/main.cpp:_DAT_006055c0,4,,
 0x006055c4,game/main.cpp:_DAT_006055c4,4,,
@@ -18699,7 +18705,7 @@ address,symbol,size,ctype,unit
 0x00616c60,_DAT_00616c60,4,,nu2api/nu3d/pc/nugscn.c
 0x00616c64,_DAT_00616c64,4,,nu2api/nu3d/pc/nugscn.c
 0x00616c68,game/main.cpp:_DAT_00616c68,4,,
-0x00616c6c,game/main.cpp:_DAT_00616c6c,4,,
+0x00616c6c,game/main.cpp:_DAT_00616c6c,12,,
 0x00616c78,_DAT_00616c78,16,,nu2api/nu3d/pc/nulight.c
 0x00616c88,_NuLgtFadeSpot,4,,nu2api/nu3d/pc/nulight.c
 0x00616c8c,_NuLgtOldFadeSpot,4,,nu2api/nu3d/pc/nulight.c
@@ -18813,7 +18819,7 @@ address,symbol,size,ctype,unit
 0x0061723c,nu2api/nucore/nufile.c:_ext_init_needed,4,,
 0x00617240,nu2api/nucore/nustring.c:_nustring_format,4,,
 0x00617244,_multithreaded,4,,nu2api/nucore/pc/bgproc_pc.c
-0x00617248,nu2api/nucore/pc/bgproc_pc.c:_DAT_00617248,4,,
+0x00617248,nu2api/nucore/pc/bgproc_pc.c:_DAT_00617248,12,,
 0x00617254,nu2api/nucore/pc/bgproc_pc.c:_DAT_00617254,12,,
 0x00617260,_host_device,564,,nu2api/nucore/pc/nufile_pc.c
 0x00617494,nu2api/nucore/nupad.c:_ramp_rate,4,,
@@ -18899,6 +18905,7 @@ address,symbol,size,ctype,unit
 0x00618af4,?pc_unknown_618af4@@3HA,4,,nu2api/nuwin32/pcapi.cpp
 0x00618af8,?pc_scratch_top@@3IA,4,,nu2api/nuwin32/pcapi.cpp
 0x00618afc,game/main.cpp:_DAT_00618afc,4,,
+0x00618b00,?DAT_00618b00@@3HA,4,,nu2api/nuwin32/pcapi.cpp
 0x00618b04,?DAT_00618b04@@3MA,4,,nu2api/nuwin32/pcapi.cpp
 0x00618b08,?DAT_00618b08@@3MA,4,,nu2api/nuwin32/pcapi.cpp
 0x00618b0c,?DAT_00618b0c@@3MA,4,,nu2api/nuwin32/pcapi.cpp
@@ -19110,6 +19117,7 @@ address,symbol,size,ctype,unit
 0x00639f74,__days,52,,libcmt.lib:days.obj
 0x00639fb0,__pow10pos,352,,libcmt.lib:constpow.obj
 0x0063a110,__pow10neg,348,,libcmt.lib:constpow.obj
+0x0063a26c,?DAT_0063a26c@@3PAMA,16,,unplaced/unk_0063a26c.cpp
 0x0063a280,?DAT_0063a280@@3HA,4,,unplaced/unk_0063a280.cpp
 0x0063a288,game/camera.cpp:_gameViewPort,64,,
 0x0063a2c8,?DAT_0063a2c8@@3PAUBaseCamera@@A,4,,game/main.cpp

@@ -90,6 +90,9 @@ float MENUBOTY = -0.8f;
 
 char *apiGameName = "Game";
 
+/* Nothing reads it (name ours). */
+const float DAT_005ddf68 = 1.0f;
+
 float MENUTEXTSCALE = 0.5f;
 
 float MENUSCALE = 0.8f;
