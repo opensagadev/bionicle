@@ -5257,7 +5257,7 @@ static __inline float FAbsCopy(float f) {
  * action_data5 fire interval, action_timer the countdown to the next shot). */
 static int Action_EngageOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
-    Creature *opponent;
+    Creature *opponent = NULL;
     NUVEC dp;
     float dist;
     float mover;
@@ -5351,7 +5351,10 @@ static int Action_EngageOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
             flags |= 0x20;
         }
     }
-    if (ai->opponent == NULL || ai->opponent->ai == NULL || (opponent = (Creature *)ai->opponent->objptr) == NULL) {
+    if (opponent == NULL && ai->opponent != NULL && ai->opponent->ai != NULL) {
+        opponent = (Creature *)ai->opponent->objptr;
+    }
+    if (opponent == NULL) {
         return 1;
     }
     dist = NuVecDistSqr(&ai->apiobj->pos, &opponent->ApiPos, &dp);
@@ -5379,26 +5382,25 @@ static int Action_EngageOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
     }
     if (ai->goalrange == 0.0f || los) {
         goalrange = ai->goalrange;
-        if (goalrange == 0.0f) {
-            ai->facepos = &opponent->ApiPos;
-            goto timer;
-        }
     } else {
         goalrange = 0.1f;
     }
-    mover = goalrange < CREATURE_AI(opponent)->mover ? goalrange : CREATURE_AI(opponent)->mover;
-    if (dist < (goalrange - AIFloat_6009e4) * (goalrange - AIFloat_6009e4)) {
-        AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 2, goalrange);
-        ai->speed = ~(flags >> 5) & 1;
-    } else if (dist > (AIFloat_6009e4 + goalrange) * (AIFloat_6009e4 + goalrange) && !(flags & 2)) {
-        AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 1, goalrange);
-        ai->speed = (flags >> 4) & 1;
-    } else if (flags & 8) {
-        AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 3, goalrange);
-        ai->speed = (flags >> 4) & 1;
-        cr->CPad.strafe = 1;
+    if (goalrange == 0.0f) {
+        ai->facepos = &opponent->ApiPos;
+    } else {
+        mover = goalrange < CREATURE_AI(opponent)->mover ? goalrange : CREATURE_AI(opponent)->mover;
+        if (dist < (goalrange - AIFloat_6009e4) * (goalrange - AIFloat_6009e4)) {
+            AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 2, goalrange);
+            ai->speed = ~(flags >> 5) & 1;
+        } else if (dist > (AIFloat_6009e4 + goalrange) * (AIFloat_6009e4 + goalrange) && !(flags & 2)) {
+            AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 1, goalrange);
+            ai->speed = (flags >> 4) & 1;
+        } else if (flags & 8) {
+            AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 3, goalrange);
+            ai->speed = (flags >> 4) & 1;
+            cr->CPad.strafe = 1;
+        }
     }
-timer:
     processor->action_timer = processor->action_timer - dt;
     if (opponent->ApiDead == 0) {
         if (flags & 0x40) {

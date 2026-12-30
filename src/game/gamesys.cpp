@@ -2515,10 +2515,9 @@ extern "C" float PcInput_GetMouseDeltaY(void);
     }                                                                                                                                      \
     CLAMP_STICK(Out)
 
-#define GAMEPAD_FLAGS (*(unsigned int *)((char *)GamePad + 0x3c))
-
 void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
     float DPad[4];
+    int i;
     int Temp;
     float Sens;
     NUFILE Handle;
@@ -2534,10 +2533,9 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
         NUPAD_STICK(DPad[1], DPad[1]);
         NUPAD_STICK(DPad[2], DPad[2]);
         NUPAD_STICK(DPad[3], DPad[3]);
-        CLAMP_STICK(DPad[0]);
-        CLAMP_STICK(DPad[1]);
-        CLAMP_STICK(DPad[2]);
-        CLAMP_STICK(DPad[3]);
+        for (i = 0; i < 4; i++) {
+            CLAMP_STICK(DPad[i]);
+        }
         GamePad->Move = -DPad[1];
         GamePad->Turn = DPad[0];
         GamePad->FreeLookX = DPad[2];
@@ -2586,24 +2584,22 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
         GamePad->MenuUp = (Pad[0]->paddata_db & 0x1000) != 0 || (DPad[1] < -MenuStickThreshold && OldDPad[1] >= -MenuStickThreshold);
         int menuDown = (Pad[0]->paddata_db & 0x4000) != 0 || (DPad[1] > MenuStickThreshold && OldDPad[1] <= MenuStickThreshold);
         GamePad->MenuDown = menuDown;
-        i16 menuRight = (Pad[0]->paddata_db & 0x2000) != 0 || (DPad[0] > MenuStickThreshold && OldDPad[0] <= MenuStickThreshold) ||
-                        (Pad[0]->paddata_db & 0x400) != 0;
-        GamePad->MenuRight = menuRight;
+        GamePad->MenuRight = (Pad[0]->paddata_db & 0x2000) != 0 || (DPad[0] > MenuStickThreshold && OldDPad[0] <= MenuStickThreshold) ||
+                             (Pad[0]->paddata_db & 0x400) != 0;
         GamePad->MenuLeft = (Pad[0]->paddata_db & 0x8000) != 0 || (DPad[0] < -MenuStickThreshold && OldDPad[0] >= -MenuStickThreshold) ||
                             (Pad[0]->paddata_db & 0x200) != 0;
         GamePad->BringOnHud = Pad[0]->paddata_db >> 8;
-        OldDPad[0] = DPad[0];
-        OldDPad[1] = DPad[1];
-        OldDPad[2] = DPad[2];
-        OldDPad[3] = DPad[3];
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(200) & 1) << 7;
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(0xcd) & 1) << 8;
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(0xd0) & 1) << 9;
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(0xcb) & 1) << 10;
-        GAMEPAD_FLAGS |= ((PcInput_KeyChanged(0x9c) != 0 || PcInput_KeyChanged(0x1c) != 0) & 1) << 11;
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(1) & 1) << 12;
-        GAMEPAD_FLAGS |= (PcInput_KeyDown(0xcb) & 1) << 16;
-        GAMEPAD_FLAGS |= (PcInput_KeyDown(0xcd) & 1) << 17;
+        for (i = 0; i < 4; i++) {
+            OldDPad[i] = DPad[i];
+        }
+        GamePad->MenuUp |= PcInput_KeyChanged(200);
+        GamePad->MenuRight |= PcInput_KeyChanged(0xcd);
+        GamePad->MenuDown |= PcInput_KeyChanged(0xd0);
+        GamePad->MenuLeft |= PcInput_KeyChanged(0xcb);
+        GamePad->MenuActivate |= PcInput_KeyChanged(0x9c) || PcInput_KeyChanged(0x1c);
+        GamePad->MenuCancel |= PcInput_KeyChanged(1);
+        GamePad->MenuLeftNoDB |= PcInput_KeyDown(0xcb);
+        GamePad->MenuRightNoDB |= PcInput_KeyDown(0xcd);
         if (GamePad->MenuCancel) {
             GamePad->MenuCancel = GamePad->MenuCancel;
         }

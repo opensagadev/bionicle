@@ -1061,7 +1061,7 @@
     {"name": "Condition_PercentComplete", "symbol": "?Condition_PercentComplete@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z", "address": "0x0043dc20", "units": ["src/game/gameaiscript.cpp"], "target_size": 88, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Condition_EverPlayedOutro", "symbol": "?Condition_EverPlayedOutro@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z", "address": "0x0043dc80", "units": ["src/game/gameaiscript.cpp"], "target_size": 23, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Action_SetMessage", "symbol": "?Action_SetMessage@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x0043dca0", "units": ["src/game/gameaiscript.cpp"], "target_size": 1139, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "Action_EngageOpponent", "symbol": "?Action_EngageOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x0043e120", "units": ["src/game/gameaiscript.cpp"], "target_size": 2349, "exact_match": false, "status": "different", "objdiff_percent": 87.5},
+    {"name": "Action_EngageOpponent", "symbol": "?Action_EngageOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x0043e120", "units": ["src/game/gameaiscript.cpp"], "target_size": 2349, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Action_EngageShootable", "symbol": "?Action_EngageShootable@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x0043ea50", "units": ["src/game/gameaiscript.cpp"], "target_size": 1969, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Action_ChargeAttack", "symbol": "?Action_ChargeAttack@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x0043f210", "units": ["src/game/gameaiscript.cpp"], "target_size": 832, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Action_JumpAttack", "symbol": "?Action_JumpAttack@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x0043f550", "units": ["src/game/gameaiscript.cpp"], "target_size": 784, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -1230,7 +1230,7 @@
     {"name": "RemoveDependancies", "symbol": "?RemoveDependancies@GameSystem@@QAEXHH@Z", "address": "0x0044bd20", "units": ["src/game/gamesys.cpp"], "target_size": 21, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SetupRoomVisList", "symbol": "?SetupRoomVisList@GameSystem@@QAEXPATvariptr_u@@0@Z", "address": "0x0044bd40", "units": ["src/game/gamesys.cpp"], "target_size": 105, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GetParamInfo", "symbol": "?GetParamInfo@GameSystem@@QAEXHPAPADPAPAM@Z", "address": "0x0044bdb0", "units": ["src/game/gamesys.cpp"], "target_size": 72, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "InterpretPad", "symbol": "?InterpretPad@GameSystem@@QAEXPAUgamepad_s@@PAPAUnupad_s@@PAH@Z", "address": "0x0044be00", "units": ["src/game/gamesys.cpp"], "target_size": 3025, "exact_match": false, "status": "different", "objdiff_percent": 99.2},
+    {"name": "InterpretPad", "symbol": "?InterpretPad@GameSystem@@QAEXPAUgamepad_s@@PAPAUnupad_s@@PAH@Z", "address": "0x0044be00", "units": ["src/game/gamesys.cpp"], "target_size": 3025, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "AddAnalogueStickToDpad", "symbol": "?AddAnalogueStickToDpad@GameSystem@@QAEXPAUnupad_s@@PAI1@Z", "address": "0x0044c9e0", "units": ["src/game/gamesys.cpp"], "target_size": 207, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NextFreeMemWatch", "symbol": "?NextFreeMemWatch@GameSystem@@QAEPAUmemwatch_s@@PAD@Z", "address": "0x0044cab0", "units": ["src/game/gamesys.cpp"], "target_size": 123, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "MemWatchResetToPermMem", "symbol": "?MemWatchResetToPermMem@GameSystem@@QAEXXZ", "address": "0x0044cb30", "units": ["src/game/gamesys.cpp"], "target_size": 72, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1707765,
-    "exact_match_percent": 98.603881762989,
-    "fuzzy_coverage_percent": 99.91254035203195,
+    "exact_match_bytes": 1713139,
+    "exact_match_percent": 98.91416875247194,
+    "fuzzy_coverage_percent": 99.93089110797398,
     "functions": 6997,
-    "exact_functions": 6979,
-    "different_functions": 13,
+    "exact_functions": 6981,
+    "different_functions": 11,
     "unwritten_functions": 5
   }
 }
