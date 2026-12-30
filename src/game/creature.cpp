@@ -3301,7 +3301,14 @@ void Creature::NewDefaultMove() {
     MovePhysicsShadow(GetPos());
     NuMtxCopy((NUMTX *)&TargetMtx, (NUMTX *)&TERRCHAR(this).Mtx);
     if (cdata->TARGETHEIGHT != 0.0f) {
-        TargetMtx[3].Set(TargetMtx[3].x, TargetMtx[3].y + cdata->TARGETHEIGHT, TargetMtx[3].z, TargetMtx[3].w);
+        float x = TargetMtx[3].x;
+        float z = TargetMtx[3].z;
+        float y = TargetMtx[3].y + cdata->TARGETHEIGHT;
+
+        MTXPOS(TargetMtx).x = x;
+        TargetMtx[3].w = MTXPOS(TargetMtx).w;
+        MTXPOS(TargetMtx).y = y;
+        MTXPOS(TargetMtx).z = z;
     }
     if (JumpFlag && JumpTime < Game.LevelTime && TERRCHAR(this).OnGround && up.Dot(TERRCHAR(this).Upwards) > 0.9f) {
         JumpFlag = 0;

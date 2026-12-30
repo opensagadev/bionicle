@@ -206,7 +206,7 @@
     {"name": "PoiAttack", "symbol": "?PoiAttack@Creature@@QAEXPAUnumtx_s@@PAUcharanimpoiinfo_s@@@Z", "address": "0x0040d940", "units": ["src/game/creature.cpp"], "target_size": 121, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FootstepPoiCB", "symbol": "?FootstepPoiCB@Creature@@SAXPAUcharinst_s@@PAUnumtx_s@@PAXPAUcharanimpoiinfo_s@@@Z", "address": "0x0040d9c0", "units": ["src/game/creature.cpp"], "target_size": 300, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateTerrChar", "symbol": "?UpdateTerrChar@Creature@@QAEXXZ", "address": "0x0040daf0", "units": ["src/game/creature.cpp"], "target_size": 815, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "NewDefaultMove", "symbol": "?NewDefaultMove@Creature@@QAEXXZ", "address": "0x0040de20", "units": ["src/game/creature.cpp"], "target_size": 2544, "exact_match": false, "status": "different", "objdiff_percent": 99.2},
+    {"name": "NewDefaultMove", "symbol": "?NewDefaultMove@Creature@@QAEXXZ", "address": "0x0040de20", "units": ["src/game/creature.cpp"], "target_size": 2544, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NidhikiMove", "symbol": "?NidhikiMove@Creature@@QAEXXZ", "address": "0x0040e810", "units": ["src/game/creature.cpp"], "target_size": 15, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateAnimState", "symbol": "?UpdateAnimState@Creature@@QAEXXZ", "address": "0x0040e820", "units": ["src/game/creature.cpp"], "target_size": 1060, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Add", "symbol": "?Add@CreatureList@@QAEXPAUCreature@@@Z", "address": "0x0040ec50", "units": ["src/game/creature.cpp"], "target_size": 99, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1700199,
-    "exact_match_percent": 98.16703186302105,
-    "fuzzy_coverage_percent": 99.88247704170746,
+    "exact_match_bytes": 1702743,
+    "exact_match_percent": 98.31391874453288,
+    "fuzzy_coverage_percent": 99.88365213675954,
     "functions": 6997,
-    "exact_functions": 6973,
-    "different_functions": 19,
+    "exact_functions": 6974,
+    "different_functions": 18,
     "unwritten_functions": 5
   }
 }
