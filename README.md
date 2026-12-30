@@ -7,7 +7,7 @@
 <summary>What the numbers mean</summary>
 
 - **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
-- **Exact match**: 2,255,998 of 2,256,176 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 99.99%, data alone: 99.96%.
+- **Exact match**: 2,256,006 of 2,256,176 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 99.99%, data alone: 99.96%.
 - **Whole exe match**: 148,709 of 3,178,484 bytes of the linked program are the same as the original's at the same place in the file. Only the four fields that say when it was linked are left out: the two time stamps, the checksum and the identity of the PDB file. It stays low until the end: what is missing or has another size moves everything behind it to another place.
 - **Functions**: 7,408 of 7,409 are exact, 1 are not written. 414 of them are from the libraries that the original is linked with, such as the C runtime; 413 of those are exact.
 - Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
