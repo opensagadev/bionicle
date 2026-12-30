@@ -17,6 +17,7 @@ int qrand();
 
 JiggyManager *TheJiggyManager;
 
+static float DAT_00603f90 = 8.0f;
 static float HOPMUL = 0.75f;
 
 static int UPDATEFREECOUNT;

@@ -146,6 +146,7 @@ static int ScreenY;
 char *PirakaName[7] = {
     "Hakann", "Vezok", "Zaktan", "Thok", "Avak", "Reidak", "Vezon",
 };
+int LastDialogueType = -1;
 
 /* The ring of scratch strings the text queries hand out (PS2 GUIMaker::GetTempTextBuffer,
  * inlined at most call sites). */
@@ -5338,6 +5339,7 @@ float RadarFadeEnd = 100.0f;
 float RadarEdgeScale = 0.7f;
 
 float RadarBlipSize = 4.0f;
+float boss_radius = 6.0f;
 
 float RadarBlipSizeLarge = 6.0f;
 

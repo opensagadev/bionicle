@@ -31,12 +31,17 @@ static NULIGHTCOMOBJ *nuwater_rt;
 
 static NULIGHTSLOT lights[8];
 
+float DAT_00616c78[4] = {1.0f, 0.266666681f, 0.7f, 0.015f};
+int NuLgtFadeSpot = 0x80808080;
+int NuLgtOldFadeSpot = 0x80808080;
 /* The slot lists (names ours): free count, free head, used head. */
 int nulight_nfree = 8;
 
 int nulight_free = -1;
 
 int nulight_used = -1;
+float Hazeampx = 24.0f;
+float Hazeampy = 24.0f;
 
 int nulight_unknown_348dc64;
 

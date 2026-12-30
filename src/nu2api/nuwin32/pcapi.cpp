@@ -3129,6 +3129,18 @@ extern "C" int PcReadRegistryLanguage(const char *subkey) {
 /* The command line, split into PcArgv for the game's main (saga-pc's names). */
 int PcArgc = 1;
 
+/* A corner of a rectangle in screen coordinates (name ours). */
+typedef struct PC_WINDOW_CORNER {
+    float x, y, z, rhw;
+    unsigned int colour;
+    float u, v;
+} PC_WINDOW_CORNER;
+
+static PC_WINDOW_CORNER DAT_00618a38[4] = {{0.0f, 0.0f, 0.01f, 0.1f, 0xffffffff, 0.0f, 0.0f},
+                                           {150.0f, 0.0f, 0.01f, 0.1f, 0xffffffff, 1.0f, 0.0f},
+                                           {0.0f, 150.0f, 0.01f, 0.1f, 0xffffffff, 0.0f, 1.0f},
+                                           {150.0f, 150.0f, 0.01f, 0.1f, 0xffffffff, 1.0f, 1.0f}};
+
 char *PcArgv[16];
 
 char PcModuleFilename[MAX_PATH];
@@ -3213,6 +3225,7 @@ char *PcWindowTitle = "TitleNotSet";
 int PcWindowWidth = 800;
 
 int PcWindowHeight = 600;
+float DAT_006189f0 = 1.0f;
 
 /* The running game's window, in a section every instance shares, so a second copy can
  * bring the first forward (name ours). */
@@ -4043,6 +4056,12 @@ struct PC_QWORD {
     unsigned int w[4];
 };
 
+float DAT_00618b04 = 2.0f;
+float DAT_00618b08 = 10.0f;
+float DAT_00618b0c = 10.0f;
+float DAT_00618b10 = 0.05f;
+unsigned int DAT_00618b18[17] = {0x88000000, 0x88444444, 0x88008800, 0x8800ff00, 0x88000088, 0x880000ff, 0x88008888, 0x8800ffff, 0x88880000,
+                                 0x88ff0000, 0xff888800, 0xffffff00, 0xff880088, 0xffff00ff, 0xff888888, 0xffffffff, 0xffffffff};
 PC_QWORD pc_dmatag_template = {{0x60000000, 0, 0, 0}};
 
 /* Closes the open DMA tag: its quadword count. */

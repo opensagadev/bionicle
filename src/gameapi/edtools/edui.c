@@ -33,10 +33,14 @@ static char *TextPickCopyHelp = "Copy L2+R2 Paste L1+R1";
 static int cursor_period = 32;
 
 int edui_filepick_listsize = 8;
+static int showcurve = 1;
+static int depth = 10;
+static int depth1 = 3;
 
 static int rep_timer = 30;
 
 static float dynascale = 1.0f;
+static int DAT_00608fe8 = 30;
 
 static float tp_right_rept;
 

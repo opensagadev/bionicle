@@ -42,6 +42,8 @@ void d3dSetTexture(int stage, void *texture);
 void d3dSetTextureStageState(int stage, int type, int value);
 void PCSetVertexDeclaration(int type);
 
+int DAT_00616e44 = 1;
+int DAT_00616e48 = 1;
 /* Whether a 3D primitive queued without a matrix needs an identity matrix first. */
 int nurndrq_need_identity = 1;
 

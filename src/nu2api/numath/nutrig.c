@@ -273,3 +273,7 @@ float NuPowFast(float x, float y) {
     r = NuExp10(NuLog10(x) * y);
     return r;
 }
+
+static int DAT_00617988[3] = {-1, -1, -1};
+static float DAT_00617998[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+static int DAT_006179a8[4] = {0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff};

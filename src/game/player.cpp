@@ -90,6 +90,8 @@ extern "C" {
 /* GetGoldPrice's price and its step (initialised statics). */
 static float GoldPrice = 650.0f;
 static float GoldPriceStep = 25.0f;
+static int FPSTESTH = 7;
+static int FPSTESTY = -6;
 
 int FPSPlayer::GetNextCharacterSlot() {
     int i;
@@ -1318,6 +1320,10 @@ void FPSPlayer::FreeWeaponsAndFace() {
  * CURRENTBASESHOULDERCAM). */
 static VuVecData DEFAULTBASESHOULDERCAM_D = {0.375f, 1.0f, -0.25f, 1.0f};
 static VuVecData BACKTOTHEWALLSHOULDERCAM_D = {0.5f, 1.2f, -0.5f, 1.0f};
+static VuVecData DAT_00605b40 = {0.0f, -0.15f, -0.15f, 1.0f};
+static VuVecData DAT_00605b50 = {0.4f, 0.4f, 0.4f, 1.0f};
+static VuVecData DAT_00605b60 = {1.0f, 1.0f, 1.0f, 1.0f};
+static VuVecData DAT_00605b70 = {0.0f, 0.125f, 0.0f, 1.0f};
 #define DEFAULTBASESHOULDERCAM (*(VuVec *)&DEFAULTBASESHOULDERCAM_D)
 
 static VuVec CURRENTBASESHOULDERCAM = DEFAULTBASESHOULDERCAM;
@@ -3393,6 +3399,7 @@ void FPSPlayer::ProcessDeath(gamepad_s *GPad) {
 static float ZoomTolerence = 3.0f;
 static float ZoomOutTolerence = 0.4f;
 static float ZoomLookDistTemp = 2.0f;
+static float DAT_00605a78 = 20.0f;
 static float ZoomKeyBlend = 0.06f;
 static int UpdateZoomTarget = 1;
 
@@ -3535,6 +3542,8 @@ void FPSPlayer::ProcessZoom(gamepad_s *GPad) {
 static float ClimbEnterTime = 1.0f;
 static float ClimbForceMinUp = 0.5f;
 static float ClimbForceLength = 4.0f;
+float DEMOGOLDMINLEGOPRICE = 600.0f;
+static float GOLDUSEAGE = 60.0f;
 
 void FPSPlayer::ProcessAbilityTrigger(gamepad_s *GamePad) {
     int Facing;
@@ -4735,6 +4744,7 @@ Final:
 
 /* Process: how far the player may fall before dying, and the glow modes' times. */
 static float OffGroundDeathTime = 1000.0f;
+static int STEPBACKONDEATHVAL = 3;
 static float GlowTimeHurt = 0.1f;
 /* Whether the creatures are to blow up (set by the cheats), and last frame's fire button. */
 static int KamikazeeOn;

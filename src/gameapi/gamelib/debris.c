@@ -677,6 +677,8 @@ static void GenCodeImplode(debkeydatatype *current_deb_key, debinftype *debinfo,
 DEBGENCODEFN gencodetab[7] = {
     NULL, GenCodeOutward2, GenCodeInward, GenCodeOutward4, GenCodeOutward16, GenCodeImplode, GenCodeBurst,
 };
+static int debris_sort_delay = 6;
+static int debris_update_delay = 3;
 
 /* A copy of a material with other settings. */
 NUMTL *CreateCopyMat(NUMTL *origmtl, int uvmode, int alphamod, int zcmp, int filter) {

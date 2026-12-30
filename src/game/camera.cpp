@@ -57,9 +57,13 @@ static NUVIEWPORT2 gameViewPort;
 
 static i16 SHOULDERCAMANGX = 0x300;
 static float SHOULDERCAMRADIUS = 0.5f;
+static float SHOULDERCAMVIEWRADIUS = 0.1f;
+static float SHOULDERCAMVIEWDIST = 10.0f;
+static float SHOULDERCAMVIEWDISTMIN = 5.0f;
 float CAMTESTTWEEN[3] = {0.0f, 0.5f, 1.0f};
 static float ZOOMFOV = 0.2f;
 static float HUBFOV = 0.8f;
+static float ARENAFOV = 0.4f;
 int DEBUG_CRE_CAM_ID = -1;
 static float PANSPEED = 256.0f;
 

@@ -677,6 +677,9 @@ static float Local2dPickupPos[6][4] = {
 };
 
 static int RECALCSCEENMASKMTX = 1;
+NAMEID LegoPickConvertList[7] = {
+    {0, "Collect_1"}, {1, "Collect_2"}, {2, "Collect_3"}, {3, "Collect_4"}, {4, "Collect_5"}, {5, "Collect_6"}, {-1, 0},
+};
 
 extern float CALCPOW_0_3f;
 extern float CALCPOW_0_2f;
@@ -1102,6 +1105,8 @@ PickupManager::PickupManager(VARIPTR *Buffer, VARIPTR *BufferEnd) {
 static float MASKCOLLSIZE[4] = {0.1f, 0.15f, 0.1f, 1.0f};
 
 static float MASKINITIMPULSE[4] = {0.0f, 1.45f, -3.5f, 1.0f};
+static VuVecData LOCALPICKUPPOS = {-0.4f, 0.3f, 1.0f, 1.0f};
+static VuVecData LOCALPICKUPMASKPOS = {0.4f, 0.3f, 1.0f, 1.0f};
 
 static float MASKMASS = 10.0f;
 
@@ -1350,7 +1355,11 @@ void PickupManager::Render(int Flags) {
 }
 
 static float STATICHALOALPHA = 0.5f;
+static float PICKUPRESPAWNTIME = 5.0f;
 
+static float PICKUPPULSEXZ = 0.125f;
+static float PICKUPPULSEY = -0.125f;
+static float PICKUPPULSETIME = 1.0f;
 /* ProcessZamorSpheres' constants: the bobbing period, the amplitude, the limit scale, the
  * smooth-motion switch, and the scale range. */
 static float ZamorPeriod = 1.75f;

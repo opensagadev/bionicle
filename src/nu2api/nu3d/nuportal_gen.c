@@ -20,6 +20,7 @@
 int portals_enabled = 1;
 
 static int portal_inst = -1;
+int testspeed = 1;
 
 static NUVEC *override_campos;
 

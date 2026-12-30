@@ -455,8 +455,20 @@ int pc_feature_3513e3c;
 
 int pc_feature_3513dd0;
 
+/* A corner of a rectangle in screen coordinates (name ours). */
+typedef struct PC_SCREEN_CORNER {
+    float x, y, z, rhw;
+    unsigned int colour;
+    float u, v;
+} PC_SCREEN_CORNER;
+
+static PC_SCREEN_CORNER DAT_00618b78[4] = {{0.0f, 0.0f, 0.01f, 0.1f, 0xffffffff, 0.0f, 0.0f},
+                                           {640.0f, 0.0f, 0.01f, 0.1f, 0xffffffff, 1.0f, 0.0f},
+                                           {0.0f, 480.0f, 0.01f, 0.1f, 0xffffffff, 0.0f, 1.0f},
+                                           {640.0f, 480.0f, 0.01f, 0.1f, 0xffffffff, 1.0f, 1.0f}};
 /* The multisample types tried, by index. */
 int pc_multisample_table[4] = {0, 2, 4, 8};
+float DAT_00618bf8 = 1.0f;
 
 /* The frame timer's last whole second and the frames counted since. */
 float pc_frame_time;
@@ -485,6 +497,7 @@ extern "C" {
 /* The quality level (the settings table below is indexed from it), and the values it
  * picks (names ours). */
 float pc_quality_float = 20.0f;
+float DAT_00618c00 = 25.0f;
 
 int pc_quality_value = 60;
 
@@ -493,6 +506,10 @@ int pc_quality_level = 20;
 int pc_quality_table_a[12] = {2, 6, 10, 14, 18, 20, 26, 32, 40, 48, 58, 70};
 
 int pc_quality_table_b[12] = {120, 110, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10};
+i16 DAT_00618c6c[12] = {512, 460, 420, 380, 340, 300, 260, 220, 180, 140, 100, 60};
+float DAT_00618c84[12] = {0.0625f,     1.0f / 15.0f, 1.0f / 14.0f, 1.0f / 13.0f, 1.0f / 12.0f, 0.1f,
+                          1.0f / 9.0f, 0.125f,       1.0f / 7.0f,  1.0f / 6.0f,  0.2f,         0.25f};
+float DAT_00618cb4[4] = {12.0f, 0.32f, 0.25f, 1.0f};
 
 /* The shadow map targets (names ours). */
 IDirect3DSurface9 *shadow_surface;

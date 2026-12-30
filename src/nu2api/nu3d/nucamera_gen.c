@@ -46,6 +46,11 @@ NUCAMFX camfx = NUCAMFX_NONE;
 int prev_lock = 0;
 
 float nucamera_farclip_hack = 0.1f;
+float vw = 320.0f;
+float vh = 112.0f;
+float sw = 2047.0f;
+float sh = 2047.0f;
+float gfov = 0.01999933272600174f;
 
 static int clip_scissor_to_viewport = 0;
 

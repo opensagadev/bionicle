@@ -2882,6 +2882,12 @@ void DbgPrint(int x, int y, int origin, unsigned int colour, char *fmt, ...) {
 }
 
 float CreatureDbgScale = 0.75f;
+static VuVecData DAT_005f9a90[4] = {
+    {0.0f, 1.0f, 0.0f, 0.0f},
+    {0.0f, 1.5f, 0.0f, 0.4f},
+    {0.5f, 1.0f, 0.0f, 0.2f},
+    {-0.5f, 1.0f, 0.0f, 0.2f},
+};
 
 void Creature::Display() {
     int dy;

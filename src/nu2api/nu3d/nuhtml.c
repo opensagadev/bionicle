@@ -12,6 +12,7 @@
  * headings aren't in the PC exe. In PC order. */
 
 char unknown[8] = "unknown";
+static char *vgheader3[2] = {"<TR><TD></TD></TR><CENTER>\r\n", "\r\n"};
 
 NUFILE hfh;
 

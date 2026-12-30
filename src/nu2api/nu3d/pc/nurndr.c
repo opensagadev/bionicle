@@ -57,6 +57,7 @@ int nurndr_shadowson;
 
 /* Alpha for the next draw, or -1 for the material's own (name ours). */
 float nurndr_alpha = -1.0f;
+int DAT_0061711c = 1;
 
 /* Renderer state the PC front end keeps (names ours unless the PS2 has them). */
 
@@ -75,6 +76,11 @@ int nurndr_dwaptr_free = 0x800;
 
 int nurndr_unk_616a44 = 1;
 
+float DAT_00616a64 = 1.0f;
+float DAT_00616a68 = 1.0f;
+int DAT_00616a6c = 1;
+int DAT_00616a70 = 640;
+int DAT_00616a74 = 480;
 int nurndr_unk_616a78 = 0x2000;
 
 int nurndr_vtxmax = 0x4b0;
@@ -392,6 +398,17 @@ DEFORMERWEIGHTSARRAY **NuRndrCreateBlendShapeDWAPointers(int nlayers) {
  * for the next pass, an enable flag and a colour constant. */
 float nurndr_fx_value;
 
+int DAT_00616a8c = -1;
+int DAT_00616a90 = -1;
+int DAT_00616a94 = 8;
+int DAT_00616a98 = 3;
+float waveampx = 64.0f;
+float waveampy = 32.0f;
+int wavespeedx = 512;
+int wavespeedy = 512;
+int wavetime = 444;
+float wavescrollx = 128.0f;
+float wavescrolly = 32.0f;
 float nurndr_fx_cur = -10000.0f;
 
 float nurndr_fx_saved = -10000.0f;
@@ -1152,7 +1169,10 @@ PCVU4 pcvu_out_bottom = {{4, 4, 4, 4}};
 
 PCVU4 pcvu_minus_one = {{0xbf800000, 0xbf800000, 0xbf800000, 0xbf800000}};
 
+PCVU4 DAT_00616b60 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
 PCVU4 pcvu_one = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
+PCVU4 DAT_00616b80 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
+PCVU4 DAT_00616b90 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
 
 /* Transforms points by a matrix four at a time (the matrix transposed per component, as
  * four vectors of 4 x, 4 y and 4 z in, 4 x, 4 y and 4 z out) and builds their frustum
@@ -1283,11 +1303,14 @@ void NuVecMtxTransformOutcodePC(float *dst, float *src, float *mtx, int n, unsig
     }
 }
 
+float DAT_00616adc = 1.0f;
 /* Frustum test of a box (min, max in its own space, moved by wm if given): 0 if it is all
  * outside one plane, 1 if inside the frustum and 2 if it crosses. The PC uses the PS2
  * VU0 clip test's data (the matrix, the points and the outcodes are globals) through
  * SSE if the CPU has it. clip_to_screen isn't supported (it hangs). */
 int pc_clip_test_enabled = 1;
+float DAT_00616ae4 = 0.1f;
+int DAT_00616ae8 = 0x03605060;
 
 _VUMTX pc_clip_mtx;
 

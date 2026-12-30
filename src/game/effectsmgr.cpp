@@ -519,8 +519,13 @@ int PlasmaMgr::GetPlasmaJointMatrices(int plasma, int num_joints, NUMTX **xmtx) 
     return 0;
 }
 
+static float plasma_length = 7.1f;
 static int PlasmaRippleLife = 8;
 static int PlasmaSineSteps = 10;
+static float plasma_radius = 0.3f;
+static float plasma_length_scale = 1.0f;
+static float plasma_muzzle_taper_dist = 2.0f;
+static int ray_sub = 1;
 
 void PlasmaMgr::Process() {
     int i;
@@ -602,6 +607,7 @@ static NAMEID LegoObjNames[26] = {
     {25, "Zamor_Silver"},         {26, "Zamor_Gold"},
     {27, "Zamor_Black"},          {-1, 0},
 };
+static float DEATHTINTSTRENGTH = 80.0f;
 
 static NAMEID AchievementObjNames[6] = {
     {0, "achievementlocked"}, {1, "ACHLEVEL_4"}, {2, "ACHLEVEL_3"}, {3, "ACHLEVEL_2"}, {4, "ACHLEVEL_1"}, {-1, 0},

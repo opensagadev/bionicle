@@ -206,6 +206,7 @@ static int FORCEDOORMTL = -1;
 
 /* How far the doors are pushed towards the player. */
 static float TESTDOORSCALE = 0.05f;
+static int FORCELOADINGID = -1;
 
 NAMEID PirCutList[12] = {
     {1, "Levels\\PirakaBeach\\cutscenes\\SeeSawPiraka.cu2"},   {2, "Levels\\PirakaBeach\\cutscenes\\SunLoungerPiraka.cu2"},

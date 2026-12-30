@@ -35,3 +35,9 @@ void NuVec4MtxTransformH(NUVEC4 *v, NUVEC4 *v0, NUMTX *m0) {
     v->z = z;
     v->w = w;
 }
+
+NUVEC4 nuvec4_one = {1.0f, 1.0f, 1.0f, 1.0f};
+NUVEC4 nuvec4_x = {1.0f, 0.0f, 0.0f, 0.0f};
+NUVEC4 nuvec4_y = {0.0f, 1.0f, 0.0f, 0.0f};
+NUVEC4 nuvec4_z = {0.0f, 0.0f, 1.0f, 0.0f};
+NUVEC4 nuvec4_w = {0.0f, 0.0f, 0.0f, 1.0f};

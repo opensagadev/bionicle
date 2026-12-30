@@ -648,6 +648,8 @@ void GUIMaker::CloseAllWindowsImmediately(GUIWindow *except) {
 char *GUIMaker::guiTypeName[22] = {"done",      "action", "font",    "image",       "movie",     "icon",  "style",      "window",
                                    "text",      "button", "list",    "query",       "namedlist", "named", "windowlist", "actionlist",
                                    "querylist", "input",  "display", "interaction", "databank",  NULL};
+int use_analogue_stick_in_menus = 1;
+float PAD_DEAD_ZONE = 120.0f;
 
 int GUIMaker::GetTypeId(char *name) {
     int i = 0;

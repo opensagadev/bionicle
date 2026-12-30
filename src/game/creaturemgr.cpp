@@ -90,6 +90,8 @@ extern "C" void *SetAIMessage(void *sys, char *name, float val, void *message);
 
 int DAT_00608f10 = 0x10;
 
+static int DAT_005fa340[13] = {-1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+static float DAT_005fa374 = -1.0f;
 /* How many line-of-sight rays the three LOS passes may cast per frame. */
 int LOSChecksPerFrame = 2;
 
@@ -1610,6 +1612,12 @@ int SetDbgX = 350;
 int SetDbgY = 50;
 
 float NextCheckHalf = 0.5f;
+static VuVecData DAT_005fa390[4] = {
+    {0.0f, 1.0f, 0.0f, 1.0f},
+    {0.0f, 1.5f, 0.0f, 1.0f},
+    {0.5f, 1.0f, 0.0f, 1.0f},
+    {-0.5f, 1.0f, 0.0f, 1.0f},
+};
 
 void CreatureManager::Display() {
     int dy;

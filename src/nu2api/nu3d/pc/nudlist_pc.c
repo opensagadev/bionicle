@@ -18,7 +18,7 @@ VARIPTR render_buffer;
 VARIPTR render_buffer_end;
 
 void NuEmptyFolded(void);
-NUDISPLAYLISTITEMFN DisplayListFnTable[33] = {
+NUDISPLAYLISTITEMFN DisplayListFnTable[40] = {
     (NUDISPLAYLISTITEMFN)NuEmptyFolded,
     NULL,
     (NUDISPLAYLISTITEMFN)NuEmptyFolded,
@@ -52,6 +52,13 @@ NUDISPLAYLISTITEMFN DisplayListFnTable[33] = {
     NULL,
     NULL,
     NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    (NUDISPLAYLISTITEMFN)NuEmptyFolded,
+    NULL,
+    (NUDISPLAYLISTITEMFN)NuEmptyFolded,
 };
 
 /* Resets the scene's material items to their unclipped type. On PC the two types share

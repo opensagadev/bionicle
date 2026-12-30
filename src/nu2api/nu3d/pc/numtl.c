@@ -81,12 +81,18 @@ static int mtl_allocmax;
 static int mtl_animation_mask = 0xffffff;
 
 static float mtl_animation_speed_scale = 1.0f;
+static int NuMtlListAnim = 1;
+static int DAT_00616c1c = -1;
+static int DAT_00616c20 = -1;
+static int DAT_00616c24 = -1;
+static int DAT_00616c28 = 1;
 
 /* The time UV animations run on, and whether the next NuMtlAnimate clears the shader
  * layers' offsets instead (PC; names ours). */
 static float mtl_animation_time;
 
 static int mtl_animation_reset = 1;
+int (*NuMtlReadEvent)() = NuZeroFolded;
 
 /* Sine and cosine of a time in turns through NuTrigTable (65536 units a turn). */
 #define ANIM_SIN(x) NuTrigTable[((int)((x) * 65536.0f) >> 1) & 0x7fff]
@@ -103,6 +109,9 @@ int numtl_rlist_nfree = 3000;
 
 /* Set to 0x400 each frame and otherwise unused. */
 static int unknown_616bc8 = 0x400;
+int DAT_00616bcc = 1;
+int DAT_00616bd0 = 1;
+int DAT_00616bd4 = 1;
 
 /* Whether materials with the top bit of context set get their own passes (never
  * cleared). */

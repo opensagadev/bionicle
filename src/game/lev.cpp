@@ -1,4 +1,5 @@
 // from matohero src/game/lev.cpp
+#include "game/support.h"
 #include "game/effectsmgr.h"
 #include "game/lev.h"
 #include "game/gamesys.h"
@@ -97,6 +98,9 @@ char *readcfgStringAllocBuff(char *String, VARIPTR *Buff, VARIPTR End);
 extern VARIPTR *ParseBufferPtr;
 extern VARIPTR ParseBufferEnd;
 
+char *WildCard = "*";
+NAMEID CDiffCreTypeList[3] = {{0, "Easy"}, {1, "Hard"}, {-1, 0}};
+int GhostRecordBufferSize = 64000;
 static LIGHTDEF DefaultLights = {{{1.5f, 1.5f, 1.5f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
                                  {-0.2628f, 0.8496f, -0.8052f},
                                  {{-0.219f, 0.708f, -0.671f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}},

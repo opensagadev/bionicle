@@ -2001,3 +2001,7 @@ void EdEffectsEnter(void) {
     Scale_down.m._11 = scale_dn.y;
     Scale_down.m._22 = scale_dn.z;
 }
+
+/* The editor's registration. */
+EDREG edVFXDesc = {NULL, NULL, "VFX Editor", NULL,       NULL,          EdEffectsEnter, EdEffectsExit,
+                   NULL, NULL, NULL,         0x30584656, EdEffectsProc, EdEffectsDraw,  0};

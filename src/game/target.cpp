@@ -515,10 +515,13 @@ float TargetHeightCheck = 0.45f;
 float PoiHeightCheck = 1.0f;
 float LookIndirectOffset = 0.2f;
 float LookIndirectRange = 0.1f;
+int SubColours[4] = {0xff0000, 0xff00, 0xff, 0xff00ff};
 float TargetRayStartDist = 1.0f;
+static float DAT_006076ec = 1.0f;
 float TargetBehindDot = 2.0f;
 float ZoomHeightScale = 0.7f;
 float ZoomWidthScale = 0.7f;
+static int DAT_006076fc = 1;
 int DrawLookPoints;
 
 #define DrawDebugSphere6 ((void (*)(VuVec *, float, int, int, int, float))NuEmptyFolded)

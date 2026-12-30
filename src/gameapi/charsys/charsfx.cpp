@@ -1,6 +1,7 @@
 // from matohero src/gameapi/charsys/charsfx.cpp
 #include <string.h>
 #include "gameapi/charsys/charsfx.h"
+#include "gameapi/edtools/edui.h"
 
 extern "C" {
 #include "nu2api/numath/numtx.h"
@@ -25,6 +26,7 @@ int numLoopingSFX = 1;
 
 /* The module: each character holds numLoopingSFX CHARSFXHNDLs. */
 CHARMODULE CharModuleC = {"sfx", 1 * sizeof(CHARSFXHNDL), 15, charsfxInit, NULL, NULL, charsfxProcess, NULL};
+static EDUIATTR DAT_00608f00 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
 
 /* Once a frame: a looping sound no point of interest kept wanted this frame frees its slot. */
 void charsfxProcess(CHARINST *i, void *data) {

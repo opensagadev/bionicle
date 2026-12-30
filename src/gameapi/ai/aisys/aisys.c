@@ -35,7 +35,12 @@ CHECKANTINODEFN *checkantinodefns[3] = {AISysCheckAntinode_Circle, AISysCheckAnt
 
 AIANTINODE dynamic_antinodes[16];
 
+int aidata_version = 17;
 unsigned char default_activate_difficulty = 1;
+unsigned char default_ngroup = 1;
+unsigned char default_nacross = 2;
+float default_xspacing = 0.4f;
+float default_zspacing = 0.4f;
 
 char default_min_n_respawns;
 
@@ -1236,6 +1241,14 @@ static float maxmoveheight = 0.5f;
 static float minmoveheight = -0.5f;
 
 int new_retreat = 1;
+int AIEDITOR_PATHS = -1;
+int AIEDITOR_ROUTES = -1;
+int AIEDITOR_CREATURES = -1;
+int AIEDITOR_AREAS = -1;
+int AIEDITOR_LOCATORS = -1;
+int AIEDITOR_ANTINODES = -1;
+static float rayyscale = 1e-17f;
+static float ai_clip_distance = 5.0f;
 
 PREPARINGFORSPECIALMOVE *PreparingForSpecialMoveFn;
 

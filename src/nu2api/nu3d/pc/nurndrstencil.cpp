@@ -62,6 +62,9 @@ int pc_stencil_vertex_count;
 
 PCSTENCILVTX pc_stencil_vertices[14000];
 
+float DAT_00616f48 = 0.001f;
+float DAT_00616f4c = 1.0f;
+float DAT_00616f50 = 0.001f;
 /* The stencil test the screen quad is drawn with: the function, the pass operation and the
  * reference value. */
 int pc_stencil_func = 2;

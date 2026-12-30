@@ -31,6 +31,8 @@ int NOMUSIC;
 
 int fake_seeking;
 
+static int fnt_scalex = 10;
+static int fnt_scaley = 10;
 static float MusicVolume = 1.0f;
 
 static float CutVolume = 0.8f;

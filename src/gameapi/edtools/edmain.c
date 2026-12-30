@@ -25,6 +25,12 @@ static NUCAMERA *edmaincam;
 
 static NUVEC *ed_loc;
 
+int ed_main_menu_x = 220;
+int ed_main_menu_y = 50;
+int ed_main_menu_w = 180;
+int ed_main_menu_h = 320;
+float edmain_default_camera_speed = 1.0f;
+int edmain_auto_speed = 1;
 static float edmain_menu_scale = 1.0f;
 
 static int editor_return;

@@ -35,6 +35,7 @@ static int nospecials;
 
 int nudlist_debug_level = 2;
 
+int DAT_006170c0 = 1;
 int do_capture;
 
 NUFILE capture_fh;
@@ -1340,3 +1341,5 @@ void NuDisplayListSwapBuffersEndFrame(void) {
     NuThreadCriticalSectionEnd(dlm->loading_critical_section);
     _NuTimeBarSlotEnd(-1, 2);
 }
+
+static int clip_special_objects = 1;

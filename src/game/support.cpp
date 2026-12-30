@@ -971,6 +971,10 @@ int GenSplineNumPointsOfHolder(SPLINEHOLDER *Holder, int AllPoints) {
     return 0;
 }
 
+static char *TypeNames[2] = {"Maya", "Editor"};
+static char *NameStandard = "Maya Spline";
+static char *NameEdBSpline = "Editor Spline";
+static char *NameUnknown = "Unknown";
 /* Two points closer than this (squared) make a spline's ends meet. */
 static float ClosedPointMaxDistSqr = 0.01f;
 

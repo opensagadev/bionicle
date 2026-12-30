@@ -5297,3 +5297,8 @@ void edppInit(void) {
         eduiMenuAddItem(ptloptmenu, eduiItemSelCreate(1, &attr, 0, 0, edptlcbJumpToGameLocation, "Jump To Game Location"));
     }
 }
+
+/* The editor's registration. */
+EDREG edptldesc = {
+    NULL,       NULL, "Particle Positioner", edppInit, edppClose, edppEnter, NULL, NuEmptyFolded, NULL, NULL, 0x706c7470, edppProc,
+    edppRender, 0};

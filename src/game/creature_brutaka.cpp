@@ -17,9 +17,12 @@ static int ShotCount;
 
 static int Difficulty = -1;
 static int BossWave = 1;
+static int DAT_005f9ae4 = -1;
 static int BossWaveOffset = -1;
+static int DAT_005f9aec = -1;
 static int ConstractionDmg = -1;
 static int ShotDmg = -1;
+static int DAT_005f9af8 = -1;
 static int DeathState = -1;
 static int GroundSmashState = -1;
 static int KnockDownState = -1;

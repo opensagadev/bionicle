@@ -180,6 +180,9 @@ void GameAI::FindDamageAreas() {
 static int MessageDisplayX = 400;
 
 static int MessageDisplayY = 50;
+float DEFENDTIME = 4.0f;
+float DROP_BACK_IN_TIME = 2.0f;
+float OFFSCREEN_CATCHUP_TIME = 1.0f;
 
 void GameAI::Display() {
     int dy;
@@ -340,6 +343,7 @@ struct LOCATORGROUPDEF {
     int id;
 };
 
+static VuVecData DAT_00600950 = {1.0f, 1.0f, 1.0f, 1.0f};
 static char *LocatorGroupNames0[2] = {
     "Spawn",
     NULL,
@@ -1198,6 +1202,7 @@ int AINumLaunchSteps = 32;
 float AILaunchTime = 3.0f;
 
 static float AIStuckTimeTol = 0.1f;
+float draw_attention_distance = 2.0f;
 static float AISpecialMoveDist = 1.0f;
 static float AISpecialMoveHeightTol = 0.5f;
 static float AISpecialMoveSlack = 5.0f;

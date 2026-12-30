@@ -94,8 +94,10 @@ void AddOnceOnlyThings(VARIPTR *Pntr, VARIPTR *End);
 void AddLevelOnlyThings(VARIPTR *Pntr, VARIPTR *End);
 void RemoveTemporaryThings();
 
+int GAMERAND = 0x1f3ad27f;
 /* The game's random numbers: a 16-bit linear congruential generator. */
 static int qrand_seed = 0x3039;
+static int TESTY = -11;
 
 int qrand() {
     qrand_seed = (qrand_seed * 0x24cd + 1) & 0xffff;
@@ -2702,6 +2704,7 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
 /* Process's statics (names are placeholders). */
 static int LevelAutoReloadTime = 100;
 static int AttractWaitTime = 30;
+static float DAT_00601048 = 30.0f;
 static float InfoScreenTime = 5.0f;
 static float DAT_00601070 = 2.0f;
 static float DAT_00601074 = 1.0f;

@@ -39,6 +39,7 @@ int MenuDisableHeaders;
 
 int MenuStopDraw;
 
+float menu_language_wait = 0.1f;
 int GameMenuLevel = -1;
 
 int MenuLanguages = 1;
@@ -152,6 +153,13 @@ unsigned char MENUFLASH1B = 0xff;
 float dme_sx = 1.0f;
 
 float dme_sy = 1.0f;
+char *apitxt_ENGLISH = "English";
+char *apitxt_FRENCH = "Fran\303\247ais";
+char *apitxt_GERMAN = "Deutsch";
+char *apitxt_ITALIAN = "Italiano";
+char *apitxt_SPANISH = "Espa\303\261ol";
+char *apitxt_DANISH = "Dansk";
+char *apitxt_DUTCH = "Nederlands";
 
 int dme_rgb;
 

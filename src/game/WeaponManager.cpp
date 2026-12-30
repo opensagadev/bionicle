@@ -69,6 +69,10 @@ int WeaponManager::NumBulletTypes;
 WeaponManager *TheWeaponManager;
 BULLETDEF *BulletDef;
 
+NAMEID PhysicsTypeList[4] = {{4, "Box"}, {5, "Sphere"}, {7, "Ellipse"}, {-1, 0}};
+NAMEID WeapAnimList[9] = {
+    {0, "Run"}, {1, "Shoot"}, {2, "Idle"}, {3, "Idle_Screen"}, {4, "Walk"}, {5, "holster"}, {6, "draw"}, {7, "death"}, {-1, 0},
+};
 /* The emitter specials the level's scene may hold, and the ammo types' (zero-terminated). */
 char *EmitterNames[11] = {
     "DYNO_BOX_3",
@@ -90,6 +94,7 @@ char *AmmoTypeNames[4] = {
     "power_green",
     0,
 };
+float AmmoScale = 5.0f;
 
 /* The matrix rotations the PS2 inlines: statics here, each with its own copy and arguments in
  * registers (the matrix in eax, the angle in ecx). */

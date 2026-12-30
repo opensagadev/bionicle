@@ -73,6 +73,11 @@ static VuVec FloorSenseDir[3] = {VuVec(0.0f, 0.0f, 1.0f), VuVec(-0.866f, 0.0f, -
 static float FloorHeightCast = 1000.0f;
 static float FloorSenseScale = 1.0f;
 static float FloorSenseRayLen = 3.0f;
+static int TESTDDD = 1;
+static float WALLHITTIMER = 0.1f;
+static int WALLBIT = 1;
+static float STEPLOOKAHEADDIST = 0.5f;
+static int FIXUPFLOOR = 1;
 
 /* Draws the floor-sensing debug lines. */
 static int DrawSenseStuff;
@@ -109,13 +114,19 @@ int TerrCastEmbedError;
 
 /* A hit surface steeper than this (dot with Upwards) counts as a wall. */
 static float SteepDot = 0.7f;
+static int WALLBIT2 = 1;
 
 /* The debug cast's colours. */
-int Cols[4] = {0xffffff, 0xff, 0xff00, 0xff0000};
-int NormalCols[4] = {0xff00ff, 0xffff00, 0xff00ff, 0xffff};
+int NormalCols[4] = {0xffffff, 0xff, 0xff00, 0xff0000};
+int NormalColsB[4] = {0xff00ff, 0xffff00, 0xff00ff, 0xffff};
 
+static int ALLOWHACKS = 1;
 /* The segment index to draw while debugging (-1: none). */
 static int DebugTerrSegIndx = -1;
+static int TTA = 1;
+static int TTB = 1;
+int Cols[4] = {0xff0000, 0xff00, 0xff, 0xffffff};
+static float STEEPY = 0.5f;
 
 /* True if the box a (min amin, max amax) overlaps the box b (register arguments: the
  * original passes them in ecx, edx, edi and esi). */
@@ -679,8 +690,8 @@ int TerrainCharacter::DebugSimpleTerrCast(VuVec *Pos, VuVec *FinalMove, VuVec *M
                     Result.Embedded = 0;
                 }
                 if (SlideFlags == 2) {
-                    DrawDebugLine(&Result.HitPoint, &Result.HitNormal, Cols[Depth], 0, 2, 2500.0f);
-                    DrawDebugSphere3(&Result.HitPoint, 0.2f, Cols[Depth], 0, 2, 2500.0f);
+                    DrawDebugLine(&Result.HitPoint, &Result.HitNormal, NormalCols[Depth], 0, 2, 2500.0f);
+                    DrawDebugSphere3(&Result.HitPoint, 0.2f, NormalCols[Depth], 0, 2, 2500.0f);
                 }
                 if (SlideFlags == 2 && fDot >= 0.0f) {
                     Result.Embedded = 0;
@@ -696,8 +707,8 @@ int TerrainCharacter::DebugSimpleTerrCast(VuVec *Pos, VuVec *FinalMove, VuVec *M
                 NewHitFlags |= 1;
                 Steep = Result.HitNormal.x * Upwards.x + Upwards.y * Result.HitNormal.y + Upwards.z * Result.HitNormal.z < SteepDot;
                 if (SlideFlags == 2) {
-                    DrawDebugLine(&Result.HitPoint, &Result.HitNormal, NormalCols[Depth], 0, 2, 2500.0f);
-                    DrawDebugSphere3(&Result.HitPoint, 0.2f, Cols[Depth], 0, 2, 2500.0f);
+                    DrawDebugLine(&Result.HitPoint, &Result.HitNormal, NormalColsB[Depth], 0, 2, 2500.0f);
+                    DrawDebugSphere3(&Result.HitPoint, 0.2f, NormalCols[Depth], 0, 2, 2500.0f);
                 }
                 if (0 == TFlag) {
                     FloorNormal = Result.HitNormal;

@@ -150,6 +150,7 @@ static void MtxMul(VuMtx *dst, VuMtx *A, VuMtx *B) {
  * SpineJointConversion, PIRAKAPREVIEWANGSYA/B/C, PIRAKADRAWANGX). */
 VuMtx *CalcPoiMtx(NUHGOBJ *GObj, VuMtx *MtxArray, int Id);
 extern int SpineJointConversion[20];
+static float DAT_00604b70 = 15.0f;
 static int LOADINGPOIIDHEAD = 6;
 static int LOADINGPOIIDWEAPON = 5;
 static i16 PIRAKAPREVIEWANGSYA[4] = {0x1000, -0x1000, 0x1000, -0x1000};
@@ -384,6 +385,8 @@ static char *LoadScreens[10][6] = {
 };
 char *DAT_00604ca0 = "gui\\gfx\\SplashScreen\\Heroes.pnt"; /* nothing uses it */
 static char *PegiScreenName = "gui\\gfx\\splashscreen\\pegi.pnt";
+char *NintendoLicenseScreenName = "gui\\gfx\\nintendo.pnt";
+char ControllerConfigScreenName[256] = "gui\\gfx\\SplashScreen\\pc_#LAN_cntrlcfg.pnt";
 
 LOADITEM LoadOrder_PC[3] = {{PegiScreenName, 1, 5.0f, 0}, {LoadScreens[0][0], 1, 20.0f, 0}, {NULL}};
 /* The other versions' (nothing uses them on PC). NTSC and PAL are the PS2 version's names. PSP and E3 are guesses: the

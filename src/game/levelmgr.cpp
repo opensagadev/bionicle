@@ -6514,6 +6514,7 @@ static float DAT_00604b04 = 0.5f;
 
 float DAT_00604b08 = 0.5f;
 
+char *colour_name[8] = {"Red", "Blue", "Green", "White", "Brown", "Black", "NONE", 0};
 int DAT_00604b68 = 1;
 
 inline PUZZLE *LevelManager::FindNextConstraction() {

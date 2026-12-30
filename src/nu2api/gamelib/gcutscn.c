@@ -33,6 +33,8 @@ static __inline float GCutFabs(float f) {
 /* Streaming cutscenes share this many load buffers (2: each gets one of its own). */
 int NumCommonStreamingBuffers = 2;
 
+int gcutSoundVol = 100;
+int gcutSoundMusVol = 30;
 int NuGCutAudioStream = -1;
 
 /* The curves NuGCutLocatorIsVisble_3 extracts: the visibility curve of a 4-curve
@@ -40,6 +42,8 @@ int NuGCutAudioStream = -1;
 signed char CurveFilterSFX[2] = {3, -1};
 
 signed char CurveFilterLOCATOR[3] = {6, 7, -1};
+float BlinkU[4] = {0.0f, 0.5f, 0.0f, 0.5f};
+float BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 
 static instNUGCUTSCENE *background_cutscene_instances;
 
@@ -89,6 +93,7 @@ static int do_rigids = 1;
 static int do_chars = 1;
 
 static int do_locator = 1;
+static int DAT_00617134 = 2;
 
 static int cutscene_synchro_counter;
 

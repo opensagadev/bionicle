@@ -505,13 +505,13 @@ int TexViewMip;
 extern int TimeBarMode;
 
 /* The time bar item: switches TimeBarMode between its two values. */
-int DebugTimeBarToggle(int Param) {
+int DebugTimeBarToggle(float FrameTime, NUPAD *Pad) {
     TimeBarMode = 1 - TimeBarMode;
     return 2;
 }
 
 /* The texture viewer's pad: the d-pad and the shoulder buttons pick the texture, its zoom and mip. */
-int TexViewProcess(int Param, NUPAD *Pad) {
+int TexViewProcess(float FrameTime, NUPAD *Pad) {
     unsigned int Down = Pad->paddata_db;
     unsigned int Held;
 
@@ -598,6 +598,9 @@ void FogPalCalc() {
     }
 }
 
+int FRAMEOUTTEST = 2;
+char *GscName = "gsc";
+char *PlatformName = "Ps2";
 /* The pad recorder's buffer shape (PS2: in NuMain; the PC makes it a static taking the allocator in edi). */
 int PadRecLength = 120;
 int PadRecPads = 1;
@@ -798,6 +801,8 @@ void PlayFMV(char *fname, int skippable, int FinalClear, VARIPTR *BuffStart, VAR
 
 /* How long the logo movie can't be skipped (PS2: a local of PlayIntro). */
 float LogoSkipDelay = 50.0f;
+static float DAT_006055ac = 0.0333333351f;
+static int build_y = 3552;
 int AttractCount;
 
 /* The attract mode's movie: the logo on odd runs, the intro on even ones. */
@@ -855,8 +860,20 @@ extern LevelEditor theLevelEditor;
 
 #define CURLEV ((leveldata_s *)DAT_006509e8)
 
+static float DAT_006055bc = 0.5f;
+static int DAT_006055c0 = 1;
+static int DAT_006055c4 = -1;
+static int DAT_006055c8 = 4;
+static int BGTEST = 1;
+static int BGTOL = 10;
+static int BGMIN = 20;
+static int BGMINB = 20;
 /* main.cpp's configuration data (PS2 names; the PC keeps them in .data). */
 int PC_BIGBUFFSIZE = 0x4100000;
+static int DAT_006055e0 = 0x4100000;
+static int DAT_006055e4 = 3;
+int PS2_BIGBUFFSIZE = 0x1880000;
+static int XBOX_BIGBUFFSIZE = 0x2800000;
 static char *BionicleDefault_CfgName = "Bionicle.cfg";
 static char *BionicleDefault_CarAvailName = "default";
 static char *BionicleDefault_LevelAvailName = "default";
@@ -1288,6 +1305,10 @@ static char *DefaultStartPos = "StartPos";
 char sys_path[64] = "sys300";
 char *DefaultServerPath = "\\\\dev4\\drive\\projects\\bionicle\\working\\data";
 char *DefaultLocalPath = "c:\\localdata\\bionicledata\\";
+int EdMenuX = 48;
+int EdMenuY = 32;
+int EdMenuW = 180;
+int EdMenuH = 368;
 char *dfs_name = "";
 static char aviname[256] = "bionicle";
 static char *space = " ";
@@ -1970,3 +1991,7 @@ void StartGame() {
         PlayLevel();
     }
 }
+
+/* The debug and texture viewer entries of the editor menu. */
+static EDREG eddebugdesc = {NULL, NULL, "Debug On/Off", NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0x74676264, DebugTimeBarToggle, NULL, 0};
+EDREG tvdesc = {NULL, NULL, "Texture Viewer", NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0x31307674, TexViewProcess, TexViewDisplay, 0};

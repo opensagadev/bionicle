@@ -178,11 +178,17 @@ static int bink_timer_ready;
 
 HWND pc_hwnd;
 
+static float DAT_006170d8 = 1.0f;
+static int DAT_006170dc = -1;
+static int DAT_006170ec = -5;
+static int DAT_006170f0 = 1;
 static int bink_copyall = 1;
 
 float bink_volume = 1.0f;
 
 static LARGE_INTEGER bink_timer_freq = {1000};
+static int DAT_00617108 = 1;
+static int DAT_0061710c = 1;
 
 NUFMVMTL_PC nufmvmtl;
 

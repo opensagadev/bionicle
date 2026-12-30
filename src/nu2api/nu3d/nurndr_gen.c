@@ -49,6 +49,7 @@ NUVEC debris_view_corners[8] = {
     {-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f}, {-0.2f, 0.2f, -0.05f}, {0.2f, 0.2f, -0.05f},
     {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},   {-0.5f, 0.5f, 0.8f},   {0.5f, 0.5f, 0.8f},
 };
+static int hgobj_enabled = 1;
 
 /* Sets the box particles repeat within, the size given: the box is placed so it covers the
  * volume in front of the camera. */

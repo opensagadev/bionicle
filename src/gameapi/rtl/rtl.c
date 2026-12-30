@@ -101,6 +101,7 @@ static float camscale_factor = 0.1f;
 static float min_r = 1.0f;
 
 static float def_fr = 2.0f;
+char *tempenv[3] = {"foo", "bar", 0};
 
 /* The help text shown for each control layout and mode. */
 static char *help_txt[2][6] = {
@@ -3866,3 +3867,8 @@ void edrtlRender(void) {
     NuQFntPopCoordinateSystem();
     NuQFntPopPrintMode();
 }
+
+/* The editor's registration. */
+EDREG edrtldesc = {
+    NULL,        NULL, "Realtime Light Editor", edrtlInit, NuEmptyFolded, edrtlEnter, edrtlLeave, NULL, NULL, NULL, 0x2e6c7472, edrtlProc,
+    edrtlRender, 0};

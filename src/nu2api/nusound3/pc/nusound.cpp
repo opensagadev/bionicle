@@ -262,10 +262,14 @@ extern "C" {
     float nusound_fade_start = 2.0f;
 }
 
+int nusound_spotfx_stream = -1;
+int nusound_fileload_stream = -1;
 /* The volume offset every voice's volume has subtracted, the loop hold time (ms) and
  * whether samples load at all. */
 int SoundVoiceVolumeOffset = 600;
+int DAT_00617a2c = 1;
 int NuSound3LoopHoldTime = 133;
+int DAT_00617a34 = 266;
 int PCSampleLoadEnabled = 1;
 
 int NuSound3Initialized;

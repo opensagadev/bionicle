@@ -94,6 +94,7 @@ void DebugSupport::BeginLevel(leveldata_s *Lev, VARIPTR *Pntr, VARIPTR *End) {
     Reset();
 }
 
+static int TESTH = 12;
 /* The 2D debug view (the editor's top-down minimap): the line is drawn at X * VIEW2DSCALEX +
  * VIEW2DOFFX, VIEW2DOFFY - Z * VIEW2DSCALEZ, in 1/16 pixels, clipped to the view box. */
 static float VIEW2DSCALEX = 512.0f;

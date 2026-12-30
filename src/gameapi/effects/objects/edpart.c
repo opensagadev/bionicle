@@ -56,10 +56,13 @@ int edpart_copyrotz;
 int edpart_copyroty;
 
 float edpart_copy_size = 0.2f;
+float edpart_scale_factor = 1.0f;
+int edpart_repeatboxxzlock = 1;
 
 int edpart_create_type = -1;
 
 static int edpart_superscale = 1;
+int edpart_clipboard_entry = -1;
 
 PART_EMITDESC *edpart_nearest_emit;
 

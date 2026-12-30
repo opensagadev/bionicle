@@ -32,6 +32,7 @@ NUFILE_DEVICE host_device = {
     DEV_FormatName,
     DEVHOST_Interrogate,
 };
+static NUFILE_DEVICE *DAT_006174d4 = &host_device;
 
 static FILE *fhandles[32]; /* the loops run to 64: the original walks past it */
 

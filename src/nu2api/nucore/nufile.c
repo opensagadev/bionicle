@@ -15,6 +15,8 @@
  * Functions are in PC order; the rest are stubs until decompiled. */
 
 NUFILE_DEVICE *default_device = &host_device;
+static int DAT_00617230 = 0x100ff;
+static int DAT_00617234 = 0x100ff;
 
 int DontDoFileUpperCaseHack;
 
@@ -47,6 +49,8 @@ int nufileloadbuffer_error;
 int datsys_offset;
 
 static int blkcnt = 1;
+static int wblkcnt = 1;
+static int iff_padsize = 16;
 
 int nufile_lsn_allowed = 1;
 

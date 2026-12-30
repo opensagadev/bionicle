@@ -407,6 +407,7 @@ static void ScaleRow(VuVec *d, VuVec *r, float s) {
 }
 
 static float TURNPREDICTIONANGSCALE = 4096.0f;
+static float FACEPREDTURNANG = 8192.0f;
 
 int ToyResidentManager::ProcessCharInst() {
     int Body;
@@ -2828,8 +2829,10 @@ static int SpineCols[6] = {0x00ff0000, 0x0000ff00, 0x000000ff, 0x00ffffff, 0x000
 static int SpineLinks[6][10] = {{5, 5, 6, 7, 8, 9, 0, 0, 0, 0},       {6, 6, 10, 11, 12, 13, -14, 0, 0, 0},
                                 {6, 6, 15, 16, 17, 18, -19, 0, 0, 0}, {5, 0, -1, -2, -3, -4, 0, 0, 0, 0},
                                 {6, 14, 13, 12, 11, 10, -6, 0, 0, 0}, {6, 19, 18, 17, 16, 15, -6, 0, 0, 0}};
+static int CrossCols[6] = {0xff0000, 0xff00, 0xff, 0xffff00, 0xff00ff, 0xffff};
 static int NUMSPINESDRAW = 4;
 static int DRAWLINKSMETHOD = 1;
+static float TURNANIMSCALE = 13.0f;
 
 /* A matrix copied float by float (the compiler copies each through a register). */
 static __inline void VuVecAdd(VuVec *Out, VuVec *a, VuVec *b) {

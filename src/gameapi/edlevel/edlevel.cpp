@@ -683,3 +683,7 @@ void cbEdLevelDestroyOnSelect(EDUIMENU *menu, EDUIITEM *item, unsigned int butto
     eduiMenuDetach(menu);
     eduiMenuDestroy(menu);
 }
+
+/* The editor's registration. */
+EDREG EdLevelDesc = {NULL, NULL, "Level Editor", edLevelInit, NuEmptyFolded, edLevelEnter,  edLevelLeave,
+                     NULL, NULL, NULL,           0x3156454c,  edLevelProc,   edLevelRender, 0};

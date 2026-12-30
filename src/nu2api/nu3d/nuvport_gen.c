@@ -23,7 +23,10 @@ float vport_hrdump_xscale;
 
 float vport_hrdump_yscale;
 
+float DAT_006169a8 = 1.0f;
+float DAT_006169ac = 1.0f;
 NUMTX vp_cmtx = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+static NUVIEWPORT2 vp = {0.0f, 0.0f, 640.0f, 224.0f, 8388607.0f, 0.0f, 0.5f, 0.5f, 0.01f, 0.01f, 0.99f, 0.99f, 0.0f, 0.0f, 0.0f, 0.0f};
 
 NUVIEWPORT vpDevice;
 

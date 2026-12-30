@@ -46,12 +46,17 @@ extern int nurndr_unknown_3513d5c;
 extern int nurndr_unknown_3513d60;
 extern NUCAMERA global_camera;
 
+static float nu2api_frame_time = 0.0166666675f;
+static float DAT_00616c4c = 1.0f;
+static float DAT_00616c50 = 1.0f;
 int disable_crossfade = 1;
 
 /* Set by NuInitHardware (to 1.0f, 0.5f and 0) and never read (names ours). */
 float nugscn_unknown_616c58 = 1.5f;
 
 float nugscn_unknown_616c5c = 0.5f;
+int DAT_00616c60 = 1;
+int DAT_00616c64 = -1;
 
 int nugscn_unknown_348cad4;
 
