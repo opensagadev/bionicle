@@ -1,5 +1,0 @@
-; What the original imports from this DLL. The numbers are the import hints.
-LIBRARY XINPUT1_1.dll
-EXPORTS
-    XInputGetCapabilities @2
-    XInputGetState @4

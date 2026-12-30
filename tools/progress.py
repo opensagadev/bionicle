@@ -71,6 +71,7 @@ REFERENCE = ROOT / "build/reference"  # make reference: saga-pc and saga
 NOTES = ROOT / "docs/functions"
 COMPILER_NOTES = "tools/decomp-tools/notes/spots"
 UNPROVEN = ""
+DXSDK = "dxsdk-apr2006"  # the original loads its d3dx9_30.dll and XINPUT1_1.dll
 GAME_FOLDER = "game"
 HEADER = "common.h"  # what a new source file includes
 AFTERWARDS = ""

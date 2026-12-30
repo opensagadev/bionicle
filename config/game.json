@@ -33,7 +33,6 @@
     "0x005c0b80": "__aulldvrm"
   },
   "imports": [
-    "tools/imports/binkw32.def",
-    "tools/imports/xinput1_1.def"
+    "tools/imports/binkw32.def"
   ]
 }

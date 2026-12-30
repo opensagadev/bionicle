@@ -29,6 +29,7 @@ class ThisGame(game.Game):
     link_libraries = ("d3dx9", "d3d9", "dxguid", "DxErr9", "dsound", "dinput8", "XInput")
     link_imports = settings.IMPORTS
     link_subsystem = settings.SUBSYSTEM
+    link_folds = True
 
     def analysis_include(self):
         """A folder with a copy of the 2003 library's <xstring> that clang accepts: it lacks a `typename`."""
