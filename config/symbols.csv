@@ -16141,7 +16141,7 @@ address,symbol,size,ctype,unit
 0x005f6b2c,game/radar.cpp:$T15587,,,
 0x005f6b50,game/scenemgr.cpp:$T21050,,,
 0x005f6b74,game/scenemgr.cpp:$T21090,,,
-0x005f6b98,game/target.cpp:$T22871,,,
+0x005f6b98,game/target.cpp:$T22872,,,
 0x005f6bf4,game/things.cpp:$T22583,,,
 0x005f6c68,game/things.cpp:$T22756,,,
 0x005f6c8c,game/things.cpp:$T22792,,,

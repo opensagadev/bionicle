@@ -404,14 +404,16 @@ int TargetMightBeTargetable(TargetInfo *Target) {
 }
 
 void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, float NewValue, int Numeric) {
-    VuVec targetPos;
     GUIWindow *healthWin;
-    int i;
-    float TargetY = 0.0f;
-    float TargetX = 0.0f;
+    float TargetX;
+    float TargetY;
+    VuVec targetPos;
+
+    TargetX = 0.0f;
+    TargetY = 0.0f;
 
     if (Target != NULL) {
-        for (i = 0; i < 10; i++) {
+        for (int i = 0; i < 10; i++) {
             if (TargetHealthBars[i].Target == Target) {
                 TargetHealthBars[i].newHealth = NewValue;
                 TargetHealthBars[i].timer = DAT_006076b0;
@@ -419,7 +421,7 @@ void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, flo
                 return;
             }
         }
-        for (i = 0; i < 10; i++) {
+        for (int i = 0; i < 10; i++) {
             if (TargetHealthBars[i].Target != NULL) {
                 continue;
             }
@@ -430,7 +432,7 @@ void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, flo
             targetPos = *(VuVec *)&Target->Mtx->m[3][0];
             targetPos.y = targetPos.y - Target->Radius;
             TargetHealthBars[i].LastPosition = targetPos;
-            TargetManager::GenerateTargetScreenCoordsFromLoc((VuVec *)&Target->Mtx->m[3][0], &DAT_00652cbc->CameraMtx, &TargetX, &TargetY);
+            GenerateTargetScreenCoords((int)Target, &DAT_00652cbc->CameraMtx, &TargetX, &TargetY);
             TargetX = TargetX - healthWin->w * 0.5f;
             TargetY = TargetY - healthWin->h * 0.5f;
             healthWin->ax[0] = TargetX;
