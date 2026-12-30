@@ -5557,7 +5557,7 @@
     {"name": "NuWindCallBack", "symbol": "_NuWindCallBack", "address": "0x00564a20", "units": ["src/nu2api/gamelib/pc/nuwind.c"], "target_size": 116, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuWindDraw", "symbol": "_NuWindDraw", "address": "0x00564aa0", "units": ["src/nu2api/gamelib/pc/nuwind.c"], "target_size": 360, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuWindSetup", "symbol": "_NuWindSetup", "address": "0x00564c10", "units": ["src/nu2api/gamelib/pc/nuwind.c"], "target_size": 51, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "NuRainProcess", "symbol": "_NuRainProcess", "address": "0x00564c50", "units": ["src/nu2api/gamelib/pc/nurain.c"], "target_size": 2079, "exact_match": false, "status": "different", "objdiff_percent": 87.5},
+    {"name": "NuRainProcess", "symbol": "_NuRainProcess", "address": "0x00564c50", "units": ["src/nu2api/gamelib/pc/nurain.c"], "target_size": 2079, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuRainSetFall", "symbol": "_NuRainSetFall", "address": "0x00565470", "units": ["src/nu2api/gamelib/pc/nurain.c"], "target_size": 66, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuLstCreate", "symbol": "_NuLstCreate", "address": "0x005654c0", "units": ["src/nu2api/gamelib/listman.c"], "target_size": 134, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuLstCreateBuff", "symbol": "_NuLstCreateBuff", "address": "0x00565550", "units": ["src/nu2api/gamelib/listman.c"], "target_size": 169, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1716877,
-    "exact_match_percent": 99.1299954675235,
-    "fuzzy_coverage_percent": 99.93468291429578,
+    "exact_match_bytes": 1718956,
+    "exact_match_percent": 99.2500339214005,
+    "fuzzy_coverage_percent": 99.9496877210304,
     "functions": 6997,
-    "exact_functions": 6983,
-    "different_functions": 9,
+    "exact_functions": 6984,
+    "different_functions": 8,
     "unwritten_functions": 5
   }
 }
