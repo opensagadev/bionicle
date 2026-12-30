@@ -38,7 +38,7 @@ static CHARANIMNEXT *cur_anim_next;
 
 static int cur_anim_next_auto;
 
-float cur_character_default_blend_time = 0.1f;
+static float cur_character_default_blend_time = 0.1f;
 
 static float cur_character_default_rate = 24.0f;
 
@@ -474,15 +474,14 @@ static void xAnimEntry(NUFPAR *fp) {
     cur_anim_entry->ratecontrol_x = 0;
     cur_anim_entry->ratecontrol_y = 0;
     cur_anim_entry->ratecontrol_z = 0;
-    cur_anim_entry->speedrate_cycle = 0;
-    cur_anim_entry->track_root = 0;
-    cur_anim_entry->blend_time = cur_character_default_blend_time;
+    cur_anim_entry->ratecontrol_scale = 1.0f;
     cur_anim_entry->ratecontrol_min = -3.4028235e+38f;
     cur_anim_entry->ratecontrol_max = 3.4028235e+38f;
     cur_anim_entry->speedrate = 0.0f;
-    cur_anim_entry->ratecontrol_scale = 1.0f;
+    cur_anim_entry->speedrate_cycle = 0;
+    cur_anim_entry->track_root = 0;
+    cur_anim_entry->blend_time = cur_character_default_blend_time;
     cur_anim_entry->blend_out_time = -1.0f;
-    cur_anim_entry->lock_before_time = -1.0f;
     cur_anim_entry->blend_vel.x = 0.0f;
     cur_anim_entry->blend_vel.y = 0.0f;
     cur_anim_entry->blend_vel.z = 0.0f;
@@ -494,6 +493,7 @@ static void xAnimEntry(NUFPAR *fp) {
     cur_anim_entry->vel_sin_apply = 0;
     cur_anim_entry->vel_from = 0.0f;
     cur_anim_entry->vel_to = 1.0f;
+    cur_anim_entry->lock_before_time = -1.0f;
     cur_anim_entry->activepois = cur_char_def->active_poi_cnt;
     cur_anim_entry->activepoicnt = 0;
     cur_anim_entry->sfxcnt = 0;

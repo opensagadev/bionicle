@@ -12700,6 +12700,9 @@ address,symbol,size,ctype,unit
 0x005d9c18,??_C@_07EOBLGDEN@BETWEEN?$AA@,,,
 0x005d9c20,??_C@_0BH@CIAEOECL@?4?2charsys?2charbase?4cpp?$AA@,,,
 0x005d9c38,??_C@_0BI@PBCELGJB@Character?5?$CFs?5Line?5?$CFd?5?9?5?$AA@,,,
+0x005d9c50,??_C@_06DHLLNIBL@noload?$AA@,,,
+0x005d9c58,??_C@_0BF@EBPBLMNK@Missing?5ENDANIMENTRY?$AA@,,,
+0x005d9c70,??_C@_0BJ@FHAEAFLB@Too?5many?5CHARANIMENTRY?8s?$AA@,,,
 0x005d9c8c,??_C@_0BE@EBGCJDCL@Missing?5?$CCAnimEntry?$CC?$AA@,,,
 0x005d9ca0,??_C@_0CF@NCAMDPMM@Ratecontrol?5ID?5out?5of?5range?5?$CI0?5?9@,,,
 0x005d9cc8,??_C@_0BD@PFFHIKDB@Missing?5?$CCNextAnim?$CC?$AA@,,,
@@ -17249,7 +17252,7 @@ address,symbol,size,ctype,unit
 0x00608030,gameapi/charsys/charbase.cpp:_charbase_usepakfile,4,,
 0x00608034,?charsys_terr_r@@3MA,4,,gameapi/charsys/charbase.cpp
 0x00608038,?charsys_terr_sy@@3MA,4,,gameapi/charsys/charbase.cpp
-0x0060803c,?cur_character_default_blend_time@@3MA,4,,gameapi/charsys/charbase.cpp
+0x0060803c,gameapi/charsys/charbase.cpp:_cur_character_default_blend_time,4,,
 0x00608040,gameapi/charsys/charbase.cpp:_cur_character_default_rate,4,,
 0x00608044,gameapi/charsys/charbase.cpp:_charbaseAppDataParse,4,,
 0x00608048,?charbaseAppDataAlloc@@3P6APAXXZA,4,,gameapi/charsys/charbase.cpp
