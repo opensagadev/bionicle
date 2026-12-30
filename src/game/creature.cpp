@@ -3000,9 +3000,11 @@ void Creature::GenerateLegoParts() {
     DYNAMICPICKUPINIT InitPickups;
     VuMtx PickupMtx;
 
+    VuVec &Pos = GetPos();
+
     for (i = 0; i < cdata->NumLegoParts; i++) {
         if (cdata->LegoParts[i].Id >= 0) {
-            TheEffectsManager->AddPartDebris(cdata->LegoParts[i].Id, &GetPos());
+            TheEffectsManager->AddPartDebris(cdata->LegoParts[i].Id, &Pos);
         }
     }
     if (Game.GenFlags[0x9d] == 0 || theCreatureManager->FrameCreatureDeaths < FRAMECREATUREDEATHSTHRESHOLD) {
@@ -3012,7 +3014,7 @@ void Creature::GenerateLegoParts() {
         }
     }
     theCreatureManager->FrameCreatureDeaths = theCreatureManager->FrameCreatureDeaths + FRAMECREATUREDEATHSINC;
-    PlaySfxById(cdata->DeathSFX.Id, (NUVEC *)&GetPos());
+    PlaySfxById(cdata->DeathSFX.Id, (NUVEC *)&Pos);
     memset(&InitPickups, 0, sizeof(InitPickups));
     InitPickups.ImpScaleXZMin = 2.0f;
     InitPickups.ImpScaleXZMax = 4.0f;

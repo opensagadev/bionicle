@@ -202,7 +202,7 @@
     {"name": "UpdateWeapon", "symbol": "?UpdateWeapon@Creature@@QAEXXZ", "address": "0x0040d0c0", "units": ["src/game/creature.cpp"], "target_size": 481, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateConstraction", "symbol": "?UpdateConstraction@Creature@@QAEXXZ", "address": "0x0040d2b0", "units": ["src/game/creature.cpp"], "target_size": 502, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "TargetDamage", "symbol": "?TargetDamage@Creature@@QAEXHHHPAUTargetInfo@@HPAUVuVec@@@Z", "address": "0x0040d4b0", "units": ["src/game/creature.cpp"], "target_size": 299, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "GenerateLegoParts", "symbol": "?GenerateLegoParts@Creature@@QAEXXZ", "address": "0x0040d5e0", "units": ["src/game/creature.cpp"], "target_size": 857, "exact_match": false, "status": "different", "objdiff_percent": 90.5},
+    {"name": "GenerateLegoParts", "symbol": "?GenerateLegoParts@Creature@@QAEXXZ", "address": "0x0040d5e0", "units": ["src/game/creature.cpp"], "target_size": 857, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PoiAttack", "symbol": "?PoiAttack@Creature@@QAEXPAUnumtx_s@@PAUcharanimpoiinfo_s@@@Z", "address": "0x0040d940", "units": ["src/game/creature.cpp"], "target_size": 121, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FootstepPoiCB", "symbol": "?FootstepPoiCB@Creature@@SAXPAUcharinst_s@@PAUnumtx_s@@PAXPAUcharanimpoiinfo_s@@@Z", "address": "0x0040d9c0", "units": ["src/game/creature.cpp"], "target_size": 300, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateTerrChar", "symbol": "?UpdateTerrChar@Creature@@QAEXXZ", "address": "0x0040daf0", "units": ["src/game/creature.cpp"], "target_size": 815, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1698488,
-    "exact_match_percent": 98.0682411970357,
-    "fuzzy_coverage_percent": 99.8757052908724,
+    "exact_match_bytes": 1699345,
+    "exact_match_percent": 98.11772313785946,
+    "fuzzy_coverage_percent": 99.88040607525066,
     "functions": 6997,
-    "exact_functions": 6971,
-    "different_functions": 21,
+    "exact_functions": 6972,
+    "different_functions": 20,
     "unwritten_functions": 5
   }
 }
