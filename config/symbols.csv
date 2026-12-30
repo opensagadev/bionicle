@@ -11610,6 +11610,15 @@ address,symbol,size,ctype,unit
 0x005d4628,??_C@_0BG@JCMFIHKD@NewStatusPressXToSkip?$AA@,,,
 0x005d4640,??_C@_0P@NBDOMAGA@NewStatusTitle?$AA@,,,
 0x005d4650,??_C@_0BP@PDDCKIEM@gui?2gfx?2Unlock?2status_back?4pnt?$AA@,,,
+0x005d4670,??_C@_0O@LANEBNEO@gold_sparkles?$AA@,,,
+0x005d4680,??_C@_04BBDLEKLG@esrb?$AA@,,,
+0x005d4688,??_C@_0M@NIOMMNCH@LoadingDone?$AA@,,,
+0x005d4694,??_C@_0BM@MDNDMECJ@BonusStatusLoadingLegoCount?$AA@,,,
+0x005d46b0,??_C@_0BL@MOCKBOKG@StatusLoadingUnlockLevChar?$AA@,,,
+0x005d46cc,??_C@_0BF@ENIJIHEG@LoadingStatusAcheive?$AA@,,,
+0x005d46e4,??_C@_07BINAGFIJ@Loading?$AA@,,,
+0x005d46ec,??_C@_0P@IBEDEDDP@Level_complete?$AA@,,,
+0x005d46fc,??_C@_0CJ@OMNHLGNJ@gui?2gfx?2SplashScreen?2outro_splas@,,,
 0x005d4748,??_C@_0BL@JHOHJAME@c?3?2localdata?2bionicledata?2?$AA@,,,
 0x005d4764,??_C@_0CM@FMELEKEM@?2?2dev4?2drive?2projects?2bionicle?2w@,,,
 0x005d4790,??_C@_0N@BPKMDGJM@Bionicle?4cfg?$AA@,,,
@@ -18373,8 +18382,8 @@ address,symbol,size,ctype,unit
 0x006518d0,game/LoadingScreen.cpp:_LoadingCam,4,,
 0x006518d4,?DAT_006518d4@@3IA,4,,unplaced/unk_006518d4.cpp
 0x006518d8,?DAT_006518d8@@3HC,4,,game/LoadingScreen.cpp
-0x006518dc,?LoadingLinkUpStageA@@3HA,4,,game/LoadingScreen.cpp
-0x006518e0,?LoadingLinkUpStageB@@3HA,4,,game/LoadingScreen.cpp
+0x006518dc,?LoadingLinkUpStageA@@3HC,4,,game/LoadingScreen.cpp
+0x006518e0,?LoadingLinkUpStageB@@3HC,4,,game/LoadingScreen.cpp
 0x006518e4,game/LoadingScreen.cpp:_BuildInfoStage,4,,
 0x006518f4,?DAT_006518f4@@3HA,4,,unplaced/unk_006518f4.cpp
 0x006518f8,game/LoadingScreen.cpp:_PIRAKADRAWANGX,2,,

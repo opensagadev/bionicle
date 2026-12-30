@@ -2141,7 +2141,7 @@
     {"name": "Process", "symbol": "?Process@NewStatusGoldCanisters@@QAEHH@Z", "address": "0x00483df0", "units": ["src/game/LoadingScreen.cpp"], "target_size": 440, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Process", "symbol": "?Process@NewStatusSilverCanisters@@QAEHH@Z", "address": "0x00483fb0", "units": ["src/game/LoadingScreen.cpp"], "target_size": 548, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "LoadingScreenLoop_NewStatus", "symbol": "?LoadingScreenLoop_NewStatus@@YAXP6AXH@ZH@Z", "address": "0x004841e0", "units": ["src/game/LoadingScreen.cpp"], "target_size": 3200, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "LoadingScreenLoop_New", "symbol": "?LoadingScreenLoop_New@@YAXP6AXPAUbgprocinfo_s@@@ZH@Z", "address": "0x00484e60", "units": ["src/game/LoadingScreen.cpp"], "target_size": 4853, "exact_match": false, "status": "different", "objdiff_percent": 89.6},
+    {"name": "LoadingScreenLoop_New", "symbol": "?LoadingScreenLoop_New@@YAXP6AXPAUbgprocinfo_s@@@ZH@Z", "address": "0x00484e60", "units": ["src/game/LoadingScreen.cpp"], "target_size": 4853, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DebugTimeBarToggle", "symbol": "?DebugTimeBarToggle@@YAHH@Z", "address": "0x00486160", "units": ["src/game/main.cpp"], "target_size": 24, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "TexViewProcess", "symbol": "?TexViewProcess@@YAHHPAUnupad_s@@@Z", "address": "0x00486180", "units": ["src/game/main.cpp"], "target_size": 151, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "TexViewDisplay", "symbol": "?TexViewDisplay@@YAXXZ", "address": "0x00486220", "units": ["src/game/main.cpp"], "target_size": 29, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1723637,
-    "exact_match_percent": 99.52030809292442,
-    "fuzzy_coverage_percent": 99.95103909188802,
+    "exact_match_bytes": 1728490,
+    "exact_match_percent": 99.80051329574553,
+    "fuzzy_coverage_percent": 99.98018043298141,
     "functions": 6997,
-    "exact_functions": 6985,
-    "different_functions": 7,
+    "exact_functions": 6986,
+    "different_functions": 6,
     "unwritten_functions": 5
   }
 }

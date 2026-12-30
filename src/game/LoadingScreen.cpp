@@ -2327,8 +2327,9 @@ void NewStatusAchievements::AddWibble(int Indx, float MinVal, float MaxVal) {
 /* The loading screens' camera (PS2: LoadingCam), the stage counters the status screens keep and the
  * rectangle the background picture is drawn in. */
 static NUCAMERA *LoadingCam;
-int LoadingLinkUpStageA;
-int LoadingLinkUpStageB;
+/* Volatile in the original like the stage counter above: their stores keep their order. */
+volatile int LoadingLinkUpStageA;
+volatile int LoadingLinkUpStageB;
 static int LoadingRectX;
 static int LoadingRectY;
 extern int DAT_00652554;
@@ -2753,42 +2754,59 @@ extern "C" int multithreaded;
 int StatusScreenFinished;
 static int NOLOADINGSCREENGFX;
 
+/* Picks the picture for the level about to load: its own one, or one of the six general ones. */
+static __forceinline char *ChooseLoadingScreenPath() {
+    int zone = -1;
+    int slot = -1;
+    int rnd;
+
+    if (Game.LevelSlotToLoad > -1) {
+        zone = Game.LevelsAvailable->LevelSetSlot[Game.LevelSlotToLoad] - 1;
+        slot = Game.LevelsAvailable->LevelTypeSlot[Game.LevelSlotToLoad];
+    }
+    if (zone > 0 && zone < 8) {
+        return LoadScreens[zone][slot];
+    } else if (zone == 8) {
+        if (slot < 0 || slot > 2) {
+            slot = 0;
+        }
+        return LoadScreens[8][slot];
+    } else if (zone == 0 && slot == 3) {
+        rnd = NuRandInt() & 1;
+        return LoadScreens[9][rnd];
+    } else {
+        rnd = NuRandInt() % 6;
+        return LoadScreens[0][rnd];
+    }
+}
+
 void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
+    int Exit = 0;
+    int Closed = 0;
     int Stage;
-    int PendingStage;
-    int UnlockType;
+    int DoneLoading = 0;
+    int PendingStage = 0;
+    int Hold = 0;
+    int Outro = 0;
+    int ShowRating = 0;
+    float LegoSpeed;
+    float OutroTimer;
+    NEWUNLOCK NewUnlock;
+    GUIWindow *StatWindow[21];
+    int RequestedAutoSave;
     float ItemTimer;
     int WindowsClosed;
-    float LegoSpeed;
-    int Outro;
-    int RequestedAutoSave;
-    GUIWindow *StatWindow[21];
-    int Done;
-    int Exit;
-    float OutroTimer;
-    int Already;
-    NEWUNLOCK NewUnlock;
-    int Hold;
     int CanExit;
-    int Ready;
-    int AllClosed;
+    int Unlocked;
+    int Already;
     int i;
-    int slot;
-    int zone;
-    int rnd;
-    int mtl;
-    PENDINGUNLOCK *Pending;
-    GUIWindow *Win;
-    char *Name;
-    char acBuf[260];
-    GUIMaker *gm;
 
     DAT_00651918 = 0;
     Stage = 10;
     UnlockPiraka3DStage = 10;
-    LegoSpeed = LEGOACTIONSPEEDA;
     OutroTimer = 10.0f;
     UnlockPiraka3DStageTimer = 5.0f;
+    LegoSpeed = LEGOACTIONSPEEDA;
     Game.GenFlags[0x8f] = 0;
     DAT_006518d8 = 0;
     LoadingLinkUpStageA = 0;
@@ -2796,14 +2814,6 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     LoadingLinkUpStageB = 0;
     DAT_00651918 = Game.GenFlags[0x4c];
     Game.GenFlags[0x4c] = 0;
-    Exit = 0;
-    Done = 0;
-    int AlmostFinished;
-    PendingStage = 0;
-    AlmostFinished = 0;
-    UnlockType = 0;
-    Outro = 0;
-    Hold = 0;
     DAT_00651738 = theGuiMaker->FindWindow("CustomFade", 1);
     if (DAT_00651738 != NULL) {
         DAT_00651738->Activate(0);
@@ -2816,7 +2826,8 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     }
     if (Game.GenFlags[0x72] == 0) {
         LoadingScreenLoop_MainIntro((LoadingBgFn *)dofn, total);
-        goto Finish;
+        Game.GenFlags[0x72] = 1;
+        return;
     }
     if (Game.GenFlags[0xa4] != 0) {
         LoadingScreenLoop((LoadingBgFn *)dofn, total);
@@ -2860,45 +2871,26 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         TheProfile.OkToCheckHardware = 1;
     }
     if (DAT_00651918 == 0) {
-        slot = Game.LevelSlotToLoad;
-        if (slot > -1) {
-            zone = Game.LevelsAvailable->LevelSetSlot[Game.LevelSlotToLoad] - 1;
-            slot = Game.LevelsAvailable->LevelTypeSlot[Game.LevelSlotToLoad];
-            if (zone > 0 && zone < 8) {
-                Name = LoadScreens[zone][slot];
-            } else if (zone == 8) {
-                if (slot < 0 || slot > 2) {
-                    slot = 0;
-                }
-                Name = LoadScreens[8][slot];
-            } else if (zone == 0 && slot == 3) {
-                Name = LoadScreens[9][NuRandInt() & 1];
-            } else {
-                Name = LoadScreens[0][NuRandInt() % 6];
-            }
-        } else {
-            Name = LoadScreens[0][NuRandInt() % 6];
-        }
-        Game.LoadLoadingScreen1(Name, DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x200000);
+        Game.LoadLoadingScreen1(ChooseLoadingScreenPath(), DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x200000);
         if (Game.GenFlags[0x2c] != 0) {
             Game.LoadLoadingScreen(&PegiScreenName, Game.LoadingScreenMtl, Game.LoadingScreenTexId, 1, DAT_0064ecd0,
                                    (VARIPTR *)&DAT_0064eccc, 1, &Game.LoadingScreenBufferStart, &Game.LoadingScreenBufferEnd,
                                    &Game.LoadingMasksPntr);
-            UnlockType = 1;
+            ShowRating = 1;
             Hold = 1;
         }
-        DAT_00652558 = total;
     } else if (Game.GenFlags[0x57] != 0) {
         DAT_00651918 = 0;
+        char acBuf[256];
         sprintf(acBuf, "gui\\gfx\\SplashScreen\\outro_splash_%s.pnt", theGuiMaker->GetCurrentLanguageString());
         Game.LoadLoadingScreen1(acBuf, DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x200000);
         Outro = 1;
         Game.ScriptPrint = 1;
         Hold = 1;
-        DAT_00652558 = total;
     } else {
         char StatusBack[] = "gui\\gfx\\Unlock\\status_back.pnt";
-        rnd = NuRandInt() % 6;
+        char *Name;
+        int rnd = NuRandInt() % 6;
         if (Game.LastLevelCompleted != 0) {
             Name = StatusBack;
         } else if (rnd > 0 && rnd < 6) {
@@ -2915,12 +2907,11 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 theSoundManager->ResetLevelMusic();
                 theSoundManager->SetMusicOverride((i16)i);
             }
-            DAT_00652558 = total;
         } else {
             Hold = 0;
-            DAT_00652558 = total;
         }
     }
+    DAT_00652558 = total;
     Game.Field438 = 1;
     RequestedAutoSave = 0;
     WindowsClosed = 0;
@@ -2935,14 +2926,18 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     }
     StatWindow[2] = theGuiMaker->FindWindow("LoadingInfo", 1);
     StatWindow[9] = theGuiMaker->FindWindow("StatusLoadingBar", 1);
-    StatWindow[19] = NULL;
+    /* Slot 19's window is gone from the retail build: both ways leave it empty. */
+    if (DAT_00651918 != 0 && Game.LevelsAvailable->BonusStage[Game.LastLevelPlayed] == 0) {
+        StatWindow[19] = NULL;
+    } else {
+        StatWindow[19] = NULL;
+    }
     StatusScreenFinished = 0;
     DAT_00651920 = 0;
     if (DAT_00651918 == 1) {
-        zone = Game.LevelsAvailable->LevelType[Game.LastLevelPlayed];
+        int zone = Game.LevelsAvailable->LevelType[Game.LastLevelPlayed];
         zone = ZonePirakaType(zone);
-        i = TheProfile.IsPirakaPending(zone + -6);
-        if (i != 0) {
+        if (TheProfile.IsPirakaPending(zone + -6) != 0) {
             UnlockPiraka3DStage = 0;
         }
         StatWindow[2] = theGuiMaker->FindWindow("LoadingInfo", 1);
@@ -3023,11 +3018,10 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         StatWindow[9]->Activate(1);
     }
     bgPostRequest((bgprocdofn *)dofn, (bgprocackfn *)LoadingScreenAck, NULL, 0);
-    if (UnlockType != 0) {
+    if (ShowRating != 0) {
         theGuiMaker->ActivateWindow("esrb", 1);
     }
     do {
-        Ready = 1;
         if (Game.GenFlags[0x6b] == 0 && RequestedAutoSave == 0 && DAT_00651918 == 1) {
             RequestedAutoSave = 1;
             TheProfile.PleaseAutoSaveGame = 1;
@@ -3039,22 +3033,18 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 TheProfile.PleaseAutoSaveGame = 1;
                 TheProfile.SaveLoadInProgress = 1;
             }
-            AlmostFinished = 1;
+            DoneLoading = 1;
         }
-        if (UnlockPiraka3DStage != 0 &&
-            (WindowsClosed != 0 || (CanExit == 0 && (AlmostFinished == 0 || (jpad[0] != NULL && (jpad[0]->paddata & 0x40) != 0))))) {
-            Ready = 0;
-        }
-        CanExit = Ready;
-        int Blocked = TheProfile.BlockingMenuInProgress();
-        if (Game.ZeroFolded() != 0 || Blocked != 0) {
+        CanExit = UnlockPiraka3DStage == 0 ||
+                  (WindowsClosed == 0 && (CanExit != 0 || (DoneLoading != 0 && (jpad[0] == NULL || (jpad[0]->paddata & 0x40) == 0))));
+        if (Game.ZeroFolded() != 0 || TheProfile.BlockingMenuInProgress() != 0) {
             CanExit = 0;
         }
-        if (0 == StatusScreenFinished) {
+        if (StatusScreenFinished == 0) {
             CanExit = 0;
         }
-        if (NULL != StatWindow[9]) {
-            StatWindow[9]->Activate(AlmostFinished == 0);
+        if (StatWindow[9] != NULL) {
+            StatWindow[9]->Activate(DoneLoading == 0);
         }
         if (StatWindow[10] != NULL && CanExit != 0 && !StatWindow[10]->active &&
             (UnlockPiraka3DStage == 0 || UnlockPiraka3DStage == 10 || UnlockPiraka3DStage == 4)) {
@@ -3066,6 +3056,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 PlaySfxById(SfxId1, NULL);
             }
             Game.IsOnStatusScreen = 1;
+            Unlocked = 0;
             if ((WindowsClosed == 0 || Hold != 0) && TheProfile.BlockingMenuInProgress() == 0) {
                 if ((Stage == 0 || Stage == 10) && (UnlockPiraka3DStage == 0 || UnlockPiraka3DStage == 10) && StatWindow[7] != NULL) {
                     if (!StatWindow[7]->active && DAT_00651920 == 0) {
@@ -3078,7 +3069,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 }
                 if (ProcessTimer(ItemTimer) != 0 || DAT_00651920 != 0) {
                     if (PendingStage == 0) {
-                        LegoSpeed = LegoSpeed + FRAMETIME * LEGOACTIONAPEEDDELTA;
+                        LegoSpeed += FRAMETIME * LEGOACTIONAPEEDDELTA;
                         if (LegoSpeed > LEGOACTIONSPEEDB) {
                             LegoSpeed = LEGOACTIONSPEEDB;
                         }
@@ -3088,6 +3079,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                             PendingStage = 1;
                         }
                     } else if (PendingStage < 4) {
+                        int UnlockType;
                         if (PendingStage == 1) {
                             UnlockType = 0;
                         } else if (PendingStage == 2) {
@@ -3095,39 +3087,41 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                         } else if (PendingStage == 3) {
                             UnlockType = 1;
                         }
-                        Pending = TheProfile.GetNextPending(UnlockType);
+                        PENDINGUNLOCK *Pending = TheProfile.GetNextPending(UnlockType);
                         if (Pending != NULL) {
-                            i = TheProfile.ActionPending(Pending, &NewUnlock, &Already);
+                            Unlocked = TheProfile.ActionPending(Pending, &NewUnlock, &Already);
                             if (Already == 0) {
                                 ItemTimer = 1.5f;
-                            }
-                            if (i != 0) {
-                                if (NewUnlock.UnlockType == 0) {
-                                    Game.LastMaskUnlocked = NewUnlock.UnlockId;
-                                    Win = StatWindow[12];
-                                } else if (NewUnlock.UnlockType != 1) {
-                                    goto Skip;
-                                } else {
-                                    Win = StatWindow[11];
-                                }
-                                if (Win != NULL && DAT_00651920 == 0) {
-                                    ItemTimer = 2.5f;
-                                    Win->Activate(1);
-                                    PlaySfxById(SfxId3, NULL);
-                                }
                             }
                         } else {
                             PendingStage++;
                         }
+                        if (Unlocked != 0) {
+                            if (NewUnlock.UnlockType == 0) {
+                                Game.LastMaskUnlocked = NewUnlock.UnlockId;
+                                if (StatWindow[12] != NULL && DAT_00651920 == 0) {
+                                    ItemTimer = 2.5f;
+                                    StatWindow[12]->Activate(1);
+                                    PlaySfxById(SfxId3, NULL);
+                                }
+                            } else if (NewUnlock.UnlockType == 1) {
+                                if (StatWindow[11] != NULL && DAT_00651920 == 0) {
+                                    ItemTimer = 2.5f;
+                                    StatWindow[11]->Activate(1);
+                                    PlaySfxById(SfxId3, NULL);
+                                }
+                            }
+                        }
                     } else if (PendingStage == 5) {
-                        if (Game.LastUnlockedChar <= -1 || NULL == StatWindow[14] ||
-                            Game.LevelsAvailable->LevelTypeSlot[Game.LastLevelPlayed] == 3 || StatWindow[14]->active || DAT_00651920 != 0) {
-                            PendingStage = 6;
-                        } else {
+                        if (Game.LastUnlockedChar > -1 && StatWindow[14] != NULL &&
+                            Game.LevelsAvailable->LevelTypeSlot[Game.LastLevelPlayed] != 3 && !StatWindow[14]->active &&
+                            DAT_00651920 == 0) {
                             ItemTimer = 2.5f;
                             StatWindow[14]->Activate(1);
                             PendingStage = 6;
                             PlaySfxById(SfxId3, NULL);
+                        } else {
+                            PendingStage = 6;
                         }
                     } else if (PendingStage == 4) {
                         TheProfile.ActionPendingBionicle();
@@ -3156,7 +3150,6 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 }
             }
         }
-    Skip:
         if (Outro != 0 && ProcessTimer(OutroTimer) != 0) {
             Hold = 0;
         }
@@ -3167,12 +3160,10 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
             Stage = 2;
         }
         if ((DAT_006518d8 >= 2 || UnlockPiraka3DStage == 2) && Hold == 0 && (Stage == 2 || UnlockPiraka3DStage == 2)) {
-            i = 0;
-            while (i < 21) {
+            for (i = 0; i < 21; i++) {
                 if (StatWindow[i] != NULL && i != 0) {
                     StatWindow[i]->Activate(0);
                 }
-                i++;
             }
             if (Stage == 2) {
                 if (StatWindow[19] != NULL) {
@@ -3223,7 +3214,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
             Game.ScriptPrint = 0;
         }
         if (Stage >= 5 && UnlockPiraka3DStage >= 6) {
-            if (AlmostFinished != 0 && WindowsClosed == 0 && Hold == 0) {
+            if (DoneLoading != 0 && WindowsClosed == 0 && Hold == 0) {
                 for (i = 0; i < 21; i++) {
                     if (StatWindow[i] != NULL) {
                         StatWindow[i]->Activate(0);
@@ -3231,47 +3222,28 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 }
                 WindowsClosed = 1;
             }
-            if (Done != 0) {
-            Closed:
-                if (0 != DAT_0065183c) {
-                    Exit = 1;
-                }
-            } else {
-                if (WindowsClosed != 0 && Game.LoadingScreenMtl[0] == NULL) {
-                    Done = AllClosed = 1;
-                    i = 0;
-                    do {
-                        if (StatWindow[i] != NULL && StatWindow[i]->active) {
-                            AllClosed = 0;
-                        }
-                        if (StatWindow[i + 1] != NULL && StatWindow[i + 1]->active) {
-                            AllClosed = 0;
-                        }
-                        if (StatWindow[i + 2] != NULL && StatWindow[i + 2]->active) {
-                            AllClosed = 0;
-                        }
-                        i = i + 3;
-                    } while (i < 21);
-                    Done = AllClosed;
-                    if (AllClosed != 0) {
-                        theCutSceneManager->FadeIn(1);
-                        goto Closed;
+            if (Closed == 0 && WindowsClosed != 0 && Game.LoadingScreenMtl[0] == NULL) {
+                Closed = 1;
+                for (i = 0; i < 21; i++) {
+                    if (StatWindow[i] != NULL && StatWindow[i]->active) {
+                        Closed = 0;
                     }
                 }
+                if (Closed != 0) {
+                    theCutSceneManager->FadeIn(1);
+                }
+            }
+            if (Closed != 0 && DAT_0065183c != 0) {
+                Exit = 1;
             }
         }
         ProcessInputs();
         ProcessBuildInfoStage(BuildInfoStage);
-        if (Hold != 0) {
-            if (CanExit != 0) {
-                Game.InOptionsMenu = 1;
-                goto Held;
-            }
-        } else {
-        Held:
-            if (CanExit != 0 && ((jpad[0] != NULL && (jpad[0]->paddata & 0x40) != 0) || StatWindow[10] == NULL)) {
-                Hold = 0;
-            }
+        if (Hold != 0 && CanExit != 0) {
+            Game.InOptionsMenu = 1;
+        }
+        if (CanExit != 0 && ((jpad[0] != NULL && (jpad[0]->paddata & 0x40) != 0) || StatWindow[10] == NULL)) {
+            Hold = 0;
         }
         if (UnlockPiraka3DStage >= 10 && Stage == 0 && Hold == 0) {
             Stage = 1;
@@ -3291,9 +3263,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         NuRndrBeginSceneEx(1, 2, 1);
         NuRndrClear(0xb00, 0, 1.0f);
         if (theGuiMaker != NULL) {
-            gm = theGuiMaker;
-            gm->m_Widescreen = TheProfile.GetPrefWideScreen();
-            gm->m_WideMultiplier = TheProfile.GetPrefWideScreen() != 0 ? 0.75f : 1.0f;
+            theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
             theGuiMaker->Render();
         }
         NuRndrEndScene();
@@ -3328,6 +3298,5 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         LoadingCam = NULL;
     }
     Game.Field438 = 0;
-Finish:
     Game.GenFlags[0x72] = 1;
 }
