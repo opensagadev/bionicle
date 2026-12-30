@@ -2814,13 +2814,6 @@ void UnlockRoomStuff::Process(gamepad_s *GamePad) {
     }
 }
 
-/* Opens a window that is there and not yet open. */
-static __inline void OpenWindow(GUIWindow *Win) {
-    if (Win != NULL && !Win->active) {
-        Win->Activate(1);
-    }
-}
-
 void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
     char *Creat;
     int i;
@@ -2851,13 +2844,8 @@ void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
     if (DAT_00652cbc != NULL && DAT_00652cbc->InFrontEnd == 0) {
         DAT_00652cbc->InFrontEnd = 1;
     }
-    for (i = 0;; i++) {
-        if (i >= 4) {
-            if (TheFrontEnd->RoomDescWin != NULL && TheFrontEnd->RoomDescWin->active) {
-                TheFrontEnd->RoomDescWin->Activate(0);
-            }
-            break;
-        }
+    int Locked = 0;
+    for (i = 0; i < 4; i++) {
         if (InsideSpline(BonusAreaLock[i], FPSPlayerTerrPos(DAT_00652cbc)) != 0) {
             if (i == 0 && !TheFrontEnd->UnlockedTrophy) {
                 sprintf(TheFrontEnd->RoomDescStr, "UNLOCKROOM_DESC");
@@ -2868,9 +2856,20 @@ void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
             } else {
                 continue;
             }
-            OpenWindow(TheFrontEnd->RoomDescWin);
-            OpenWindow(LockedWindow);
+            if (TheFrontEnd->RoomDescWin != NULL && !TheFrontEnd->RoomDescWin->active) {
+                TheFrontEnd->RoomDescWin->Activate(1);
+            }
+            Locked = 1;
             break;
+        }
+    }
+    if (!Locked) {
+        if (TheFrontEnd->RoomDescWin != NULL && TheFrontEnd->RoomDescWin->active) {
+            TheFrontEnd->RoomDescWin->Activate(0);
+        }
+    } else {
+        if (LockedWindow != NULL && !LockedWindow->active) {
+            LockedWindow->Activate(1);
         }
     }
     if (InsideSpline(ChangeArea, FPSPlayerTerrPos(DAT_00652cbc)) != 0) {

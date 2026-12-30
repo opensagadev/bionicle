@@ -798,13 +798,6 @@ BINKTEXTURES *BinkTexturesCreateTiled(BINKD3D *d3d, unsigned int width, unsigned
     BINKTEXTURES *tex;
     IDirect3DTexture9 **tiles;
     unsigned int bpp;
-    unsigned int pitch;
-    unsigned int tilesx;
-    unsigned int edgew;
-    unsigned int tilesy;
-    unsigned int remy;
-    unsigned int edgeh;
-    unsigned int ntiles;
     unsigned int x;
     unsigned int y;
     unsigned int i;
@@ -814,46 +807,44 @@ BINKTEXTURES *BinkTexturesCreateTiled(BINKD3D *d3d, unsigned int width, unsigned
     } else {
         bpp = d3d->bpp;
     }
-    pitch = (width * bpp + 15) & ~15;
-    tilesx = width / tilesize;
-    unsigned int remx;
-    remx = width % tilesize;
-    edgew = BinkRoundSize(remx);
-    tilesy = height / tilesize;
-    remy = height % tilesize;
-    edgeh = BinkRoundSize(remy);
-    ntiles = ((width - 1 + tilesize) / tilesize) * ((height - 1 + tilesize) / tilesize);
+    const unsigned int &pitch = (width * bpp + 15) & ~15;
+    unsigned int tilesx = width / tilesize;
+    unsigned int remx = width % tilesize;
+    const unsigned int &edgew = BinkRoundSize(remx);
+    unsigned int tilesy = height / tilesize;
+    unsigned int remy = height % tilesize;
+    const unsigned int &edgeh = BinkRoundSize(remy);
+    unsigned int ntiles = ((width - 1 + tilesize) / tilesize) * ((height - 1 + tilesize) / tilesize);
     tex = (BINKTEXTURES *)malloc(sizeof(BINKTEXTURES) + ntiles * sizeof(IDirect3DTexture9 *));
     if (NULL == tex) {
         return NULL;
     }
     memset(tex, 0, sizeof(BINKTEXTURES));
-    tex->tiles = tiles = (IDirect3DTexture9 **)(tex + 1);
+    tex->tiles = (IDirect3DTexture9 **)(tex + 1);
     tex->device = d3d->device;
+    tex->ntiles = ntiles;
     tex->width = width;
+    tex->height = height;
+    tex->bpp = bpp;
+    tex->alpha = alpha;
+    tex->pitch = pitch;
+    tex->tilesx = tilesx;
+    tex->tilesy = tilesy;
     tex->edgew = edgew;
     tex->edgeh = edgeh;
-    tex->pitch = pitch;
-    tex->ntiles = ntiles;
-    tex->bpp = bpp;
     tex->remx = remx;
-    tex->height = height;
-    tex->alpha = alpha;
-    tex->tilesy = tilesy;
-    tex->tilesx = tilesx;
     tex->remy = remy;
     tex->tilesize = tilesize;
     tex->surfacetype = alpha ? d3d->surfacetype_alpha : d3d->surfacetype;
     tex->format = alpha ? d3d->format_alpha : d3d->format;
-    y = 0;
-    while (y < tex->tilesy) {
+    tiles = tex->tiles;
+    for (y = 0; y < tex->tilesy; y++) {
         for (x = 0; x < tex->tilesx; x++) {
             *tiles++ = BinkCreateTexture(d3d->device, tex->format, tex->pitch, tex->bpp, tex->tilesize, tex->tilesize);
         }
         if (tex->edgew) {
             *tiles++ = BinkCreateTexture(d3d->device, tex->format, tex->pitch, tex->bpp, tex->edgew, tex->tilesize);
         }
-        y++;
     }
     if (tex->edgeh) {
         for (x = 0; x < tex->tilesx; x++) {

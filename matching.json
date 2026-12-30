@@ -952,7 +952,7 @@
     {"name": "Reset", "symbol": "?Reset@FrontEnd@@UAEXXZ", "address": "0x00438900", "units": ["src/game/frontend.cpp"], "target_size": 39, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Render", "symbol": "?Render@FrontEnd@@UAEXH@Z", "address": "0x00438930", "units": ["src/game/frontend.cpp"], "target_size": 174, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Process", "symbol": "?Process@CShopRoom@@QAEXPAUgamepad_s@@@Z", "address": "0x004389e0", "units": ["src/game/frontend.cpp"], "target_size": 2860, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "Process", "symbol": "?Process@FrontEnd@@UAEXPAUgamepad_s@@PAPAUnupad_s@@@Z", "address": "0x00439510", "units": ["src/game/frontend.cpp"], "target_size": 1016, "exact_match": false, "status": "different", "objdiff_percent": 96.1},
+    {"name": "Process", "symbol": "?Process@FrontEnd@@UAEXPAUgamepad_s@@PAPAUnupad_s@@@Z", "address": "0x00439510", "units": ["src/game/frontend.cpp"], "target_size": 1016, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?0FrontEnd", "symbol": "??0FrontEnd@@QAE@PAUleveldata_s@@HPATvariptr_u@@1@Z", "address": "0x00439910", "units": ["src/game/frontend.cpp"], "target_size": 244, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?D", "symbol": "??D@YA?AUVuVec@@MAAU0@@Z", "address": "0x00439a10", "units": ["src/game/frontend.cpp"], "target_size": 75, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "RemapCreatureId", "symbol": "?RemapCreatureId@GameAI@@QAEHH@Z", "address": "0x00439a60", "units": ["src/game/gameai.cpp"], "target_size": 105, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -5426,7 +5426,7 @@
     {"name": "BinkCreateTexture", "symbol": "?BinkCreateTexture@@YAPAUIDirect3DTexture9@@PAUIDirect3DDevice9@@KHHII@Z", "address": "0x0055cab0", "units": ["src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp"], "target_size": 179, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BinkDrawQuad", "symbol": "?BinkDrawQuad@@YAXPAUIDirect3DDevice9@@MMMMHHM@Z", "address": "0x0055cb70", "units": ["src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp"], "target_size": 280, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BinkTexturesSetStates", "symbol": "?BinkTexturesSetStates@@YAXPAUbinktextures_s@@M@Z", "address": "0x0055cc90", "units": ["src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp"], "target_size": 244, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "BinkTexturesCreateTiled", "symbol": "?BinkTexturesCreateTiled@@YAPAUbinktextures_s@@PAUbinkd3d_s@@IIHI@Z", "address": "0x0055cd90", "units": ["src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp"], "target_size": 634, "exact_match": false, "status": "different", "objdiff_percent": 60.1},
+    {"name": "BinkTexturesCreateTiled", "symbol": "?BinkTexturesCreateTiled@@YAPAUbinktextures_s@@PAUbinkd3d_s@@IIHI@Z", "address": "0x0055cd90", "units": ["src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp"], "target_size": 634, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BinkTexturesFreeTiled", "symbol": "?BinkTexturesFreeTiled@@YAXPAUbinktextures_s@@@Z", "address": "0x0055d010", "units": ["src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp"], "target_size": 70, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BinkTexturesLockTiled", "symbol": "?BinkTexturesLockTiled@@YAHPAUbinktextures_s@@PAPAXPAH22222@Z", "address": "0x0055d060", "units": ["src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp"], "target_size": 245, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BinkTexturesDrawTiled", "symbol": "?BinkTexturesDrawTiled@@YAXPAUbinktextures_s@@MMMMM@Z", "address": "0x0055d160", "units": ["src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp"], "target_size": 477, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1706115,
-    "exact_match_percent": 98.50861314880092,
-    "fuzzy_coverage_percent": 99.89564662850148,
+    "exact_match_bytes": 1707765,
+    "exact_match_percent": 98.603881762989,
+    "fuzzy_coverage_percent": 99.91254035203195,
     "functions": 6997,
-    "exact_functions": 6977,
-    "different_functions": 15,
+    "exact_functions": 6979,
+    "different_functions": 13,
     "unwritten_functions": 5
   }
 }
