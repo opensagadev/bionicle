@@ -3775,7 +3775,7 @@
     {"name": "eduiMenuAttach", "symbol": "_eduiMenuAttach", "address": "0x004f77e0", "units": ["src/gameapi/edtools/edui.c"], "target_size": 52, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "eduiMenuDetach", "symbol": "_eduiMenuDetach", "address": "0x004f7820", "units": ["src/gameapi/edtools/edui.c"], "target_size": 56, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "eduiMenuHighlight", "symbol": "_eduiMenuHighlight", "address": "0x004f7860", "units": ["src/gameapi/edtools/edui.c"], "target_size": 94, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "eduiItemSetText", "symbol": "_eduiItemSetText", "address": "0x004f78c0", "units": ["src/gameapi/edtools/edui.c"], "target_size": 141, "exact_match": false, "status": "different", "objdiff_percent": 81.8},
+    {"name": "eduiItemSetText", "symbol": "_eduiItemSetText", "address": "0x004f78c0", "units": ["src/gameapi/edtools/edui.c"], "target_size": 141, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "eduicbProcessSel", "symbol": "_eduicbProcessSel", "address": "0x004f7950", "units": ["src/gameapi/edtools/edui.c"], "target_size": 55, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "eduiDrawDisabled", "symbol": "_eduiDrawDisabled", "address": "0x004f7990", "units": ["src/gameapi/edtools/edui.c"], "target_size": 240, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "eduicbRenderSel", "symbol": "_eduicbRenderSel", "address": "0x004f7a80", "units": ["src/gameapi/edtools/edui.c"], "target_size": 342, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7000,12 +7000,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1731804,
-    "exact_match_percent": 99.99185886387848,
-    "fuzzy_coverage_percent": 99.99851831322589,
+    "exact_match_bytes": 1731945,
+    "exact_match_percent": 100.0,
+    "fuzzy_coverage_percent": 100.0,
     "functions": 6995,
-    "exact_functions": 6994,
-    "different_functions": 1,
+    "exact_functions": 6995,
+    "different_functions": 0,
     "unwritten_functions": 0
   }
 }

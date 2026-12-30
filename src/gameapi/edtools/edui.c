@@ -1,6 +1,12 @@
 // from matohero src/gameapi/edtools/edui.c
 #define NU_FILE ".\\edtools\\edui.c"
 
+/* The PC build's system headers come first here: the compiler numbers names in the order they are declared and orders the
+ * two calls in `NuStrLen(a) < NuStrLen(b)` by that number, so the original declared about this many before nustring.h. */
+#include <windows.h>
+#include <shlobj.h>
+#include <d3dx9.h>
+
 #include "gameapi/edtools/edui.h"
 
 #include <stdio.h>
@@ -506,13 +512,8 @@ void eduiMenuHighlight(EDUIMENU *menu, EDUIITEM *item) {
 
 /* Sets an item's text, reallocating when the new text is longer. */
 int eduiItemSetText(EDUIITEM *i, char *txt) {
-    char *cur;
-    int fl;
-
-    cur = i->txt;
-    if (cur) {
-        fl = NuStrLen(txt);
-        if (NuStrLen(cur) < fl) {
+    if (i->txt) {
+        if (NuStrLen(i->txt) < NuStrLen(txt)) {
             NuMemFreeAt(i->txt, 1181);
             i->txt = NULL;
         }
@@ -667,14 +668,9 @@ static void eduicbItemTextPickDestroy(EDUIMENU *m, EDUIITEM *i) {
 void eduiItemTextPickSetFmt(EDUIITEM *i, char *fmt) {
     EDUIITEM_TEXTPICK *tp;
 
-    char *cur;
-    int fl;
-
     tp = (EDUIITEM_TEXTPICK *)i;
-    cur = tp->fmt;
-    if (cur != NULL) {
-        fl = NuStrLen(fmt);
-        if (NuStrLen(cur) < fl) {
+    if (tp->fmt) {
+        if (NuStrLen(tp->fmt) < NuStrLen(fmt)) {
             NuMemFreeAt(tp->fmt, 1479);
             tp->fmt = (char *)NuMemAllocAt(NuStrLen(fmt) + 1, 1480);
         }
@@ -1321,14 +1317,9 @@ void eduiItemSliderSetValEx(EDUIITEM *i, float val, int show, int cb) {
 /* Sets the printf format of a slider's value, reallocating when it gets longer. */
 void eduiItemSliderSetFmt(EDUIITEM *i, char *fmt) {
     EDUIITEM_SLIDER *s;
-    char *cur;
-    int fl;
-
     s = (EDUIITEM_SLIDER *)i;
-    cur = s->fmt;
-    if (cur != NULL) {
-        fl = NuStrLen(fmt);
-        if (NuStrLen(cur) < fl) {
+    if (s->fmt) {
+        if (NuStrLen(s->fmt) < NuStrLen(fmt)) {
             NuMemFreeAt(s->fmt, 3924);
             s->fmt = (char *)NuMemAllocAt(NuStrLen(fmt) + 1, 3925);
         }
