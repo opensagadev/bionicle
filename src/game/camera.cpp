@@ -236,7 +236,14 @@ void Camera::UpdatePlayerCamera(FPSPlayer *Player, VuMtx *UseCamMtx, float CamDi
     } else {
         NuMtxCopy((NUMTX *)Mtx, (NUMTX *)((char *)&Player->GetPos() - 0x30));
         NuMtxPreRotateX((NUMTX *)Mtx, Player->AngOffX + Player->DeathCamAngX + Player->AngX + SHOULDERCAMANGX);
-        CamDrawMtx[3] += Player->CameraOffset;
+        VuVec &Offset = Player->CameraOffset;
+        VuVec &Pos = CamDrawMtx[3];
+        float x = Offset.x;
+        Pos.x = CamDrawMtx[3].x + x;
+        float y = Offset.y;
+        Pos.y = CamDrawMtx[3].y + y;
+        float z = Offset.z;
+        Pos.z = CamDrawMtx[3].z + z;
         ViewIndx = 0;
         Tween = CAMTESTTWEEN[0];
         ViewTween = Tween;

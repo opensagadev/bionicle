@@ -20,12 +20,61 @@ extern "C" {
     int NuPCVertexSize(int vtxtype);
     void PCSetVertexDeclaration(int type);
     NUGLOBALRNDRSTATE *RndrStateGetSharedGlobalState(void);
-    extern NUMTX nurndr_envrot;
     extern NUMTX nurndr_unk_36071e0;
     void NudxTx_GetTextureSurface(void *texture, int level, void **surface);
     IDirect3DSurface9 *PCGetBackBuffer(void);
     int NuRndrBeginScene(int hRT);
     void NuRndrEndScene(void);
+}
+
+/* The environment map's rotation about the vertical from the camera's heading: the matrix
+ * (initialised with the y and z axes swapped), the transposed environment matrix, the last
+ * heading, the turns counted so far (half a turn each time the heading wraps) and a flag
+ * (bit 0: the last heading is valid); names ours. */
+extern "C" {
+    NUMTX nurndr_envrot = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+
+    NUMTX nurndr_envrot_t;
+
+    float nurndr_envrot_turns;
+
+    float nurndr_envrot_last;
+
+    unsigned int nurndr_envrot_flags;
+}
+
+/* PC end-of-scene pass NuMtlRender calls: updates the environment rotation. */
+extern "C" void NuRndrUpdateEnvRotation(void) {
+    NUMTX *vm;
+    float angle;
+    float last;
+    float t;
+    float s;
+    float c;
+
+    vm = NuCameraGetViewMtx();
+    angle = atan2(vm->_02, vm->_22) * 0.5f;
+    if (!(nurndr_envrot_flags & 1)) {
+        nurndr_envrot_flags |= 1;
+        last = angle;
+    } else {
+        last = nurndr_envrot_last;
+    }
+    if (last > 1.2566371f && angle < -1.2566371f) {
+        nurndr_envrot_turns += 3.1415927f;
+    }
+    if (last < -1.2566371f && angle > 1.2566371f) {
+        nurndr_envrot_turns -= 3.1415927f;
+    }
+    nurndr_envrot_last = angle;
+    t = nurndr_envrot_turns + angle;
+    s = sin(t);
+    c = cos(t);
+    nurndr_envrot._00 = c;
+    nurndr_envrot._01 = -s;
+    nurndr_envrot._20 = s;
+    nurndr_envrot._21 = c;
+    NuMtxTranspose(&nurndr_envrot_t, &nurndr_unk_36071e0);
 }
 
 #define GEOM_VTXTYPE(g) (((int *)(g))[0x1a])
@@ -460,7 +509,6 @@ extern "C" void PCRndrDrawItemSimple(NURNDRITEM *item) {
 /* Draws an item (effect 9: once for each of its matrices, with the matrix and the alpha
  * set as the effect's parameters; other effects: one draw per matrix of the item). */
 extern "C" void PCRndrDrawItemInstanced(NURNDRITEM *item) {
-    float v[4];
     float *alphas;
     unsigned int passes;
     int n;
@@ -478,10 +526,7 @@ extern "C" void PCRndrDrawItemInstanced(NURNDRITEM *item) {
         return;
     }
     prim = item->unknown_20->prim;
-    v[0] = 0.0f;
-    v[1] = 0.0f;
-    v[2] = 0.0f;
-    v[3] = 1.0f;
+    D3DXVECTOR4 v(0.0f, 0.0f, 0.0f, 1.0f);
     alphas = (float *)item->unknown_28;
     if (PCEffectBegin(item, NULL, NULL) != 2) {
         if (item->unknown_20->vb[0] != 0) {
@@ -499,10 +544,10 @@ extern "C" void PCRndrDrawItemInstanced(NURNDRITEM *item) {
                 fx = &pc_effects[item->effect];
                 fx->effect->SetMatrix(fx->params[PCFX_MTXWORLD].handle, (D3DMATRIX *)&((NUMTX *)item->unknown_1c)[n]);
                 if (alphas != NULL) {
-                    v[3] = alphas[n];
+                    v.w = alphas[n];
                 }
                 fx = &pc_effects[item->effect];
-                fx->effect->SetVector(fx->params[PCFX_ALPHAANIMUV].handle, v);
+                fx->effect->SetVector(fx->params[PCFX_ALPHAANIMUV].handle, &v);
                 for (i = 0; i < passes; i++) {
                     effect->BeginPass(i);
                     d3dDrawIndexedPrimitive(prim->primtype, 0, prim->minindex, prim->numverts, prim->startindex, prim->primcount);
