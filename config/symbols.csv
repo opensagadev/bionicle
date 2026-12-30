@@ -18441,7 +18441,7 @@ address,symbol,size,ctype,unit
 0x00652cbc,?DAT_00652cbc@@3PAUFPSPlayer@@A,4,,unplaced/unk_00652cbc.cpp
 0x00652cc0,?DAT_00652cc0@@3MA,4,,unplaced/unk_00652cc0.cpp
 0x00652cc8,?DAT_00652cc8@@3MA,4,,unplaced/unk_00652cc8.cpp
-0x00652ccc,game/terrchar.cpp:_TerrCastEmbedError,4,,
+0x00652ccc,?TerrCastEmbedError@@3HA,4,,game/terrchar.cpp
 0x00652cd0,game/player.cpp:_DrawAutoLook,4,,
 0x00652cd4,game/player.cpp:_DebugLookAngX,2,,
 0x00652cd8,?DAT_00652cd8@@3MA,4,,unplaced/unk_00652cd8.cpp

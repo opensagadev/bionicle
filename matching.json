@@ -667,7 +667,7 @@
     {"name": "PoiToyWristLinkCallback", "symbol": "?PoiToyWristLinkCallback@@YAXPAUcharinst_s@@PAUnumtx_s@@PAXPAUcharanimpoiinfo_s@@@Z", "address": "0x00425f60", "units": ["src/game/download.cpp"], "target_size": 29, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "HoldWeaponTwoHands", "symbol": "?HoldWeaponTwoHands@ToyResidentManager@@QAEXXZ", "address": "0x00425f80", "units": ["src/game/download.cpp"], "target_size": 1284, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ExtraJointCB", "symbol": "?ExtraJointCB@ToyResidentManager@@SAXPAUcharinst_s@@PAUnumtx_s@@PAX@Z", "address": "0x00426490", "units": ["src/game/download.cpp"], "target_size": 63, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "WeaponJointFunc", "symbol": "?WeaponJointFunc@ToyResidentManager@@QAEXPAUcharinst_s@@PAUVuMtx@@PAX@Z", "address": "0x004264d0", "units": ["src/game/download.cpp"], "target_size": 836, "exact_match": false, "status": "different", "objdiff_percent": 96.5},
+    {"name": "WeaponJointFunc", "symbol": "?WeaponJointFunc@ToyResidentManager@@QAEXPAUcharinst_s@@PAUVuMtx@@PAX@Z", "address": "0x004264d0", "units": ["src/game/download.cpp"], "target_size": 836, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "toyAnmBeginIdle", "symbol": "?toyAnmBeginIdle@ToyResidentManager@@QAEXXZ", "address": "0x00426820", "units": ["src/game/download.cpp"], "target_size": 26, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "toyAnmBeginRun", "symbol": "?toyAnmBeginRun@ToyResidentManager@@QAEXH@Z", "address": "0x00426840", "units": ["src/game/download.cpp"], "target_size": 160, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "toyAnmBeginClimb", "symbol": "?toyAnmBeginClimb@ToyResidentManager@@QAEXH@Z", "address": "0x004268e0", "units": ["src/game/download.cpp"], "target_size": 128, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -2592,7 +2592,7 @@
     {"name": "Destroy", "symbol": "?Destroy@TerrainCharacter@@QAEXXZ", "address": "0x004aa9f0", "units": ["src/game/terrchar.cpp"], "target_size": 88, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ProcessEnd", "symbol": "?ProcessEnd@TerrainCharacter@@QAEXXZ", "address": "0x004aaa50", "units": ["src/game/terrchar.cpp"], "target_size": 25, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SimpleTerrCast", "symbol": "?SimpleTerrCast@TerrainCharacter@@QAEHPAUVuVec@@00MH@Z", "address": "0x004aaa70", "units": ["src/game/terrchar.cpp"], "target_size": 1058, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "Move", "symbol": "?Move@TerrainCharacter@@QAEXPAUVuVec@@PAM@Z", "address": "0x004aaea0", "units": ["src/game/terrchar.cpp"], "target_size": 4681, "exact_match": false, "status": "different", "objdiff_percent": 93.0},
+    {"name": "Move", "symbol": "?Move@TerrainCharacter@@QAEXPAUVuVec@@PAM@Z", "address": "0x004aaea0", "units": ["src/game/terrchar.cpp"], "target_size": 4681, "exact_match": false, "status": "different", "objdiff_percent": 99.5},
     {"name": "AddOnceOnlyThings", "symbol": "?AddOnceOnlyThings@@YAXPATvariptr_u@@0@Z", "address": "0x004ac0f0", "units": ["src/game/things.cpp"], "target_size": 1412, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "AddLevelExtraThing", "symbol": "?AddLevelExtraThing@@YAXPAUleveldata_s@@PADHPATvariptr_u@@2@Z", "address": "0x004ac680", "units": ["src/game/things.cpp"], "target_size": 1985, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "AddLevelOnlyThings", "symbol": "?AddLevelOnlyThings@@YAXPATvariptr_u@@0@Z", "address": "0x004ace50", "units": ["src/game/things.cpp"], "target_size": 279, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1675428,
-    "exact_match_percent": 96.73679014056451,
-    "fuzzy_coverage_percent": 99.80240925664496,
+    "exact_match_bytes": 1676264,
+    "exact_match_percent": 96.78505957175314,
+    "fuzzy_coverage_percent": 99.82166650788564,
     "functions": 6997,
-    "exact_functions": 6956,
-    "different_functions": 36,
+    "exact_functions": 6957,
+    "different_functions": 35,
     "unwritten_functions": 5
   }
 }
