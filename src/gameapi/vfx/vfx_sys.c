@@ -739,6 +739,10 @@ static NUFPCOMJMP VFX_com[17] = {
     {NULL, NULL},
 };
 
+/* The release build leaves the error printer empty; its call sites are where PS2 has them. */
+static void NuError(const char *fmt, ...) {
+}
+
 /* Loads the VFX script: the descriptions, keys and extra specials are read at the end of
  * the buffer, then moved to the front (shrunk to size unless the editor wants room). */
 int VFX_LoadData(char *filename, VARIPTR *buff, VARIPTR buffend, int alloc_edit_space) {
@@ -766,6 +770,8 @@ int VFX_LoadData(char *filename, VARIPTR *buff, VARIPTR buffend, int alloc_edit_
         space -= 150 * sizeof(VFX_DESC) + 15;
         vfx_data->VFXList = (VFX_DESC *)scratch.voidptr;
         memset(scratch.voidptr, 0, 150 * sizeof(VFX_DESC));
+    } else {
+        NuError("no room for the effects");
     }
     for (i = 0; i < 150; i++) {
         if (space > 32 * sizeof(VFX_KEY) + 15) {
@@ -773,6 +779,8 @@ int VFX_LoadData(char *filename, VARIPTR *buff, VARIPTR buffend, int alloc_edit_
             space = space - (32 * sizeof(VFX_KEY) + 15);
             vfx_data->VFXList[i].key = (VFX_KEY *)scratch.voidptr;
             memset(scratch.voidptr, 0, 32 * sizeof(VFX_KEY));
+        } else {
+            NuError("no room for the keys");
         }
     }
     if (space > 350 * sizeof(VFX_KEY_EXTRA_SPECIAL) + 15) {
@@ -781,6 +789,8 @@ int VFX_LoadData(char *filename, VARIPTR *buff, VARIPTR buffend, int alloc_edit_
         vfx_data->VFXExtraSpecialCount = 0;
         space -= 350 * sizeof(VFX_KEY_EXTRA_SPECIAL) + 15;
         memset(scratch.voidptr, 0, 350 * sizeof(VFX_KEY_EXTRA_SPECIAL));
+    } else {
+        NuError("no room for the extra specials");
     }
     fp = NuFParCreate(filename);
     if (fp != NULL) {
@@ -807,6 +817,10 @@ int VFX_LoadData(char *filename, VARIPTR *buff, VARIPTR buffend, int alloc_edit_
             space -= size;
             extra_special_fixup_offset = (unsigned int)temp_VFXExtraSpecials - (unsigned int)vfx_data->VFXExtraSpecials;
             NuMemMove(vfx_data->VFXExtraSpecials, temp_VFXExtraSpecials, size - 15);
+        } else if (alloc_edit_space) {
+            NuError("no room for the editor's extra specials");
+        } else {
+            NuError("no room for the extra specials");
         }
         size = alloc_edit_space ? 150 * sizeof(VFX_DESC) + 15 : vfx_data->VFXCount * sizeof(VFX_DESC) + 15;
         if (size < space) {
@@ -815,6 +829,10 @@ int VFX_LoadData(char *filename, VARIPTR *buff, VARIPTR buffend, int alloc_edit_
             space -= size;
             buff->intaddr += size - 15;
             NuMemMove(vfx_data->VFXList, temp_VFX_list, size - 15);
+        } else if (alloc_edit_space) {
+            NuError("no room for the editor's effects");
+        } else {
+            NuError("no room for the effects");
         }
         for (i = 0; i < (alloc_edit_space ? 150 : vfx_data->VFXCount); i++) {
             if (alloc_edit_space) {
@@ -834,6 +852,10 @@ int VFX_LoadData(char *filename, VARIPTR *buff, VARIPTR buffend, int alloc_edit_
                             (void *)((unsigned int)vfx_data->VFXList[i].key[j].extra - extra_special_fixup_offset);
                     }
                 }
+            } else if (alloc_edit_space) {
+                NuError("no room for the editor's keys");
+            } else {
+                NuError("no room for the keys");
             }
         }
         already_loaded = 1;

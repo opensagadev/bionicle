@@ -3225,7 +3225,7 @@
     {"name": "VFX_CreateEmpty", "symbol": "_VFX_CreateEmpty", "address": "0x004cd980", "units": ["src/gameapi/vfx/vfx_sys.c"], "target_size": 153, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "VFX_CheckKeyForGlass", "symbol": "_VFX_CheckKeyForGlass", "address": "0x004cda20", "units": ["src/gameapi/vfx/vfx_sys.c"], "target_size": 105, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FindVFXSpecialByName", "symbol": "_FindVFXSpecialByName", "address": "0x004cda90", "units": ["src/gameapi/vfx/vfx_sys.c"], "target_size": 243, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "VFX_LoadData", "symbol": "_VFX_LoadData", "address": "0x004cdb90", "units": ["src/gameapi/vfx/vfx_sys.c"], "target_size": 854, "exact_match": false, "status": "different", "objdiff_percent": 95.8},
+    {"name": "VFX_LoadData", "symbol": "_VFX_LoadData", "address": "0x004cdb90", "units": ["src/gameapi/vfx/vfx_sys.c"], "target_size": 854, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "VFX_GetCutsceneName", "symbol": "_VFX_GetCutsceneName", "address": "0x004cdef0", "units": ["src/gameapi/vfx/vfx_sys.c"], "target_size": 119, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "VFX_GetParamName", "symbol": "_VFX_GetParamName", "address": "0x004cdf70", "units": ["src/gameapi/vfx/vfx_sys.c"], "target_size": 119, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "VFX_GetGameFuncName", "symbol": "_VFX_GetGameFuncName", "address": "0x004cdff0", "units": ["src/gameapi/vfx/vfx_sys.c"], "target_size": 119, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1699345,
-    "exact_match_percent": 98.11772313785946,
-    "fuzzy_coverage_percent": 99.88040607525066,
+    "exact_match_bytes": 1700199,
+    "exact_match_percent": 98.16703186302105,
+    "fuzzy_coverage_percent": 99.88247704170746,
     "functions": 6997,
-    "exact_functions": 6972,
-    "different_functions": 20,
+    "exact_functions": 6973,
+    "different_functions": 19,
     "unwritten_functions": 5
   }
 }
