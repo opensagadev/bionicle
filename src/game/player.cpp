@@ -2658,6 +2658,26 @@ static float EdgeHitTimerInit = 1.0f;
 static float ZoomTargetDistInit = 20.0f;
 static float RespawnInvulInit = 3.0f;
 
+/* The matrix class copies its sixteen elements one by one. */
+static __inline void VuMtxAssign(VuMtx &d, const VuMtx &s) {
+    d.m[0][0] = s.m[0][0];
+    d.m[0][1] = s.m[0][1];
+    d.m[0][2] = s.m[0][2];
+    d.m[0][3] = s.m[0][3];
+    d.m[1][0] = s.m[1][0];
+    d.m[1][1] = s.m[1][1];
+    d.m[1][2] = s.m[1][2];
+    d.m[1][3] = s.m[1][3];
+    d.m[2][0] = s.m[2][0];
+    d.m[2][1] = s.m[2][1];
+    d.m[2][2] = s.m[2][2];
+    d.m[2][3] = s.m[2][3];
+    d.m[3][0] = s.m[3][0];
+    d.m[3][1] = s.m[3][1];
+    d.m[3][2] = s.m[3][2];
+    d.m[3][3] = s.m[3][3];
+}
+
 void FPSPlayer::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEnd) {
     int i;
     int Found;
@@ -2934,10 +2954,7 @@ void FPSPlayer::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEnd) {
     PredictionStart = 0;
     memset(PredictionData, 0, sizeof(PredictionData));
     Game.CameraShake = 0.0f;
-    *(VuVec *)LastSafeMtx.m[0] = *(VuVec *)TerrMtx().m[0];
-    *(VuVec *)LastSafeMtx.m[1] = *(VuVec *)TerrMtx().m[1];
-    *(VuVec *)LastSafeMtx.m[2] = *(VuVec *)TerrMtx().m[2];
-    *(VuVec *)LastSafeMtx.m[3] = *(VuVec *)TerrMtx().m[3];
+    VuMtxAssign(LastSafeMtx, TerrMtx());
     if (SoftReset != 2) {
         SetupMasksFromCheckpoint(-2);
     }

@@ -530,8 +530,9 @@ static float widescreen_offset_override;
 void GUIMaker::SetVirtualDisplaySize(float w, float h) {
     virtualDisplay.w = w;
     virtualDisplay.h = h;
-    PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_4_3 = physicalDisplay.w / w;
-    PhysToVirtualRatioWidth_16_9 = PhysToVirtualRatioWidth * 0.75f;
+    PhysToVirtualRatioWidth_4_3 = (physicalDisplay.w / w);
+    PhysToVirtualRatioWidth_16_9 = (physicalDisplay.w / w) * 0.75f;
+    PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_4_3;
     PhysToVirtualRatioHeight = physicalDisplay.h / h;
     PhysToVirtualOffset_16_9 = (physicalDisplay.w * 0.25f) * 0.5f;
     if (widescreen_offset_override > 0.0f) {
@@ -3950,10 +3951,6 @@ GUIMaker::GUIMaker() {
         string_table_files[i].label = NULL;
         string_table_files[i].language = NULL;
     }
-    physicalDisplay.x = -1.0f;
-    physicalDisplay.y = -1.0f;
-    physicalDisplay.w = 2.0f;
-    physicalDisplay.h = 2.0f;
     button_config = 0;
     virtualDisplay.x = 0.0f;
     virtualDisplay.y = 0.0f;
@@ -3961,6 +3958,10 @@ GUIMaker::GUIMaker() {
     virtualDisplay.h = 480.0f;
     virtualDisplay.a = 1.0f;
     virtualDisplay.s = 1.0f;
+    physicalDisplay.x = -1.0f;
+    physicalDisplay.y = -1.0f;
+    physicalDisplay.w = 2.0f;
+    physicalDisplay.h = 2.0f;
     physicalDisplay.a = 1.0f;
     physicalDisplay.s = 1.0f;
     currentDisplay.ix = 0;
