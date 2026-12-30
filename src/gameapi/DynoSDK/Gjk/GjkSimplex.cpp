@@ -36,6 +36,7 @@ static VuVec qBuf[10];
 int SmallestFace = -1;
 
 float MinSqrDist = FLOAT_MAX;
+static float DAT_00639034 = 0.05f;
 
 /* Copies the simplex's support points, compacted, out of the simplex. */
 char GjkSimplex::GetSimplex(VuVec *p, VuVec *q, VuVec *y) {

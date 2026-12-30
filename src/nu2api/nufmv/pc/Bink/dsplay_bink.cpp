@@ -180,6 +180,13 @@ HWND pc_hwnd;
 
 static float DAT_006170d8 = 1.0f;
 static int DAT_006170dc = -1;
+
+/* The callback of a movie nobody gave one: it goes on (name ours). */
+static int NuFmvDefaultCallback(void) {
+    return 1;
+}
+
+static int (*DAT_006170e0[3])(void) = {NULL, NULL, NuFmvDefaultCallback};
 static int DAT_006170ec = -5;
 static int DAT_006170f0 = 1;
 static int bink_copyall = 1;

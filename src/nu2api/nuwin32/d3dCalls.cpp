@@ -4,6 +4,7 @@
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nu3d/d3dx9_api.h"
 #include "nu2api/nucore/pcdisplay.h"
+#include "nu2api/nuwin32/pc_effects.h"
 
 extern "C" {
 #include "nu2api/nucore/numem.h"
@@ -482,14 +483,8 @@ PCEFFECT pc_effects[10];
 extern "C" D3DXMATRIX pc_unknown_351a510;
 D3DXMATRIX pc_unknown_351a510;
 
-/* The embedded compiled effects (.rdata) and two PC functions PCCreateEffects calls. */
+/* Two PC functions PCCreateEffects calls. */
 extern "C" {
-    extern const unsigned char pc_effect_1_data[];
-    extern const unsigned char pc_effect_3_data[];
-    extern const unsigned char pc_effect_8_data[];
-    extern const unsigned char pc_effect_4_data[];
-    extern const unsigned char pc_effect_5_data[];
-    extern const unsigned char pc_effect_6_data[];
     void PCUnknown558090(void *matrix);
     void PCUnknown558510(void);
 }
@@ -1690,13 +1685,13 @@ int PCCreateEffects(void) {
     PCEFFECTINFO faceon = {"faceon", 2};
 
     pc_effects[2].Create(NULL, 0, 2, pc_effect_pool, &faceon);
-    pc_effects[1].Create(pc_effect_1_data, 0xeb0, 1, pc_effect_pool, NULL);
-    pc_effects[3].Create(pc_effect_3_data, 0xedc, 3, pc_effect_pool, NULL);
-    pc_effects[8].Create(pc_effect_8_data, 0x6c8, 8, pc_effect_pool, NULL);
+    pc_effects[1].Create(pc_effect_1_data, sizeof(pc_effect_1_data), 1, pc_effect_pool, NULL);
+    pc_effects[3].Create(pc_effect_3_data, sizeof(pc_effect_3_data), 3, pc_effect_pool, NULL);
+    pc_effects[8].Create(pc_effect_8_data, sizeof(pc_effect_8_data), 8, pc_effect_pool, NULL);
     if (shader_model >= 2) {
-        pc_effects[4].Create(pc_effect_4_data, 0x22a4, 4, pc_effect_pool, NULL);
-        pc_effects[5].Create(pc_effect_5_data, 0xb64, 5, pc_effect_pool, NULL);
-        pc_effects[6].Create(pc_effect_6_data, 0xaf4, 6, pc_effect_pool, NULL);
+        pc_effects[4].Create(pc_effect_4_data, sizeof(pc_effect_4_data), 4, pc_effect_pool, NULL);
+        pc_effects[5].Create(pc_effect_5_data, sizeof(pc_effect_5_data), 5, pc_effect_pool, NULL);
+        pc_effects[6].Create(pc_effect_6_data, sizeof(pc_effect_6_data), 6, pc_effect_pool, NULL);
     }
     PCUnknown558090(&pc_unknown_351a510);
     PCUnknown558510();

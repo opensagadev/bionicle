@@ -50,6 +50,10 @@ static unsigned char render_plane_ix[NUMTL_RENDERPLANES];
 
 static float smtime[NUMTL_RENDERPLANES];
 
+/* Blend states of the materials' alpha modes: source, destination and operation as
+ * Direct3D numbers them (unused, name ours). */
+static const int DAT_005e00f4[4][3] = {{5, 6, 1}, {5, 2, 1}, {1, 6, 3}, {9, 5, 1}};
+
 static int initialised;
 
 /* PC state NuMtlInit resets; nothing else references them directly (names ours). */

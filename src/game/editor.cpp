@@ -37,6 +37,9 @@ EdShootableHelper edShootableHelper;
 struct GuiMemBuf;
 extern GuiMemBuf BigBuffer;
 
+/* The level's pool, over the same buffer (PS2: LevelMemory). */
+MemoryManager LevelMemory = {(MemoryBuffer *)&BigBuffer};
+
 /* The global pool of the editor's allocations (PS2: GlobalMemory, MemoryManager.cpp), over
  * the big buffer. */
 MemoryManager GlobalMemory = {(MemoryBuffer *)&BigBuffer};

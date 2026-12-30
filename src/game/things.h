@@ -132,6 +132,14 @@ struct Thing {
 
     virtual void Display() {
     }
+
+    virtual int CamInterest(char *Name, int LocalIndx) {
+        return 0;
+    }
+
+    virtual int GetNumCamInterest() {
+        return 0;
+    }
 };
 
 void RemoveTemporaryThings();

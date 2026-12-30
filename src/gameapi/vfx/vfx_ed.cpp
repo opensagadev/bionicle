@@ -1660,6 +1660,9 @@ static inline void SetScale(VuMtx &m, float x, float y, float z) {
 
 /* (0, 0, 0, 1): the translation a key's matrix is given while it is scaled or rotated. */
 _VUVEC vec_origin = {{0.0f, 0.0f, 0.0f, 1.0f}};
+static _VUVEC DAT_00611ce0 = {{0.0f, 1.0f, 0.0f, 1.0f}};
+static _VUVEC DAT_00611cf0 = {{1.0f, 0.0f, 0.0f, 1.0f}};
+static _VUVEC DAT_00611d00 = {{0.0f, 0.0f, 1.0f, 1.0f}};
 
 /* Which of the keys sharing the selected one's time is selected (the d-pad steps through
  * them). */

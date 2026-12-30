@@ -142,8 +142,13 @@ static int ScreenX;
 
 static int ScreenY;
 
-/* The Piraka's names, indexed by Piraka id (PS2 PirakaName). */
+/* The Piraka's names in the files. */
 char *PirakaName[7] = {
+    "PirakaRed", "PirakaBlue", "PirakaGreen", "PirakaWhite", "PirakaBrown", "Piraka", "Piraka7th",
+};
+
+/* The Piraka's names, indexed by Piraka id (PS2 PirakaRealName). */
+char *PirakaRealName[7] = {
     "Hakann", "Vezok", "Zaktan", "Thok", "Avak", "Reidak", "Vezon",
 };
 int LastDialogueType = -1;
@@ -543,7 +548,7 @@ void GUI_GetStatusUnlockedPiraka(GUIWindow *caller, VARIPTR destination, int par
     if (theGuiMaker != NULL) {
         *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (Game.LastPirakaUnlocked > 0) {
-            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(PirakaName[Game.LastPirakaUnlocked]);
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(PirakaRealName[Game.LastPirakaUnlocked]);
             return;
         }
         sprintf(Name, "No Piraka Unlocked");

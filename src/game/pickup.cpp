@@ -1231,6 +1231,11 @@ static float PICKUPFLASHVAL = 2.0f;
 
 static float SPINXSPEED = 12000.0f;
 
+/* The light colours of the mask pickups, with their light's type (unused on PC). */
+static unsigned int TheMaskPickupLightColours[6][2] = {
+    {0x060000ff, 2}, {0x06ff0000, 2}, {0x0600ff00, 2}, {0x06ffffff, 2}, {0x060080ff, 2}, {0x06800080, 2},
+};
+
 static float MASKHALOALPHA = 0.5f;
 
 static float HALOMASKOFF = 0.25f;

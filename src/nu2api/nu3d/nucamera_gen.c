@@ -50,7 +50,7 @@ float vw = 320.0f;
 float vh = 112.0f;
 float sw = 2047.0f;
 float sh = 2047.0f;
-float gfov = 0.01999933272600174f;
+float gfov = 0.019999333f;
 
 static int clip_scissor_to_viewport = 0;
 

@@ -3129,6 +3129,14 @@ extern "C" int PcReadRegistryLanguage(const char *subkey) {
 /* The command line, split into PcArgv for the game's main (saga-pc's names). */
 int PcArgc = 1;
 
+static char DAT_034dc898[224028];
+static unsigned int DAT_00618a20 = 0xff0000ff;
+static int DAT_00618a24 = 246;
+static int DAT_00618a28 = 2;
+static float DAT_00618a2c = 235.0f;
+static char *DAT_00618a30 = DAT_034dc898;
+static int DAT_00618a34 = 1;
+
 /* A corner of a rectangle in screen coordinates (name ours). */
 typedef struct PC_WINDOW_CORNER {
     float x, y, z, rhw;
@@ -4063,6 +4071,9 @@ float DAT_00618b10 = 0.05f;
 unsigned int DAT_00618b18[17] = {0x88000000, 0x88444444, 0x88008800, 0x8800ff00, 0x88000088, 0x880000ff, 0x88008888, 0x8800ffff, 0x88880000,
                                  0x88ff0000, 0xff888800, 0xffffff00, 0xff880088, 0xffff00ff, 0xff888888, 0xffffffff, 0xffffffff};
 PC_QWORD pc_dmatag_template = {{0x60000000, 0, 0, 0}};
+
+static const char DAT_005e305c[4] = "";
+static const char *DAT_00618b6c[3] = {NULL, DAT_005e305c, NULL};
 
 /* Closes the open DMA tag: its quadword count. */
 extern "C" VARIPTR vpDmaTag_End(VARIPTR ptr) {

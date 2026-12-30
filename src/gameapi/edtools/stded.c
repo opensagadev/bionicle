@@ -50,6 +50,11 @@ static int ed_nearclip_at_cursor;
 
 static int cp_initialised;
 
+static EDUIATTR DAT_00611d18 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+static char *DAT_00611d28[3] = {"Circle", "Ellipse", "Rectangle"};
+static EDUIATTR DAT_00611d34 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+static EDUIATTR DAT_00611d44 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+
 /* The clipboard colour. */
 static float cp_clip_r = 0.5f;
 

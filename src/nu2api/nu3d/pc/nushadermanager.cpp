@@ -8,10 +8,10 @@ extern "C" {
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/numath/numtx.h"
 }
+#include "nu2api/nu3d/pc/shader_source.h"
 
 extern "C" int pc_intel_extreme_graphics;
 void PCShaderCreateD3DShaders(PCSHADEROBJECT *obj, const int *key, int index, const char *source, int length, int profile, int has_pixel);
-extern char nu_shader_source[];
 
 /* The shader cache's manager objects and the base of the shader builder (names after
  * opensagadev/saga-pc's nushadermanager.cpp, written from our own assembly). */
@@ -180,7 +180,7 @@ ShaderManagerHLSLPc::ShaderManagerHLSLPc(VirtualStackAllocator *arena) {
     hlsl = new (*arena) ShaderCompilerHLSLPc(*arena, true, 0);
     hlsl->SetSaveDirectory("\\genShaders");
     hlsl->SetIncludeDirectories("./shaders;../nu2api/shaderBuilder;C:\\projects\\nu2api\\shaderBuilder");
-    hlsl->LoadFile(nu_shader_source, 0x1c602);
+    hlsl->LoadFile((const char *)&nu_shader_source, NU_SHADER_SOURCE_SIZE);
     hlsl->SetProfile(shader_model, 8, 2);
     hlsl->SetForceMode(pc_intel_extreme_graphics);
 }

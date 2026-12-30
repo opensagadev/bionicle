@@ -1,15 +1,15 @@
 # BIONICLE Heroes
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 91.821%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 91.819%" width="194" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 3.180%" width="218" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 7,336 / 7,343" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 99.803%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 99.803%" width="194" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 3.472%" width="218" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 7,358 / 7,365" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean</summary>
 
 - **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
-- **Exact match**: 2,072,382 of 2,257,021 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 98.72%, data alone: 64.16%.
-- **Whole exe match**: 101,084 of 3,178,484 bytes of the linked program are the same as the original's at the same place in the file. Only the four fields that say when it was linked are left out: the two time stamps, the checksum and the identity of the PDB file. It stays low until the end: what is missing or has another size moves everything behind it to another place.
-- **Functions**: 7,336 of 7,343 are exact, 7 are not written. 348 of them are from the libraries that the original is linked with, such as the C runtime; 341 of those are exact.
+- **Exact match**: 2,252,518 of 2,256,966 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 99.84%, data alone: 99.62%.
+- **Whole exe match**: 110,361 of 3,178,484 bytes of the linked program are the same as the original's at the same place in the file. Only the four fields that say when it was linked are left out: the two time stamps, the checksum and the identity of the PDB file. It stays low until the end: what is missing or has another size moves everything behind it to another place.
+- **Functions**: 7,358 of 7,365 are exact, 7 are not written. 370 of them are from the libraries that the original is linked with, such as the C runtime; 363 of those are exact.
 - Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>

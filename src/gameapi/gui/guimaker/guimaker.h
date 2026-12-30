@@ -428,6 +428,12 @@ class GUIMovie : public GUINamed {
 
     virtual void Initialise();
     virtual int Unload(int set);
+
+    virtual void Allocate() {
+    }
+
+    virtual void DeAllocate() {
+    }
 };
 
 class GUIIcon : public GUINamed {
