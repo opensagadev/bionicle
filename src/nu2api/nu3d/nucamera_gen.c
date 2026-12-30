@@ -191,7 +191,7 @@ void NuCameraBuildClipPlanes(void) {
 
     HalfWidth = NearDist * zxs;
     HalfHeight = NearDist * zys;
-    LR_InvLen = 1.0f / NuFsqrt(HalfWidth * HalfWidth + NearDistSqr);
+    LR_InvLen = 1.0f / NuFsqrt(NearDistSqr + (HalfWidth * HalfWidth));
     TB_InvLen = 1.0f / NuFsqrt(HalfHeight * HalfHeight + NearDistSqr);
     NuMtxSetZero(&CamSpaceScissorPlanes.m);
     CamSpaceScissorPlanes.m._00 = -(NearDist * LR_InvLen);
@@ -206,23 +206,22 @@ void NuCameraBuildClipPlanes(void) {
     NuMtxMulH(&ClipPlanes.FrustrumPlanes.m, &vmtx, &CamSpaceFrustrumPlanes.m);
     NuMtxMulH(&ClipPlanes.ScissorPlanes.m, &vmtx, &CamSpaceScissorPlanes.m);
 
-    ClipPlanes.NearPlane.v4.z = global_camera.mtx._22;
     ClipPlanes.NearPlane.v4.x = global_camera.mtx._20;
     ClipPlanes.NearPlane.v4.y = global_camera.mtx._21;
-    ClipPlanes.NearPlane.v4.w = -(global_camera.mtx._20 * global_camera.mtx._30 + global_camera.mtx._21 * global_camera.mtx._31 +
+    ClipPlanes.NearPlane.v4.z = global_camera.mtx._22;
+    ClipPlanes.NearPlane.v4.w = -((global_camera.mtx._20 * global_camera.mtx._30) + (global_camera.mtx._21 * global_camera.mtx._31) +
                                   global_camera.mtx._22 * global_camera.mtx._32) -
                                 global_camera.nearclip;
-
     ClipPlanes.NearFarPlanes.m._00 = -global_camera.mtx._20;
     ClipPlanes.NearFarPlanes.m._10 = -global_camera.mtx._21;
     ClipPlanes.NearFarPlanes.m._20 = -global_camera.mtx._22;
-    ClipPlanes.NearFarPlanes.m._30 = (global_camera.mtx._20 * global_camera.mtx._30 + global_camera.mtx._21 * global_camera.mtx._31 +
+    ClipPlanes.NearFarPlanes.m._30 = ((global_camera.mtx._20 * global_camera.mtx._30) + (global_camera.mtx._21 * global_camera.mtx._31) +
                                       global_camera.mtx._22 * global_camera.mtx._32) +
                                      global_camera.farclip;
-    ClipPlanes.NearFarPlanes.m._01 = ClipPlanes.NearPlane.v4.x;
-    ClipPlanes.NearFarPlanes.m._11 = ClipPlanes.NearPlane.v4.y;
-    ClipPlanes.NearFarPlanes.m._21 = ClipPlanes.NearPlane.v4.z;
-    ClipPlanes.NearFarPlanes.m._31 = -(global_camera.mtx._20 * global_camera.mtx._30 + global_camera.mtx._21 * global_camera.mtx._31 +
+    ClipPlanes.NearFarPlanes.m._01 = global_camera.mtx._20;
+    ClipPlanes.NearFarPlanes.m._11 = global_camera.mtx._21;
+    ClipPlanes.NearFarPlanes.m._21 = global_camera.mtx._22;
+    ClipPlanes.NearFarPlanes.m._31 = -((global_camera.mtx._20 * global_camera.mtx._30) + (global_camera.mtx._21 * global_camera.mtx._31) +
                                        global_camera.mtx._22 * global_camera.mtx._32) -
                                      global_camera.nearclip;
     ClipPlanes.NearFarPlanes.m._02 = NuFabs(ClipPlanes.NearFarPlanes.m._00);

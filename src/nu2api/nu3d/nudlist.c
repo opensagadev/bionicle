@@ -506,10 +506,10 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     _VUVEC wmax;
     float x;
     float y;
-    float a11;
-    float a12;
+    float a22;
     float a21;
-    float a22 = 0.0f;
+    float a12;
+    float a11;
 
     ds = hspec->scene->display_list;
     spec = hspec->special_obj;
@@ -535,10 +535,9 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     FabsTransform.m._20 = NuFabs(mtx_a.m._20);
     a21 = NuFabs(mtx_a.m._21);
     a22 = NuFabs(mtx_a.m._22);
-    x = (FabsTransform.m._00 * extents.v.x) + (FabsTransform.m._10 * extents.v.y) + (FabsTransform.m._20 * extents.v.z);
-
-    y = ((FabsTransform.m._01 * extents.v.x) + a21 * extents.v.z) + (a11 * extents.v.y);
-    extents.v.z = ((FabsTransform.m._02 * extents.v.x) + (a22 * extents.v.z)) + (a12 * extents.v.y);
+    x = (FabsTransform.m._10 * extents.v.y) + FabsTransform.m._00 * extents.v.x + (extents.v.z * FabsTransform.m._20);
+    y = a21 * extents.v.z + extents.v.y * a11 + (FabsTransform.m._01 * extents.v.x);
+    extents.v.z = ((FabsTransform.m._02 * extents.v.x) + a22 * extents.v.z) + extents.v.y * a12;
     extents.v.x = x;
     extents.v.y = y;
     NuVecMtxTransform(&centre.v, &centre.v, &mtx_a.m);

@@ -39,19 +39,6 @@ typedef struct nurndrblend_s {
     float weight[1];
 } NURNDRBLEND;
 
-/* Adds a blend shape's offset for the vertex at byte offset off, scaled by its weight, to the
- * vertex's sum (a blend shape with no data or no weight adds nothing). */
-#define BLEND_ADD(sum, items, idx, t, weights, off)                                                                                        \
-    if ((items)[t] != 0) {                                                                                                                 \
-        w = (weights)->weight[(idx)[t]];                                                                                                   \
-        if (w != 0.0f) {                                                                                                                   \
-            v = *(NUVEC *)((char *)(items)[t] + (off));                                                                                    \
-            (sum).x = v.x * w + (sum).x;                                                                                                   \
-            (sum).y = v.y * w + (sum).y;                                                                                                   \
-            (sum).z = v.z * w + (sum).z;                                                                                                   \
-        }                                                                                                                                  \
-    }
-
 /* Draws a skinned or morphing item (effect 9): the blend shapes are summed on the CPU into a
  * vertex buffer for stream 1, the lights, camera and matrices go to the material's shader as
  * its parameters, and the geometry is drawn once. */
@@ -64,18 +51,15 @@ extern "C" void PCRndrDrawItemSkin(NURNDRITEM *item) {
     NUGEOMPRIM *prim;
     NUGEOMDLSET *dlset;
     NUGLOBALRNDRSTATE *rs;
-    NUVEC *out;
     NUVEC *ld;
     NURNDRITEMCOL *lc;
     NUVEC dir;
     NUVEC col;
     float campos[4];
-    float len;
     int stencil;
     int n;
     int t;
     int vtx;
-    int off;
     int i;
     int cull;
     unsigned int flags;
@@ -103,25 +87,29 @@ extern "C" void PCRndrDrawItemSkin(NURNDRITEM *item) {
             d3dVBUnlock(pc_offscreen_vb);
         } else {
             d3dVBLock(0, 0, &data, 0x2000, pc_offscreen_vb);
-            vtx = 0;
-            if (vtx < item->unknown_20->nverts) {
-                off = 0;
-                do {
-                    NUVEC sum;
-                    NUVEC v;
-                    float w;
-                    sum.z = 0.0f;
-                    sum.y = 0.0f;
-                    sum.x = 0.0f;
-                    n = dlset->n;
-                    for (t = 0; t < n; t++) {
-                        BLEND_ADD(sum, (int *)dlset->items, (int *)dlset->unknown_08, t, (NURNDRBLEND *)item->unknown_28, off)
+            for (vtx = 0; vtx < item->unknown_20->nverts; vtx++) {
+                NUVEC sum;
+                NUVEC v;
+                NUVEC *shape;
+                float w;
+                sum.z = 0.0f;
+                sum.y = 0.0f;
+                sum.x = 0.0f;
+                n = dlset->n;
+                for (t = 0; t < n; t++) {
+                    if (((NUVEC **)dlset->items)[t] != 0) {
+                        shape = ((NUVEC **)dlset->items)[t];
+                        w = ((NURNDRBLEND *)item->unknown_28)->weight[((int *)dlset->unknown_08)[t]];
+                        if (w != 0.0f) {
+                            v = shape[vtx];
+                            sum.x = (v.x * w) + sum.x;
+                            sum.y = v.y * w + sum.y;
+                            sum.z = v.z * w + sum.z;
+                        }
                     }
-                    *(NUVEC *)data = sum;
-                    data = (NUVEC *)data + 1;
-                    vtx++;
-                    off += 0xc;
-                } while (vtx < item->unknown_20->nverts);
+                }
+                *(NUVEC *)data = sum;
+                data = (NUVEC *)data + 1;
             }
             d3dVBUnlock(pc_offscreen_vb);
         }
@@ -130,16 +118,19 @@ extern "C" void PCRndrDrawItemSkin(NURNDRITEM *item) {
     if (item->unknown_20->ib != 0) {
         d3dSetIndices((void *)item->unknown_20->ib);
     }
-    if (((item->type == 2 || item->type == 3) && item->unknown_34->unknown_1a8 == 0) ||
-        (item->type == 0 && item->unknown_20 != NULL && (mtl->attrib.fill))) {
+    if ((item->type == 2 || item->type == 3) && item->unknown_34->unknown_1a8 == 0) {
         stencil = 1;
+    } else if (item->type == 0 && item->unknown_20 != NULL && mtl->attrib.fill) {
+        stencil = 1;
+    } else {
+        stencil = 0;
+    }
+    if (stencil) {
         d3dSetRenderState(0x34, 1);
         d3dSetRenderState(0x37, 3);
         d3dSetRenderState(0x38, 8);
         d3dSetRenderState(0x36, 1);
         d3dSetRenderState(0x39, 0x60);
-    } else {
-        stencil = 0;
     }
     forced = item->unknown_34->mtl;
     shmtl = mtl;
@@ -166,10 +157,7 @@ extern "C" void PCRndrDrawItemSkin(NURNDRITEM *item) {
     if (shader->params[PCSEM_LIGHT_POSITION0].param.reg >= 0 || shader->params[PCSEM_AVERAGE_LIGHT_DIR].param.reg >= 0) {
         g = item->unknown_34;
         ld = &g->light_dir[0];
-        len = ld->z * ld->z;
-        len += ld->x * ld->x;
-        len += ld->y * ld->y;
-        float inv = 1.0f / sqrtf(len);
+        float inv = 1.0f / sqrtf(ld->x * ld->x + ld->y * ld->y + (ld->z * ld->z));
         ld->x = inv * ld->x;
         ld->y = inv * ld->y;
         ld->z = inv * ld->z;
@@ -871,7 +859,7 @@ typedef struct pcbloomvert_s {
 extern "C" void PCRndrBloom(float threshold) {
     unsigned int passes = 1;
     IDirect3DSurface9 *source = 0;
-    IDirect3DSurface9 *surfaces[5] = {0, 0, 0, 0, 0};
+    IDirect3DSurface9 *surfaces[5];
     ID3DXEffect *effect;
     PCBLOOMVERT verts[4];
     float gaussian0[4];
@@ -886,11 +874,18 @@ extern "C" void PCRndrBloom(float threshold) {
     float fx;
     float fy;
     float f;
+    double u;
+    double v;
     unsigned int pass;
+    int corner;
     int n;
     int i;
     int k;
 
+    surfaces[0] = 0;
+    surfaces[1] = 0;
+    surfaces[2] = 0;
+    surfaces[3] = 0;
     d3dSetRenderState(0x89, 0);
     d3dSetRenderState(8, 3);
     d3dSetRenderState(15, 0);
@@ -927,11 +922,12 @@ extern "C" void PCRndrBloom(float threshold) {
         }
         NudxTx_GetTextureSurface(NuTexGetD3DTexture(pc_bloom_rt[0]), 0, (void **)&source);
         d3dStretchRect(pc_display.GetBackBuffer(), NULL, source, NULL, 2);
+        i = 0;
         weights[0] = 1.0f;
         weights[1] = 1.2f;
         weights[2] = 1.3f;
         weights[3] = 1.4f;
-        for (i = 0; i < 4; i++) {
+        for (; i < 4; i++) {
             effect->SetTexture("textureDiffuse", NuTexGetD3DTexture(pc_bloom_rt[i]));
             if (i == 0) {
                 hipass[0] = hipass[1] = hipass[2] = threshold;
@@ -977,8 +973,7 @@ extern "C" void PCRndrBloom(float threshold) {
             fx += fx;
             fy = (1.0f / (512.0f / (float)n)) * pc_bloom_scale_y;
             fy += fy;
-            k = 0;
-            while (k < 4) {
+            for (k = 0, corner = 0; k < 4; k++, corner++) {
                 if (i < 4) {
                     if (i % 2 == 0) {
                         ox = fx * pc_bloom_offsets_h[k * 3];
@@ -988,16 +983,17 @@ extern "C" void PCRndrBloom(float threshold) {
                         oy = fy * pc_bloom_offsets_v[k][1];
                     }
                 }
-                verts[0].uv[k][0] = ox;
-                verts[0].uv[k][1] = oy;
-
-                verts[1].uv[k][0] = verts[3].uv[k][0] = ox + 1.0f;
-                verts[1].uv[k][1] = oy;
-                verts[2].uv[k][0] = ox;
-                verts[2].uv[k][1] = 1.0f + oy;
-                verts[3].uv[k][1] = 1.0f + oy;
-                k++;
-                verts[k].colour = 0xff000000;
+                u = ox;
+                verts[0].uv[k][0] = u;
+                v = oy;
+                verts[0].uv[k][1] = v;
+                verts[1].uv[k][0] = ox + 1.0f;
+                verts[1].uv[k][1] = v;
+                verts[2].uv[k][0] = u;
+                verts[2].uv[k][1] = oy + 1.0f;
+                verts[3].uv[k][0] = ox + 1.0f;
+                verts[3].uv[k][1] = oy + 1.0f;
+                verts[corner].colour = 0xff000000;
             }
             NuRndrBeginScene(pc_bloom_rt[i + 1]);
             d3dClear(0, NULL, 1, 0xff000000, 1.0f, 0);

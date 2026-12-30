@@ -14332,6 +14332,8 @@ address,symbol,size,ctype,unit
 0x005e0648,??_C@_0O@PJBHFIAD@?4?2pc?2nugobj?4c?$AA@,,,
 0x005e0658,__real@bfa0d97c,,,
 0x005e065c,__real@3fa0d97c,,,
+0x005e0660,__real@3e2aaaab,,,
+0x005e0664,??_C@_0BG@FICJBIAL@TECHNIQUE_CHEAP_BLOOM?$AA@,,,
 0x005e069c,??_C@_0BB@PLKHJDKB@?$DM?1font?$DO?$DM?1table?$DO?6?$AA@,,,
 0x005e06b0,??_C@_0EG@HEMFNHOH@?$DMtable?5width?$DN100?$CFc?5bgcolor?$DN?$CDCFCF@,,,
 0x005e06f8,??_C@_0GA@NFHLHHNJ@?$DMtable?5?5?5width?$DN100?$CFc?5height?$DN20?5b@,,,
