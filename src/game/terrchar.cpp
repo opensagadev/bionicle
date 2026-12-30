@@ -848,10 +848,12 @@ extern FPSPlayer *DAT_00652cbc;
 extern float CALCPOW_0_05f;
 extern float CALCPOW_0_1f;
 
-/* dst = (src.x, 0, src.z): reads a returned temporary in place. */
+/* dst = (src.x, 0, src.z) */
 static void SetXZ(VuVec &dst, const VuVec &src) {
-    dst.x = src.x;
-    dst.z = src.z;
+    float x = src.x;
+    float z = src.z;
+    dst.x = x;
+    dst.z = z;
     dst.y = 0.0f;
     dst.w = 1.0f;
 }
@@ -867,10 +869,24 @@ static __forceinline void SubTo(VuVec &Out, const VuVec &a, const VuVec &b) {
     Out.z = a.z - b.z;
 }
 
+/* The difference of two points on a spline. */
+static __forceinline void PointDelta(VuVec &Out, const VuVec &a, const VuVec &b) {
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    float z = a.z - b.z;
+    Out.x = x;
+    Out.y = y;
+    Out.z = z;
+}
+
 static __forceinline void AddTo(VuVec &Out, const VuVec &a, const VuVec &b) {
-    Out.x = a.x + b.x;
-    Out.y = a.y + b.y;
-    Out.z = a.z + b.z;
+    VuVec Sum;
+    Sum.x = a.x + b.x;
+    Sum.y = a.y + b.y;
+    Sum.z = a.z + b.z;
+    Out.x = Sum.x;
+    Out.y = Sum.y;
+    Out.z = Sum.z;
 }
 
 static __forceinline void ScaleTo(VuVec &Out, const VuVec &a, float s) {
@@ -880,7 +896,10 @@ static __forceinline void ScaleTo(VuVec &Out, const VuVec &a, float s) {
 }
 
 static __inline float MagSqrZ(const VuVec *a) {
-    return a->z * a->z + (a->x * a->x + a->y * a->y);
+    float x = a->x;
+    float y = a->y;
+    float z = a->z;
+    return z * z + (x * x + y * y);
 }
 
 static __inline float DotOf(const VuVec *const a, const VuVec &b) {
@@ -982,7 +1001,7 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
 
         terr_pos = Mtx[3] + TargetMove;
         SetXZ(dv, terr_pos - cr_pos);
-        float mindist2 = dv.z * dv.z + dv.x * dv.x;
+        float mindist2 = MagSqrZ(&dv);
         float mindist = Radius2D + DAT_006517c0->ConstractionCollisionRadius2D;
         float md2 = mindist * mindist;
         if (Game.GenFlags[0x9f] != 0) {
@@ -1006,15 +1025,16 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
             VuVec dv;
             VuVec terr_pos;
             VuVec cr_pos;
+            TERRCOLLIDER &tc = TerrColliders[i];
 
             terr_pos = Mtx[3] + TargetMove;
-            cr_pos = TerrColliders[i].Pos;
+            cr_pos = tc.Pos;
             if (Game.GenFlags[0x9f] != 0) {
-                DrawDebugSphere3(&cr_pos, TerrColliders[i].Data->Radius, 0xff, 0, 3, 2500.0f);
+                DrawDebugSphere3(&cr_pos, tc.Data->Radius, 0xff, 0, 3, 2500.0f);
             }
             SetXZ(dv, terr_pos - cr_pos);
             float mindist2 = MagSqrZ(&dv);
-            float mindist = TerrColliders[i].Data->Radius + Radius2D;
+            float mindist = tc.Data->Radius + Radius2D;
             if (mindist2 < mindist * mindist) {
                 float dist = NuFsqrt(mindist2);
                 if (dist > 0.0f) {
@@ -1025,7 +1045,7 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
                     }
                     dv *= move;
                     TargetMove += dv;
-                    ParentCreature->ApplyContactDamage(TerrColliders[i].Owner, &TerrColliders[i].Data->Damage);
+                    ParentCreature->ApplyContactDamage(tc.Owner, &tc.Data->Damage);
                 }
             }
         }
@@ -1045,12 +1065,12 @@ void TerrainCharacter::Move(VuVec *EdgeNormals, float *EdgeHitTimers) {
         }
         FindBestSplinePoint(DAT_006517c0->ConstractionCollisionSpline, KVal, &ClosestPoint, 0);
         VuVec Rel;
-        SubTo(Rel, ClosestPoint, TerrPos);
+        PointDelta(Rel, ClosestPoint, TerrPos);
         Rel.y = 0.0f;
         FindBestSplinePoint(DAT_006517c0->ConstractionCollisionSpline, KVal - 0.1f, &A, 1);
         FindBestSplinePoint(DAT_006517c0->ConstractionCollisionSpline, KVal + 0.1f, &B, 1);
         VuVec TanDir;
-        SubTo(TanDir, B, A);
+        PointDelta(TanDir, B, A);
         TanDir.y = 0.0f;
         NuVecCross((NUVEC *)&Dir, (NUVEC *)&TanDir, (NUVEC *)&V010);
         float fDot = DotOf(&Dir, Rel);
