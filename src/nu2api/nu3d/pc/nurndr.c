@@ -722,6 +722,17 @@ done:
 
 float nurndr_alpha_pool[1];
 
+/* The slot the next queued item takes: they are handed out from the top, and once none is
+ * left it stays at 0 (helper ours). */
+static __forceinline int NuRndrItemSlotNext(void) {
+    int slot = nurndr_unk_616a34;
+
+    if (slot != 0) {
+        slot--;
+    }
+    return slot;
+}
+
 /* Ends a burst: copies the objects' matrices and alphas into the pools, then queues one
  * item (type 5) per geometry and one (type 6) per face-on geometry of the burst's graphics
  * object to draw them all in one go (PC; PS2: nu3d/ps2/nurndr.c). */
@@ -745,9 +756,9 @@ void NuRndrBurstObjEnd(void) {
         }
         for (geom = nurndr_burst_gobj->geom; geom != NULL; geom = geom->next) {
             if (nurndr_unk_616a34 != 0) {
-                nurndr_unk_616a34--;
-                idx = nurndr_unk_616a34;
+                idx = NuRndrItemSlotNext();
                 item = &nurndr_items[idx];
+                nurndr_unk_616a34 = idx;
                 item->flags = nurndr_unk_337a294 | 1;
                 item->type = 5;
                 item->unknown_0c = nurndr_unk_337a288;
@@ -765,9 +776,9 @@ void NuRndrBurstObjEnd(void) {
         }
         for (fgeom = (NUFACEONGEOM *)nurndr_burst_gobj->faceon_geom; fgeom != NULL; fgeom = fgeom->next) {
             if (nurndr_unk_616a34 != 0) {
-                nurndr_unk_616a34--;
-                idx = nurndr_unk_616a34;
+                idx = NuRndrItemSlotNext();
                 item = &nurndr_items[idx];
+                nurndr_unk_616a34 = idx;
                 item->flags = nurndr_unk_337a294 | 1;
                 item->type = 6;
                 item->unknown_0c = nurndr_unk_337a288;
