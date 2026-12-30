@@ -4064,6 +4064,7 @@ struct PC_QWORD {
     unsigned int w[4];
 };
 
+int DAT_00618b00 = 16;
 float DAT_00618b04 = 2.0f;
 float DAT_00618b08 = 10.0f;
 float DAT_00618b0c = 10.0f;

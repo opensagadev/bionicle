@@ -24,6 +24,9 @@ extern HWND pc_hwnd;
 /* Nothing uses these (name ours). */
 D3DXVECTOR2 PCNativeDebugVectors[16];
 
+/* Nothing reads it (name ours). */
+extern const int DAT_005ea768 = 0;
+
 char PCNativeDebugOutputBuffer[2048];
 
 char PCNativeDebugFormatBuffer[2048];

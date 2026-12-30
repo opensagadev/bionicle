@@ -11,7 +11,7 @@
  * and the PC statics' names are ours. */
 
 int multithreaded = 1;
-static int DAT_00617248 = 1;
+static int DAT_00617248[3] = {1};
 static int DAT_00617254[3] = {1, 2, 3};
 
 static HANDLE bg_event;
