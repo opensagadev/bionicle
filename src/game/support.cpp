@@ -85,7 +85,7 @@ static __inline void VuVecSub(VuVec *Out, VuVec *a, VuVec *b) {
 }
 
 static __inline float VuVecDot(VuVec *a, VuVec *b) {
-    return a->x * b->x + a->y * b->y + a->z * b->z;
+    return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
 }
 
 static __inline float VuVecMagSqr(VuVec *a) {
@@ -1727,32 +1727,19 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, VuMtx *Axis, float MaxYD
     float BestDist;
     float BestK;
     float Dist;
-    int i;
-    float AlongX;
-    float AlongZ;
-    float dx;
-    float dy;
-    float dz;
-    float fDot;
-    float fAbs;
 
     NumSegs = Spline->NumPoints - 1;
-    for (i = 0; i < NumSegs; i++) {
-        VuVec Rel;
-        Rel.x = Pos->x - Spline->Points[i].x;
-        Rel.y = Pos->y - Spline->Points[i].y;
-        Rel.z = Pos->z - Spline->Points[i].z;
-        KVal[i] = (((Rel.x * Spline->SegDir[i].x) + (Rel.y * Spline->SegDir[i].y)) + (Rel.z * Spline->SegDir[i].z)) / Spline->SegMagSqr[i];
-        float AlongX = ((Rel.z * Axis->m[0][2]) + (Rel.x * Axis->m[0][0])) + (Rel.y * Axis->m[0][1]);
-        float AlongZ = ((Rel.y * Axis->m[2][1]) + (Rel.z * Axis->m[2][2])) + (Rel.x * Axis->m[2][0]);
-        float fPerp = FabsBits(
-            (((Spline->SegDir[i].z * Axis->m[2][2]) + (Spline->SegDir[i].y * Axis->m[2][1])) + (Spline->SegDir[i].x * Axis->m[2][0])) *
-                AlongX -
-            (((Spline->SegDir[i].y * Axis->m[0][1]) + (Spline->SegDir[i].z * Axis->m[0][2])) + (Spline->SegDir[i].x * Axis->m[0][0])) *
-                AlongZ);
+    for (int i = 0; i < NumSegs; i++) {
+        VuVecSub(&AP, Pos, &Spline->Points[i]);
+        KVal[i] = VuVecDot(&AP, &Spline->SegDir[i]) / Spline->SegMagSqr[i];
+        float AlongX = VuVecDot(&AP, (VuVec *)&Axis->m[0]);
+        float AlongZ = VuVecDot(&AP, (VuVec *)&Axis->m[2]);
+        float fPerp = FabsBits((VuVecDot(&Spline->SegDir[i], (VuVec *)&Axis->m[2]) * AlongX) -
+                               (VuVecDot(&Spline->SegDir[i], (VuVec *)&Axis->m[0]) * AlongZ));
         PerpDist[i] = fPerp / Spline->SegMag[i];
-        YDist[i] = FabsBits(((Rel.x * Axis->m[1][0]) + (Rel.y * Axis->m[1][1])) + (Rel.z * Axis->m[1][2]));
-        PlaneDistSqr[i] = AlongZ * AlongZ + AlongX * AlongX;
+        float fY = VuVecDot(&AP, (VuVec *)&Axis->m[1]);
+        YDist[i] = FabsBits(fY);
+        PlaneDistSqr[i] = ((AlongX * AlongX) + (AlongZ * AlongZ));
     }
     BestIndx = -1;
     BestDist = 100.0f;
@@ -1817,24 +1804,23 @@ float FindBestSplineKVal(BIOSPLINE *Spline, VuVec *Pos, int Linear) {
     float BestSegmentFraction;
     float BestDist;
     float Dist;
-    int i;
 
     NumSegments = Spline->NumPoints - 1;
-    for (i = 0; i < NumSegments; i++) {
+    for (int i = 0; i < NumSegments; i++) {
         VuVecSub(&AP, Pos, &Spline->Points[i]);
         SegmentKVal[i] = VuVecDot(&AP, &Spline->SegDir[i]) / Spline->SegMagSqr[i];
         SegmentDist2D[i] = FabsBits(AP.x * Spline->SegDir[i].z - AP.z * Spline->SegDir[i].x) / Spline->SegMag[i];
     }
     BestSegment = -1;
     BestDist = 100.0f;
-    for (i = 0; i < NumSegments; i++) {
+    for (int i = 0; i < NumSegments; i++) {
         if (SegmentDist2D[i] < BestDist && SegmentKVal[i] >= 0.0f && SegmentKVal[i] <= 1.0f) {
             BestSegment = i;
             BestDist = SegmentDist2D[i];
             BestSegmentFraction = SegmentKVal[i];
         }
     }
-    for (i = 1; i < NumSegments; i++) {
+    for (int i = 1; i < NumSegments; i++) {
         if (SegmentKVal[i - 1] > 1.0f && SegmentKVal[i] < 0.0f) {
             Dist = VuVecDist(Pos, &Spline->Points[i]);
             if (Dist < BestDist) {

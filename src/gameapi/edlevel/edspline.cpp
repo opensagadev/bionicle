@@ -697,7 +697,8 @@ int SplineEditor::BezierLinePos(VuVec *pos, VuVec *p1, VuVec *c1, VuVec *p2, VuV
             err = -err;
         }
         if (!(err > Tolerance)) {
-            break;
+            *pos = pnts[5];
+            return 1;
         }
         if (len > dist) {
             t = dt + t;
