@@ -150,6 +150,8 @@ struct Profile {
 
     static TOACFG1 *ToaUpgrade;
 
+    Profile();
+    ~Profile();
     void InitialiseOnce(VARIPTR *Buff, VARIPTR End);
     int BlockingMenuInProgress();
     LOCKITEM *GetLockItem(int Indx, int Y, int X);

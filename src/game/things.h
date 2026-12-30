@@ -49,12 +49,16 @@ struct gamepad_s;
 /* The level buffer's bump pointer (a stub global, gamesys.h's type). */
 extern VARIPTR *DAT_0064ecd0;
 
+/* Empty in the release build. */
+static void NuDebugMsg(const char *fmt, ...) {
+}
+
 struct Thing {
     /* 0x00 vtable */
     /* 0x04 */ thingtype Type;
 
     /* Things come out of the level's buffer (16-byte aligned), zeroed when clear is set;
-     * the deletes are empty. */
+     * delete only reports (what is left of it after the release build's empty NuDebugMsg). */
     static void *operator new(size_t size, int clear) {
         void *mem;
 
@@ -69,6 +73,7 @@ struct Thing {
     }
 
     static void operator delete(void *mem) {
+        NuDebugMsg("VpAllocator delete called !!");
     }
 
     static void operator delete(void *mem, int clear) {

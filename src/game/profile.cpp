@@ -2271,3 +2271,9 @@ int Profile::GetAllAchievements(char *unlocks) {
     }
     return numAchievments;
 }
+
+Profile::Profile() {
+}
+
+Profile::~Profile() {
+}
