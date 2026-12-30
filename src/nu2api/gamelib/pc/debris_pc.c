@@ -587,6 +587,9 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
     }
     if (used && !same) {
         debris_nbatches++;
+        if (debris_nbatches >= 0x200) {
+            return deb;
+        }
     }
     return deb;
 }

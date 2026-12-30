@@ -1938,10 +1938,12 @@ void VFX_Render(int paused) {
                     tm0.m = prod;
                     NuMtxCopy(&m.m, &tm0.m);
                     if (rotated || scale != 1.0f || xscale != 1.0f || yscale != 1.0f || zscale != 1.0f) {
-                        pos.x = m.m._30;
-                        pos.y = m.m._31;
-                        pos.z = m.m._32;
-                        pos.w = m.m._33;
+                        _VUVEC *trans = (_VUVEC *)&m.m._30;
+
+                        pos.x = trans->x;
+                        pos.y = trans->y;
+                        pos.z = trans->z;
+                        pos.w = trans->w;
                         m.m._32 = 0.0f;
                         m.m._31 = 0.0f;
                         m.m._30 = 0.0f;
@@ -1965,13 +1967,15 @@ void VFX_Render(int paused) {
                         m.m._33 = pos.w;
                     }
                     if (vfx_data->VFXList[ivfx->handle].key[ivfx->special_key[j]].flags & VFX_KEY_FLAG_FACEON) {
+                        _VUVEC *trans = (_VUVEC *)&m.m._30;
+
                         key_offset.x = xpos;
                         key_offset.y = ypos;
                         key_offset.z = zpos;
                         key_offset.w = 1.0f;
-                        temp.x = m.m._30;
-                        temp.y = m.m._31;
-                        temp.z = m.m._32;
+                        temp.x = trans->x;
+                        temp.y = trans->y;
+                        temp.z = trans->z;
                         *(_VUVEC *)&m.m._30 = key_offset;
                         VuMtxMult(&m.m, &m.m, &faceon);
                         m.m._30 = temp.x + m.m._30;

@@ -1,18 +1,18 @@
 # BIONICLE Heroes
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 99.822%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 96.785%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,957 / 6,997" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 99.828%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 97.137%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,960 / 6,997" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/bionicle/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/bionicle/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 1,676,264 of 1,731,945 bytes of game code sit in functions that compile to the
+- **Exact match**: 1,682,355 of 1,731,945 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 6,957 of 6,997 game functions. Statically linked libraries are
+- **Functions matched**: by count, 6,960 of 6,997 game functions. Statically linked libraries are
   not counted.
-- 35 more are written but not exact, 0 are not written but have a name, and
+- 32 more are written but not exact, 0 are not written but have a name, and
   5 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 

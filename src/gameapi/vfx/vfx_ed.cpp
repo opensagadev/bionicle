@@ -42,8 +42,8 @@ static unsigned int type_col[8] = {0xff202080, 0xff004080, 0xff008000, 0xff80606
 static NURAND nurand = {3};
 
 /* The level editor's debug drawing (C++, edlevel/eddraw.cpp; references there, pointers here). */
-void EdDrawCross(_VUVEC *pos, float radius, int colour);
-void EdDrawCube(_VUMTX *mtx, float radius, int colour);
+extern "C" void EdDrawCross(_VUVEC *pos, float radius, int colour);
+extern "C" void EdDrawCube(_VUMTX *mtx, float radius, int colour);
 
 /* The editor's colours: text (normal, highlighted) and background. */
 static EDUIATTR vfx_attr = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
@@ -1195,7 +1195,6 @@ void EffectsEdDrawTimeline(void) {
     int rand;
     char cut[256];
     _VUMTX mtx;
-    VFX_KEY *key; /* unused, but it changes the code: 99.86% with it, 99.72% without */
     int HBX;
     float timeline_pos;
 
@@ -1343,24 +1342,18 @@ void EffectsEdDrawTimeline(void) {
         pos.w = testmtx.m._33;
         EdDrawCross(&pos, 1.5f, 0x80808080);
         if (editing_key >= 0) {
+            int row;
             int *d = (int *)&mtx.m;
             int *s = (int *)&editing_vfx->key[editing_key].mtx;
-            d[0] = s[0];
-            d[1] = s[1];
-            d[2] = s[2];
-            d[3] = s[3];
-            d[4] = s[4];
-            d[5] = s[5];
-            d[6] = s[6];
-            d[7] = s[7];
-            d[8] = s[8];
-            d[9] = s[9];
-            d[10] = s[10];
-            d[11] = s[11];
-            d[12] = s[12];
-            d[13] = s[13];
-            d[14] = s[14];
-            d[15] = s[15];
+
+            for (row = 0; row < 4; row++) {
+                d[0] = s[0];
+                d[1] = s[1];
+                d[2] = s[2];
+                d[3] = s[3];
+                d += 4;
+                s += 4;
+            }
             VuMtxMul(&mtx.m, &mtx.m, &testmtx.m);
             pos.x = mtx.m._30;
             pos.y = mtx.m._31;
