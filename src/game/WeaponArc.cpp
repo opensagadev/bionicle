@@ -31,6 +31,9 @@ void NuEmptyFolded();
 extern VuVecData v010;
 #define V010 (*(VuVec *)&v010)
 
+/* Seconds between two damage steps of an arc. */
+static const float WaterDamageTime = 0.15f;
+
 #define DrawDebugLine ((void (*)(VuVec *, VuVec *, int, int, int, float))NuEmptyFolded)
 #define DrawDebugSphere ((void (*)(VuVec *, float, int, int, int, float))NuEmptyFolded)
 
@@ -240,6 +243,11 @@ void WaterArc::Render() {
     }
 }
 
+/* The squared length, as the original's vector header has it (name ours). */
+static __inline float VuVecMagSqr(VuVec *v) {
+    return (v->x * v->x) + (v->y * v->y) + (v->z * v->z);
+}
+
 int WaterArc::Process() {
     int i;
     int j;
@@ -339,10 +347,9 @@ int WaterArc::Process() {
             m_VisiblePoints[i] += sideways * m_Parent->m_SineWobble[(i + 3) % 8] * m_Bullet->BeamAmp;
         }
     }
-    if (!water_fix || m_DamageTime > 0.15f) {
+    if (!water_fix || m_DamageTime > WaterDamageTime) {
         VuVec ray;
         VuVec pos;
-        VuVec rel;
         float fMagSqr;
         float fMin;
         float fDist;
@@ -351,12 +358,12 @@ int WaterArc::Process() {
         for (i = 0; i < m_TargetCount; i++) {
             pos = *(VuVec *)m_TargetArray[i]->Mtx->m[3];
             ray = pos - m_ReferencePoints[0];
-            fMagSqr = (ray.x * ray.x) + ray.z * ray.z + ray.y * ray.y;
+            fMagSqr = VuVecMagSqr(&ray);
             if (fMagSqr < m_FrontEdge * m_FrontEdge && fMagSqr > (m_BackEdge * m_BackEdge) - water_damage_min) {
                 fMin = fMagSqr;
                 for (j = 0; j < m_VisibleCount; j++) {
-                    rel = pos - m_VisiblePoints[j];
-                    fDist = ((rel.x * rel.x) + rel.z * rel.z) + (rel.y * rel.y);
+                    VuVec rel = pos - m_VisiblePoints[j];
+                    fDist = VuVecMagSqr(&rel);
                     if (fDist < fMin) {
                         fMin = fDist;
                     }

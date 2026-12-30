@@ -110,6 +110,10 @@ static __inline bool InMap(char m, char b) {
     return m & b;
 }
 
+static __inline float VuVecDot(const VuVec *a, const VuVec *b) {
+    return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
+}
+
 /* Johnson's distance subalgorithm: the determinants DetCache[set][i] of every subset of the
  * simplex that contains the newest vertex, from the edge and norm caches. */
 inline void GjkSimplex::ComputeDeterminants() {
@@ -118,21 +122,24 @@ inline void GjkSimplex::ComputeDeterminants() {
     for (char i = 0, si = 1; i < 4; i++, si <<= 1) {
         if (InMap(SimplexMap, si)) {
             char s2 = si | LastPoint;
-            DetCache[s2][i] = EdgeCache[LastPointIndex][i].Dot(Simplex[LastPointIndex]);
-            DetCache[s2][LastPointIndex] = Simplex[i].Dot(EdgeCache[i][LastPointIndex]);
+            const VuVec &Newest = Simplex[LastPointIndex];
+            DetCache[s2][i] = VuVecDot(&EdgeCache[LastPointIndex][i], &Newest);
+            const VuVec &Edge = EdgeCache[i][LastPointIndex];
+            const VuVec &Vertex = Simplex[i];
+            DetCache[s2][LastPointIndex] = VuVecDot(&Edge, &Vertex);
             for (char j = 0, sj = 1; j < i; j++, sj <<= 1) {
                 if (InMap(SimplexMap, sj)) {
                     char s3 = sj | s2;
                     char k;
                     k = NormCache[i][j] < NormCache[LastPointIndex][j] ? i : LastPointIndex;
-                    DetCache[s3][j] = DetCache[s2][i] * EdgeCache[k][j].Dot(Simplex[i]) +
-                                      DetCache[s2][LastPointIndex] * Simplex[LastPointIndex].Dot(EdgeCache[k][j]);
+                    DetCache[s3][j] = DetCache[s2][i] * VuVecDot(&EdgeCache[k][j], &Simplex[i]) +
+                                      DetCache[s2][LastPointIndex] * VuVecDot(&EdgeCache[k][j], &Simplex[LastPointIndex]);
                     k = NormCache[j][i] < NormCache[LastPointIndex][i] ? j : LastPointIndex;
-                    DetCache[s3][i] = DetCache[sj | LastPoint][j] * Simplex[j].Dot(EdgeCache[k][i]) +
-                                      DetCache[sj | LastPoint][LastPointIndex] * Simplex[LastPointIndex].Dot(EdgeCache[k][i]);
+                    DetCache[s3][i] = DetCache[sj | LastPoint][j] * VuVecDot(&EdgeCache[k][i], &Simplex[j]) +
+                                      DetCache[sj | LastPoint][LastPointIndex] * VuVecDot(&EdgeCache[k][i], &Simplex[LastPointIndex]);
                     k = NormCache[i][LastPointIndex] < NormCache[j][LastPointIndex] ? i : j;
-                    DetCache[s3][LastPointIndex] = DetCache[sj | si][j] * EdgeCache[k][LastPointIndex].Dot(Simplex[j]) +
-                                                   DetCache[sj | si][i] * EdgeCache[k][LastPointIndex].Dot(Simplex[i]);
+                    DetCache[s3][LastPointIndex] = DetCache[sj | si][j] * VuVecDot(&EdgeCache[k][LastPointIndex], &Simplex[j]) +
+                                                   DetCache[sj | si][i] * VuVecDot(&EdgeCache[k][LastPointIndex], &Simplex[i]);
                 }
             }
         }
@@ -140,17 +147,21 @@ inline void GjkSimplex::ComputeDeterminants() {
     if (PointMap == 15) {
         char k;
         k = NormCache[1][0] < NormCache[2][0] ? (NormCache[1][0] < NormCache[3][0] ? 1 : 3) : (NormCache[2][0] < NormCache[3][0] ? 2 : 3);
-        DetCache[15][0] = DetCache[14][1] * Simplex[1].Dot(EdgeCache[k][0]) + DetCache[14][2] * Simplex[2].Dot(EdgeCache[k][0]) +
-                          DetCache[14][3] * Simplex[3].Dot(EdgeCache[k][0]);
+        DetCache[15][0] = DetCache[14][1] * VuVecDot(&EdgeCache[k][0], &Simplex[1]) +
+                          DetCache[14][2] * VuVecDot(&EdgeCache[k][0], &Simplex[2]) +
+                          DetCache[14][3] * VuVecDot(&EdgeCache[k][0], &Simplex[3]);
         k = NormCache[0][1] < NormCache[2][1] ? (NormCache[0][1] < NormCache[3][1] ? 0 : 3) : (NormCache[2][1] < NormCache[3][1] ? 2 : 3);
-        DetCache[15][1] = DetCache[13][0] * Simplex[0].Dot(EdgeCache[k][1]) + DetCache[13][2] * Simplex[2].Dot(EdgeCache[k][1]) +
-                          DetCache[13][3] * Simplex[3].Dot(EdgeCache[k][1]);
+        DetCache[15][1] = DetCache[13][0] * VuVecDot(&EdgeCache[k][1], &Simplex[0]) +
+                          DetCache[13][2] * VuVecDot(&EdgeCache[k][1], &Simplex[2]) +
+                          DetCache[13][3] * VuVecDot(&EdgeCache[k][1], &Simplex[3]);
         k = NormCache[0][2] < NormCache[1][2] ? (NormCache[0][2] < NormCache[3][2] ? 0 : 3) : (NormCache[1][2] < NormCache[3][2] ? 1 : 3);
-        DetCache[15][2] = DetCache[11][0] * Simplex[0].Dot(EdgeCache[k][2]) + DetCache[11][1] * Simplex[1].Dot(EdgeCache[k][2]) +
-                          DetCache[11][3] * Simplex[3].Dot(EdgeCache[k][2]);
+        DetCache[15][2] = DetCache[11][0] * VuVecDot(&EdgeCache[k][2], &Simplex[0]) +
+                          DetCache[11][1] * VuVecDot(&EdgeCache[k][2], &Simplex[1]) +
+                          DetCache[11][3] * VuVecDot(&EdgeCache[k][2], &Simplex[3]);
         k = NormCache[0][3] < NormCache[1][3] ? (NormCache[0][3] < NormCache[2][3] ? 0 : 2) : (NormCache[1][3] < NormCache[2][3] ? 1 : 2);
-        DetCache[15][3] = DetCache[7][0] * Simplex[0].Dot(EdgeCache[k][3]) + DetCache[7][1] * Simplex[1].Dot(EdgeCache[k][3]) +
-                          DetCache[7][2] * Simplex[2].Dot(EdgeCache[k][3]);
+        DetCache[15][3] = DetCache[7][0] * VuVecDot(&EdgeCache[k][3], &Simplex[0]) +
+                          DetCache[7][1] * VuVecDot(&EdgeCache[k][3], &Simplex[1]) +
+                          DetCache[7][2] * VuVecDot(&EdgeCache[k][3], &Simplex[2]);
     }
 }
 

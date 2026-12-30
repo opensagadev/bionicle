@@ -17,14 +17,31 @@ static __inline float AbsF(float f) {
     return r;
 }
 
-/* position + radius: the compiler flips the y and z lanes' operands, so the source has them
- * the other way round from x (the original's three lanes all load the position first). */
-static VuVec AddPosRadius(const VuVec &a, const VuVec &b) {
-    VuVec r;
-    r.x = a.x + b.x;
-    r.y = b.y + a.y;
-    r.z = b.z + a.z;
+/* The same for a vector's lanes, through an integer register. */
+static __inline float FabsLane(float f) {
+    int i = *(int *)&f;
+    float r;
+
+    *(int *)&r = i & 0x7fffffff;
     return r;
+}
+
+static __inline void VuVecFabs(VuVec &r, const VuVec &v) {
+    r.x = FabsLane(v.x);
+    float y = FabsLane(v.y);
+    float z = FabsLane(v.z);
+    r.y = y;
+    r.z = z;
+}
+
+/* v turned by the matrix's upper three rows. */
+static __inline void VuVecRotate(VuVec &r, const VuVec &v, const VuMtx &m) {
+    float x = (v.x * m.m[0][0]) + (v.y * m.m[1][0]) + (v.z * m.m[2][0]);
+    float y = (v.x * m.m[0][1]) + (v.y * m.m[1][1]) + (v.z * m.m[2][1]);
+    float z = (v.x * m.m[0][2]) + (v.y * m.m[1][2]) + (v.z * m.m[2][2]);
+    r.z = z;
+    r.x = x;
+    r.y = y;
 }
 
 BoxGeom::~BoxGeom() {
@@ -87,31 +104,14 @@ Geom *BoxGeom::Clone() {
 }
 
 void BoxGeom::UpdateMinMax() {
-    VuMtx F;
-    float a01;
-    float a02;
-    float a11;
-    float a12;
-    float a21;
-    float a22;
-    F.m[0][0] = AbsF(Transform->m[0][0]);
-    a01 = AbsF(Transform->m[0][1]);
-    a02 = AbsF(Transform->m[0][2]);
-    F.m[1][0] = AbsF(Transform->m[1][0]);
-    a11 = AbsF(Transform->m[1][1]);
-    a12 = AbsF(Transform->m[1][2]);
-    F.m[2][0] = AbsF(Transform->m[2][0]);
-    a21 = AbsF(Transform->m[2][1]);
-    a22 = AbsF(Transform->m[2][2]);
+    VuMtx FabsTransform;
 
-    float x = (F.m[2][0] * Extents[2] + (F.m[1][0] * Extents[1])) + F.m[0][0] * Extents[0];
-    float y = a21 * Extents[2] + a11 * Extents[1] + a01 * Extents[0];
-    float z = (a22 * Extents[2] + a12 * Extents[1]) + a02 * Extents[0];
-    Radius[2] = z;
-    Radius[0] = x;
-    Radius[1] = y;
+    VuVecFabs(FabsTransform[0], (*Transform)[0]);
+    VuVecFabs(FabsTransform[1], (*Transform)[1]);
+    VuVecFabs(FabsTransform[2], (*Transform)[2]);
+    VuVecRotate(Radius, Extents, FabsTransform);
     VuVec Min = Position() - Radius;
-    VuVec Max = AddPosRadius(Position(), Radius);
+    VuVec Max = Radius + Position();
     if (Proxy) {
         Proxy->SetMinMax(Min, Max);
     }
