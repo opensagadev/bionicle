@@ -17,6 +17,7 @@
 #include "game/download.h"
 #include "game/soundmgr.h"
 #include "gameapi/gui/guimaker/guimaker.h"
+#include "gameapi/gui/gamemenu/apilang.h"
 
 extern "C" {
 #include <stdio.h>

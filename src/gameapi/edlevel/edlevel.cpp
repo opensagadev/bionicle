@@ -48,9 +48,6 @@ EDUIATTR EdLevelAttr = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
 /* The vtables' destructors. */
 // EdStream::`scalar deleting destructor'
 
-__inline EdStream::~EdStream() {
-}
-
 // EditorSettings::`scalar deleting destructor'
 
 LevelEditor::~LevelEditor() {

@@ -198,16 +198,36 @@ class BaseEditor : public CSListLink<BaseEditor> {
     int EditMode;
 
     virtual ~BaseEditor();
-    virtual void Initialise(VARIPTR &mem, VARIPTR &end, int editmode) = 0;
-    virtual char *GetName() = 0;
-    virtual int ReadBlock(DATAPTR *ptr) = 0;
-    virtual void WriteBlock(NUFILE fh) = 0;
-    virtual void Serialise(EdStream &stream) = 0;
-    virtual void Enter() = 0;
-    virtual void Exit() = 0;
-    virtual void Process(EdInputContext &Input) = 0;
-    virtual void Render() = 0;
-    virtual void AddMenuItems(EDUIMENU *menu) = 0;
+    virtual void Initialise(VARIPTR &mem, VARIPTR &end, int editmode);
+
+    virtual char *GetName() {
+        return "";
+    }
+
+    virtual int ReadBlock(DATAPTR *ptr) {
+        return 0;
+    }
+
+    virtual void WriteBlock(NUFILE fh) {
+    }
+
+    virtual void Serialise(EdStream &stream) {
+    }
+
+    virtual void Enter() {
+    }
+
+    virtual void Exit() {
+    }
+
+    virtual void Process(EdInputContext &Input) {
+    }
+
+    virtual void Render() {
+    }
+
+    virtual void AddMenuItems(EDUIMENU *menu) {
+    }
 
     /* gameapi/edlevel/edbase.cpp: the helpers the editors write and read their blocks with. */
     static int blockStart[8];
@@ -255,6 +275,9 @@ class BaseEditorList : public CSListHeaderBaseEditor {
     __inline BaseEditorList() {
     }
 };
+
+__inline EdStream::~EdStream() {
+}
 
 __inline BaseEditor::~BaseEditor() {
 }
