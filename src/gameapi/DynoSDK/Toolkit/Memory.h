@@ -33,7 +33,7 @@ struct Memory {
     static void *AllocLarge(size_t size);
 
     /* DynoMem<T>::operator new for a constant size. */
-    static __inline void *Alloc(size_t size) {
+    static __forceinline void *Alloc(size_t size) {
         int c = ((int)size - 1) / 16;
         if (Memory_Pools[c] == 0) {
             Memory_MemPool->addr += 0xf;
@@ -105,6 +105,17 @@ template <class T, int Early = DynoEarlyNew<T>::value> struct DynoMemSel : DynoM
 template <class T> struct DynoMemSel<T, 1> : DynoMemBase {
     __forceinline static void *operator new(size_t size) {
         return Memory::AllocEarly(size);
+    }
+
+    __forceinline static void *operator new(size_t size, int i) {
+        return DynoMemBase::operator new(size, i);
+    }
+};
+
+/* The same with the allocation that reads the pool's head each time (DynoScene's ConvexMesh). */
+template <class T> struct DynoMemSel<T, 2> : DynoMemBase {
+    __forceinline static void *operator new(size_t size) {
+        return Memory::Alloc(size);
     }
 
     __forceinline static void *operator new(size_t size, int i) {

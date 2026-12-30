@@ -148,3 +148,5 @@ void NuQuatSlerp(NUQUAT *q, NUQUAT *from, NUQUAT *to, float t) {
     q->z = scale0 * from->z + scale1 * to1[2];
     q->w = scale0 * from->w + scale1 * to1[3];
 }
+
+float g_testfloat[4] = {2.0f, 2.0f, 2.0f, 2.0f};

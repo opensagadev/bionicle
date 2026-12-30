@@ -124,14 +124,6 @@ struct WaterWeaponArc : Thing {
     virtual int RemoveDependancies(int DepType, int Id);
     virtual void Process(gamepad_s *GamePad, NUPAD **Pad);
 
-    virtual int IsPointCloseToArc(VuVec &rVec, float fRange) {
-        return 0;
-    }
-
-    virtual int Slot18() {
-        return 0;
-    }
-
     virtual void Render();
     void Trigger(VuVec &rSource, VuVec &rDir, bulletdef_s *bullet, TargetInfo *Owner);
 };

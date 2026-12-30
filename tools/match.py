@@ -35,7 +35,7 @@ BUILD = ROOT / "build"
 COMPILER = compilers.get(settings.COMPILER)
 VC8 = Path(os.environ.get("VC8", ROOT / progress.TOOLCHAIN / COMPILER.folder))
 WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / COMPILER.sdk))
-DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / "dxsdk"))
+DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / progress.DXSDK))
 MODULE = settings.NAME
 VERSION = "original"  # the build res/orig/ holds; a game with a second one gives it another name
 FUNCTIONS, ENDS = ROOT / "config/functions.tsv", ROOT / "config/retail-hashes.csv"
@@ -49,25 +49,26 @@ CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/
 # Files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
 # one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
 EXCEPTIONS = {
-    # The game inlines only what its source marks as inline: with /Ob2 callers of small plain functions differ.
-    "": {"/O2": "/O2 /Ob1"},
     "gameapi": {"/O2": "/O2 /Op"},
     "gameapi/DynoSDK": {"/Op": ""},
-    # Clone expands the shape's plain constructor in these.
-    "gameapi/DynoSDK/Geoms/BoxGeom.cpp": {"/Ob1": "/Ob2"},
-    "gameapi/DynoSDK/Geoms/CompoundGeom.cpp": {"/Ob1": "/Ob2"},
-    "gameapi/DynoSDK/Geoms/SphereGeom.cpp": {"/Ob1": "/Ob2"},
-    # The same for a plain destructor and TimeOfImpact's helper.
-    "gameapi/DynoSDK/Geoms/Geom.cpp": {"/Ob1": "/Ob2"},
-    "gameapi/DynoSDK/Gjk/GjkConvex.cpp": {"/Ob1": "/Ob2"},
-    # It expands the plain function eduiMenuDetach in six callers, which no other file does.
-    "gameapi/edtools/edui.c": {"/Ob1": "/Ob2"},
-    # MenuDrawVideoConfirm expands the plain function MenuApplyVideoMode.
-    "gameapi/gui/gamemenu/apivideo.c": {"/Ob1": "/Ob2"},
-    # MenuDrawControls expands NuInputKeyName, and GetButtonIconString doesn't.
-    "gameapi/gui/gamemenu/apiinput.cpp": {"/Ob1": "/Ob2"},
+    # These hold functions from more than one file of the original, or miss callers that were in theirs: the plain /O2 of
+    # the other files would expand small functions which the game calls.
+    "game/GenWeapon.cpp": {"/O2": "/O2 /Ob1"},
+    "game/debug.cpp": {"/O2": "/O2 /Ob1"},
+    "game/jiggy.cpp": {"/O2": "/O2 /Ob1"},
+    "game/target.cpp": {"/O2": "/O2 /Ob1"},
+    "gameapi/DynoSDK/Engine/DynoScene.cpp": {"/O2": "/O2 /Ob1"},
+    "gameapi/DynoSDK/Engine/RigidMass.cpp": {"/O2": "/O2 /Ob1"},
+    "gameapi/rtl/rtl.c": {"/O2": "/O2 /Ob1"},
+    "nu2api/nu3d/pc/numtl.c": {"/O2": "/O2 /Ob1"},
+    "nu2api/nu3d/pc/nutex.c": {"/O2": "/O2 /Ob1"},
+    "nu2api/nu3d/pc/shader_parser.cpp": {"/O2": "/O2 /Ob1"},
+    "nu2api/nucore/nudbgprint.c": {"/O2": "/O2 /Ob1"},
+    "nu2api/nucore/nustring.c": {"/O2": "/O2 /Ob1"},
+    "nu2api/nufmv/pc/Bink": {"/O2": "/O2 /Ob1"},
+    "nu2api/nusound3/pc": {"/O2": "/O2 /Ob1"},
     # The PC layer is built without optimization, with frame pointers, and with one copy of each string.
-    "nu2api/nuwin32": {"/O2": "/Od /GF", "/Ob1": "/Ob0", "/Oy": ""},
+    "nu2api/nuwin32": {"/O2": "/Od /GF", "/Oy": ""},
 }
 
 

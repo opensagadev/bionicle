@@ -343,7 +343,7 @@ void NuAnimCurve2SetApplyToMatrix_3(ANI3_ANIMHEADER *animdata, int NodeNum, floa
 
 /* NuMtxCopy as the original inlined it at the identity copies of NuAnimBuffEvaluate_3 (the
  * copy from the joint's orient stays a call); the header's `static` one is never inlined. */
-static __forceinline void NuMtxCopyInl(NUMTX *dst, NUMTX *src) {
+static void NuMtxCopyInl(NUMTX *dst, NUMTX *src) {
     dst->_00 = src->_00;
     dst->_01 = src->_01;
     dst->_02 = src->_02;
@@ -395,7 +395,8 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
     anim_buff = anim_buff2 != NULL ? anim_buff2 : globalbuffer;
     if (NULL != AnimBuffEvalData && AnimBuffEvalJoint != NULL) {
         memset(cb_data_array, 0, hgobj->num_joints * sizeof(void *));
-        for (i = 0; NULL != AnimBuffEvalData[i]; i++) {
+        i = 0;
+        while (NULL != AnimBuffEvalData[i]) {
             cindex = AnimBuffEvalJoint[i];
             if (0 <= cindex && cindex < hgobj->num_joint_ixs) {
                 cindex = hgobj->joint_ixs[cindex];
@@ -403,6 +404,7 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
                     cb_data_array[cindex] = AnimBuffEvalData[i];
                 }
             }
+            i++;
         }
     }
     WT = mtx_array;

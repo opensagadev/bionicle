@@ -6,6 +6,7 @@ extern "C" {
 #include "nu2api/nucore/nupad.h"
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuspecial.h"
+#include "gameapi/edtools/edcam.h"
 #include "gameapi/edtools/edui.h"
 }
 #include "gameapi/DynoSDK/VuVec.h"
@@ -42,10 +43,7 @@ class EdRef : public CSListLink<EdRef> {
 
     /* The PS2's MemBufferAllocator base: placement into a MemoryBuffer, 16-byte aligned. */
     static void *operator new(size_t size, MemoryBuffer *Buffer) {
-        void *Mem = (void *)((Buffer->MemPtr->intaddr + 0xf) & ~0xf);
-
-        Buffer->MemPtr->intaddr = ((Buffer->MemPtr->intaddr + 0xf) & ~0xf) + size;
-        return Mem;
+        return operator new(size, *Buffer->MemPtr);
     }
 
     static void operator delete(void *, MemoryBuffer *) {
@@ -126,6 +124,15 @@ class EdBitToggleControl : public EdControl {
     BITFLAG *BitFlags;
 
     EdBitToggleControl(BITFLAG *bitFlags);
+
+    void GetVal(int &i) {
+        pRef->GetMemberData(pObject, EdType_Int, &i, 0);
+    }
+
+    void SetVal(int &i) {
+        pRef->SetMemberData(pObject, EdType_Int, &i, 0);
+    }
+
     virtual void AddMenuItem(EDUIMENU *menu, EdRef *Ref, void *Object);
 };
 
@@ -243,7 +250,13 @@ class LevelEditor {
 
     LevelEditor();
     ~LevelEditor();
-    void SetCursorPos(VuVec &pos);
+
+    /* Moves the editor's cursor, and the editor camera with it (name ours). */
+    void SetCursorPos(VuVec &pos) {
+        edCursorPos = pos;
+        edcamSetPos((NUVEC *)&edCursorPos);
+    }
+
     void SetPadText(int bits, char *text);
     void DrawInfoText(char **text, int lines, int sx, int sy, int sw, int sh, int fntcol, int bkgcol);
     void DrawButtonText(char **text, int lines, int sx, int sy, int sw, int sh, int fntcol, int bkgcol);

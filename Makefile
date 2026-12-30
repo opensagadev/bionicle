@@ -89,10 +89,10 @@ next:
 brief:
 	tools/decomp.py brief $(FUNC)
 
-# fetch + verify the compiler of config/game.json, the August 2007 DirectX SDK and wibo, which runs
+# fetch + verify the compiler of config/game.json, the April 2006 DirectX SDK and wibo, which runs
 # the compiler, into $(TOOLCHAIN)/
 vc8:
-	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) $(MSVC) dxsdk wibo
+	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) $(MSVC) dxsdk-apr2006 wibo
 	python3 tools/decomp-tools/vc8/casefold.py $(TOOLCHAIN) src
 
 # print progress. Reads tracked files only: the same numbers with or without

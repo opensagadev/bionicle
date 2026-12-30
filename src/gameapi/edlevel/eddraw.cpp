@@ -93,59 +93,41 @@ void EdDrawCube(VuMtx &Mtx, float Radius, int Colour) {
 }
 
 void EdDrawSphere(VuVec &pos, float radius, float f, int colour) {
-    VuVec P0;
     typedef void (*linefn)(float, float, float, float, float, float, int);
-    int a;
-    int b;
-    int k;
+    int i;
+    int xrot;
     float r0;
-    int sa;
     float r1;
     float y0;
     float y1;
-    float CosXRot;
-    float SinXRot;
+    VuVec P0;
     VuVec P1;
 
-    a = 0;
-    for (sa = 0x7000; sa > -0x1000; sa -= 0x1000) {
-        if (sa > 0x3000) {
-            r0 = radius * NuTrigTable[(a >> 1) & 0x7fff];
-        } else {
-            r0 = radius * NuTrigTable[(sa + 0x1000 >> 1) & 0x7fff];
-        }
-        if (sa > 0x4000) {
-            b = a + 0x1000;
-        } else {
-            b = sa;
-        }
-        r1 = radius * NuTrigTable[(b >> 1) & 0x7fff];
+    for (i = 0; i < 8; i++) {
+        r0 = i < 4 ? NU_SIN_LUT(i * 0x1000) * radius : NU_SIN_LUT(0x8000 - i * 0x1000) * radius;
+        r1 = i < 3 ? NU_SIN_LUT((i + 1) * 0x1000) * radius : NU_SIN_LUT(0x8000 - (i + 1) * 0x1000) * radius;
         y0 = NuFsqrt(radius * radius - r0 * r0) * f;
         y1 = NuFsqrt(radius * radius - r1 * r1) * f;
-        if (sa < 0x3000) {
+        if (i > 4) {
             y0 = -y0;
         }
-        if (sa < 0x4000) {
+        if (i > 3) {
             y1 = -y1;
         }
         y0 += pos.y;
-        float py = pos.y;
-        for (k = 0; k < 0x10000; k += 0x2000) {
-            CosXRot = NuTrigTable[(k + 0x4000 >> 1) & 0x7fff];
-            SinXRot = NuTrigTable[(k >> 1) & 0x7fff];
-            P0.z = SinXRot * r0 + pos.z;
-            P0.x = CosXRot * r0 + pos.x;
-            P1.z = SinXRot * r1 + pos.z;
-            P1.x = CosXRot * r1 + pos.x;
-            ((linefn)NuEmptyFolded)(P0.x, y0, P0.z, P1.x, y1 + py, P1.z, colour);
-            if (sa != 0x7000) {
-                CosXRot = NuTrigTable[(k + 0x6000 >> 1) & 0x7fff];
-                SinXRot = NuTrigTable[(k + 0x2000 >> 1) & 0x7fff];
-                P1.z = SinXRot * r0 + pos.z;
-                P1.x = CosXRot * r0 + pos.x;
-                ((linefn)NuEmptyFolded)(P0.x, y0, P0.z, P1.x, y0, P1.z, colour);
+        y1 += pos.y;
+        for (xrot = 0; xrot < 0x10000; xrot += 0x2000) {
+            float CosXRot = NU_COS_LUT(xrot);
+            float SinXRot = NU_SIN_LUT(xrot);
+            P0 = VuVec(CosXRot * r0 + pos.x, y0, SinXRot * r0 + pos.z);
+            P1 = VuVec(CosXRot * r1 + pos.x, y1, SinXRot * r1 + pos.z);
+            ((linefn)NuEmptyFolded)(P0.x, P0.y, P0.z, P1.x, P1.y, P1.z, colour);
+            if (i != 0) {
+                CosXRot = NU_COS_LUT(xrot + 0x2000);
+                SinXRot = NU_SIN_LUT(xrot + 0x2000);
+                P1 = VuVec(CosXRot * r0 + pos.x, y0, SinXRot * r0 + pos.z);
+                ((linefn)NuEmptyFolded)(P0.x, P0.y, P0.z, P1.x, P1.y, P1.z, colour);
             }
         }
-        a += 0x1000;
     }
 }

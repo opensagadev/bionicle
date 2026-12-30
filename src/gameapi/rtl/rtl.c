@@ -101,6 +101,7 @@ static float camscale_factor = 0.1f;
 static float min_r = 1.0f;
 
 static float def_fr = 2.0f;
+char *tempenv[3] = {"foo", "bar", 0};
 
 /* The help text shown for each control layout and mode. */
 static char *help_txt[2][6] = {
@@ -795,6 +796,7 @@ static __inline RTL *rtlNextLight(RTL *rtl, RTLSET *set, char *bucket, int *buck
  * accumulated. identity is -1 or an association id (bit 4 set: only lights that have an
  * assoc id). */
 static void rtlApplySetScaleLoop(RTLSET *set, RTLIDATA *l, NUVEC *pos, int identity) {
+    NUCOLOUR3 *hicol;
     int ident_exclusive;
     RTL *rtl;
     float d;
@@ -896,11 +898,13 @@ static void rtlApplySetScaleLoop(RTLSET *set, RTLIDATA *l, NUVEC *pos, int ident
                         if (d < rtl->fr * rtl->fr) {
                             if (rtl->fr <= rtl->r) {
                                 i = 1.0f;
+                                hicol = &rtl->hicol;
                             } else {
                                 root_d = NuFsqrt(d);
                                 i = 1.0f - MAX(0.0f, MIN(1.0f, (root_d - rtl->r) / (rtl->fr - rtl->r)));
+                                hicol = &rtl->hicol;
                             }
-                            if (i != 0.0f && i >= l->lgt_i[2] && (rtl->hicol.r != 0.0f || rtl->hicol.g != 0.0f || rtl->hicol.b != 0.0f)) {
+                            if (i != 0.0f && i >= l->lgt_i[2] && (hicol->r != 0.0f || hicol->g != 0.0f || hicol->b != 0.0f)) {
                                 InsertLight(rtl, l, i);
                             }
                             if (pos != NULL && rtl->has_specular) {
@@ -1473,9 +1477,9 @@ static void RefreshUI(void) {
         eduiItemSliderSetValEx(fogendpsp_item, curr_fog->psp_end, 0, 0);
         eduiItemSliderSetValEx(fogstart_item, curr_fog->start, 0, 0);
         eduiItemSliderSetValEx(fogend_item, curr_fog->end, 0, 0);
-        eduiItemSliderSetValEx(dof_fstop_item, (float)curr_fog->dof_fstop / 10.0f, 0, 0);
+        eduiItemSliderSetValEx(dof_fstop_item, ((float)curr_fog->dof_fstop) / 10.0f, 0, 0);
         eduiItemSliderSetValEx(hazedensity_item, (float)(curr_fog->haze >> 24), 0, 0);
-        eduiItemSliderSetValEx(blurdensity_item, (float)curr_fog->blur * 0.0078125f, 0, 0);
+        eduiItemSliderSetValEx(blurdensity_item, ((float)curr_fog->blur) * 0.0078125f, 0, 0);
         fog_item->disabled = 0;
         fog_copy_item->disabled = 0;
     }
@@ -3863,3 +3867,8 @@ void edrtlRender(void) {
     NuQFntPopCoordinateSystem();
     NuQFntPopPrintMode();
 }
+
+/* The editor's registration. */
+EDREG edrtldesc = {
+    NULL,        NULL, "Realtime Light Editor", edrtlInit, NuEmptyFolded, edrtlEnter, edrtlLeave, NULL, NULL, NULL, 0x2e6c7472, edrtlProc,
+    edrtlRender, 0};

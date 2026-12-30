@@ -33,6 +33,8 @@ static __inline float GCutFabs(float f) {
 /* Streaming cutscenes share this many load buffers (2: each gets one of its own). */
 int NumCommonStreamingBuffers = 2;
 
+int gcutSoundVol = 100;
+int gcutSoundMusVol = 30;
 int NuGCutAudioStream = -1;
 
 /* The curves NuGCutLocatorIsVisble_3 extracts: the visibility curve of a 4-curve
@@ -40,6 +42,8 @@ int NuGCutAudioStream = -1;
 signed char CurveFilterSFX[2] = {3, -1};
 
 signed char CurveFilterLOCATOR[3] = {6, 7, -1};
+float BlinkU[4] = {0.0f, 0.5f, 0.0f, 0.5f};
+float BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 
 static instNUGCUTSCENE *background_cutscene_instances;
 
@@ -89,6 +93,7 @@ static int do_rigids = 1;
 static int do_chars = 1;
 
 static int do_locator = 1;
+static int DAT_00617134 = 2;
 
 static int cutscene_synchro_counter;
 
@@ -583,21 +588,9 @@ float *NuGCutLocatorCalcMtx(NUGCUTLOCATOR *locator, float current_frame, NUMTX *
         curves = locator->anim->curves;
         curveflags = locator->anim->curveflags;
         if (*locator->anim->curvesetflags & 1) {
-            if (curveflags[3] == 0) {
-                r.x = curves[3].data.constant;
-            } else {
-                r.x = NuAnimCurve2CalcValEx(&curves[3], atime, curveflags[3]);
-            }
-            if (curveflags[4] == 0) {
-                r.y = curves[4].data.constant;
-            } else {
-                r.y = NuAnimCurve2CalcValEx(&curves[4], atime, curveflags[4]);
-            }
-            if (curveflags[5] == 0) {
-                r.z = curves[5].data.constant;
-            } else {
-                r.z = NuAnimCurve2CalcValEx(&curves[5], atime, curveflags[5]);
-            }
+            r.x = NuAnimCurve2CalcVal(&curves[3], atime, curveflags[3]);
+            r.y = NuAnimCurve2CalcVal(&curves[4], atime, curveflags[4]);
+            r.z = NuAnimCurve2CalcVal(&curves[5], atime, curveflags[5]);
             rf.x = (int)(r.x * 10430.378f);
             rf.y = (int)(r.y * 10430.378f);
             rf.z = (int)(r.z * 10430.378f);
@@ -605,21 +598,9 @@ float *NuGCutLocatorCalcMtx(NUGCUTLOCATOR *locator, float current_frame, NUMTX *
         } else {
             NuMtxSetIdentity(mtx);
         }
-        if (curveflags[0] == 0) {
-            t.x = curves[0].data.constant;
-        } else {
-            t.x = NuAnimCurve2CalcValEx(&curves[0], atime, curveflags[0]);
-        }
-        if (curveflags[1] == 0) {
-            t.y = curves[1].data.constant;
-        } else {
-            t.y = NuAnimCurve2CalcValEx(&curves[1], atime, curveflags[1]);
-        }
-        if (curveflags[2] == 0) {
-            t.z = curves[2].data.constant;
-        } else {
-            t.z = NuAnimCurve2CalcValEx(&curves[2], atime, curveflags[2]);
-        }
+        t.x = NuAnimCurve2CalcVal(&curves[0], atime, curveflags[0]);
+        t.y = NuAnimCurve2CalcVal(&curves[1], atime, curveflags[1]);
+        t.z = NuAnimCurve2CalcVal(&curves[2], atime, curveflags[2]);
         NuMtxTranslate(mtx, &t);
         GCUT_FLIPMTX(mtx);
         NuMtxTranslate(mtx, (NUVEC *)&locator->mtx._30);
@@ -661,11 +642,11 @@ int NuGCutLocatorIsVisble(NUGCUTLOCATOR *locator, float current_frame, NUANIMTIM
         curves = locator->anim->curves;
         curveflags = locator->anim->curveflags;
         if (locator->anim->ncurves == 4) {
-            is_visible = (int)(curveflags[3] == 0 ? curves[3].data.constant : NuAnimCurve2CalcValEx(&curves[3], atime, curveflags[3]));
+            is_visible = (int)(NuAnimCurve2CalcVal(&curves[3], atime, curveflags[3]));
         } else {
-            is_visible = (int)(curveflags[7] == 0 ? curves[7].data.constant : NuAnimCurve2CalcValEx(&curves[7], atime, curveflags[7]));
+            is_visible = (int)(NuAnimCurve2CalcVal(&curves[7], atime, curveflags[7]));
             if (is_visible && rate != NULL) {
-                *rate = curveflags[6] == 0 ? curves[6].data.constant : NuAnimCurve2CalcValEx(&curves[6], atime, curveflags[6]);
+                *rate = NuAnimCurve2CalcVal(&curves[6], atime, curveflags[6]);
             }
         }
     } else {
@@ -1136,21 +1117,9 @@ void NuGCutRigidCalcMtx(NUGCUTRIGID *rigid, float current_frame, NUMTX *mtx) {
         curvesetflags = *rigid->anim->curvesetflags;
         NuAnimData2CalcTime(rigid->anim, current_frame, &atime);
         if (curvesetflags & 1) {
-            if (curveflags[3] == 0) {
-                r.x = curves[3].data.constant;
-            } else {
-                r.x = NuAnimCurve2CalcValEx(&curves[3], &atime, curveflags[3]);
-            }
-            if (curveflags[4] == 0) {
-                r.y = curves[4].data.constant;
-            } else {
-                r.y = NuAnimCurve2CalcValEx(&curves[4], &atime, curveflags[4]);
-            }
-            if (curveflags[5] == 0) {
-                r.z = curves[5].data.constant;
-            } else {
-                r.z = NuAnimCurve2CalcValEx(&curves[5], &atime, curveflags[5]);
-            }
+            r.x = NuAnimCurve2CalcVal(&curves[3], &atime, curveflags[3]);
+            r.y = NuAnimCurve2CalcVal(&curves[4], &atime, curveflags[4]);
+            r.z = NuAnimCurve2CalcVal(&curves[5], &atime, curveflags[5]);
             rf.x = (int)(r.x * 10430.378f);
             rf.y = (int)(r.y * 10430.378f);
             rf.z = (int)(r.z * 10430.378f);
@@ -1159,38 +1128,14 @@ void NuGCutRigidCalcMtx(NUGCUTRIGID *rigid, float current_frame, NUMTX *mtx) {
             NuMtxSetIdentity(mtx);
         }
         if (curvesetflags & 8) {
-            if (curveflags[6] == 0) {
-                scale.x = curves[6].data.constant;
-            } else {
-                scale.x = NuAnimCurve2CalcValEx(&curves[6], &atime, curveflags[6]);
-            }
-            if (curveflags[7] == 0) {
-                scale.y = curves[7].data.constant;
-            } else {
-                scale.y = NuAnimCurve2CalcValEx(&curves[7], &atime, curveflags[7]);
-            }
-            if (curveflags[8] == 0) {
-                scale.z = curves[8].data.constant;
-            } else {
-                scale.z = NuAnimCurve2CalcValEx(&curves[8], &atime, curveflags[8]);
-            }
+            scale.x = NuAnimCurve2CalcVal(&curves[6], &atime, curveflags[6]);
+            scale.y = NuAnimCurve2CalcVal(&curves[7], &atime, curveflags[7]);
+            scale.z = NuAnimCurve2CalcVal(&curves[8], &atime, curveflags[8]);
             NuMtxPreScale(mtx, &scale);
         }
-        if (curveflags[0] == 0) {
-            t.x = curves[0].data.constant;
-        } else {
-            t.x = NuAnimCurve2CalcValEx(&curves[0], &atime, curveflags[0]);
-        }
-        if (curveflags[1] == 0) {
-            t.y = curves[1].data.constant;
-        } else {
-            t.y = NuAnimCurve2CalcValEx(&curves[1], &atime, curveflags[1]);
-        }
-        if (curveflags[2] == 0) {
-            t.z = curves[2].data.constant;
-        } else {
-            t.z = NuAnimCurve2CalcValEx(&curves[2], &atime, curveflags[2]);
-        }
+        t.x = NuAnimCurve2CalcVal(&curves[0], &atime, curveflags[0]);
+        t.y = NuAnimCurve2CalcVal(&curves[1], &atime, curveflags[1]);
+        t.z = NuAnimCurve2CalcVal(&curves[2], &atime, curveflags[2]);
         NuMtxTranslate(mtx, &t);
         GCUT_FLIPMTX(mtx);
         NuMtxTranslate(mtx, (NUVEC *)&rigid->mtx._30);
@@ -1506,13 +1451,13 @@ void NuGCutCharAnimProcess(NUGCUTCHAR *cutchar, float current_frame, NUMTX *mtx,
         curveflags = cutchar->char_anim->curveflags;
         curvesetflags = *cutchar->char_anim->curvesetflags;
         if (cutchar->char_anim->ncurves > 6) {
-            *is_visible = (int)(curveflags[6] == 0 ? curves[6].data.constant : NuAnimCurve2CalcValEx(&curves[6], &atime, curveflags[6]));
+            *is_visible = (int)(NuAnimCurve2CalcVal(&curves[6], &atime, curveflags[6]));
         } else {
             *is_visible = cutchar->flags & 1;
         }
         if (animix != NULL) {
             if (cutchar->char_anim->ncurves > 7) {
-                fanimix = curveflags[7] == 0 ? curves[7].data.constant : NuAnimCurve2CalcValEx(&curves[7], &atime, curveflags[7]);
+                fanimix = NuAnimCurve2CalcVal(&curves[7], &atime, curveflags[7]);
                 if (fanimix < 0.0f) {
                     *animix = 0xff;
                 } else {
@@ -1524,8 +1469,7 @@ void NuGCutCharAnimProcess(NUGCUTCHAR *cutchar, float current_frame, NUMTX *mtx,
             if (startframe != NULL) {
                 if (*animix != 0 && *animix != 0xff) {
                     if (cutchar->char_anim->ncurves > 10) {
-                        *startframe =
-                            curveflags[10] == 0 ? curves[10].data.constant : NuAnimCurve2CalcValEx(&curves[10], &atime, curveflags[10]);
+                        *startframe = NuAnimCurve2CalcVal(&curves[10], &atime, curveflags[10]);
                     } else {
                         *startframe = cutchar->startframe;
                     }
@@ -1539,28 +1483,15 @@ void NuGCutCharAnimProcess(NUGCUTCHAR *cutchar, float current_frame, NUMTX *mtx,
         if (*is_visible) {
             if (layerbits != NULL) {
                 if (cutchar->char_anim->ncurves > 11) {
-                    *layerbits =
-                        (int)(curveflags[11] == 0 ? curves[11].data.constant : NuAnimCurve2CalcValEx(&curves[11], &atime, curveflags[11]));
+                    *layerbits = (int)(NuAnimCurve2CalcVal(&curves[11], &atime, curveflags[11]));
                 } else {
                     *layerbits = -1;
                 }
             }
             if (curvesetflags & 1) {
-                if (curveflags[3] == 0) {
-                    r.x = curves[3].data.constant;
-                } else {
-                    r.x = NuAnimCurve2CalcValEx(&curves[3], &atime, curveflags[3]);
-                }
-                if (curveflags[4] == 0) {
-                    r.y = curves[4].data.constant;
-                } else {
-                    r.y = NuAnimCurve2CalcValEx(&curves[4], &atime, curveflags[4]);
-                }
-                if (curveflags[5] == 0) {
-                    r.z = curves[5].data.constant;
-                } else {
-                    r.z = NuAnimCurve2CalcValEx(&curves[5], &atime, curveflags[5]);
-                }
+                r.x = NuAnimCurve2CalcVal(&curves[3], &atime, curveflags[3]);
+                r.y = NuAnimCurve2CalcVal(&curves[4], &atime, curveflags[4]);
+                r.z = NuAnimCurve2CalcVal(&curves[5], &atime, curveflags[5]);
                 rf.x = (int)(r.x * 10430.378f);
                 rf.y = (int)(r.y * 10430.378f);
                 rf.z = (int)(r.z * 10430.378f);
@@ -1568,35 +1499,23 @@ void NuGCutCharAnimProcess(NUGCUTCHAR *cutchar, float current_frame, NUMTX *mtx,
             } else {
                 NuMtxSetIdentity(mtx);
             }
-            if (curveflags[0] == 0) {
-                t.x = curves[0].data.constant;
-            } else {
-                t.x = NuAnimCurve2CalcValEx(&curves[0], &atime, curveflags[0]);
-            }
-            if (curveflags[1] == 0) {
-                t.y = curves[1].data.constant;
-            } else {
-                t.y = NuAnimCurve2CalcValEx(&curves[1], &atime, curveflags[1]);
-            }
-            if (curveflags[2] == 0) {
-                t.z = curves[2].data.constant;
-            } else {
-                t.z = NuAnimCurve2CalcValEx(&curves[2], &atime, curveflags[2]);
-            }
+            t.x = NuAnimCurve2CalcVal(&curves[0], &atime, curveflags[0]);
+            t.y = NuAnimCurve2CalcVal(&curves[1], &atime, curveflags[1]);
+            t.z = NuAnimCurve2CalcVal(&curves[2], &atime, curveflags[2]);
             NuMtxTranslate(mtx, &t);
             GCUT_FLIPMTX(mtx);
             scale = NuMtxGetScale(&cutchar->mtx);
             NuMtxPreScale(mtx, &scale);
             if (animrate != NULL) {
                 if (cutchar->char_anim->ncurves > 9) {
-                    *animrate = curveflags[9] == 0 ? curves[9].data.constant : NuAnimCurve2CalcValEx(&curves[9], &atime, curveflags[9]);
+                    *animrate = NuAnimCurve2CalcVal(&curves[9], &atime, curveflags[9]);
                 } else {
                     *animrate = cutchar->animrate;
                 }
             }
             if (blendframes != NULL) {
                 if (cutchar->char_anim->ncurves > 8) {
-                    *blendframes = curveflags[8] == 0 ? curves[8].data.constant : NuAnimCurve2CalcValEx(&curves[8], &atime, curveflags[8]);
+                    *blendframes = NuAnimCurve2CalcVal(&curves[8], &atime, curveflags[8]);
                 } else {
                     *blendframes = cutchar->blendframes;
                 }
@@ -2112,16 +2031,19 @@ static void instNuGCutTriggerSysUpdate(instNUGCUTSCENE *icutscene, float current
     NUGCUTTRIGGER *cuttrig;
     unsigned char value;
 
-    cuttrigsys = icutscene->cutscene->triggersys;
     icuttrigsys = icutscene->itriggersys;
+    cuttrigsys = icutscene->cutscene->triggersys;
     for (i = 0; i < cuttrigsys->ntriggers; i++) {
         cuttrig = &cuttrigsys->triggers[i];
-        if (cuttrig->enableflag1anim != NULL &&
-            StateAnimEvaluate(cuttrig->enableflag1anim, (unsigned char *)&icuttrigsys->itriggers[i].next_ix, &value, current_frame)) {
-            if (value) {
-                icuttrigsys->itriggersys->itriggers[cuttrig->ix].enableflags |= 1;
-            } else {
-                icuttrigsys->itriggersys->itriggers[cuttrig->ix].enableflags &= ~1;
+        if (cuttrig->enableflag1anim != NULL) {
+            instNUGCUTTRIGGER *icuttrig = &icuttrigsys->itriggers[i];
+
+            if (StateAnimEvaluate(cuttrig->enableflag1anim, (unsigned char *)&icuttrig->next_ix, &value, current_frame)) {
+                if (value) {
+                    icuttrigsys->itriggersys->itriggers[cuttrig->ix].enableflags |= 1;
+                } else {
+                    icuttrigsys->itriggersys->itriggers[cuttrig->ix].enableflags &= ~1;
+                }
             }
         }
     }

@@ -23,4 +23,6 @@ inline Geom *SceneManager::RayCast(VuVec &Origin, VuVec &Dir, float &Tofi, int F
     return g;
 }
 
+#include "game/scenemgr_raylength.h"
+
 #endif

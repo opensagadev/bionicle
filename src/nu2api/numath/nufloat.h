@@ -4,6 +4,8 @@
 
 #include <math.h>
 
+#define SQR(x) ((x) * (x))
+
 float NuFsqrt(float f);
 float NuFsign(float f);
 int NuEquiv(float f1, float f2);

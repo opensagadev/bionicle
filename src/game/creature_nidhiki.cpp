@@ -23,6 +23,7 @@ static int BossWaveOffset = -1;
 static int BossFinalWave = -1;
 static int ConstractionDmg = -1;
 static int ShotDmg = -1;
+static int DAT_005f9b98 = -1;
 static int DeathThroesState = -1;
 static int RearUpState = -1;
 static int KnockDownState = -1;

@@ -155,13 +155,10 @@ struct VuMtxAt : VuMtx {
 };
 
 __declspec(noinline) inline void VuMtxAt::SetIdentityAt(VuVec &pos) {
-    m[0][3] = m[0][2] = m[0][1] = 0.0f;
-    m[0][0] = 1.0f;
-    m[1][3] = m[1][2] = m[1][0] = 0.0f;
-    m[1][1] = 1.0f;
-    m[2][3] = m[2][1] = m[2][0] = 0.0f;
-    m[2][2] = 1.0f;
-    ((VuVec *)m[3])->Set(pos.x, pos.y, pos.z);
+    (*this)[0].Set(1.0f, 0.0f, 0.0f, 0.0f);
+    (*this)[1].Set(0.0f, 1.0f, 0.0f, 0.0f);
+    (*this)[2].Set(0.0f, 0.0f, 1.0f, 0.0f);
+    (*this)[3].Set(pos.x, pos.y, pos.z);
 }
 
 struct gamepad_s;

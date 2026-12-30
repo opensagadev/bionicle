@@ -32,7 +32,7 @@ extern "C" float MENUSCALE;
 extern char DAT_00651d8c[16];
 extern "C" int MenuLoadOccurred;
 extern float FRAMETIME;
-extern float DAT_0069a9bc;
+extern float CALCPOW_0_15f;
 void NuEmptyFolded();
 int ZonePirakaType(int Type);
 
@@ -77,7 +77,7 @@ int Profile::BlockingMenuInProgress() {
     return 0;
 }
 
-int __stdcall Profile::UpdateState(LOCKITEM *LockItem) {
+int Profile::UpdateState(LOCKITEM *LockItem) {
     int OldLocked = LockItem->Locked;
     int i;
 
@@ -94,7 +94,7 @@ int __stdcall Profile::UpdateState(LOCKITEM *LockItem) {
     return 0;
 }
 
-__inline LOCKITEM *Profile::GetLockItem(int Indx, int Y, int X) {
+LOCKITEM *Profile::GetLockItem(int Indx, int Y, int X) {
     LEVELSAVAIL *Avail = Game.LevelsAvailable;
     int numLevels = Avail->NumLevelsAvail;
     int i;
@@ -230,7 +230,7 @@ int Profile::GetRequirement(int Indx, int Y, int X, int Requirement) {
     return AchievmentsUnlocked[Y * 7 + X];
 }
 
-__inline int Profile::GetLocked(int Indx, int Y, int X) {
+int Profile::GetLocked(int Indx, int Y, int X) {
     int i;
     int id;
     int numLevels = Game.LevelsAvailable->NumLevelsAvail;
@@ -284,7 +284,7 @@ void Profile::SetPrefWideScreen(int Val) {
     Preferences.WideScreenMode = Val;
 }
 
-__inline int Profile::GetPirakaUnlocked(int Slot) {
+int Profile::GetPirakaUnlocked(int Slot) {
     int Cheat = Game.GenFlags[5] != 0 && Slot < 6;
 
     return PirakaUnlocked[Slot] | PirakaUnlocked[6] | Cheat;
@@ -322,7 +322,11 @@ int Profile::SetRequirement(int Indx, int Y, int X, int Requirement, int State, 
             if (UpdateState(LockItem) != 0) {
                 if (NewUnlock != NULL) {
                     NewUnlock->UnlockType = Indx;
-                    NewUnlock->UnlockId = X + (Indx == 0 ? Y * 5 : Y * 3) * 2;
+                    if (Indx == 0) {
+                        NewUnlock->UnlockId = Y * 10 + X;
+                    } else {
+                        NewUnlock->UnlockId = Y * 6 + X;
+                    }
                 }
                 return 1;
             }
@@ -331,7 +335,7 @@ int Profile::SetRequirement(int Indx, int Y, int X, int Requirement, int State, 
     return 0;
 }
 
-void __stdcall Profile::SetLocked(LOCKITEM *LockItem, int State) {
+void Profile::SetLocked(LOCKITEM *LockItem, int State) {
     int i;
 
     if (LockItem != NULL) {
@@ -373,13 +377,13 @@ void Profile::SetPirakaUnlocked(int Slot, int State) {
     PirakaUnlocked[Slot] = State;
 }
 
-__inline void Profile::SetPrefSFXVolume(float Vol) {
+void Profile::SetPrefSFXVolume(float Vol) {
     if (Preferences.SFXVol != Vol) {
         Preferences.SFXVol = Vol;
     }
 }
 
-__inline void Profile::SetPrefMusicVolume(float Vol) {
+void Profile::SetPrefMusicVolume(float Vol) {
     if (Preferences.MusicVol != Vol) {
         Preferences.MusicVol = Vol;
     }
@@ -440,7 +444,7 @@ int Profile::GetToaAbilityLevel(int Slot) {
     return 0;
 }
 
-__inline int Profile::GetToaWeaponLevel(int Slot) {
+int Profile::GetToaWeaponLevel(int Slot) {
     if (Slot < 6) {
         return ToaUpgrade[Slot].Weapon[ToaWeaponLevel[Slot]].activate;
     }
@@ -504,10 +508,10 @@ void Profile::MemCardSlotDraw(float x, float y, int highlight, int slot) {
             }
             w->SetCurrentPos((x * 380.0f + 320.0f) - ww * 0.5f, (y * 480.0f + 315.0f) - w->h * 0.5f);
             if (highlight == 0) {
-                NewSeekHalfLife(&w->aalpha[0], 0.4f, DAT_0069a9bc);
+                NewSeekHalfLife(&w->aalpha[0], 0.4f, CALCPOW_0_15f);
                 info->Selected = 0;
             } else {
-                NewSeekHalfLife(&w->aalpha[0], 1.0f, DAT_0069a9bc);
+                NewSeekHalfLife(&w->aalpha[0], 1.0f, CALCPOW_0_15f);
                 info->Selected = 1;
             }
         }
@@ -984,16 +988,14 @@ void Profile::CalcGamePendingCompletion(int use_current_level) {
         }
     } else {
         ThePickupManager->GetNextUnlockPickup(1);
-        if ((LegoBlock = ThePickupManager->GetNextUnlockPickup(0)) != NULL) {
-            do {
-                if (!(LegoBlock->UnlockId < 100)) {
-                    continue;
-                }
+        while ((LegoBlock = ThePickupManager->GetNextUnlockPickup(0)) != NULL) {
+            int id = LegoBlock->UnlockId;
+            if (LegoBlock->UnlockId < 100) {
                 lock = &MaskLocks[0][LegoBlock->UnlockId];
                 if (lock != NULL && lock->Locked == 0) {
                     num_unlocked_this_level++;
                 }
-            } while ((LegoBlock = ThePickupManager->GetNextUnlockPickup(0)) != NULL);
+            }
         }
         if (Game.LevelsAvailable->BonusStage[Game.LevelsAvailable->CurrentLevelSlot] != 0) {
             DAT_006517c0->CollCannisters = 0;
@@ -1003,16 +1005,17 @@ void Profile::CalcGamePendingCompletion(int use_current_level) {
         slot = Game.LevelsAvailable->UnlockBonusId[Game.LevelsAvailable->CurrentLevelSlot];
         lock = GetLockItem(1, slot / 6, slot - slot / 6 * 6);
         if (lock != NULL) {
-            if (lock->Locked == 0) {
-                num_collected = lock->NumRequirementsNeeded;
-            } else {
-                for (i = 0; i < lock->NumRequirementsNeeded; i++) {
+            int need = lock->NumRequirementsNeeded;
+            if (lock->Locked != 0) {
+                for (i = 0; i < need; i++) {
                     if (lock->Requirements[i] != 0) {
                         num_collected++;
                     }
                 }
+            } else {
+                num_collected = lock->NumRequirementsNeeded;
             }
-            if (lock->NumRequirementsNeeded != num_collected && DAT_006517c0->CollCannisters == lock->NumRequirementsNeeded) {
+            if (need != num_collected && DAT_006517c0->CollCannisters == need) {
                 GameCompletion = GameCompletion + 0.2777778f;
             }
         }
@@ -1384,7 +1387,7 @@ void Profile::SetPrefLookupInverted(int Val) {
 static int PHdrMarkFPos;
 
 /* MemStateMarkPHdr: the PS2 has it out of line, the PC inlines it at each writer. */
-__inline void Profile::MemStateMarkPHdr(NUFILE Fh) {
+void Profile::MemStateMarkPHdr(NUFILE Fh) {
     PHdrMarkFPos = NuFilePos(Fh);
     NuFileWriteInt(Fh, 0x01234567);
     NuFileWriteInt(Fh, 0x89abcdef);
@@ -1960,7 +1963,7 @@ void Profile::DrawMemCardSlotCB(float x, float y, int highlight, int slot) {
     TheProfile.MemCardSlotDraw(x, y, highlight, slot);
 }
 
-__inline unsigned int Profile::SaveMemCardInt() {
+unsigned int Profile::SaveMemCardInt() {
     int Percent;
     int Player;
 
@@ -2267,4 +2270,10 @@ int Profile::GetAllAchievements(char *unlocks) {
         }
     }
     return numAchievments;
+}
+
+Profile::Profile() {
+}
+
+Profile::~Profile() {
 }

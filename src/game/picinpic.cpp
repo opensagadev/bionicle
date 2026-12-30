@@ -38,7 +38,7 @@ pipwindow_s *PicInPic::NextWindow(int Mask, int Compare) {
 }
 
 /* A free window, cleared. */
-__forceinline pipwindow_s *PicInPic::GetFreeWindow() {
+pipwindow_s *PicInPic::GetFreeWindow() {
     pipwindow_s *Window;
     int i;
 

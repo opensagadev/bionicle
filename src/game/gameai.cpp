@@ -180,6 +180,9 @@ void GameAI::FindDamageAreas() {
 static int MessageDisplayX = 400;
 
 static int MessageDisplayY = 50;
+float DEFENDTIME = 4.0f;
+float DROP_BACK_IN_TIME = 2.0f;
+float OFFSCREEN_CATCHUP_TIME = 1.0f;
 
 void GameAI::Display() {
     int dy;
@@ -340,6 +343,7 @@ struct LOCATORGROUPDEF {
     int id;
 };
 
+static VuVecData DAT_00600950 = {1.0f, 1.0f, 1.0f, 1.0f};
 static char *LocatorGroupNames0[2] = {
     "Spawn",
     NULL,
@@ -373,7 +377,7 @@ __inline int AiLocatorGroup::AddLocator(AILOCATOR_s *locator) {
     return 0;
 }
 
-__forceinline AiLocatorGroup *AiLocatorGroupSys::CreateLocatorGroup(char *Name) {
+AiLocatorGroup *AiLocatorGroupSys::CreateLocatorGroup(char *Name) {
     if (ngroups < 16) {
         NuStrNCpy(groups[ngroups].name, Name, 16);
         return &groups[ngroups++];
@@ -1157,21 +1161,21 @@ static char *GlobalCharacterName(int id) {
 }
 
 int MakeLayerList(NUHGOBJ *obj, i16 *layertab, unsigned int layerbits) {
-    int count = 0;
     int i;
+    int count;
     unsigned int bit;
 
-    if (obj != NULL) {
-        bit = 1;
-        for (i = 0; i < 32; i++, bit <<= 1) {
-            if (obj->num_layers <= i) {
-                break;
-            }
-            if ((layerbits & bit) == 0) {
-                continue;
-            }
-            *layertab = (i16)i;
-            layertab++;
+    if (obj == NULL) {
+        return 0;
+    }
+    count = 0;
+    bit = 1;
+    for (i = 0; i < 32; i++, bit <<= 1) {
+        if (obj->num_layers <= i) {
+            break;
+        }
+        if (layerbits & bit) {
+            *layertab++ = (i16)i;
             count++;
         }
     }
@@ -1198,6 +1202,7 @@ int AINumLaunchSteps = 32;
 float AILaunchTime = 3.0f;
 
 static float AIStuckTimeTol = 0.1f;
+float draw_attention_distance = 2.0f;
 static float AISpecialMoveDist = 1.0f;
 static float AISpecialMoveHeightTol = 0.5f;
 static float AISpecialMoveSlack = 5.0f;
@@ -1213,6 +1218,14 @@ static __inline VuVec MakeVuVec(float x, float y, float z) {
     return r;
 }
 
+/* How far a thing launched with velocity Vel has moved after t. */
+static __forceinline VuVec LaunchOffset(const VuVec &Vel, const VuVec &Acc, float t) {
+    VuVec Fall = Acc * t * t;
+    VuVec Move;
+    Move = Vel * t;
+    return Move + Fall;
+}
+
 void GlobalCharacterRender(NUVEC *p, i16 roty, int id, int highlight, EDCREATURE *edcreat) {
     NUMTX m;
     int layerbits;
@@ -1222,13 +1235,9 @@ void GlobalCharacterRender(NUVEC *p, i16 roty, int id, int highlight, EDCREATURE
     int count;
     VuVec pos;
     VuVec loc;
-    VuVec s;
     VuVec u;
-    VuVec a;
     VuVec p0;
     VuVec p1;
-    VuVec v2;
-    VuVec v3;
     float t;
     float dt;
     int i;
@@ -1250,16 +1259,12 @@ void GlobalCharacterRender(NUVEC *p, i16 roty, int id, int highlight, EDCREATURE
             *(NUVEC *)&pos = edcreat->pos;
             p0 = pos;
             *(NUVEC *)&loc = edcreat->edlocator->pos;
-            s = (loc - pos) * AIFloat_6009fc;
+            u = (loc - pos) * AIFloat_6009fc;
             dt = AILaunchTime / (float)AINumLaunchSteps;
             for (i = 0; i < AINumLaunchSteps; i++) {
                 t = (float)i * dt;
-                a = MakeVuVec(0.0f, -9.8f, 0.0f);
-                u = a * t;
-                VuVec v1 = u * t;
-                v2 = s * t;
-                v3 = v2 + v1;
-                p1 = pos + v3;
+                VuVec a = MakeVuVec(0.0f, -9.8f, 0.0f);
+                p1 = pos + LaunchOffset(u, a, t);
                 AiRndrLine3dDbg(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, 0x80800000);
                 p0 = p1;
             }
@@ -1424,18 +1429,22 @@ int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground) {
                     ai->jumpmode = 5;
                 case 5:
                     if ((obj_cnx->flags[ai->pathinfo.dir] & 0x200) == 0) {
-                        for (checkcr = theCreatureManager->m_Creatures.head; checkcr != NULL; checkcr = checkcr->next) {
+                        checkcr = theCreatureManager->m_Creatures.head;
+                        while (checkcr != NULL) {
                             if ((checkcr->ApiFlags & 1) != 0 && checkcr != cr && (checkcr->ApiFlags & 0x1000) != 0 &&
                                 checkcr->ApiDead == 0 &&
                                 (CR_AI(checkcr)->pathinfo.cnx != ai->pathinfo.cnx || CR_AI(checkcr)->jumptonode != NULL ||
                                  CR_AI(checkcr)->jumpmode >= ai->jumpmode)) {
-                                if (AISpecialMoveHeightTol + tonode->p.y < cr->ApiMin.y &&
-                                    AISpecialMoveHeightTol + tonode->p.y < checkcr->ApiMin.y) {
-                                    continue;
-                                }
-                                if (tonode->p.y - AISpecialMoveHeightTol > cr->ApiMin.y &&
-                                    tonode->p.y - AISpecialMoveHeightTol > checkcr->ApiMin.y) {
-                                    continue;
+                                if (AISpecialMoveHeightTol + tonode->p.y < cr->ApiMin.y) {
+                                    if (AISpecialMoveHeightTol + tonode->p.y < checkcr->ApiMin.y) {
+                                        checkcr = checkcr->next;
+                                        continue;
+                                    }
+                                } else if (tonode->p.y - AISpecialMoveHeightTol > cr->ApiMin.y) {
+                                    if (tonode->p.y - AISpecialMoveHeightTol > checkcr->ApiMin.y) {
+                                        checkcr = checkcr->next;
+                                        continue;
+                                    }
                                 }
                                 jump_range = checkcr->ai_mover + checkcr->ai_mover + ai->mover;
                                 dp.x = checkcr->ApiPos.x - tonode->p.x;
@@ -1450,6 +1459,7 @@ int PreparingForSpecialMove(AIPACKET_s *ai, APIOBJECT_s *apiobj, int ground) {
                                     }
                                 }
                             }
+                            checkcr = checkcr->next;
                         }
                     }
                     ai->jumptonode = tonode;

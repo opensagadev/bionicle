@@ -262,10 +262,14 @@ extern "C" {
     float nusound_fade_start = 2.0f;
 }
 
+int nusound_spotfx_stream = -1;
+int nusound_fileload_stream = -1;
 /* The volume offset every voice's volume has subtracted, the loop hold time (ms) and
  * whether samples load at all. */
 int SoundVoiceVolumeOffset = 600;
+int DAT_00617a2c = 1;
 int NuSound3LoopHoldTime = 133;
+int DAT_00617a34 = 266;
 int PCSampleLoadEnabled = 1;
 
 int NuSound3Initialized;
@@ -1416,6 +1420,7 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
     DWORD n2;
     DWORD got;
     int done;
+    int filled; /* not set when the buffer can't be locked, as in the original */
     int chunk;
     HRESULT hr;
 
@@ -1439,7 +1444,8 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
         } else {
             if ((flags & 1) != 0) {
                 done = 0;
-            } else if (done != 0) {
+            }
+            if (done != 0) {
                 if (reader->Read(p1, done, &got) < 0) {
                     read_position = reader->GetSize();
                     done = 0;
@@ -1483,9 +1489,9 @@ int SoundQueue::FillBuffer(int bytes, int flags) {
         read_position += done;
         write_position = (write_position + bytes) % (sections * format.nAvgBytesPerSec);
         LeaveCriticalSection(&queue_lock);
-        return 1;
+        filled = 1;
     }
-    return bytes;
+    return filled;
 }
 
 /* The stream thread: refills the ring buffer when its notifications fire and carries out

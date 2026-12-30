@@ -7,16 +7,21 @@
 /* Which of a quad's two triangles is being tested (written, never read). */
 int TriIndex;
 
+static __inline float Dot(const VuVec &a, const VuVec &b) {
+    return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
+}
+
 VuVec TriangleGeom::SupportPoint(const VuVec &v) {
     VuVec Dots;
-    for (int i = 0; i < 3; i++) {
-        Dots[i] = Verts[i].Dot(v);
-    }
+    Dots[0] = Dot(v, Verts[0]);
+    Dots[1] = Dot(v, Verts[1]);
+    Dots[2] = Dot(v, Verts[2]);
     int MaxAxis = 0;
-    for (int j = 1; j < 3; j++) {
-        if (Dots[j] > Dots[MaxAxis]) {
-            MaxAxis = j;
-        }
+    if (Dots[1] > Dots[0]) {
+        MaxAxis = 1;
+    }
+    if (Dots.z > Dots[MaxAxis]) {
+        MaxAxis = 2;
     }
     return Verts[MaxAxis];
 }

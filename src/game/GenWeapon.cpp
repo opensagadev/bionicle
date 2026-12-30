@@ -6,6 +6,7 @@
 #include "game/scenemgr.h"
 #include "game/support.h"
 #include "game/target.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 #include <string.h>
 
 extern "C" {
@@ -45,9 +46,11 @@ int DAT_00601694 = -1;
 static float DAT_00601698 = 0.25f;
 /* The spinner's speed (clamped to 0x38e-0x1555 in Process). */
 int DAT_0060169c = 0x38e;
+static float SVAL1 = 2.0f;
 /* The fire position when the weapon isn't in an animation, and when zoomed. */
 VuVecData FirePosNormal = {0.5f, 0.5f, 0.5f, 1.0f};
 VuVecData FirePosZoom = {0.0f, 0.0f, 0.5f, 1.0f};
+static VuVecData DAT_006016f0 = {0.85f, 0.9f, -0.5f, 1.0f};
 
 GenWeapon::GenWeapon(int SlotIndx) {
     m_NewFireDelay[0] = 0.1f;
@@ -521,7 +524,7 @@ void GenWeapon::ProcessFire() {
                 Rel.x = TPos->x - TargetMtx->m[3][0];
                 Rel.y = TPos->y - TargetMtx->m[3][1];
                 Rel[2] = TPos->z - TargetMtx->m[3][2];
-                Dist = VuVecMagnitude(&Rel);
+                Dist = VuVecMagnitudeCall(&Rel);
                 if (Dist != 0.0f) {
                     float Inv = 1.0f / Dist;
                     RelUnit.x = Rel.x * Inv;

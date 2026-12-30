@@ -44,6 +44,7 @@ int PS2_VREZ_H = 224;
 int PS2_SREZ_W = 4096;
 
 int PS2_SREZ_H = 4096;
+int DAT_00616be8[10] = {255, 255, 1024, 1039, 1536, 1664, 1664, 1792, 1920, 2048};
 
 /* A render item's distance for the render lists: always 0.0f, from a constant (name
  * ours). */

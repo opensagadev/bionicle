@@ -13,6 +13,7 @@ extern "C" {
 #include "nu2api/nu3d/nucamera.h"
 #include <string.h>
 }
+#include "gameapi/edlevel/memorybuffer.h"
 #include "game/things.h"
 #include "game/camera.h"
 #include "gameapi/DynoSDK/VuVec.h"
@@ -34,30 +35,6 @@ struct CutSceneController;
 
 /* The PS2's MemoryBuffer is lev.h's (and the editor library's own, different class): this
  * file only passes it around, so CutInfo keeps its four words raw. */
-struct MemoryBuffer;
-
-struct CutMemBuf {
-    VARIPTR *MemPtr;
-    VARIPTR *MemEnd;
-    int Allocated;
-    int Remaining;
-
-    void Init(VARIPTR *ptr, VARIPTR *end) {
-        MemPtr = ptr;
-        MemEnd = end;
-        Allocated = 0;
-        Remaining = (int)(end->intaddr - MemPtr->intaddr);
-    }
-
-    VARIPTR *GetMemPtr() {
-        return MemPtr;
-    }
-
-    VARIPTR *GetMemEnd() {
-        return MemEnd;
-    }
-};
-
 /* The editor's name for an instNUGCUTSCENE (gamesys.cpp has its own view of it). */
 struct CUTSCENE;
 
@@ -72,6 +49,13 @@ struct SceneInfo {
     VARIPTR *OverrideBuff;
     VARIPTR OverrideBuffEnd;
     NUGSCN *gscene;
+
+    SceneInfo() {
+        if (this != NULL) {
+            next = NULL;
+            prev = NULL;
+        }
+    }
 };
 
 /* A character a cutscene needs (PS2: CharacterInfo, 0x24). */
@@ -85,6 +69,13 @@ struct CharacterInfo {
     NUANIMDATA2 *vtxanim;
     VARIPTR *OverrideBuff;
     VARIPTR OverrideBuffEnd;
+
+    CharacterInfo() {
+        if (this != NULL) {
+            next = NULL;
+            prev = NULL;
+        }
+    }
 };
 
 /* One cutscene (PS2: CutSceneInfo, 0x48). */
@@ -145,6 +136,25 @@ template <class T> struct CSListHdr {
         }
     }
 
+    void Init() {
+        tail = NULL;
+        head = NULL;
+        m_count = 0;
+    }
+
+    void Append(T *node) {
+        node->next = NULL;
+        node->prev = tail;
+        if (tail != NULL) {
+            tail->next = node;
+        }
+        tail = node;
+        if (head == NULL) {
+            head = node;
+        }
+        m_count++;
+    }
+
     void Remove(T *node) {
         ((CSListRaw *)this)->RemoveNode((CSNode *)node);
     }
@@ -174,13 +184,8 @@ struct CutInfo {
     CSListHdr<SceneInfo> sceneInfo;
     CSListHdr<CharacterInfo> characterInfo;
     CSListHdr<CutSceneInfo> cutSceneInfo;
-    CutMemBuf Mem;
+    MemoryBuffer Mem;
     int loaded;
-
-    __forceinline CutInfo() {
-        Mem.MemPtr = NULL;
-        Mem.MemEnd = NULL;
-    }
 
     CutSceneInfo *FindCutSceneInfo(char *name);
     NUGSCN *FindScene(char *file);
@@ -427,6 +432,13 @@ struct CutSceneManager : Thing {
 
 static __forceinline int CinematicInProgress(CutSceneManager *m) {
     if ((m->Field0ac != NULL && m->Field0ac->cutscene->cameras != NULL) || m->Field0a0 != 0 || m->Field0a4 != NULL) {
+        return 1;
+    }
+    return 0;
+}
+
+static __forceinline int CutCameraInProgress(CutSceneManager *m) {
+    if (m->Field0a0 != 0 || m->Field0a4 != NULL) {
         return 1;
     }
     return 0;

@@ -123,6 +123,12 @@ static float HeroRemindTime = 20.0f;
 static float ShopRemindTime = 25.0f;
 
 static float NullCurTargTime = 0.7f;
+static int TESTH = 12;
+static int TESTY = -11;
+static int DISPLAYHINT = 1;
+static int SNIPERTOASLOT = 3;
+static int NUMHELPLEGOFIRE = 50;
+static int NUMHELPSHOTSFIRE = 100;
 
 static float AbilityRedTimer1;
 

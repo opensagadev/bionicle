@@ -37,6 +37,9 @@ EdShootableHelper edShootableHelper;
 struct GuiMemBuf;
 extern GuiMemBuf BigBuffer;
 
+/* The level's pool, over the same buffer (PS2: LevelMemory). */
+MemoryManager LevelMemory = {(MemoryBuffer *)&BigBuffer};
+
 /* The global pool of the editor's allocations (PS2: GlobalMemory, MemoryManager.cpp), over
  * the big buffer. */
 MemoryManager GlobalMemory = {(MemoryBuffer *)&BigBuffer};
@@ -48,7 +51,7 @@ void *MemoryManager::PoolAlloc(unsigned int Size, int Flag) {
     void *p = Pools[idx];
 
     if (p == 0) {
-        return Memory->MemAllocClear((idx + 1) * 32, 16);
+        return Memory->MemAlloc((idx + 1) * 32, 16);
     }
     Pools[idx] = *(void **)p;
     return p;
@@ -422,18 +425,18 @@ EdShootable::EdShootable() {
     if (Game.GenFlags[0x2e] || Game.GenFlags[0x30]) {
         int i;
 
-        Name = (char *)EdMem->MemAllocClear(32, 16);
+        Name = (char *)EdMem->MemAlloc(32, 16);
         for (i = 0; i < 8; i++) {
-            Objs[i].Name = (char *)EdMem->MemAllocClear(32, 16);
-            Objs[i].OtherName = (char *)EdMem->MemAllocClear(32, 16);
+            Objs[i].Name = (char *)EdMem->MemAlloc(32, 16);
+            Objs[i].OtherName = (char *)EdMem->MemAlloc(32, 16);
         }
-        ActionName = (char *)EdMem->MemAllocClear(32, 16);
-        DetonatePartName = (char *)EdMem->MemAllocClear(32, 16);
-        EffectName = (char *)EdMem->MemAllocClear(32, 16);
-        CutsceneName = (char *)EdMem->MemAllocClear(32, 16);
-        MessageName = (char *)EdMem->MemAllocClear(32, 16);
-        InvMessageName = (char *)EdMem->MemAllocClear(32, 16);
-        ForceFieldName = (char *)EdMem->MemAllocClear(32, 16);
+        ActionName = (char *)EdMem->MemAlloc(32, 16);
+        DetonatePartName = (char *)EdMem->MemAlloc(32, 16);
+        EffectName = (char *)EdMem->MemAlloc(32, 16);
+        CutsceneName = (char *)EdMem->MemAlloc(32, 16);
+        MessageName = (char *)EdMem->MemAlloc(32, 16);
+        InvMessageName = (char *)EdMem->MemAlloc(32, 16);
+        ForceFieldName = (char *)EdMem->MemAlloc(32, 16);
         CollRadiusYScale = 1.0f;
         CollRadius = 1.0f;
     }

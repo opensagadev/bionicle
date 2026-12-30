@@ -10,10 +10,12 @@
 
 float NuPlnLine3(NUPLANE *p, NUVEC *p1, NUVEC *v1, NUVEC *iv) {
     float dist;
+    float z;
 
     NuVecNorm(v1, v1);
+    z = v1->z;
     dist = ((p->a * -p->d - p1->x) * p->a + (p->b * -p->d - p1->y) * p->b + (p->c * -p->d - p1->z) * p->c) /
-           (v1->x * p->a + (v1->y * p->b) + v1->z * p->c);
+           (p->a * v1->x + p->b * v1->y + p->c * z);
     iv->x = dist * v1->x + p1->x;
     iv->y = dist * v1->y + p1->y;
     iv->z = dist * v1->z + p1->z;

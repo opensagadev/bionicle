@@ -39,7 +39,7 @@ template <> struct DynoEarlyNew<CapsuleGeom> {
 };
 
 template <> struct DynoEarlyNew<ConvexMesh> {
-    enum { value = 1 };
+    enum { value = 2 };
 };
 
 template <> struct DynoEarlyNew<CompoundGeom> {
@@ -1223,12 +1223,34 @@ static __forceinline void AddInto(VuVec *D, const VuVec &S) {
 }
 
 static __forceinline void InertiaMul(VuVec &r, const VuVec &J, const float *W) {
-    double x = (W[4] * J.y + (W[8] * J.z)) + (W[0] * J.x);
-    float y = W[9] * J.z + (W[1] * J.x) + W[5] * J.y;
-    float z = ((W[10] * J.z) + (W[2] * J.x)) + (W[6] * J.y);
+    float x = (W[0] * J.x) + (W[4] * J.y) + (W[8] * J.z);
+    float y = (W[1] * J.x) + (W[5] * J.y) + (W[9] * J.z);
+    float z = (W[2] * J.x) + (W[6] * J.y) + (W[10] * J.z);
     r.z = z;
     r.x = x;
     r.y = y;
+}
+
+static __forceinline float JointDot(const VuVec *a, const VuVec *b) {
+    float x = a->x * b->x;
+    float y = a->y * b->y;
+    float z = a->z * b->z;
+    return x + y + z;
+}
+
+static __forceinline VuVec ScaleBy(float s, const VuVec &From) {
+    const VuVec &v = From;
+    float vx = v.x;
+    float vy = v.y;
+    float vz = v.z;
+    float x = s * vx;
+    float y = s * vy;
+    float z = s * vz;
+    VuVec r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    return r;
 }
 
 static __forceinline float MaskFabs(float f) {
@@ -1238,46 +1260,41 @@ static __forceinline float MaskFabs(float f) {
 }
 
 void DynoScene::SolveConstraints() {
-    int i;
-    for (i = 0; i < NumConstraints; i++) {
+    for (int i = 0; i < NumConstraints; i++) {
         Constraint &C = Constraints[i];
         float Denom = 0.0f;
         float RelVel = 0.0f;
         if (C.Body1) {
-            RelVel = ((((C.Body1->LinearVelocity.z * C.J1l.z + C.Body1->LinearVelocity.y * C.J1l.y) + C.Body1->LinearVelocity.x * C.J1l.x) +
-                       C.Body1->AngularVelocity.z * C.J1a.z) +
-                      C.Body1->AngularVelocity.y * C.J1a.y) +
-                     C.Body1->AngularVelocity.x * C.J1a.x;
+            VuVec &J1l = C.J1l;
+            VuVec &LinVel = C.Body1->LinearVelocity;
+            RelVel = JointDot(&LinVel, &J1l);
+            RelVel += JointDot(&C.J1a, &C.Body1->AngularVelocity);
             if (C.Body1->WorldInertia) {
-                C.B1l = C.J1l * C.Body1->InverseMass;
-                float *W = (float *)C.Body1->WorldInertia;
-                InertiaMul(C.B1a, C.J1a, W);
-                Denom = ((((C.B1l.z * C.J1l.z + C.B1l.y * C.J1l.y) + C.B1l.x * C.J1l.x) + C.B1a.z * C.J1a.z) + C.B1a.y * C.J1a.y) +
-                        C.J1a.x * C.B1a.x;
+                C.B1l = ScaleBy(C.Body1->InverseMass, J1l);
+                InertiaMul(C.B1a, C.J1a, (float *)C.Body1->WorldInertia);
+                Denom = JointDot(&C.B1l, &J1l);
+                Denom += JointDot(&C.B1a, &C.J1a);
                 float L = C.Lamda;
-                AddInto(&C.Body1->NetForce, ScaleFwd(L, C.B1l));
+                AddInto(&C.Body1->NetForce, ScaleBy(L, C.B1l));
                 L = C.Lamda;
-                AddInto(&C.Body1->NetTorque, ScaleFwd(L, C.B1a));
+                AddInto(&C.Body1->NetTorque, ScaleBy(L, C.B1a));
             } else {
                 C.Body1 = 0;
             }
         }
         if (C.Body2) {
-            RelVel = (((RelVel + ((C.Body2->LinearVelocity.z * C.J2l.z + C.Body2->LinearVelocity.y * C.J2l.y) +
-                                  C.J2l.x * C.Body2->LinearVelocity.x)) +
-                       C.J2a.z * C.Body2->AngularVelocity.z) +
-                      C.J2a.y * C.Body2->AngularVelocity.y) +
-                     C.J2a.x * C.Body2->AngularVelocity.x;
+            RelVel += JointDot(&C.Body2->LinearVelocity, &C.J2l);
+            RelVel += JointDot(&C.J2a, &C.Body2->AngularVelocity);
             if (C.Body2->WorldInertia) {
-                C.B2l = C.J2l * C.Body2->InverseMass;
-                InertiaMul(C.B2a, C.J2a, (float *)C.Body2->WorldInertia);
-                Denom =
-                    (((Denom + ((C.B2l.z * C.J2l.z + C.B2l.y * C.J2l.y) + C.J2l.x * C.B2l.x)) + C.J2a.z * C.B2a.z) + C.J2a.y * C.B2a.y) +
-                    C.J2a.x * C.B2a.x;
+                C.B2l = ScaleBy(C.Body2->InverseMass, C.J2l);
+                float *W = (float *)C.Body2->WorldInertia;
+                InertiaMul(C.B2a, C.J2a, W);
+                Denom += JointDot(&C.B2l, &C.J2l);
+                Denom += JointDot(&C.J2a, &C.B2a);
                 float L = C.Lamda;
-                AddInto(&C.Body2->NetForce, ScaleFwd(L, C.B2l));
+                AddInto(&C.Body2->NetForce, ScaleBy(L, C.B2l));
                 L = C.Lamda;
-                AddInto(&C.Body2->NetTorque, ScaleFwd(L, C.B2a));
+                AddInto(&C.Body2->NetTorque, ScaleBy(L, C.B2a));
             } else {
                 C.Body2 = 0;
             }
@@ -1293,24 +1310,22 @@ void DynoScene::SolveConstraints() {
     }
     int iter;
     for (iter = 0; iter < NumIterations; iter++) {
-        for (i = 0; i < NumConstraints; i++) {
+        for (int i = 0; i < NumConstraints; i++) {
             Constraint &C = Constraints[i];
             float RelVel = 0.0f;
             if (C.Body1) {
-                RelVel = ((((C.Body1->NetForce.z * C.J1l.z + C.Body1->NetForce.y * C.J1l.y) + C.Body1->NetForce.x * C.J1l.x) +
-                           C.Body1->NetTorque.z * C.J1a.z) +
-                          C.Body1->NetTorque.y * C.J1a.y) +
-                         C.Body1->NetTorque.x * C.J1a.x;
+                RelVel = JointDot(&C.J1l, &C.Body1->NetForce);
+                RelVel += JointDot(&C.J1a, &C.Body1->NetTorque);
             }
             if (C.Body2) {
-                RelVel = (((RelVel + ((C.Body2->NetForce.z * C.J2l.z + C.Body2->NetForce.y * C.J2l.y) + C.Body2->NetForce.x * C.J2l.x)) +
-                           C.Body2->NetTorque.z * C.J2a.z) +
-                          C.Body2->NetTorque.y * C.J2a.y) +
-                         C.Body2->NetTorque.x * C.J2a.x;
+                VuVec &Force = C.Body2->NetForce;
+                RelVel += JointDot(&C.J2l, &Force);
+                RelVel += JointDot(&C.J2a, &C.Body2->NetTorque);
             }
             float NewLamda = (C.n - RelVel) * C.invd();
             if (C.Dependency) {
-                float f = MaskFabs(C.Dependency->Lamda * C.friction());
+                Constraint *Dep = C.Dependency;
+                float f = MaskFabs(Dep->Lamda * C.friction());
                 C.hi() = f;
                 C.lo() = -f;
             }
@@ -1323,12 +1338,12 @@ void DynoScene::SolveConstraints() {
             float dLamda = NewLamda - C.Lamda;
             C.Lamda = NewLamda;
             if (C.Body1) {
-                AddInto(&C.Body1->NetForce, ScaleFwd(dLamda, C.B1l));
-                AddInto(&C.Body1->NetTorque, ScaleFwd(dLamda, C.B1a));
+                AddInto(&C.Body1->NetForce, ScaleBy(dLamda, C.B1l));
+                AddInto(&C.Body1->NetTorque, ScaleBy(dLamda, C.B1a));
             }
             if (C.Body2) {
-                AddInto(&C.Body2->NetForce, ScaleFwd(dLamda, C.B2l));
-                AddInto(&C.Body2->NetTorque, ScaleFwd(dLamda, C.B2a));
+                AddInto(&C.Body2->NetForce, ScaleBy(dLamda, C.B2l));
+                AddInto(&C.Body2->NetTorque, ScaleBy(dLamda, C.B2a));
             }
         }
     }
@@ -1337,13 +1352,12 @@ void DynoScene::SolveConstraints() {
 /* Builds the shape of body RigidIndex from the level's physics data: every geom and mesh
  * that names the body's special, as a compound if there are several. */
 Geom *CreateShape(int RigidIndex, DynoSetData *Set) {
-    int i;
     Geom *CompoundBuffer[20];
     int TransformIndex[20];
     int SpecialIndex = Set->Bodies[RigidIndex].specialIndex;
     int NumShapes = 0;
 
-    for (i = 0; i < Set->NumGeoms; i++) {
+    for (int i = 0; i < Set->NumGeoms; i++) {
         if (Set->Geoms[i].specialIndex == SpecialIndex) {
             VuVec Extents;
             VuVec Size = VuVec(Set->Geoms[i].Extents);
@@ -1366,25 +1380,22 @@ Geom *CreateShape(int RigidIndex, DynoSetData *Set) {
             }
         }
     }
-    i = 0;
-    while (i < Set->NumMeshes) {
-        dynoConvexMesh &M = Set->MeshGeoms[i];
-        if (M.specialIndex == SpecialIndex) {
-            TransformIndex[NumShapes] = M.TransformIndex;
-            CompoundBuffer[NumShapes] = (Geom *)new ConvexMesh(M);
-            NumShapes++;
+    for (int i = 0; i < Set->NumMeshes; i++) {
+        if (Set->MeshGeoms[i].specialIndex == SpecialIndex) {
+            TransformIndex[NumShapes] = Set->MeshGeoms[i].TransformIndex;
+            CompoundBuffer[NumShapes++] = (Geom *)new ConvexMesh(Set->MeshGeoms[i]);
         }
-        i++;
     }
     if (NumShapes == 1) {
         return CompoundBuffer[0];
     }
     CompoundGeom *Compound = new CompoundGeom(NumShapes);
-    for (i = 0; i < NumShapes; i++) {
-        if (TransformIndex[i] == -1) {
+    for (int i = 0; i < NumShapes; i++) {
+        int Index = TransformIndex[i];
+        if (Index == -1) {
             Compound->AddChild(CompoundBuffer[i]);
         } else {
-            Compound->AddChild(CompoundBuffer[i], Set->Transforms[TransformIndex[i]]);
+            Compound->AddChild(CompoundBuffer[i], Set->Transforms[Index]);
         }
     }
     return (Geom *)Compound;

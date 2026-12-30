@@ -442,17 +442,17 @@ int SoundManager::MusicChangeAllowed() {
         if (CinematicInProgress(theCutSceneManager)) {
             post_cutscene_timer = post_cutscene_delay;
             allowed = 0;
-            return allowed;
-        }
-        if (post_cutscene_timer != 0 || MusicSeeking() != 0 || MusicState() == 7 || MusicState() == 8 || MusicState() == 9 ||
-            MusicState() == 10 || MusicState() == 5 || MusicState() == 6) {
+        } else if (post_cutscene_timer != 0 || MusicSeeking() != 0 || MusicState() == 7 || MusicState() == 8 || MusicState() == 9 ||
+                   MusicState() == 10 || MusicState() == 5 || MusicState() == 6) {
             allowed = 0;
         } else if (DAT_00652cbc != NULL && DAT_00652cbc->GoldMode != 0) {
             m_MusicState = 0;
             if (m_CurrentMusic != m_GoldMusic) {
                 PlayGoldMusic();
+                allowed = 0;
+            } else {
+                allowed = 0;
             }
-            allowed = 0;
         } else if (m_CurrentMusic == m_GoldMusic && m_MusicState < 2) {
             m_PreSeekMusic = -1;
             m_MusicState = 2;

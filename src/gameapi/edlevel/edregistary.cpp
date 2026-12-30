@@ -488,8 +488,10 @@ void EdClass::Serialise(EdStream &Stream) {
         if (Stream.Direction == 2) {
             Count = Types.m_count;
             Stream.Serialise(Count);
-            for (Ref = Types.head; Ref; Ref = Ref->next) {
+            Ref = Types.head;
+            while (Ref) {
                 Ref->Serialise(Stream);
+                Ref = Ref->next;
             }
         }
         if (Stream.Direction == 1) {
@@ -602,11 +604,13 @@ void EdRegistary::SerialiseObjects(EdStream &Stream, EdRegistary *FileRegistary)
             if (Stream.BeginBlock("ObjectList")) {
                 FileClass = FileRegistary->GetClass(ClassId);
                 Name = FileClass->Name;
-                for (i = 0; i < NumMappings; i++) {
+                i = 0;
+                while (i < NumMappings) {
                     if (!NuStrICmp(Mappings[i].FromName, Name)) {
                         Name = Mappings[i].ToName;
                         break;
                     }
+                    i++;
                 }
                 RealClass = GetClass(Name);
                 if (RealClass) {

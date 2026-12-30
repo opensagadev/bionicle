@@ -74,13 +74,13 @@ float RayCastTri(VuVec &A, VuVec &B, VuVec &C, VuVec &Origin, VuVec &Dir, VuVec 
     if (!((Dir.x * Normal.x) + (Normal.y * Dir.y) + (Normal.z * Dir.z) > 0.0f)) {
         VuVec p;
         NuVecCross((NUVEC *)&p, (NUVEC *)&Dir, (NUVEC *)&e2);
-        float det = (p.x * e1.x) + (p.y * e1.y) + (p.z * e1.z);
+        float det = (p.y * e1.y + p.z * e1.z) + p[0] * e1[0];
         if (!(det < 1e-7f)) {
             VuVec s;
             s.x = Origin.x - A.x;
             s.y = Origin.y - A.y;
             s.z = Origin.z - A.z;
-            float u = (p.x * s.x) + (s.y * p.y) + (s.z * p.z);
+            float u = p.x * s.x + (s.y * p.y) + (s.z * p.z);
             if (!(u < 0.0f) && !(u > det)) {
                 VuVec q;
                 NuVecCross((NUVEC *)&q, (NUVEC *)&s, (NUVEC *)&e1);

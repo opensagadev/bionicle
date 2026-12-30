@@ -59,139 +59,106 @@ void RenderSphere(VuMtx &T, float Radius, int Colour) {
     }
 }
 
-#define LUT(a) NuTrigTable[((a) >> 1) & 0x7fff]
-
-/* RenderLine, inlined into the ellipse and capsule loops. */
-static __forceinline void RenderLineInl(VuVec &A, VuVec &B, int Colour) {
-    NUVTX_TC1 Vtx[2];
-    Vtx[0].pnt = *(NUVEC *)&A;
-    Vtx[1].pnt = *(NUVEC *)&B;
-    Vtx[1].diffuse = Colour;
-    NuRndrLine3d(Vtx, 0, 0);
-    Vtx[0].diffuse = Colour;
-}
-
 void RenderEllipse(VuVec &Pos, float Radius, float YScale, int Colour) {
     int lp;
+    int lp2;
+    float tr;
+    float tr2;
+    float ty;
+    float ty2;
+
     for (lp = 0; lp < 8; lp++) {
-        float s0;
-        int Next;
-        s0 = lp < 4 ? Radius * LUT(lp * 0x1000) : Radius * LUT((8 - lp) * 0x1000);
-        if (lp < 3) {
-            Next = (lp + 1) * 0x1000;
+        if (lp < 4) {
+            tr = NU_SIN_LUT(lp * 0x1000) * Radius;
         } else {
-            Next = (7 - lp) * 0x1000;
+            tr = NU_SIN_LUT((8 - lp) * 0x1000) * Radius;
         }
-        float s1 = Radius * LUT(Next);
-        float h0 = (float)(NuFsqrt(Radius * Radius - s0 * s0) * YScale);
-        float h1 = (float)(NuFsqrt(Radius * Radius - s1 * s1) * YScale);
+        if (lp < 3) {
+            tr2 = NU_SIN_LUT((lp + 1) * 0x1000) * Radius;
+        } else {
+            tr2 = NU_SIN_LUT((7 - lp) * 0x1000) * Radius;
+        }
+        ty = NuFsqrt(Radius * Radius - tr * tr) * YScale;
+        ty2 = NuFsqrt(Radius * Radius - tr2 * tr2) * YScale;
         if (lp > 4) {
-            h0 = -h0;
+            ty = -ty;
         }
         if (lp > 3) {
-            h1 = -h1;
+            ty2 = -ty2;
         }
-        h0 = h0 + Pos.y;
-        h1 = h1 + Pos.y;
-        int lp2;
+        ty += Pos.y;
+        ty2 += Pos.y;
         for (lp2 = 0; lp2 < 0x10000; lp2 += 0x1000) {
-            VuVec Pb;
-            VuVec Qb;
-            VuVec Pa;
-            VuVec Qa;
-            float *Cs = &NuTrigTable[((lp2 + 0x4000) >> 1) & 0x7fff];
-            Pa.y = h0;
-            Pb.y = h1;
-            float *Sn = &NuTrigTable[(lp2 >> 1) & 0x7fff];
-            Pa.x = s0 * *Cs + Pos.x;
-            Pa.z = s0 * *Sn + Pos.z;
-            Pb.x = s1 * *Cs + Pos.x;
-            Pb.z = (s1 * *Sn) + Pos.z;
-            RenderLineInl(Pa, Pb, Colour);
-            Qa.x = s0 * *Cs + Pos.x;
-            Qa.z = s0 * *Sn + Pos.z;
-            Qb.x = s0 * NuTrigTable[((lp2 + 0x5000) >> 1) & 0x7fff] + Pos.x;
-            Qa.y = h0;
-            Qb.z = s0 * NuTrigTable[((lp2 + 0x1000) >> 1) & 0x7fff] + Pos.z;
-            Qb.y = h0;
-            RenderLineInl(Qa, Qb, Colour);
+            VuVec Pa(NU_COS_LUT(lp2) * tr + Pos.x, ty, NU_SIN_LUT(lp2) * tr + Pos.z);
+            VuVec Pb(NU_COS_LUT(lp2) * tr2 + Pos.x, ty2, NU_SIN_LUT(lp2) * tr2 + Pos.z);
+            RenderLine(Pa, Pb, Colour);
+            VuVec Qa(NU_COS_LUT(lp2) * tr + Pos.x, ty, NU_SIN_LUT(lp2) * tr + Pos.z);
+            VuVec Qb(NU_COS_LUT(lp2 + 0x1000) * tr + Pos.x, ty, NU_SIN_LUT(lp2 + 0x1000) * tr + Pos.z);
+            RenderLine(Qa, Qb, Colour);
         }
     }
 }
 
-static __forceinline void RenderLineMtx(VuVec &A, VuVec &B, int Colour, VuMtx *Mtx) {
+static void RenderLineMtx(VuVec &A, VuVec &B, int Colour, VuMtx *Mtx) {
     NUVTX_TC1 Vtx[2];
     Vtx[0].pnt = *(NUVEC *)&A;
+    Vtx[1].pnt = *(NUVEC *)&B;
     Vtx[0].diffuse = Colour;
     Vtx[1].diffuse = Colour;
     NuRndrLine3d(Vtx, 0, (NUMTX *)Mtx);
-    Vtx[1].pnt = *(NUVEC *)&B;
-}
-
-static __forceinline VuVec Mk3(float x, float y, float z) {
-    VuVec r;
-    r.x = x;
-    r.y = y;
-    r.z = z;
-    return r;
 }
 
 void RenderCapsule(VuMtx &T, float HalfLength, float Radius, int Colour) {
-    int Lat = 0;
-    do {
-        float s0;
-        s0 = Lat < 4 ? Radius * LUT(Lat * 0x1000) : Radius * LUT((8 - Lat) * 0x1000);
-        float s1;
-        s1 = Lat < 3 ? Radius * LUT((Lat + 1) * 0x1000) : Radius * LUT((7 - Lat) * 0x1000);
-        float h0 = (float)NuFsqrt(Radius * Radius - s0 * s0);
-        float h1 = (float)NuFsqrt(Radius * Radius - s1 * s1);
-        if (Lat > 4) {
-            h0 = -h0;
+    int lp;
+    int lp2;
+    float tr;
+    float tr2;
+    float ty;
+    float ty2;
+    VuVec Height(0.0f, HalfLength, 0.0f);
+    for (lp = 0; lp < 8; lp++) {
+        if (lp < 4) {
+            tr = NU_SIN_LUT(lp * 0x1000) * Radius;
+        } else {
+            tr = NU_SIN_LUT((8 - lp) * 0x1000) * Radius;
         }
-        if (Lat > 3) {
-            h1 = -h1;
+        if (lp < 3) {
+            tr2 = NU_SIN_LUT((lp + 1) * 0x1000) * Radius;
+        } else {
+            tr2 = NU_SIN_LUT((7 - lp) * 0x1000) * Radius;
         }
-        int Ang = 0x4000;
-        int Last;
-        do {
-            VuVec Pa;
-            VuVec Pb;
-            VuVec Qa;
-            VuVec Ra;
-            int Next = Ang + 0x2000;
-            Pa.x = s0 * LUT(Ang);
-            Pa.z = s0 * LUT(Ang - 0x4000);
-            Pb.x = s1 * LUT(Ang);
-            Pb.z = s1 * LUT(Ang - 0x4000);
-            Ra.x = s0 * LUT(Ang);
-            Ra.z = s0 * LUT(Ang - 0x4000);
-            Qa.x = s0 * LUT(Next);
-            Qa.z = s0 * LUT(Ang - 0x2000);
-            float y;
-            if (Lat < 4) {
-                y = h0 + HalfLength;
-                Pa.y = y;
-                Pb.y = h1 + HalfLength;
+        ty = NuFsqrt(Radius * Radius - tr * tr);
+        ty2 = NuFsqrt(Radius * Radius - tr2 * tr2);
+        if (lp > 4) {
+            ty = -ty;
+        }
+        if (lp > 3) {
+            ty2 = -ty2;
+        }
+        for (lp2 = 0; lp2 < 0x10000; lp2 += 0x2000) {
+            VuVec Pa(NU_COS_LUT(lp2) * tr, ty, NU_SIN_LUT(lp2) * tr);
+            VuVec Pb(NU_COS_LUT(lp2) * tr2, ty2, NU_SIN_LUT(lp2) * tr2);
+            VuVec Qa(NU_COS_LUT(lp2) * tr, ty, NU_SIN_LUT(lp2) * tr);
+            VuVec Qb(NU_COS_LUT(lp2 + 0x2000) * tr, ty, NU_SIN_LUT(lp2 + 0x2000) * tr);
+            if (lp < 4) {
+                Pa += Height;
+                Pb += Height;
+                Qa += Height;
+                Qb += Height;
             } else {
-                y = h0 - HalfLength;
-                Pa.y = y;
-                Pb.y = h1 - HalfLength;
+                Pa -= Height;
+                Pb -= Height;
+                Qa -= Height;
+                Qb -= Height;
             }
-            Ra.y = y;
-            Qa.y = y;
-            if (Lat == 4) {
-                VuVec Height = Mk3(0.0f, HalfLength + HalfLength, 0.0f);
-                VuVec Sa = Height + Ra;
-                RenderLineMtx(Ra, Sa, Colour, &T);
-                VuVec Height2 = Mk3(0.0f, HalfLength + HalfLength, 0.0f);
-                VuVec Sb = Height2 + Qa;
-                RenderLineMtx(Sa, Sb, Colour, &T);
+            if (lp == 4) {
+                VuVec Ra = Qa + Height * 2.0f;
+                VuVec Rb = Qb + Height * 2.0f;
+                RenderLineMtx(Qa, Ra, Colour, &T);
+                RenderLineMtx(Ra, Rb, Colour, &T);
             }
             RenderLineMtx(Pa, Pb, Colour, &T);
-            RenderLineMtx(Ra, Qa, Colour, &T);
-            Last = Next - 0x4000;
-            Ang = Next;
-        } while (Last < 0x10000);
-        Lat++;
-    } while (Lat < 8);
+            RenderLineMtx(Qa, Qb, Colour, &T);
+        }
+    }
 }

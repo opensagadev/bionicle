@@ -336,7 +336,7 @@ template <class T, int N> struct CStack {
 /* Actions are what buttons do (GuiActions.cpp), queries what text and state ask for. A query
  * writes its answer through `destination`: an int or a pointer, by the query. */
 typedef void GUIACTIONFN(GUIWindow *caller, GUINamed *param);
-typedef void GUIQUERYFN(GUIWindow *caller, void *destination, int param);
+typedef void GUIQUERYFN(GUIWindow *caller, VARIPTR destination, int param);
 
 class GUIAction : public GUINamed {
   public:
@@ -428,6 +428,12 @@ class GUIMovie : public GUINamed {
 
     virtual void Initialise();
     virtual int Unload(int set);
+
+    virtual void Allocate() {
+    }
+
+    virtual void DeAllocate() {
+    }
 };
 
 class GUIIcon : public GUINamed {
@@ -715,38 +721,7 @@ class GUIWindow : public GUINamed {
     void SetParentAnimated();
     GUIWindow *FindChild(char *tname);
 
-    /* FindChild's body, for the caller that inlines it. */
-    __forceinline GUIWindow *FindChildInline(char *tname) {
-        if (name_gui != NULL && NuStrICmp(name_gui, tname) == 0) {
-            return this;
-        }
-        for (GUINamed *c = childList.head; c != NULL; c = c->next) {
-            GUIWindow *found = ((GUIWindow *)c)->FindChild(tname);
-
-            if (found != NULL) {
-                return found;
-            }
-        }
-        return NULL;
-    }
-
     int GetDepthFromParent();
-
-    /* GetDepthFromParent's body, for the callers that inline it. */
-    __forceinline int GetDepthInline() {
-        if (parent == NULL) {
-            return 0;
-        }
-        if (depth < 0) {
-            GUINamed *p = this;
-
-            depth = 0;
-            while ((p = p->prev) != NULL) {
-                depth++;
-            }
-        }
-        return depth;
-    }
 
     int FinishedAnimating();
     int IsAnimating();
@@ -754,24 +729,6 @@ class GUIWindow : public GUINamed {
     float GetTextPixelsWide();
     float GetCurrentY();
     GUIQuery *GetQueryForType(int type, int *p);
-
-    /* GetQueryForType's search, for the callers that inline it. */
-    __forceinline GUIQuery *FindQueryInline(int type) {
-        GUIQuery *q = NULL;
-
-        if (bolt_on_interaction != NULL) {
-            for (int i = 0; i < 3; i++) {
-                if (bolt_on_interaction->query[i] == NULL) {
-                    break;
-                }
-                if (bolt_on_interaction->querytype[i] == type) {
-                    q = bolt_on_interaction->query[i];
-                    break;
-                }
-            }
-        }
-        return q;
-    }
 
     void SetCurrentPos(float xx, float yy);
     virtual GUIWindow *ContainsPoint(float x, float y, int *depth);
@@ -967,6 +924,14 @@ class GUIMaker : public MemoryPoolAllocator {
     GUIWindow *m_CurSelWindow;
     void (*m_PreScanCallback)(int, int, int, int);
 
+    void SetWidescreen(int Widescreen) {
+        m_Widescreen = Widescreen;
+        m_WideMultiplier = Widescreen != 0 ? 0.75f : 1.0f;
+    }
+
+    /* Where the next window goes on a wide screen: 0 stretched, 1 centred, 2 left, 3 right. */
+    void SetWidescreenMode(int mode);
+
     void CreateDataBanks(int NumDataBanks) {
         m_DataBankCount = NumDataBanks;
         m_DataBankCurrent = 0;
@@ -1019,15 +984,6 @@ class GUIMaker : public MemoryPoolAllocator {
     void ResetBuffer(VARIPTR start, VARIPTR end); /* empty on the PC (folded into a ret 8; name ours) */
     int AnyWindowsActive();
     GUIWindow *GetTopmostParent(GUIWindow *w);
-
-    __forceinline GUIWindow *GetTopmostParentInline(GUIWindow *w) {
-        for (; w != NULL; w = w->parent) {
-            if (w->parent == NULL) {
-                return w;
-            }
-        }
-        return NULL;
-    }
 
     char *GetCurrentLanguageString();
     void PreScanCallback(int a, int b, int c, int d);

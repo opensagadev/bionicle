@@ -47,6 +47,8 @@ unsigned char rendertarget_cache_active;
 int pc_extra_disable;
 
 int pc_extra_mode = -1;
+float DAT_00619df4 = 1.0f;
+int DAT_00619df8 = 1;
 
 PCEFFECT::PCEFFECT(void) {
     memset(this, 0, sizeof(PCEFFECT));

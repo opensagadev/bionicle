@@ -435,8 +435,7 @@ void SplineEditor::SelectSpline(int ix) {
         knotIx = 0;
         cpIx = 0;
         pos = Splines[ix].knots[0].cp[0];
-        theLevelEditor.edCursorPos = pos;
-        edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+        theLevelEditor.SetCursorPos(pos);
     }
 }
 
@@ -698,7 +697,8 @@ int SplineEditor::BezierLinePos(VuVec *pos, VuVec *p1, VuVec *c1, VuVec *p2, VuV
             err = -err;
         }
         if (!(err > Tolerance)) {
-            break;
+            *pos = pnts[5];
+            return 1;
         }
         if (len > dist) {
             t = dt + t;
@@ -736,16 +736,17 @@ void SplineEditor::ReverseSpline(int ix) {
 
 void SplineEditor::GenBezierPoints(int ix) {
     EdBSpline *spline;
-    VuVec pnts[2][3];
-    int px;
-    unsigned int b;
-    int kx;
-    int full;
+    VuVec cp[2][3];
+    int newPnts;
+    int n;
+    int k;
+    int j;
+    int error;
     float dist;
     float len;
 
     spline = &Splines[ix];
-    full = 0;
+    error = 0;
     if (spline->numPnts == 0) {
         spline->pntIx = numPnts;
     } else {
@@ -755,49 +756,47 @@ void SplineEditor::GenBezierPoints(int ix) {
         numPnts -= spline->numPnts;
         spline->numPnts = 0;
     }
-    px = numPnts;
-    pnts[0][0] = Splines[ix].knots[0].cp[0];
-    pnts[0][1] = Splines[ix].knots[0].cp[1];
-    pnts[0][2] = Splines[ix].knots[0].cp[2];
+    newPnts = numPnts;
+    n = 0;
+    for (k = 0; k < 3; k++) {
+        GetPos(&cp[n][k], ix, 0, k);
+    }
     dist = 0.0f;
-    b = 1;
-    for (kx = 1; kx < spline->numKnots; kx++) {
-        pnts[b][0].x = Splines[ix].knots[kx].cp[0].x;
-        pnts[b][0].y = Splines[ix].knots[kx].cp[0].y;
-        pnts[b][0].z = Splines[ix].knots[kx].cp[0].z;
-        pnts[b][0].w = Splines[ix].knots[kx].cp[0].w;
-        pnts[b][1].x = Splines[ix].knots[kx].cp[1].x;
-        pnts[b][1].y = Splines[ix].knots[kx].cp[1].y;
-        pnts[b][1].z = Splines[ix].knots[kx].cp[1].z;
-        pnts[b][1].w = Splines[ix].knots[kx].cp[1].w;
-        pnts[b][2].x = Splines[ix].knots[kx].cp[2].x;
-        pnts[b][2].y = Splines[ix].knots[kx].cp[2].y;
-        pnts[b][2].z = Splines[ix].knots[kx].cp[2].z;
-        len = BezierLineLength(&pnts[b ^ 1][0], &pnts[b ^ 1][2], &pnts[b][0], &pnts[b][1]);
+    for (j = 1; j < spline->numKnots; j++) {
+        n ^= 1;
+        for (k = 0; k < 3; k++) {
+            GetPos(&cp[n][k], ix, j, k);
+        }
+        len = BezierLineLength(&cp[n ^ 1][0], &cp[n ^ 1][2], &cp[n][0], &cp[n][1]);
         while (dist < len) {
-            BezierLinePos(&Pnts[px].pos, &pnts[b ^ 1][0], &pnts[b ^ 1][2], &pnts[b][0], &pnts[b][1], dist);
+            BezierLinePos(&Pnts[newPnts].pos, &cp[n ^ 1][0], &cp[n ^ 1][2], &cp[n][0], &cp[n][1], dist);
             if (theLevelEditor.Settings.SnapTerrain) {
-                SnapTerrainHeight(&Pnts[px].pos, spline);
+                SnapTerrainHeight(&Pnts[newPnts].pos, spline);
             }
             spline->numPnts++;
-            px++;
-            if (spline->numPnts >= 256 || px >= MaxPnts) {
-                full = 1;
+            newPnts++;
+            if (spline->numPnts >= 256) {
+                error = 1;
+                break;
+            }
+            if (newPnts >= MaxPnts) {
+                error = 1;
                 break;
             }
             dist += spline->step;
         }
-        dist = dist - len;
+        dist -= len;
         if (spline->numPnts >= 256) {
-            return;
+            error = 1;
+            break;
         }
-        if (px >= MaxPnts) {
-            return;
+        if (newPnts >= MaxPnts) {
+            error = 1;
+            break;
         }
-        b ^= 1;
     }
-    if (!full) {
-        numPnts = px;
+    if (!error) {
+        numPnts = newPnts;
     }
 }
 
@@ -939,33 +938,40 @@ void SplineEditor::DrawBezierSpline(int sx, float h, int hilight) {
 
 void SplineEditor::DrawLinearSpline(int sx, float h, int hilight) {
     EdBSpline *spline;
-    Pt4 pnts[2][3];
-    int a;
+    VuVec cp[2][3];
+    int j;
     int k;
-    int i;
+    int n;
+    int cols[3] = {0x80008000, 0x80800000, 0x80000080};
 
     spline = &Splines[sx];
-    pnts[0][0] = *(Pt4 *)&spline->knots[0].cp[0];
-    pnts[0][0].y += h;
-    a = 0;
-    if (hilight) {
-        EdDrawCircle((VuVec &)pnts[0][0], 0.2f, 0x80008000);
+    n = 0;
+    for (k = 0; k < 1; k++) {
+        GetPos(&cp[n][k], sx, 0, k);
+        cp[n][k].y += h;
+        if (hilight && k != 1 && (spline->numKnots != 1 || k != 2)) {
+            EdDrawCircle(cp[n][k], 0.2f, cols[k]);
+        }
     }
-    EdDrawCross((VuVec &)pnts[0][0], 0.5f, NuRandInt());
-    for (k = 1; k < spline->numKnots; k++) {
-        a ^= 1;
-        pnts[a][0].y += h;
-        pnts[a][0] = *(Pt4 *)&Splines[sx].knots[k].cp[0];
+    EdDrawCross(cp[n][0], 0.5f, NuRandInt());
+    for (j = 1; j < spline->numKnots; j++) {
+        n ^= 1;
+        for (k = 0; k < 1; k++) {
+            GetPos(&cp[n][k], sx, j, k);
+            cp[n][k].y += h;
+            if (hilight && (j != spline->numKnots - 1 || k != 2)) {
+                EdDrawCircle(cp[n][k], 0.2f, cols[k]);
+            }
+        }
         if (hilight) {
-            EdDrawCircle((VuVec &)pnts[a][0], 0.2f, 0x80008000);
-            EdDrawLine((VuVec &)pnts[a ^ 1][0], (VuVec &)pnts[a][0], 0x80008080);
+            EdDrawLine(cp[n ^ 1][0], cp[n][0], 0x80008080);
         } else {
-            EdDrawLine((VuVec &)pnts[a ^ 1][0], (VuVec &)pnts[a][0], 0x80808080);
+            EdDrawLine(cp[n ^ 1][0], cp[n][0], 0x80808080);
         }
     }
     if (hilight) {
-        for (i = 0; i < spline->numPnts; i++) {
-            EdDrawCross(Pnts[spline->pntIx + i].pos, 0.5f, 0xffffffff);
+        for (k = 0; k < spline->numPnts; k++) {
+            EdDrawCross(Pnts[spline->pntIx + k].pos, 0.5f, 0xffffffff);
         }
     }
 }
@@ -1014,7 +1020,7 @@ void SplineEditor::Serialise(EdStream &Stream) {
                     Stream.SerialiseBuffer(&spline->height, 4, 1);
                 }
                 if (Stream.Direction == 1 && EditMode == 0) {
-                    spline->knots = (EdKnot *)Stream.Mem->MemAllocClear(spline->numKnots * sizeof(EdKnot), 16);
+                    spline->knots = (EdKnot *)Stream.Mem->MemAlloc(spline->numKnots * sizeof(EdKnot), 16);
                 }
                 for (j = 0; j < spline->numKnots; j++) {
                     knot = &spline->knots[j];
@@ -1029,7 +1035,7 @@ void SplineEditor::Serialise(EdStream &Stream) {
             }
         }
         if (Stream.Direction == 1 && EditMode == 0) {
-            Pnts = (EdPnt *)Stream.Mem->MemAllocClear(numPnts * sizeof(EdPnt), 16);
+            Pnts = (EdPnt *)Stream.Mem->MemAlloc(numPnts * sizeof(EdPnt), 16);
         }
         if (Stream.BeginBlock("Points")) {
             for (i = 0; i < numPnts; i++) {
@@ -1048,48 +1054,22 @@ void SplineEditor::Serialise(EdStream &Stream) {
     }
 }
 
-static __forceinline void ShiftKnots(SplineEditor *ed, VuVec *cps, VuVec &delta) {
-    EdBSpline *spline;
-    EdKnot *knot;
-    u8 kx;
-    int i;
-
-    spline = &ed->Splines[splineIx];
-    for (kx = 0; kx < spline->numKnots; kx++) {
-        cps[0] = spline->knots[kx].cp[0];
-        cps[1] = spline->knots[kx].cp[1];
-        cps[2] = spline->knots[kx].cp[2];
-        knot = &spline->knots[kx];
-        for (i = 0; i < 3; i++) {
-            cps[i].x += delta.x;
-            cps[i].y += delta.y;
-            cps[i].z += delta.z;
-            if (theLevelEditor.Settings.SnapTerrain) {
-                ed->SnapTerrainHeight(&cps[i], NULL);
-            }
-            knot->cp[i] = cps[i];
-        }
-        spline = &ed->Splines[splineIx];
-    }
-}
-
 void SplineEditor::Process(EdInputContext &Input) {
+    VuVec ptmp;
+    VuVec dv;
+    VuVec cp[3];
     VuVec pos;
-    VuVec probe;
-    VuVec delta;
-    VuVec cps[3];
-    EdBSpline *spline;
     EdKnot *knot;
-    int pressed;
+    int j;
+    int hit;
     int buttons;
+    int pressed;
     int released;
-    int i;
-    int kx;
 
     pressed = Input.pressed;
     buttons = Input.buttons;
     released = Input.released;
-    if (numSplines != 0) {
+    if (numSplines) {
         if (pressed & 0x1000) {
             splineIx++;
             if (splineIx < 0 || splineIx >= numSplines) {
@@ -1098,11 +1078,8 @@ void SplineEditor::Process(EdInputContext &Input) {
             if (knotIx < 0 || knotIx >= Splines[splineIx].numKnots) {
                 knotIx = 0;
             }
-            pos = Splines[splineIx].knots[knotIx].cp[0];
-            theLevelEditor.edCursorPos.x = pos[0];
-            theLevelEditor.edCursorPos.y = pos[1];
-            theLevelEditor.edCursorPos.z = pos[2];
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+            GetPos(&pos, splineIx, knotIx, 0);
+            theLevelEditor.SetCursorPos(pos);
             knotIx = 0;
         }
         if (pressed & 0x4000) {
@@ -1113,13 +1090,8 @@ void SplineEditor::Process(EdInputContext &Input) {
             if (knotIx < 0 || knotIx >= Splines[splineIx].numKnots) {
                 knotIx = 0;
             }
-            pos[0] = Splines[splineIx].knots[knotIx].cp[0].x;
-            pos[1] = Splines[splineIx].knots[knotIx].cp[0].y;
-            pos[2] = Splines[splineIx].knots[knotIx].cp[0].z;
-            theLevelEditor.edCursorPos.x = pos[0];
-            theLevelEditor.edCursorPos.y = pos[1];
-            theLevelEditor.edCursorPos.z = pos[2];
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+            GetPos(&pos, splineIx, knotIx, 0);
+            theLevelEditor.SetCursorPos(pos);
             knotIx = 0;
         }
         if (pressed & 0x2000) {
@@ -1130,9 +1102,8 @@ void SplineEditor::Process(EdInputContext &Input) {
             if (knotIx < 0 || knotIx >= Splines[splineIx].numKnots) {
                 knotIx = 0;
             }
-            pos = Splines[splineIx].knots[knotIx].cp[0];
-            theLevelEditor.edCursorPos = pos;
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+            GetPos(&pos, splineIx, knotIx, 0);
+            theLevelEditor.SetCursorPos(pos);
         }
         if (pressed & 0x8000) {
             knotIx--;
@@ -1142,63 +1113,64 @@ void SplineEditor::Process(EdInputContext &Input) {
             if (knotIx < 0 || knotIx >= Splines[splineIx].numKnots) {
                 knotIx = Splines[splineIx].numKnots - 1;
             }
-            pos = Splines[splineIx].knots[knotIx].cp[0];
-            theLevelEditor.edCursorPos.x = pos[0];
-            theLevelEditor.edCursorPos.y = pos[1];
-            theLevelEditor.edCursorPos.z = pos[2];
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+            GetPos(&pos, splineIx, knotIx, 0);
+            theLevelEditor.SetCursorPos(pos);
         }
     }
     pos = theLevelEditor.edCursorPos;
     if (theLevelEditor.Settings.SnapTerrain) {
-        float cy;
-        int snapped;
-
-        snapped = SnapTerrainHeight(&pos, NULL);
-        cy = pos[1];
-        if (snapped) {
-            cy = pos[1] + splineHeight;
+        hit = SnapTerrainHeight(&pos, NULL);
+        VuVec tpos(pos[0], pos[1], pos[2]);
+        if (hit) {
+            tpos[1] += splineHeight;
         }
-        theLevelEditor.edCursorPos.Set(pos[0], cy, pos[2]);
-        edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+        theLevelEditor.SetCursorPos(tpos);
     }
-    probe = pos;
-    probe.y = 0.0f;
+    ptmp = pos;
+    ptmp.y = 0.0f;
     if (pressed & 0xc0) {
-        SelectPoint(&probe);
+        SelectPoint(&ptmp);
         if (GetSelectedPos(&pos)) {
-            theLevelEditor.edCursorPos.Set(pos[0], pos[1] + splineHeight, pos[2]);
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
-            probe = pos;
-            probe.y = 0.0f;
+            VuVec tpos(pos[0], pos[1], pos[2]);
+            tpos[1] += splineHeight;
+            theLevelEditor.SetCursorPos(tpos);
+            ptmp = pos;
+            ptmp.y = 0.0f;
         }
     }
-    if (splineIx != -1) {
-        if (knotIx != -1 && cpIx != -1 && (buttons & 0x40)) {
-            spline = &Splines[splineIx];
-            knot = &spline->knots[knotIx];
-            if (cpIx == 0) {
-                for (i = 0; i < 3; i++) {
-                    cps[i] = spline->knots[knotIx].cp[i];
-                }
-                delta = pos - cps[0];
-                for (i = 0; i < 3; i++) {
-                    cps[i].x += delta.x;
-                    cps[i].y += delta.y;
-                    cps[i].z += delta.z;
-                    if (theLevelEditor.Settings.SnapTerrain) {
-                        SnapTerrainHeight(&cps[i], NULL);
-                    }
-                    knot->cp[i] = cps[i];
-                }
-            } else {
-                knot->cp[cpIx] = pos;
+    if (splineIx != -1 && knotIx != -1 && cpIx != -1 && (buttons & 0x40)) {
+        knot = &Splines[splineIx].knots[knotIx];
+        if (cpIx == 0) {
+            for (j = 0; j < 3; j++) {
+                GetPos(&cp[j], splineIx, knotIx, j);
             }
+            dv = pos - cp[0];
+            for (j = 0; j < 3; j++) {
+                cp[j] += dv;
+                if (theLevelEditor.Settings.SnapTerrain) {
+                    SnapTerrainHeight(&cp[j], NULL);
+                }
+                knot->cp[j] = cp[j];
+            }
+        } else {
+            knot->cp[cpIx] = pos;
         }
-        if (splineIx != -1 && knotIx != -1 && cpIx != -1 && (buttons & 0x40) && (buttons & 0x1000)) {
-            GetPos(&probe, splineIx, knotIx, cpIx);
-            delta = pos - probe;
-            ShiftKnots(this, cps, delta);
+    }
+    if (splineIx != -1 && knotIx != -1 && cpIx != -1 && (buttons & 0x40) && (buttons & 0x1000)) {
+        GetPos(&ptmp, splineIx, knotIx, cpIx);
+        dv = pos - ptmp;
+        for (int k = 0; k < Splines[splineIx].numKnots; k++) {
+            knot = &Splines[splineIx].knots[k];
+            for (j = 0; j < 3; j++) {
+                GetPos(&cp[j], splineIx, k, j);
+            }
+            for (j = 0; j < 3; j++) {
+                cp[j] += dv;
+                if (theLevelEditor.Settings.SnapTerrain) {
+                    SnapTerrainHeight(&cp[j], NULL);
+                }
+                knot->cp[j] = cp[j];
+            }
         }
     }
     if (pressed & 0x20) {
@@ -1211,14 +1183,14 @@ void SplineEditor::Process(EdInputContext &Input) {
     }
     if (splineIx != -1 && knotIx != -1 && cpIx != -1 && (pressed & 0x10)) {
         DeletePoint(splineIx, knotIx);
-        cpIx = knotIx = -1;
+        knotIx = -1;
+        cpIx = -1;
         if (Splines[splineIx].numKnots == 0) {
             DeleteSpline(splineIx);
             splineIx = -1;
         }
     }
-    if (!((released & 0x70) && autoGenPnts)) {
-        return;
+    if ((released & 0x70) && autoGenPnts) {
+        GenPoints(splineIx);
     }
-    GenPoints(splineIx);
 }

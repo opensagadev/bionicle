@@ -7,6 +7,13 @@ extern "C" {
 
 /* A terrain triangle's distance and sphere-cast tests (PS2: gameapi/DynoSDK/Geoms/DynoTri.cpp). */
 
+static inline float VuVecDot(const VuVec &a, const VuVec &b) {
+    float x = a.x * b.x;
+    float y = a.y * b.y;
+    float z = a.z * b.z;
+    return x + y + z;
+}
+
 float DynoTri::SqrDistance(VuVec &P, VuVec &ClosestPoint) {
     float va;
     float vb;
@@ -16,34 +23,34 @@ float DynoTri::SqrDistance(VuVec &P, VuVec &ClosestPoint) {
     VuVec ab = SubFwd(B, A);
     VuVec ac = SubFwd(C, A);
     VuVec ap = SubFwd(P, A);
-    float d1 = ab[0] * ap[0] + ab[1] * ap[1] + ab[2] * ap[2];
-    float d2 = ac[0] * ap[0] + (ac[1] * ap[1] + ac[2] * ap[2]);
+    float d1 = VuVecDot(ab, ap);
+    float d2 = VuVecDot(ac, ap);
     if (d1 <= 0.0f && d2 <= 0.0f) {
         ClosestPoint[0] = A[0];
         ClosestPoint[1] = A[1];
         ClosestPoint[2] = A[2];
         ClosestPoint[3] = A[3];
-        return ap[0] * ap[0] + ap[2] * ap[2] + ap[1] * ap[1];
+        return VuVecDot(ap, ap);
     }
     VuVec bp = SubFwd(P, B);
-    float d3 = bp[0] * ab[0] + bp[1] * ab[1] + ab[2] * bp[2];
-    float d4 = bp[0] * ac[0] + bp[1] * ac[1] + bp[2] * ac[2];
+    float d3 = VuVecDot(bp, ab);
+    float d4 = VuVecDot(bp, ac);
     if (d3 >= 0.0f && d4 <= d3) {
         ClosestPoint[0] = B[0];
         ClosestPoint[1] = B[1];
         ClosestPoint[2] = B[2];
         ClosestPoint[3] = B[3];
-        return bp[0] * bp[0] + bp[2] * bp[2] + bp[1] * bp[1];
+        return VuVecDot(bp, bp);
     }
     VuVec cp = SubFwd(P, C);
-    float d5 = cp[0] * ab[0] + ab[1] * cp[1] + cp[2] * ab[2];
-    float d6 = cp[0] * ac[0] + cp[1] * ac[1] + ac[2] * cp[2];
+    float d5 = VuVecDot(cp, ab);
+    float d6 = VuVecDot(cp, ac);
     if (d6 >= 0.0f && d5 <= d6) {
         ClosestPoint[0] = C[0];
         ClosestPoint[1] = C[1];
         ClosestPoint[2] = C[2];
         ClosestPoint[3] = C[3];
-        return cp[0] * cp[0] + cp[1] * cp[1] + cp[2] * cp[2];
+        return VuVecDot(cp, cp);
     }
 
     float vc = d4 * d1 - d3 * d2;
@@ -51,14 +58,14 @@ float DynoTri::SqrDistance(VuVec &P, VuVec &ClosestPoint) {
         float v = d1 / (d1 - d3);
         ClosestPoint = A + ab * v;
         VuVec D = P - ClosestPoint;
-        return D[0] * D[0] + D[1] * D[1] + D[2] * D[2];
+        return VuVecDot(D, D);
     }
     vb = d5 * d2 - d6 * d1;
     if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f) {
         float w = d2 / (d2 - d6);
         ClosestPoint = A + ac * w;
         VuVec D = P - ClosestPoint;
-        return D[0] * D[0] + D[1] * D[1] + D[2] * D[2];
+        return VuVecDot(D, D);
     }
     va = d3 * d6 - d4 * d5;
     VuVec bc = SubFwd(C, B);
@@ -66,7 +73,7 @@ float DynoTri::SqrDistance(VuVec &P, VuVec &ClosestPoint) {
         float w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
         ClosestPoint = B + bc * w;
         VuVec D = P - ClosestPoint;
-        return D[0] * D[0] + D[1] * D[1] + D[2] * D[2];
+        return VuVecDot(D, D);
     }
     float denom = 1.0f / (va + vb + vc);
     float v = vb * denom;
@@ -75,7 +82,7 @@ float DynoTri::SqrDistance(VuVec &P, VuVec &ClosestPoint) {
     VuVec Q = (A + ab * v).AddFwd(ac * w);
     ClosestPoint = Q;
     VuVec D = P - ClosestPoint;
-    return D[1] * D[1] + D[2] * D[2] + D[0] * D[0];
+    return VuVecDot(D, D);
 }
 
 bool DynoTri::SphereCast(DynoRay &Ray, RayResult &Result, RayFlags Flags) {
@@ -162,13 +169,13 @@ bool DynoTri::RayCast(DynoRay &ray, RayResult &result, RayFlags flags) {
     }
     VuVec p;
     NuVecCross((NUVEC *)&p, (NUVEC *)&ray.Normal, (NUVEC *)&e2);
-    float det = p.x * e1.x + p.z * e1.z + e1.y * p.y;
+    float det = (e1.y * p.y + e1.z * p.z) + p[0] * e1.x;
     if (!(det < 1e-7f)) {
         VuVec s;
         s.x = ray.Origin.x - Verts[0].x;
         s.y = ray.Origin.y - Verts[0].y;
         s.z = ray.Origin.z - Verts[0].z;
-        float u = p.x * s.x + s.y * p.y + s.z * p.z;
+        float u = s.x * p.x + (s.y * p.y + s.z * p.z);
         if (!(u < 0.0f) && !(u > det)) {
             VuVec q;
             NuVecCross((NUVEC *)&q, (NUVEC *)&s, (NUVEC *)&e1);

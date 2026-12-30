@@ -57,10 +57,6 @@ extern "C" int NuFilePakGetItemInfo(void *fph, int ihandle, void **addr, int *si
 extern "C" NUANIMDATA2 *NuAnimData2LoadBuff(char *file, VARIPTR *buff, VARIPTR *endbuff);
 
 extern int DAT_00648c64;
-CutSceneInfo *CreateCutSceneInfo(MemoryBuffer &Mem);
-SceneInfo *CreateSceneInfo(MemoryBuffer &Mem);
-CharacterInfo *CreateCharacterInfo(MemoryBuffer &Mem);
-CutInfo *CreateCutInfo(MemoryBuffer &Mem);
 extern "C" int sprintf(char *buffer, const char *format, ...);
 extern VARIPTR *DAT_0064ecd0;
 extern unsigned int DAT_0064eccc;
@@ -607,7 +603,7 @@ instNUGCUTSCENE *CutSceneInfo::GetLevelCutSceneInst(MemoryBuffer &Mem) {
 
 CUTSCENE *CutSceneManager::Find(unsigned int Node) {
     if (LevelCutInfo != NULL && LevelCutInfo->loaded != 0) {
-        return (CUTSCENE *)((CutSceneInfo *)Node)->GetLevelCutSceneInst((MemoryBuffer &)LevelCutInfo->Mem);
+        return (CUTSCENE *)((CutSceneInfo *)Node)->GetLevelCutSceneInst(LevelCutInfo->Mem);
     }
     return NULL;
 }
@@ -618,7 +614,7 @@ instNUGCUTSCENE *CutSceneManager::FindCutSceneInst(char *name) {
     if (LevelCutInfo != NULL && LevelCutInfo->loaded != 0) {
         csi = LevelCutInfo->FindCutSceneInfo(name);
         if (csi != NULL) {
-            return csi->GetLevelCutSceneInst((MemoryBuffer &)LevelCutInfo->Mem);
+            return csi->GetLevelCutSceneInst(LevelCutInfo->Mem);
         }
     }
     return NULL;
@@ -715,7 +711,7 @@ int CutSceneManager::Func_420bc0(char *Name, VuMtx *Mtx, int Forwards, int WaitA
         if (info != NULL && info->loaded != 0) {
             csi = info->FindCutSceneInfo(Name);
             if (csi != NULL) {
-                icut = csi->GetLevelCutSceneInst((MemoryBuffer &)info->Mem);
+                icut = csi->GetLevelCutSceneInst(info->Mem);
                 if (icut != NULL) {
                     return Play((CUTSCENE *)icut, Mtx, Forwards, WaitAtEnd, Reset, a, b, -1, NULL, 0);
                 }
@@ -795,37 +791,35 @@ void CutSceneManager::CheckProxies() {
     }
 }
 
+static void VuMtxSetNuMtx(VuMtx *d, NUMTX &mIn) {
+    memcpy(d, &mIn, sizeof(NUMTX));
+}
+
 void CutSceneController::SetCutscene(char *pcCutscene, float fTimer) {
     CutInfo *&info = theCutSceneManager->LevelCutInfo;
     CutSceneInfo *csi;
-    instNUGCUTSCENE *icut;
     NUGCUTLOCATORSYS *locsys;
-    char *type;
     int i;
     int j;
 
-    if (info == NULL || info->loaded == 0 || (csi = info->FindCutSceneInfo(pcCutscene)) == NULL) {
-        icut = NULL;
-    } else {
-        icut = csi->GetLevelCutSceneInst((MemoryBuffer &)info->Mem);
-    }
-    mpCutscene = icut;
+    mpCutscene = (info != NULL && info->loaded != 0 && (csi = info->FindCutSceneInfo(pcCutscene)) != NULL)
+                     ? csi->GetLevelCutSceneInst(info->Mem)
+                     : NULL;
     mfTimerInit = fTimer;
-    if (icut != NULL && icut->cutscene != NULL) {
-        locsys = icut->cutscene->locators;
+    if (mpCutscene != NULL && mpCutscene->cutscene != NULL) {
+        locsys = mpCutscene->cutscene->locators;
         if (locsys != NULL) {
             for (i = 0; i < locsys->nlocators; i++) {
-                type = *(char **)&locsys->locator_types[locsys->locators[i].locator_type];
-                if (NuStrIStr(type, "aiLock") != 0) {
+                if (NuStrIStr(locsys->locator_types[locsys->locators[i].locator_type].name, "aiLock") != 0) {
                     for (j = 0; j < 4; j++) {
                         if (AIMagnetLocIx[j] == -1) {
-                            (VuMtx &)AIMagnetMtx[j] = *(VuMtx *)&locsys->locators[i];
+                            VuMtxSetNuMtx((VuMtx *)&AIMagnetMtx[j], locsys->locators[i].mtx);
                             AIMagnetLocIx[j] = i;
                             break;
                         }
                     }
-                } else if (NuStrIStr(type, "aiQuery") != 0) {
-                    AIQueryMtx = *(VuMtx *)&locsys->locators[i];
+                } else if (NuStrIStr(locsys->locator_types[locsys->locators[i].locator_type].name, "aiQuery") != 0) {
+                    VuMtxSetNuMtx(&AIQueryMtx, locsys->locators[i].mtx);
                     AIQueryLocIx = i;
                 }
             }
@@ -838,7 +832,7 @@ void CutSceneController::SetCutsceneWait(char *pcCutsceneWait) {
     CutSceneInfo *csi;
 
     mpCutsceneWait = (info != NULL && info->loaded != 0 && (csi = info->FindCutSceneInfo(pcCutsceneWait)) != NULL)
-                         ? csi->GetLevelCutSceneInst((MemoryBuffer &)info->Mem)
+                         ? csi->GetLevelCutSceneInst(info->Mem)
                          : NULL;
 }
 
@@ -979,7 +973,7 @@ void CutSceneManager::LoadScenes(CutInfo *info) {
             if (si->OverrideBuff != NULL) {
                 si->gscene = NuGScnRead(si->OverrideBuff, si->OverrideBuffEnd, si->file);
             } else {
-                si->gscene = NuGScnRead(info->Mem.GetMemPtr(), *info->Mem.GetMemEnd(), si->file);
+                si->gscene = NuGScnRead(info->Mem.GetPtr(), *info->Mem.GetEnd(), si->file);
             }
             if (si->gscene == NULL) {
                 NuFileSize(si->file);
@@ -1102,8 +1096,8 @@ void CutSceneManager::LoadLevelData(leveldata_s *Lev, VARIPTR *Pntr, VARIPTR *En
     if (((leveldata_s *)DAT_006509e8)->LevelCutscenes != NULL) {
         usepakfile = 1;
         Game.MemWatchStart("Level Cutscenes");
-        CutMemBuf *Mem = &((leveldata_s *)DAT_006509e8)->LevelCutscenes->Mem;
-        Mem->Init(DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc);
+        MemoryBuffer *Mem = &((leveldata_s *)DAT_006509e8)->LevelCutscenes->Mem;
+        Mem->Initialise(DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc);
         levelscene = Lev->Scene;
         LoadFunc(LevelCutInfo = Lev->LevelCutscenes, 0, levelscene);
         Game.MemWatchStop();
@@ -1185,108 +1179,6 @@ void *GuiMemBuf::MemAllocCall(unsigned int Size, int Align, int Clear) {
     return MemAlloc(Size, Align, Clear);
 }
 
-char *MemoryBuffer::MemAllocString(char *String) {
-    unsigned int size;
-    char *p;
-
-    size = NuStrLen(String) + 1;
-    p = NULL;
-    if (size < MemEnd->intaddr - MemPtr->intaddr) {
-        p = MemPtr->s8;
-        MemPtr->intaddr += size;
-        memset(p, 0, size);
-        Allocated += size;
-        Remaining -= size;
-        if (p != NULL) {
-            NuStrCpy(p, String);
-        }
-    }
-    return p;
-}
-
-CutSceneInfo *CreateCutSceneInfo(MemoryBuffer &Mem) {
-    CutSceneInfo *p;
-    CutSceneInfo *obj;
-
-    p = NULL;
-    if (sizeof(CutSceneInfo) < Mem.MemEnd->intaddr - Mem.MemPtr->intaddr) {
-        Mem.MemPtr->intaddr = (Mem.MemPtr->intaddr + 15) & ~15;
-        obj = (CutSceneInfo *)Mem.MemPtr->s8;
-        Mem.MemPtr->intaddr += sizeof(CutSceneInfo);
-        memset(obj, 0, sizeof(CutSceneInfo));
-        Mem.Allocated += sizeof(CutSceneInfo);
-        Mem.Remaining -= sizeof(CutSceneInfo);
-        if (obj != NULL) {
-            obj->next = NULL;
-            obj->prev = NULL;
-            p = obj;
-        }
-    }
-    return p;
-}
-
-SceneInfo *CreateSceneInfo(MemoryBuffer &Mem) {
-    SceneInfo *p;
-    SceneInfo *obj;
-
-    p = NULL;
-    if (sizeof(SceneInfo) < Mem.MemEnd->intaddr - Mem.MemPtr->intaddr) {
-        Mem.MemPtr->intaddr = (Mem.MemPtr->intaddr + 15) & ~15;
-        obj = (SceneInfo *)Mem.MemPtr->s8;
-        Mem.MemPtr->intaddr += sizeof(SceneInfo);
-        memset(obj, 0, sizeof(SceneInfo));
-        Mem.Allocated += sizeof(SceneInfo);
-        Mem.Remaining -= sizeof(SceneInfo);
-        if (obj != NULL) {
-            obj->next = NULL;
-            obj->prev = NULL;
-            p = obj;
-        }
-    }
-    return p;
-}
-
-CharacterInfo *CreateCharacterInfo(MemoryBuffer &Mem) {
-    CharacterInfo *p;
-    CharacterInfo *obj;
-
-    p = NULL;
-    if (sizeof(CharacterInfo) < Mem.MemEnd->intaddr - Mem.MemPtr->intaddr) {
-        Mem.MemPtr->intaddr = (Mem.MemPtr->intaddr + 15) & ~15;
-        obj = (CharacterInfo *)Mem.MemPtr->s8;
-        Mem.MemPtr->intaddr += sizeof(CharacterInfo);
-        memset(obj, 0, sizeof(CharacterInfo));
-        Mem.Allocated += sizeof(CharacterInfo);
-        Mem.Remaining -= sizeof(CharacterInfo);
-        if (obj != NULL) {
-            obj->next = NULL;
-            obj->prev = NULL;
-            p = obj;
-        }
-    }
-    return p;
-}
-
-CutInfo *CreateCutInfo(MemoryBuffer &Mem) {
-    CutInfo *p;
-    CutInfo *obj;
-
-    p = NULL;
-    if (sizeof(CutInfo) < Mem.MemEnd->intaddr - Mem.MemPtr->intaddr) {
-        Mem.MemPtr->intaddr = (Mem.MemPtr->intaddr + 15) & ~15;
-        obj = (CutInfo *)Mem.MemPtr->s8;
-        Mem.MemPtr->intaddr += sizeof(CutInfo);
-        memset(obj, 0, sizeof(CutInfo));
-        Mem.Allocated += sizeof(CutInfo);
-        Mem.Remaining -= sizeof(CutInfo);
-        if (obj != NULL) {
-            new (obj) CutInfo;
-            p = obj;
-        }
-    }
-    return p;
-}
-
 CutSceneInfo *CutSceneManager::AddCutsceneInfo(CutInfo *OverloadCutInfo, char *refname, char *cutpath, char *scene, char *character,
                                                VARIPTR *buff, VARIPTR *buffEnd) {
     char tmp[256];
@@ -1295,15 +1187,14 @@ CutSceneInfo *CutSceneManager::AddCutsceneInfo(CutInfo *OverloadCutInfo, char *r
     CharacterInfo *ci;
 
     if (refname != NULL && cutpath != NULL) {
-        CutMemBuf CMem;
-        MemoryBuffer &Mem = (MemoryBuffer &)CMem;
+        MemoryBuffer Mem;
         if (buff != NULL) {
-            CMem.Init(buff, buffEnd);
+            Mem.Initialise(buff, buffEnd);
         } else {
-            CMem = OverloadCutInfo->Mem;
+            Mem = OverloadCutInfo->Mem;
         }
         if (Mem.Remaining >= 0x38) {
-            csi = CreateCutSceneInfo(Mem);
+            csi = CreateObject<CutSceneInfo>(Mem);
             csi->next = NULL;
             csi->prev = OverloadCutInfo->cutSceneInfo.tail;
             if (OverloadCutInfo->cutSceneInfo.tail != NULL) {
@@ -1330,7 +1221,7 @@ CutSceneInfo *CutSceneManager::AddCutsceneInfo(CutInfo *OverloadCutInfo, char *r
                     }
                 }
                 if (si == NULL) {
-                    si = CreateSceneInfo(Mem);
+                    si = CreateObject<SceneInfo>(Mem);
                     si->next = NULL;
                     si->prev = OverloadCutInfo->sceneInfo.tail;
                     if (OverloadCutInfo->sceneInfo.tail != NULL) {
@@ -1356,7 +1247,7 @@ CutSceneInfo *CutSceneManager::AddCutsceneInfo(CutInfo *OverloadCutInfo, char *r
                     }
                 }
                 if (ci == NULL) {
-                    ci = CreateCharacterInfo(Mem);
+                    ci = CreateObject<CharacterInfo>(Mem);
                     ci->next = NULL;
                     ci->prev = OverloadCutInfo->characterInfo.tail;
                     if (OverloadCutInfo->characterInfo.tail != NULL) {
@@ -1884,7 +1775,7 @@ int LoadWeaponCutscenes(VARIPTR *Buffer, VARIPTR End) {
     }
     MemoryBuffer Mem;
     Mem.Initialise(Buffer, &End);
-    CutSceneManager::WeaponCutInfo = CreateCutInfo(Mem);
+    CutSceneManager::WeaponCutInfo = CreateObject<CutInfo>(Mem);
     return (int)CutSceneManager::WeaponCutInfo;
 }
 
@@ -1909,7 +1800,7 @@ void CutSceneManager::Initialise() {
     NuSetCutSceneSFXUpdateFn(CUT_SFXUpdate);
     if (GlobalCutInfo != NULL) {
         Game.MemWatchStart("Global Cut Info");
-        CutMemBuf *gmem = &GlobalCutInfo->Mem;
+        MemoryBuffer *gmem = &GlobalCutInfo->Mem;
         gmem->MemPtr = DAT_0064ecd0;
         gmem->MemEnd = (VARIPTR *)&DAT_0064eccc;
         gmem->Allocated = 0;
@@ -2109,154 +2000,147 @@ void CutSceneManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
 }
 
 void CutSceneManager::LoadCutScenes(CutInfo *info, int bgload, NUGSCN *levelscene) {
-    void *pak = NULL;
-    CutSceneInfo *csi;
-    NUGSCN *scene;
-    char path[256];
+    CutSceneInfo *csInfo;
+    NUGSCN *gsc;
+    char fname[256];
+    char *nm;
     int bMemWatch;
-    void *data;
-    int size;
-    int item;
-    int len;
-    int k;
-    int j;
-    char *p;
-    VARIPTR *buff;
-    VARIPTR *end;
-    int debris;
+    int n;
+    int i;
+    void *pak;
+    int id;
 
-    csi = info->cutSceneInfo.head;
-    scene = NULL;
-    bMemWatch = 0;
+    csInfo = info->cutSceneInfo.head;
+    gsc = NULL;
     if (Game.MemoryWatchCurrent != NULL && Game.MemoryWatchCurrent->MemUsed == -1) {
         bMemWatch = 1;
+    } else {
+        bMemWatch = 0;
     }
+
     if (usepakfile != 0) {
-        sprintf(path, "%s/cutscene_cu2.pak", ((leveldata_s *)DAT_006509e8)->Path);
-        pak = NuFilePakLoad(path, info->Mem.MemPtr, *info->Mem.MemEnd, 16);
+        sprintf(fname, "%s/cutscene_cu2.pak", ((leveldata_s *)DAT_006509e8)->Path);
+        pak = NuFilePakLoad(fname, info->Mem.GetPtr(), *info->Mem.GetEnd(), 16);
         if (!pak) {
-            sprintf(path, "%s/cutscene.pak", ((leveldata_s *)DAT_006509e8)->Path);
-            pak = NuFilePakLoad(path, info->Mem.MemPtr, *info->Mem.MemEnd, 16);
+            sprintf(fname, "%s/cutscene.pak", ((leveldata_s *)DAT_006509e8)->Path);
+            pak = NuFilePakLoad(fname, info->Mem.GetPtr(), *info->Mem.GetEnd(), 16);
             if (!pak) {
                 usepakfile = 0;
             }
         }
     }
-    if (csi != NULL) {
-        do {
-            if (csi->Loaded) {
-                csi = csi->next;
-                continue;
+    while (csInfo != NULL) {
+        if (csInfo->Loaded) {
+            csInfo = csInfo->next;
+            continue;
+        }
+        if (bMemWatch) {
+            Game.MemWatchStart(csInfo->name);
+        }
+        NuStrCpy(fname, csInfo->file);
+        if (bMemWatch) {
+            Game.MemWatchStart(fname);
+        }
+        if (usepakfile != 0) {
+            int len = NuStrLen(((leveldata_s *)DAT_006509e8)->Path);
+            int item = NuFilePakGetItem(pak, fname + len + 1);
+            if (item != 0) {
+                void *data;
+                int size;
+                NuFilePakGetItemInfo(pak, item, &data, &size);
+                if (size > 0) {
+                    csInfo->gcutscene = NuGCutSceneLoadAddr(fname + len + 1, data, size, info->Mem.GetPtr(), info->Mem.GetEnd(), 0);
+                }
             }
-            if (bMemWatch) {
-                Game.MemWatchStart(csi->name);
-            }
-            NuStrCpy(path, csi->file);
-            if (bMemWatch) {
-                Game.MemWatchStart(path);
-            }
-            if (usepakfile == 0) {
-                csi->gcutscene = NuGCutSceneLoad(path, csi->OverrideBuff == NULL ? info->Mem.MemPtr : csi->OverrideBuff,
-                                                 csi->OverrideBuff == NULL ? info->Mem.MemEnd : &csi->OverrideBuffEnd, 0);
+        } else {
+            if (csInfo->OverrideBuff != NULL) {
+                csInfo->gcutscene = NuGCutSceneLoad(fname, csInfo->OverrideBuff, &csInfo->OverrideBuffEnd, 0);
             } else {
-                len = NuStrLen(((leveldata_s *)DAT_006509e8)->Path);
-                item = NuFilePakGetItem(pak, path + len + 1);
-                if (item != 0) {
-                    NuFilePakGetItemInfo(pak, item, &data, &size);
-                    if (size > 0) {
-                        csi->gcutscene = NuGCutSceneLoadAddr(path + len + 1, data, size, info->Mem.MemPtr, info->Mem.MemEnd, 0);
+                csInfo->gcutscene = NuGCutSceneLoad(fname, info->Mem.GetPtr(), info->Mem.GetEnd(), 0);
+            }
+        }
+        if (bMemWatch) {
+            Game.MemWatchStop();
+        }
+        if (csInfo->gcutscene == NULL) {
+            NuStrICmp(fname, "dummy");
+        } else {
+            if (csInfo->sceneinfo != NULL) {
+                gsc = csInfo->sceneinfo->gscene;
+                if (gsc == NULL && levelscene != NULL) {
+                    gsc = levelscene;
+                }
+            }
+            if (DAT_006509e8 != NULL && gsc == NULL) {
+                gsc = ((leveldata_s *)DAT_006509e8)->Scene;
+            }
+            id = FindVFXCutsceneID(csInfo->name);
+            if (id >= 0 && id <= nTotalCutscenes) {
+                CutsceneArrayData[id].CutPtr = csInfo->gcutscene;
+            }
+            if (csInfo->gcutscene->chars != NULL) {
+                for (n = 0; n < csInfo->gcutscene->chars->nchars; n++) {
+                    if (csInfo->force_instanced) {
+                        csInfo->gcutscene->chars->chars[n].flags |= 2;
+                    }
+                    i = 0;
+                    while (i < 3) {
+                        if (csInfo->search && csInfo->replace &&
+                            NuStrICmp(csInfo->search[i], csInfo->gcutscene->chars->chars[n].name) == 0) {
+                            csInfo->gcutscene->chars->chars[n].name = csInfo->replace[i];
+                        }
+                        i++;
                     }
                 }
             }
-            if (bMemWatch) {
-                Game.MemWatchStop();
+            DAT_00648c60 = 0;
+            csInfo->lastminutefixup = 1;
+            NuGCutSceneFixUp(csInfo->gcutscene, gsc, NULL, TheEffectsManager != NULL ? TheEffectsManager->ParticlePage : 0);
+            if (DAT_00648c60 != 0) {
+                csInfo->lastminutefixup = 1;
             }
-            if (csi->gcutscene == NULL) {
-                NuStrICmp(path, "dummy");
-            } else {
-                if (csi->sceneinfo != NULL) {
-                    scene = csi->sceneinfo->gscene;
-                    if (scene == NULL && levelscene != NULL) {
-                        scene = levelscene;
+            if (csInfo->gcutscene->chars != NULL) {
+                for (n = 0; n < csInfo->gcutscene->chars->nchars; n++) {
+                    NuStrCpy(fname, csInfo->file);
+                    nm = NuStrRChr(fname, '\\');
+                    if (nm == NULL) {
+                        nm = NuStrRChr(fname, '/');
                     }
-                }
-                if (DAT_006509e8 != NULL && scene == NULL) {
-                    scene = ((leveldata_s *)DAT_006509e8)->Scene;
-                }
-                j = FindVFXCutsceneID(csi->name);
-                if (j >= 0 && j <= nTotalCutscenes) {
-                    CutsceneArrayData[j].CutPtr = csi->gcutscene;
-                }
-                if (csi->gcutscene->chars != NULL) {
-                    for (k = 0; k < csi->gcutscene->chars->nchars; k++) {
-                        if (csi->force_instanced) {
-                            csi->gcutscene->chars->chars[k].flags |= 2;
+                    nm[1] = 0;
+                    NuStrCat(fname, csInfo->gcutscene->chars->chars[n].name);
+                    NuStrCat(fname, ".bsa");
+                    if (NuFileExists(fname) != 0) {
+                        if (bMemWatch) {
+                            Game.MemWatchStart(fname);
                         }
-                        j = 0;
-                        while (j < 3) {
-                            if (csi->search && csi->replace && NuStrICmp(csi->search[j], csi->gcutscene->chars->chars[k].name) == 0) {
-                                csi->gcutscene->chars->chars[k].name = csi->replace[j];
-                            }
-                            j++;
+                        if (csInfo->OverrideBuff != NULL) {
+                            csInfo->gcutscene->chars->chars[n].face_anim =
+                                NuAnimData2LoadBuff(fname, csInfo->OverrideBuff, &csInfo->OverrideBuffEnd);
+                        } else {
+                            csInfo->gcutscene->chars->chars[n].face_anim =
+                                NuAnimData2LoadBuff(fname, info->Mem.GetPtr(), info->Mem.GetEnd());
+                        }
+                        if (bMemWatch) {
+                            Game.MemWatchStop();
                         }
                     }
                 }
-                csi->lastminutefixup = 1;
-                DAT_00648c60 = 0;
-                if (TheEffectsManager != NULL) {
-                    debris = TheEffectsManager->ParticlePage;
+            }
+            if (levelscene != NULL || DAT_00648c64 != 0) {
+                if (csInfo->OverrideBuff != NULL) {
+                    csInfo->inst = instNuGCutSceneCreate(csInfo->gcutscene, NULL, NULL, csInfo->name, csInfo->OverrideBuff, bgload);
                 } else {
-                    debris = 0;
+                    csInfo->inst = instNuGCutSceneCreate(csInfo->gcutscene, NULL, NULL, csInfo->name, info->Mem.GetPtr(), bgload);
                 }
-                NuGCutSceneFixUp(csi->gcutscene, scene, NULL, debris);
-                if (DAT_00648c60 != 0) {
-                    csi->lastminutefixup = 1;
-                }
-                if (NULL != csi->gcutscene->chars) {
-                    k = 0;
-                    while (k < csi->gcutscene->chars->nchars) {
-                        NuStrCpy(path, csi->file);
-                        p = NuStrRChr(path, '\\');
-                        if (p == NULL) {
-                            p = NuStrRChr(path, '/');
-                        }
-                        p[1] = 0;
-                        NuStrCat(path, csi->gcutscene->chars->chars[k].name);
-                        NuStrCat(path, ".bsa");
-                        if (NuFileExists(path) != 0) {
-                            if (bMemWatch) {
-                                Game.MemWatchStart(path);
-                            }
-                            if (csi->OverrideBuff == NULL) {
-                                buff = info->Mem.MemPtr;
-                                end = info->Mem.MemEnd;
-                            } else {
-                                buff = csi->OverrideBuff;
-                                end = &csi->OverrideBuffEnd;
-                            }
-                            csi->gcutscene->chars->chars[k].face_anim = NuAnimData2LoadBuff(path, buff, end);
-                            if (bMemWatch) {
-                                Game.MemWatchStop();
-                            }
-                        }
-                        k++;
-                    }
-                }
-                if (NULL != levelscene || DAT_00648c64 != 0) {
-                    buff = csi->OverrideBuff;
-                    if (buff == NULL) {
-                        buff = info->Mem.MemPtr;
-                    }
-                    csi->inst = instNuGCutSceneCreate(csi->gcutscene, NULL, NULL, csi->name, buff, bgload);
-                    csi->inst->rate = csi->rate;
-                }
-                csi->Loaded = 1;
-                VFX_CutsceneLoaded(csi->name, csi->gcutscene);
+                instNUGCUTSCENE *inst = csInfo->inst;
+                inst->rate = csInfo->rate;
             }
-            csi = csi->next;
-            if (bMemWatch) {
-                Game.MemWatchStop();
-            }
-        } while (csi != NULL);
+            csInfo->Loaded = 1;
+            VFX_CutsceneLoaded(csInfo->name, csInfo->gcutscene);
+        }
+        csInfo = csInfo->next;
+        if (bMemWatch) {
+            Game.MemWatchStop();
+        }
     }
 }

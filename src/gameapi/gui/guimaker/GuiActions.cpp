@@ -250,25 +250,25 @@ void GUI_AttachDownArrow(GUIWindow *caller, GUINamed *param) {
     }
 }
 
-void GUI_GetNumKeyboardChars(GUIWindow *caller, void *destination, int param) {
-    *(int *)destination = GUI_NumKeys;
+void GUI_GetNumKeyboardChars(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.s32 = GUI_NumKeys;
 }
 
-void GUI_GetKey(GUIWindow *caller, void *destination, int param) {
-    *(NUWCHAR **)destination = GUI_Keys[param];
+void GUI_GetKey(GUIWindow *caller, VARIPTR destination, int param) {
+    *(NUWCHAR **)destination.voidptr = GUI_Keys[param];
 }
 
 /* GetKeyEditString and GetKeyFinalString are both this one. */
-void GUI_GetKeyEditString(GUIWindow *caller, void *destination, int param) {
-    *(NUWCHAR **)destination = GUI_KeyEditString;
+void GUI_GetKeyEditString(GUIWindow *caller, VARIPTR destination, int param) {
+    *(NUWCHAR **)destination.voidptr = GUI_KeyEditString;
 }
 
-void GUI_GetTooltipString(GUIWindow *caller, void *destination, int param) {
-    *(u16 **)destination = theGuiMaker->m_Tooltip;
+void GUI_GetTooltipString(GUIWindow *caller, VARIPTR destination, int param) {
+    *(u16 **)destination.voidptr = theGuiMaker->m_Tooltip;
 }
 
-void GUI_GetParentState(GUIWindow *caller, void *destination, int param) {
-    int *pint = (int *)destination;
+void GUI_GetParentState(GUIWindow *caller, VARIPTR destination, int param) {
+    int *pint = (int *)destination.voidptr;
 
     if (caller != NULL && caller->parent != NULL) {
         *pint = (caller->parent->state == SELECTED || caller->parent->state == ENABLED);
@@ -277,12 +277,12 @@ void GUI_GetParentState(GUIWindow *caller, void *destination, int param) {
     }
 }
 
-void GUI_GetListNum(GUIWindow *caller, void *destination, int param) {
-    *(NUWCHAR **)destination = GUI_Numbers[caller->GetDepthFromParent() + 1];
+void GUI_GetListNum(GUIWindow *caller, VARIPTR destination, int param) {
+    *(NUWCHAR **)destination.voidptr = GUI_Numbers[caller->GetDepthFromParent() + 1];
 }
 
-void GUI_CanSliderMoveLeft(GUIWindow *caller, void *destination, int param) {
-    int *pint = (int *)destination;
+void GUI_CanSliderMoveLeft(GUIWindow *caller, VARIPTR destination, int param) {
+    int *pint = (int *)destination.voidptr;
     GUIButton *button = (GUIButton *)caller->parent;
 
     if (button != NULL && button->slider_value > button->slider_min) {
@@ -292,8 +292,8 @@ void GUI_CanSliderMoveLeft(GUIWindow *caller, void *destination, int param) {
     }
 }
 
-void GUI_CanSliderMoveRight(GUIWindow *caller, void *destination, int param) {
-    int *pint = (int *)destination;
+void GUI_CanSliderMoveRight(GUIWindow *caller, VARIPTR destination, int param) {
+    int *pint = (int *)destination.voidptr;
     GUIButton *button = (GUIButton *)caller->parent;
 
     if (button != NULL && button->slider_value < button->slider_max) {

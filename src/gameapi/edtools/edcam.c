@@ -109,10 +109,10 @@ void do_Pad_flymode_camera(EDCAM *ed_cam, float _FRAMETIME, NUPAD *pad) {
     NuVecAdd(&ed_cam->pos, &ed_cam->pos, &NewCamPos);
     NuVecSub(&ed_cam->pos, &ed_cam->pos, &OldCamPos);
     mdv.x = mdv.y = mdv.z = 0.0f;
-    mdv.x -= (float)NuPs2ApplyDeadZone(pad->l_alg_x, 0x20) * ed_cam->dist * _FRAMETIME * 0.01f;
-    mdv.z += (float)NuPs2ApplyDeadZone(pad->l_alg_y, 0x20) * ed_cam->dist * _FRAMETIME * 0.01f;
-    mdv.y += ((float)pad->l1_alg * speed_scale * t) * ed_cam->speed_pos.y / 2.0f;
-    mdv.y -= ((float)pad->l2_alg * speed_scale * t) * ed_cam->speed_pos.y / 2.0f;
+    mdv.x = mdv.x - ((float)NuPs2ApplyDeadZone(pad->l_alg_x, 0x20) * ed_cam->dist * _FRAMETIME * 0.01f);
+    mdv.z = mdv.z + ((float)NuPs2ApplyDeadZone(pad->l_alg_y, 0x20) * ed_cam->dist * _FRAMETIME * 0.01f);
+    mdv.y = mdv.y + ((((float)pad->l1_alg * speed_scale) * t) * ed_cam->speed_pos.y / 2.0f);
+    mdv.y = mdv.y - ((((float)pad->l2_alg * speed_scale) * t) * ed_cam->speed_pos.y / 2.0f);
     if (ed_cam->allow_dist_adjust) {
         ed_cam->dist = ((float)pad->r1_alg * dspeed_scale * t) * ed_cam->speed_dist + ed_cam->dist;
         ed_cam->dist = ed_cam->dist - ((float)pad->r2_alg * dspeed_scale * t) * ed_cam->speed_dist;

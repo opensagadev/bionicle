@@ -94,8 +94,10 @@ void AddOnceOnlyThings(VARIPTR *Pntr, VARIPTR *End);
 void AddLevelOnlyThings(VARIPTR *Pntr, VARIPTR *End);
 void RemoveTemporaryThings();
 
+int GAMERAND = 0x1f3ad27f;
 /* The game's random numbers: a 16-bit linear congruential generator. */
 static int qrand_seed = 0x3039;
+static int TESTY = -11;
 
 int qrand() {
     qrand_seed = (qrand_seed * 0x24cd + 1) & 0xffff;
@@ -286,8 +288,8 @@ void GameSystem::PostRender(pipwindow_s *PipWindow) {
     }
 }
 
-void GameSystem::LoadLoadingScreen(char **FileName, NUMTL **p_Mtl, int *TexIds, int NumFiles, int a5, VARIPTR *Pntr, int Size, void *a8,
-                                   void *a9, void *a10) {
+void GameSystem::LoadLoadingScreen(char **FileName, NUMTL **p_Mtl, int *TexIds, int NumFiles, VARIPTR *Start, VARIPTR *End,
+                                   int MemAllocSize, VARIPTR *LoadStart, VARIPTR *LoadEnd, VARIPTR *LoadPtr) {
     NUMTL *Mtl;
     char tempFileName[150];
     char storeFileName[150];
@@ -305,11 +307,11 @@ void GameSystem::LoadLoadingScreen(char **FileName, NUMTL **p_Mtl, int *TexIds, 
         }
     }
     if (LoadingScreenBufferStart.voidptr == NULL) {
-        addr = Pntr->intaddr;
+        addr = End->intaddr;
         LoadingScreenBufferEnd.intaddr = addr;
-        addr = (addr - Size - 1) & 0xfffffff0;
+        addr = (addr - MemAllocSize - 1) & 0xfffffff0;
         LoadingScreenBufferStart.intaddr = addr;
-        Pntr->intaddr = addr;
+        End->intaddr = addr;
         LoadingScreenBufferPntr.intaddr = LoadingScreenBufferStart.intaddr;
     }
     for (i = 0; i < NumFiles; i++) {
@@ -1080,7 +1082,7 @@ static void LevelSetSelectedCompletion(EDUIMENU *menu, EDUIITEM *item, unsigned 
             if (CompId != 0) {
                 sprintf(Name, "(%d) %s", CompId, Game.LevelsAvailable->LevelName[i]);
                 eduiMenuAddItem(SubMenu, eduiItemSliderCreateInt(CompId, &DAT_006052ec, 0, SliderLevelCompletion, 0, 4,
-                                                                 TheProfile.LevelsCompleted[CompId], Name));
+                                                                 TheProfile.GetLevelCompleted(CompId), Name));
                 Count++;
             }
         }
@@ -2212,35 +2214,36 @@ void GameSystem::Reset() {
     DebFreeAllChunksInstantly();
 }
 
-void GameSystem::LoadLoadingScreen1(char *FileName, int a5, VARIPTR *Pntr, int Size) {
+void GameSystem::LoadLoadingScreen1(char *FileName, VARIPTR *Start, VARIPTR *End, int MemAllocSize) {
     char *Table[1];
 
     Table[0] = FileName;
-    LoadLoadingScreen(Table, LoadingScreenMtl, LoadingScreenTexId, 1, a5, Pntr, Size, &LoadingScreenBufferStart, &LoadingScreenBufferEnd,
-                      &LoadingMasksPntr);
+    LoadLoadingScreen(Table, LoadingScreenMtl, LoadingScreenTexId, 1, Start, End, MemAllocSize, &LoadingScreenBufferStart,
+                      &LoadingScreenBufferEnd, &LoadingMasksPntr);
 }
 
-void GameSystem::LoadLoadingMasks(int a5, VARIPTR *Pntr, int Size) {
+void GameSystem::LoadLoadingMasks(VARIPTR *Start, VARIPTR *End, int MemAllocSize) {
     char *Table[6];
     char files[6][64];
-    int i;
     int CannisterChar;
+    int LevelChar;
+    int i;
 
-    sprintf(files[4], "unlock\\imgs\\char_%i.pnt", Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed] + 1);
     for (i = 0; i < 4; i++) {
         sprintf(files[i], "unlock\\imgs\\mask_%i.pnt", Game.LevelMaskIds[i] + 1);
         Table[i] = files[i];
     }
-    CannisterChar = Game.LevelsAvailable->UnlockCharId[Game.LastLevelPlayed];
+    CannisterChar = Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed];
+    sprintf(files[4], "unlock\\imgs\\char_%i.pnt", CannisterChar + 1);
     Table[4] = files[4];
-    if (CannisterChar == -1) {
-        sprintf(files[5], " ");
-        Table[5] = files[5];
+    LevelChar = Game.LevelsAvailable->UnlockCharId[Game.LastLevelPlayed];
+    if (LevelChar != -1) {
+        sprintf(files[5], "unlock\\imgs\\char_%i.pnt", LevelChar + 1);
     } else {
-        sprintf(files[5], "unlock\\imgs\\char_%i.pnt", CannisterChar + 1);
-        Table[5] = files[5];
+        sprintf(files[5], " ");
     }
-    LoadLoadingScreen(Table, LoadingMasksMtl, LoadingMasksTexId, 6, a5, Pntr, Size, &LoadingMasksStart, &LoadingMasksEnd,
+    Table[5] = files[5];
+    LoadLoadingScreen(Table, LoadingMasksMtl, LoadingMasksTexId, 6, Start, End, MemAllocSize, &LoadingMasksStart, &LoadingMasksEnd,
                       &LoadingMasksPntr);
 }
 
@@ -2514,10 +2517,9 @@ extern "C" float PcInput_GetMouseDeltaY(void);
     }                                                                                                                                      \
     CLAMP_STICK(Out)
 
-#define GAMEPAD_FLAGS (*(unsigned int *)((char *)GamePad + 0x3c))
-
 void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
     float DPad[4];
+    int i;
     int Temp;
     float Sens;
     NUFILE Handle;
@@ -2533,10 +2535,9 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
         NUPAD_STICK(DPad[1], DPad[1]);
         NUPAD_STICK(DPad[2], DPad[2]);
         NUPAD_STICK(DPad[3], DPad[3]);
-        CLAMP_STICK(DPad[0]);
-        CLAMP_STICK(DPad[1]);
-        CLAMP_STICK(DPad[2]);
-        CLAMP_STICK(DPad[3]);
+        for (i = 0; i < 4; i++) {
+            CLAMP_STICK(DPad[i]);
+        }
         GamePad->Move = -DPad[1];
         GamePad->Turn = DPad[0];
         GamePad->FreeLookX = DPad[2];
@@ -2585,24 +2586,22 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
         GamePad->MenuUp = (Pad[0]->paddata_db & 0x1000) != 0 || (DPad[1] < -MenuStickThreshold && OldDPad[1] >= -MenuStickThreshold);
         int menuDown = (Pad[0]->paddata_db & 0x4000) != 0 || (DPad[1] > MenuStickThreshold && OldDPad[1] <= MenuStickThreshold);
         GamePad->MenuDown = menuDown;
-        i16 menuRight = (Pad[0]->paddata_db & 0x2000) != 0 || (DPad[0] > MenuStickThreshold && OldDPad[0] <= MenuStickThreshold) ||
-                        (Pad[0]->paddata_db & 0x400) != 0;
-        GamePad->MenuRight = menuRight;
+        GamePad->MenuRight = (Pad[0]->paddata_db & 0x2000) != 0 || (DPad[0] > MenuStickThreshold && OldDPad[0] <= MenuStickThreshold) ||
+                             (Pad[0]->paddata_db & 0x400) != 0;
         GamePad->MenuLeft = (Pad[0]->paddata_db & 0x8000) != 0 || (DPad[0] < -MenuStickThreshold && OldDPad[0] >= -MenuStickThreshold) ||
                             (Pad[0]->paddata_db & 0x200) != 0;
         GamePad->BringOnHud = Pad[0]->paddata_db >> 8;
-        OldDPad[0] = DPad[0];
-        OldDPad[1] = DPad[1];
-        OldDPad[2] = DPad[2];
-        OldDPad[3] = DPad[3];
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(200) & 1) << 7;
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(0xcd) & 1) << 8;
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(0xd0) & 1) << 9;
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(0xcb) & 1) << 10;
-        GAMEPAD_FLAGS |= ((PcInput_KeyChanged(0x9c) != 0 || PcInput_KeyChanged(0x1c) != 0) & 1) << 11;
-        GAMEPAD_FLAGS |= (PcInput_KeyChanged(1) & 1) << 12;
-        GAMEPAD_FLAGS |= (PcInput_KeyDown(0xcb) & 1) << 16;
-        GAMEPAD_FLAGS |= (PcInput_KeyDown(0xcd) & 1) << 17;
+        for (i = 0; i < 4; i++) {
+            OldDPad[i] = DPad[i];
+        }
+        GamePad->MenuUp |= PcInput_KeyChanged(200);
+        GamePad->MenuRight |= PcInput_KeyChanged(0xcd);
+        GamePad->MenuDown |= PcInput_KeyChanged(0xd0);
+        GamePad->MenuLeft |= PcInput_KeyChanged(0xcb);
+        GamePad->MenuActivate |= PcInput_KeyChanged(0x9c) || PcInput_KeyChanged(0x1c);
+        GamePad->MenuCancel |= PcInput_KeyChanged(1);
+        GamePad->MenuLeftNoDB |= PcInput_KeyDown(0xcb);
+        GamePad->MenuRightNoDB |= PcInput_KeyDown(0xcd);
         if (GamePad->MenuCancel) {
             GamePad->MenuCancel = GamePad->MenuCancel;
         }
@@ -2705,6 +2704,7 @@ void GameSystem::InterpretPad(gamepad_s *GamePad, NUPAD **Pad, int *NumInputs) {
 /* Process's statics (names are placeholders). */
 static int LevelAutoReloadTime = 100;
 static int AttractWaitTime = 30;
+static float DAT_00601048 = 30.0f;
 static float InfoScreenTime = 5.0f;
 static float DAT_00601070 = 2.0f;
 static float DAT_00601074 = 1.0f;

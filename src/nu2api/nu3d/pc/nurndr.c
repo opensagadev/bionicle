@@ -57,6 +57,7 @@ int nurndr_shadowson;
 
 /* Alpha for the next draw, or -1 for the material's own (name ours). */
 float nurndr_alpha = -1.0f;
+int DAT_0061711c = 1;
 
 /* Renderer state the PC front end keeps (names ours unless the PS2 has them). */
 
@@ -75,6 +76,11 @@ int nurndr_dwaptr_free = 0x800;
 
 int nurndr_unk_616a44 = 1;
 
+float DAT_00616a64 = 1.0f;
+float DAT_00616a68 = 1.0f;
+int DAT_00616a6c = 1;
+int DAT_00616a70 = 640;
+int DAT_00616a74 = 480;
 int nurndr_unk_616a78 = 0x2000;
 
 int nurndr_vtxmax = 0x4b0;
@@ -392,6 +398,17 @@ DEFORMERWEIGHTSARRAY **NuRndrCreateBlendShapeDWAPointers(int nlayers) {
  * for the next pass, an enable flag and a colour constant. */
 float nurndr_fx_value;
 
+int DAT_00616a8c = -1;
+int DAT_00616a90 = -1;
+int DAT_00616a94 = 8;
+int DAT_00616a98 = 3;
+float waveampx = 64.0f;
+float waveampy = 32.0f;
+int wavespeedx = 512;
+int wavespeedy = 512;
+int wavetime = 444;
+float wavescrollx = 128.0f;
+float wavescrolly = 32.0f;
 float nurndr_fx_cur = -10000.0f;
 
 float nurndr_fx_saved = -10000.0f;
@@ -541,28 +558,6 @@ static __forceinline void NuRndrItemFillState(NURNDRITEM *item, int idx, NUMTL *
     item->unknown_34->ambient.col = render_state.ambient_intensity;
     item->unknown_34->ambient.one = 1.0f;
     NuRndrGetSpecularMtx(&item->unknown_34->specular, *mtlp);
-    item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
-}
-
-/* The same, with the material passed by value (the burst queue's order of loads). */
-static __forceinline void NuRndrItemFillStateV(NURNDRITEM *item, int idx, NUMTL *mtl) {
-    item->unknown_34 = &nurndr_itemdata[idx];
-    item->unknown_34->alpha = nurndr_alpha;
-    item->unknown_34->viewproj = *NuCameraGetVPMtx();
-    item->unknown_34->view = *NuCameraGetViewMtx();
-    item->unknown_34->projection = *NuCameraGetProjectionMtx();
-    item->unknown_34->light_dir[0] = render_state.light_direction[0];
-    item->unknown_34->light_dir[1] = render_state.light_direction[1];
-    item->unknown_34->light_dir[2] = render_state.light_direction[2];
-    item->unknown_34->light_col[0].col = render_state.light_intensity[0];
-    item->unknown_34->light_col[0].one = 1.0f;
-    item->unknown_34->light_col[1].col = render_state.light_intensity[1];
-    item->unknown_34->light_col[1].one = 1.0f;
-    item->unknown_34->light_col[2].col = render_state.light_intensity[2];
-    item->unknown_34->light_col[2].one = 1.0f;
-    item->unknown_34->ambient.col = render_state.ambient_intensity;
-    item->unknown_34->ambient.one = 1.0f;
-    NuRndrGetSpecularMtx(&item->unknown_34->specular, mtl);
     item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
 }
 
@@ -744,6 +739,17 @@ done:
 
 float nurndr_alpha_pool[1];
 
+/* The slot the next queued item takes: they are handed out from the top, and once none is
+ * left it stays at 0 (helper ours). */
+static __forceinline int NuRndrItemSlotNext(void) {
+    int slot = nurndr_unk_616a34;
+
+    if (slot != 0) {
+        slot--;
+    }
+    return slot;
+}
+
 /* Ends a burst: copies the objects' matrices and alphas into the pools, then queues one
  * item (type 5) per geometry and one (type 6) per face-on geometry of the burst's graphics
  * object to draw them all in one go (PC; PS2: nu3d/ps2/nurndr.c). */
@@ -752,7 +758,7 @@ void NuRndrBurstObjEnd(void) {
     NUFACEONGEOM *fgeom;
     NURNDRITEM *item;
     NUMTX *mtxs;
-    float *alphas = NULL;
+    float *alphas;
     int idx;
     int i;
 
@@ -767,19 +773,19 @@ void NuRndrBurstObjEnd(void) {
         }
         for (geom = nurndr_burst_gobj->geom; geom != NULL; geom = geom->next) {
             if (nurndr_unk_616a34 != 0) {
-                nurndr_unk_616a34--;
-                idx = nurndr_unk_616a34;
+                idx = NuRndrItemSlotNext();
                 item = &nurndr_items[idx];
-                item->unknown_0c = nurndr_unk_337a288;
-                item->type = 5;
-                item->unknown_10 = nurndr_unk_2cb9f18;
-                item->unknown_1c = mtxs;
+                nurndr_unk_616a34 = idx;
                 item->flags = nurndr_unk_337a294 | 1;
+                item->type = 5;
+                item->unknown_0c = nurndr_unk_337a288;
+                item->unknown_10 = nurndr_unk_2cb9f18;
                 item->unknown_14 = 1;
+                item->unknown_1c = mtxs;
                 item->unknown_28 = alphas;
                 item->unknown_20 = geom;
                 item->unknown_24 = NULL;
-                NuRndrItemFillStateV(item, idx, geom->mtl);
+                NuRndrItemFillState(item, idx, &geom->mtl);
                 item->effect = PCSelectEffect(item);
                 item->unknown_30 = (short)nurndr_burst_count;
                 NuMtlAddRndrItem(geom->mtl, item);
@@ -787,19 +793,19 @@ void NuRndrBurstObjEnd(void) {
         }
         for (fgeom = (NUFACEONGEOM *)nurndr_burst_gobj->faceon_geom; fgeom != NULL; fgeom = fgeom->next) {
             if (nurndr_unk_616a34 != 0) {
-                nurndr_unk_616a34--;
-                idx = nurndr_unk_616a34;
+                idx = NuRndrItemSlotNext();
                 item = &nurndr_items[idx];
-                item->unknown_0c = nurndr_unk_337a288;
-                item->type = 6;
+                nurndr_unk_616a34 = idx;
                 item->flags = nurndr_unk_337a294 | 1;
+                item->type = 6;
+                item->unknown_0c = nurndr_unk_337a288;
                 item->unknown_28 = NULL;
-                item->unknown_20 = NULL;
                 item->unknown_10 = nurndr_unk_2cb9f18;
                 item->unknown_14 = 1;
                 item->unknown_1c = mtxs;
+                item->unknown_20 = NULL;
                 item->unknown_24 = (NURNDRITEMMTLREF *)fgeom;
-                NuRndrItemFillStateV(item, idx, fgeom->mtl);
+                NuRndrItemFillState(item, idx, &fgeom->mtl);
                 item->effect = 0;
                 item->unknown_30 = (short)nurndr_burst_count;
                 NuMtlAddRndrItem(fgeom->mtl, item);
@@ -1130,39 +1136,14 @@ NUMTX *NuCameraGetViewMtxPC(NUMTX *mtx) {
 /* Transforms a run of points by a matrix, four at a time, then the rest (PC; the PS2's
  * VU0 array transform; name ours). */
 void NuVecMtxTransformArrayPC(float *dst, float *src, float *m, int n) {
-    unsigned int blocks;
-    int i = 0;
-    int rest;
+    int i;
 
-    if (n >= 4) {
-        blocks = ((unsigned int)(n - 4) >> 2) + 1;
-        i = blocks * 4;
-        do {
-            dst[0] = (((src[0] * m[0]) + (m[8] * src[2])) + (src[1] * m[4])) + m[0xc];
-            dst[1] = (((src[0] * m[1]) + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
-            dst[2] = (((src[0] * m[2]) + (m[10] * src[2])) + (m[6] * src[1])) + m[0xe];
-            dst[3] = ((m[8] * src[5] + src[4] * m[4]) + src[3] * m[0]) + m[0xc];
-            dst[4] = ((m[9] * src[5] + m[5] * src[4]) + src[3] * m[1]) + m[0xd];
-            dst[5] = ((src[3] * m[2] + m[10] * src[5]) + m[6] * src[4]) + m[0xe];
-            dst[6] = (((src[7] * m[4]) + (src[6] * m[0])) + (src[8] * m[8])) + m[0xc];
-            dst[7] = ((src[6] * m[1] + src[8] * m[9]) + src[7] * m[5]) + m[0xd];
-            dst[8] = ((src[7] * m[6] + src[6] * m[2]) + src[8] * m[10]) + m[0xe];
-            dst[9] = ((m[8] * src[11] + src[10] * m[4]) + src[9] * m[0]) + m[0xc];
-            dst[10] = ((m[9] * src[11] + m[5] * src[10]) + src[9] * m[1]) + m[0xd];
-            dst[11] = ((src[9] * m[2] + m[10] * src[11]) + m[6] * src[10]) + m[0xe];
-            dst += 12;
-            src += 12;
-        } while (--blocks != 0);
-    }
-    if (i < n) {
-        rest = n - i;
-        do {
-            dst[0] = ((src[0] * m[0] + m[8] * src[2]) + src[1] * m[4]) + m[0xc];
-            dst[1] = (((src[0] * m[1]) + m[9] * src[2]) + m[5] * src[1]) + m[0xd];
-            dst[2] = (((src[0] * m[2]) + m[10] * src[2]) + m[6] * src[1]) + m[0xe];
-            dst += 3;
-            src += 3;
-        } while (--rest != 0);
+    for (i = 0; i < n; i++) {
+        dst[0] = (src[0] * m[0]) + (src[1] * m[4]) + (src[2] * m[8]) + m[12];
+        dst[1] = (src[0] * m[1]) + (src[1] * m[5]) + (src[2] * m[9]) + m[13];
+        dst[2] = (src[0] * m[2]) + (src[1] * m[6]) + (src[2] * m[10]) + m[14];
+        dst += 3;
+        src += 3;
     }
 }
 
@@ -1188,7 +1169,10 @@ PCVU4 pcvu_out_bottom = {{4, 4, 4, 4}};
 
 PCVU4 pcvu_minus_one = {{0xbf800000, 0xbf800000, 0xbf800000, 0xbf800000}};
 
+PCVU4 DAT_00616b60 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
 PCVU4 pcvu_one = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
+PCVU4 DAT_00616b80 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
+PCVU4 DAT_00616b90 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
 
 /* Transforms points by a matrix four at a time (the matrix transposed per component, as
  * four vectors of 4 x, 4 y and 4 z in, 4 x, 4 y and 4 z out) and builds their frustum
@@ -1319,11 +1303,14 @@ void NuVecMtxTransformOutcodePC(float *dst, float *src, float *mtx, int n, unsig
     }
 }
 
+float DAT_00616adc = 1.0f;
 /* Frustum test of a box (min, max in its own space, moved by wm if given): 0 if it is all
  * outside one plane, 1 if inside the frustum and 2 if it crosses. The PC uses the PS2
  * VU0 clip test's data (the matrix, the points and the outcodes are globals) through
  * SSE if the CPU has it. clip_to_screen isn't supported (it hangs). */
 int pc_clip_test_enabled = 1;
+float DAT_00616ae4 = 0.1f;
+int DAT_00616ae8 = 0x03605060;
 
 _VUMTX pc_clip_mtx;
 

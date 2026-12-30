@@ -77,6 +77,10 @@ PCSHADOWCAM pc_shadow_cams[1];
 
 /* The default near clip of a shadow camera. */
 float pc_shadow_nearclip = 0.15f;
+static NUVTX_TLTC1 DAT_00616ed8[4] = {{0.0f, 0.0f, 1.01f, 0.1f, 0xffffffff, 0.0f, 0.0f},
+                                      {150.0f, 0.0f, 1.01f, 0.1f, 0xffffffff, 1.0f, 0.0f},
+                                      {0.0f, 150.0f, 1.01f, 0.1f, 0xffffffff, 0.0f, 1.0f},
+                                      {150.0f, 150.0f, 1.01f, 0.1f, 0xffffffff, 1.0f, 1.0f}};
 
 /* Sets a matrix to the identity (the original calls this function from the display code
  * too). */

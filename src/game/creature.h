@@ -297,6 +297,10 @@ struct CreatureLink {
 struct CreatureIdent {
     int m_ok;
     int m_id;
+
+    int GetId() {
+        return m_id;
+    }
 };
 
 struct Creature : CreatureLink, CreatureIdent {
@@ -591,6 +595,18 @@ struct Creature : CreatureLink, CreatureIdent {
     /* 0xf30 */ int FrozenVFX;
 
     /* The terrain character's matrix translation (TerrChar.Mtx._30). */
+    __forceinline int KnowsAbout(Creature *Other) {
+        return (m_KnowsAbout & ((u64)1 << Other->m_id)) != 0;
+    }
+
+    __forceinline void SetKnowsAbout(Creature *Other) {
+        m_KnowsAbout |= (u64)1 << Other->m_id;
+    }
+
+    __forceinline void ClearKnowsAbout(Creature *Other) {
+        m_KnowsAbout &= ~((u64)1 << Other->m_id);
+    }
+
     VuVec &GetPos() {
         return *(VuVec *)(TerrCharMem + 0xf0);
     }

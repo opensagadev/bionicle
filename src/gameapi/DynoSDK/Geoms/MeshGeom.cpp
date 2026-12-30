@@ -79,9 +79,10 @@ void MeshGeom::GetMinMax(VuVec &min, VuVec &max) {
     a21 = AbsF((*T)[2][1]);
     a22 = AbsF((*T)[2][2]);
     VuVec Rad;
-    Rad.x = ((FabsTransform[0][0] * Extents.x) + FabsTransform[1][0] * Extents.y) + FabsTransform[2][0] * Extents.z;
-    Rad.y = ((a01 * Extents.x) + (a21 * Extents.z)) + (a11 * Extents.y);
-    Rad.z = ((a02 * Extents.x) + (a22 * Extents.z)) + (a12 * Extents.y);
+    VuVec *pExtents = &Extents;
+    Rad.x = (FabsTransform[0][0] * pExtents->x) + (FabsTransform[1][0] * pExtents->y) + (FabsTransform[2][0] * pExtents->z);
+    Rad.y = (a01 * pExtents->x) + (a11 * pExtents->y) + (a21 * pExtents->z);
+    Rad.z = (a02 * pExtents->x) + (a12 * pExtents->y) + (a22 * pExtents->z);
     min = SubFwd(*(VuVec *)&(*T)[3][0], Rad);
     max = Rad.AddFwd(*(VuVec *)&(*Transform)[3][0]);
     for (int i = 0; i < 3; i++) {
@@ -241,6 +242,58 @@ bool MeshGeom::EllipseCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
     return TriIndex != -1;
 }
 
+/* The same code as EllipseCast, which it was once copied from: the linker keeps one of them for both. */
 bool MeshGeom::BionicleCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
-    return EllipseCast(R, Result, Flags);
+    float MinTofi;
+    MinTofi = -R.Radius;
+    float InvScale = 1.0f / R.YScale;
+    Result.Tofi = R.Length;
+    int TriIndex = -1;
+    DynoRay EllipseRay = R;
+    EllipseRay.Origin.y = EllipseRay.Origin.y * InvScale;
+    EllipseRay.Normal.y = EllipseRay.Normal.y * InvScale;
+    for (int t = 0, i = 0; t < NumTris; t++, i += 3) {
+        DynoTri Tri;
+        RayResult TempResult;
+        NuVecMtxTransform((NUVEC *)&Tri.Verts[0], (NUVEC *)&Verts[Indeces[i + 2]], (NUMTX *)Transform);
+        NuVecMtxTransform((NUVEC *)&Tri.Verts[1], (NUVEC *)&Verts[Indeces[i + 1]], (NUMTX *)Transform);
+        NuVecMtxTransform((NUVEC *)&Tri.Verts[2], (NUVEC *)&Verts[Indeces[i]], (NUMTX *)Transform);
+        Tri.Verts[0].y = InvScale * Tri.Verts[0].y;
+        Tri.Verts[1].y = Tri.Verts[1].y * InvScale;
+        Tri.Verts[2].y = Tri.Verts[2].y * InvScale;
+        Tri.CalculateNormal();
+        bool Hit = Tri.SphereCast(EllipseRay, TempResult, Flags);
+        if (Flags & RAY_PENDEPTH) {
+            float SqrDist = Tri.SqrDistance(EllipseRay.Origin, TempResult.HitPoint);
+            if (SqrDist < Result.MinDist) {
+                Result.MinDist = SqrDist;
+                Result.EPoint = TempResult.HitPoint;
+            }
+        }
+        if (Hit && TempResult.Tofi > MinTofi && TempResult.Tofi <= Result.Tofi) {
+            TriIndex = i;
+            Result.Tofi = TempResult.Tofi;
+        }
+    }
+    if (TriIndex != -1) {
+        DynoTri Tri;
+        NuVecMtxTransform((NUVEC *)&Tri.Verts[0], (NUVEC *)&Verts[Indeces[TriIndex]], (NUMTX *)Transform);
+        NuVecMtxTransform((NUVEC *)&Tri.Verts[1], (NUVEC *)&Verts[Indeces[TriIndex + 1]], (NUMTX *)Transform);
+        NuVecMtxTransform((NUVEC *)&Tri.Verts[2], (NUVEC *)&Verts[Indeces[TriIndex + 2]], (NUMTX *)Transform);
+        Tri.Verts[0].y = Tri.Verts[0].y * InvScale;
+        Tri.Verts[1].y = Tri.Verts[1].y * InvScale;
+        Tri.Verts[2].y = Tri.Verts[2].y * InvScale;
+        VuVec NewPos = EllipseRay.Origin.AddFwd(ScaleFwd(Result.Tofi, R.Normal));
+        VuVec *V = &Result.HitPoint;
+        Tri.SqrDistance(NewPos, *V);
+        Result.HitNormal = SubFwd(NewPos, *V);
+        V = &Result.HitNormal;
+        Result.HitPoint.y = Result.HitPoint.y * R.YScale;
+        Result.HitNormal.y = Result.HitNormal.y / R.YScale;
+        NuVecNorm((NUVEC *)V, (NUVEC *)V);
+        V->w = 1.0f;
+        Result.TerrainType = 0;
+        Result.FilterType = 0;
+    }
+    return TriIndex != -1;
 }

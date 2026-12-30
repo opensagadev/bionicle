@@ -572,73 +572,71 @@ static void xInclude(NUFPAR *Fp) {
 }
 
 void CreatureData::xCreature(NUFPAR *Fp) {
-    creaturedata_s *cd;
+    int i;
 
     parCDataCS = 0;
-    if (0 > CreatureConsoleId) {
+    if (CreatureConsoleId < 0) {
         CreatureConsoleId = -1;
     }
-    cd = (creaturedata_s *)AllocMem16(sizeof(creaturedata_s));
-    memset(cd, 0, sizeof(creaturedata_s));
-    CreatureData::m_ParThis->m_CData[CreatureData::m_ParThis->m_NumCData] = cd;
-    CreatureData::m_ParThis->m_CData[CreatureData::m_ParThis->m_NumCData]->id = CreatureData::m_ParThis->m_NumCData;
-    CreatureData::m_ParThis->m_NumCData++;
-    cd->name = "default";
-    cd->CharDef = NULL;
-    cd->DiffRemapIndxA = -1;
-    cd->DiffRemapIndxB = -1;
-    cd->WALKSPEED = 2.0f;
-    cd->RUNSPEED = 4.0f;
-    cd->VIEWDISTANCE2 = 10000.0f;
-    cd->CHARGESPEED = 12.0f;
-    cd->FLYINGSPEED = 8.0f;
-    cd->TURNSPEED = 32768.0f;
-    cd->VIEWANGLE = 0x8000;
-    cd->COSVIEWANGLE = NU_COS_LUT(0x8000);
-    cd->HEARDISTANCE = 50.0f;
-    cd->MIN_VIEWHEIGHT = -10.0f;
-    cd->MINRANGE = 5.0f;
-    cd->LONGRANGE = 25.0f;
-    cd->PUSHPRIORITY = 0;
-    cd->MASS = 40.0f;
-    cd->VENGEANCE = 0.5f;
-    cd->HEALTH = 100;
-    cd->INVULNERABILITY = 0;
-    cd->RigidExplosionId = -1;
-    cd->SUSPENDDIST = 50.0f;
-    cd->SUSPENDDIST2SQR = 10000.0f;
-    cd->RESUMEDIST = 45.0f;
-    cd->RESUMEDIST2SQR = 8100.0f;
-    cd->TERRAINMODE = 1;
-    cd->MAX_VIEWHEIGHT = 10.0f;
-    cd->SHORTRANGE = 10.0f;
-    cd->DIEWAIT[0] = 10.0f;
-    cd->VIEWDISTANCE = 100.0f;
-    cd->HITDELAYTIME = 2.0f;
-    cd->RADIUS = 1.0f;
-    cd->MAXRANGE = 100.0f;
-    cd->SCALE = 1.0f;
-    cd->FXBRIGHT = 1.0f;
-    cd->HEARDISTANCE2 = 2500.0f;
-    cd->DIEWAIT[1] = 10.0f;
-    cd->SUSPENDDISTSQR = 2500.0f;
-    int i;
+    parCData = (creaturedata_s *)AllocMem16(sizeof(creaturedata_s));
+    memset(parCData, 0, sizeof(creaturedata_s));
+    m_ParThis->m_CData[m_ParThis->m_NumCData] = parCData;
+    m_ParThis->m_CData[m_ParThis->m_NumCData]->id = m_ParThis->m_NumCData;
+    m_ParThis->m_NumCData++;
+    parCData->name = "default";
+    parCData->CharDef = NULL;
+    parCData->DiffRemapIndxA = -1;
+    parCData->DiffRemapIndxB = -1;
+    parCData->WALKSPEED = 2.0f;
+    parCData->RUNSPEED = 4.0f;
+    parCData->CHARGESPEED = 12.0f;
+    parCData->FLYINGSPEED = 8.0f;
+    parCData->TURNSPEED = 32768.0f;
+    parCData->VIEWANGLE = 0x8000;
+    parCData->COSVIEWANGLE = NU_COS_LUT(parCData->VIEWANGLE);
+    parCData->VIEWDISTANCE = 100.0f;
+    parCData->VIEWDISTANCE2 = 10000.0f;
+    parCData->HEARDISTANCE = 50.0f;
+    parCData->HEARDISTANCE2 = 2500.0f;
+    parCData->MAX_VIEWHEIGHT = 10.0f;
+    parCData->MIN_VIEWHEIGHT = -10.0f;
+    parCData->MINRANGE = 5.0f;
+    parCData->MAXRANGE = 100.0f;
+    parCData->SHORTRANGE = 10.0f;
+    parCData->LONGRANGE = 25.0f;
+    parCData->RADIUS = 1.0f;
+    parCData->PUSHPRIORITY = 0;
+    parCData->MASS = 40.0f;
+    parCData->SCALE = 1.0f;
+    parCData->VENGEANCE = 0.5f;
+    parCData->HEALTH = 100;
+    parCData->INVULNERABILITY = 0;
+    parCData->DIEWAIT[0] = 10.0f;
+    parCData->DIEWAIT[1] = 10.0f;
+    parCData->RigidExplosionId = -1;
+    parCData->SUSPENDDIST = 50.0f;
+    parCData->SUSPENDDISTSQR = 2500.0f;
+    parCData->SUSPENDDIST2SQR = 10000.0f;
+    parCData->RESUMEDIST = 45.0f;
+    parCData->RESUMEDIST2SQR = 8100.0f;
+    parCData->TERRAINMODE = 1;
+    parCData->FXBRIGHT = 1.0f;
+    parCData->HITDELAYTIME = 2.0f;
     for (i = 0; i < 4; i++) {
-        cd->LookJoints[i].InitialSeekY = &CALCPOW_0_1f;
-        cd->LookJoints[i].InitialSeekX = &CALCPOW_0_1f;
+        parCData->LookJoints[i].InitialSeekY = &CALCPOW_0_1f;
+        parCData->LookJoints[i].InitialSeekX = &CALCPOW_0_1f;
     }
-    parCData = cd;
     for (i = 0; i < 11; i++) {
-        cd->SfxIdFootSteps[i] = -1;
+        parCData->SfxIdFootSteps[i] = -1;
     }
     for (i = 0; i < 16; i++) {
-        cd->VS_ELEMENTAL[i] = 1.0f;
+        parCData->VS_ELEMENTAL[i] = 1.0f;
     }
-    cd->ChargeAttack.Anim1 = -1;
-    cd->ChargeAttack.Anim2 = -1;
-    MEMFN_COPY(cd->MoveFn, MoveFuncs[0].func);
-    MEMFN_COPY(cd->MoveAnimFn, MoveAnimFuncs[0].func);
-    cd->ShieldPoi = -1;
+    parCData->ChargeAttack.Anim1 = -1;
+    parCData->ChargeAttack.Anim2 = -1;
+    MEMFN_COPY(parCData->MoveFn, MoveFuncs[0].func);
+    MEMFN_COPY(parCData->MoveAnimFn, MoveAnimFuncs[0].func);
+    parCData->ShieldPoi = -1;
     NuFParPushCom(Fp, creat_tab);
     NumCreatureSFX = 0;
 }
@@ -1090,8 +1088,6 @@ static void xEndCreature(NUFPAR *Fp) {
     int s;
     char state_name[128];
     int id;
-    CHARITERATOR iterator;
-    CHARANIMENTRY *entry;
 
     cd = parCData->CharDef;
     if (cd != NULL) {
@@ -1115,6 +1111,11 @@ static void xEndCreature(NUFPAR *Fp) {
         for (i = 0; i < 3; i++) {
             parCData->Joints[i] = charbaseFindJointByDef(cd, 0 <= i ? m_JointNames[i] : NULL);
         }
+    }
+    if (cd != NULL) {
+        CHARITERATOR iterator;
+        CHARANIMENTRY *entry;
+
         cd->terr_r = parCData->SCALE * cd->terr_r;
         cd->terr_off.y = parCData->SCALE * cd->terr_off.y;
         memset(&iterator, 0, sizeof(iterator));
@@ -1410,7 +1411,7 @@ static void xGlass(NUFPAR *Fp) {
     parCData->GlassColB = NuFParGetFloat(Fp);
 }
 
-static __forceinline void xIncCount(int &n) {
+static void xIncCount(int &n) {
     n++;
 }
 

@@ -206,6 +206,7 @@ static int FORCEDOORMTL = -1;
 
 /* How far the doors are pushed towards the player. */
 static float TESTDOORSCALE = 0.05f;
+static int FORCELOADINGID = -1;
 
 NAMEID PirCutList[12] = {
     {1, "Levels\\PirakaBeach\\cutscenes\\SeeSawPiraka.cu2"},   {2, "Levels\\PirakaBeach\\cutscenes\\SunLoungerPiraka.cu2"},
@@ -286,7 +287,7 @@ int MapRoomStuff::Enter() {
     TitleWindow->Activate(1);
     AboutToPlayACutScene = 0;
     for (i = 0; i < 6; i++) {
-        if (TheProfile.PlayedZoneUnlockCutscene[i] == 0 &&
+        if (TheProfile.GetPlayedZoneUnlockCutscene(i) == 0 &&
             TheProfile.GetLevelUnlocked(Game.LevelsAvailable->CompletionId[Game.LevelsAvailable->LevelSet[i + 2].Indx]) != 0) {
             AboutToPlayACutScene = 1;
             break;
@@ -297,7 +298,7 @@ int MapRoomStuff::Enter() {
     }
     for (i = 0; i < 8; i++) {
         if (ZoneUnlockCuts[i] != NULL) {
-            if (TheProfile.PlayedZoneUnlockCutscene[i] != 0) {
+            if (TheProfile.GetPlayedZoneUnlockCutscene(i) != 0) {
                 theCutSceneManager->Play((CUTSCENE *)ZoneUnlockCuts[i], 0, 1, 0, 0, 1, 0, -1, 0, 0);
             } else {
                 instNuGCutSceneReset(ZoneUnlockCuts[i]);
@@ -368,8 +369,6 @@ int MapRoomStuff::Exit() {
 void MapRoomStuff::Initialise(int SoftReset, FrontEnd *_Parent, VARIPTR *Buffer, VARIPTR *BufferEnd) {
     SPLINEHOLDER Spline;
     char Name[32];
-    int i;
-    int j;
 
     ContextArea = DAT_006517c0->FindContextMovementByName("MapRoom");
     Parent = _Parent;
@@ -384,8 +383,8 @@ void MapRoomStuff::Initialise(int SoftReset, FrontEnd *_Parent, VARIPTR *Buffer,
     LevelInfoWindowBonus = theGuiMaker->FindWindow("LevelInfoBonus", 1);
     TitleWindow = theGuiMaker->FindWindow("MapRoomTitle", 1);
     PortalOpenSfx = GetSfxId("Portal_playblast");
-    for (i = 0; i < 8; i++) {
-        for (j = 0; j <= 3; j++) {
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j <= 3; j++) {
             sprintf(Name, "z%s%d", Game.LevelsAvailable->LevelSet[i + 2].Name, j + 1);
             NuSpecialFind(*(NUGSCN **)(DAT_006509e8 + 0xc), &NewDoors[i][j], Name, 0);
             if (NuSpecialExistsFn(&NewDoors[i][j]) != 0) {
@@ -405,15 +404,15 @@ void MapRoomStuff::Initialise(int SoftReset, FrontEnd *_Parent, VARIPTR *Buffer,
         }
         GenSplineFind(*(NUGSCN **)(DAT_006509e8 + 0xc), "MapCutTriggerZone", &Spline);
         ZoneCutTriggerSpline = GenerateBioSpline(&Spline, 0, 1, 0, 2.5f, Buffer, BufferEnd);
-        for (i = 0; i < 8; i++) {
+        for (int i = 0; i < 8; i++) {
             sprintf(Name, "AmpCutTrigger%s", Game.LevelsAvailable->LevelSet[i + 2].Name);
             GenSplineFind(*(NUGSCN **)(DAT_006509e8 + 0xc), Name, &Spline);
             LevelCutTriggerSpline[i] = GenerateBioSpline(&Spline, 0, 1, 0, 2.5f, Buffer, BufferEnd);
         }
-        for (i = 0; i < 8; i++) {
+        for (int i = 0; i < 8; i++) {
             sprintf(Name, "%sZone_Entrance", Game.LevelsAvailable->LevelSet[i + 2].Name);
             ZoneUnlockCuts[i] = theCutSceneManager->FindCutSceneInst(Name);
-            for (j = 0; j < 4; j++) {
+            for (int j = 0; j < 4; j++) {
                 sprintf(Name, "%s%d_Entrance", Game.LevelsAvailable->LevelSet[i + 2].Name, j + 1);
                 LevelUnlockCuts[i][j] = theCutSceneManager->FindCutSceneInst(Name);
             }
@@ -422,11 +421,11 @@ void MapRoomStuff::Initialise(int SoftReset, FrontEnd *_Parent, VARIPTR *Buffer,
         NoZoneSelectSpline = GenerateBioSpline(&Spline, 0, 1, 0, 2.5f, Buffer, BufferEnd);
         GenSplineFind(*(NUGSCN **)(DAT_006509e8 + 0xc), "TriggerBigBad", &Spline);
         BigBadTrigger = GenerateBioSpline(&Spline, 0, 1, 0, 2.5f, Buffer, BufferEnd);
-        for (i = 0; i < 8; i++) {
+        for (int i = 0; i < 8; i++) {
             sprintf(Name, "%sEnter", Game.LevelsAvailable->LevelSet[i + 2].Name);
             GenSplineFind(*(NUGSCN **)(DAT_006509e8 + 0xc), Name, &Spline);
             ZoneSelectSpline[i] = GenerateBioSpline(&Spline, 0, 1, 0, 2.5f, Buffer, BufferEnd);
-            for (j = 0; j < 4; j++) {
+            for (int j = 0; j < 4; j++) {
                 sprintf(Name, "%s%dEnter", Game.LevelsAvailable->LevelSet[i + 2].Name, j + 1);
                 GenSplineFind(*(NUGSCN **)(DAT_006509e8 + 0xc), Name, &Spline);
                 LevelSelectSpline[i][j] = GenerateBioSpline(&Spline, 0, 1, 0, 2.5f, Buffer, BufferEnd);
@@ -435,15 +434,15 @@ void MapRoomStuff::Initialise(int SoftReset, FrontEnd *_Parent, VARIPTR *Buffer,
         }
         GenSplineFind(*(NUGSCN **)(DAT_006509e8 + 0xc), "ZoneWindowOn", &Spline);
         ZoneWindowOn = GenerateBioSpline(&Spline, 0, 1, 0, 0.2f, Buffer, BufferEnd);
-        for (i = 0; i < 6; i++) {
+        for (int i = 0; i < 6; i++) {
             sprintf(Name, "Zone%i", i + 1);
             GenSplineFind(*(NUGSCN **)(DAT_006509e8 + 0xc), Name, &Spline);
             ZoneDirections[i] = GenerateBioSpline(&Spline, 1, 0, 1, 2.5f, Buffer, BufferEnd);
         }
     }
-    for (i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++) {
         if (ZoneUnlockCuts[i] != NULL) {
-            if (TheProfile.PlayedZoneUnlockCutscene[i] != 0) {
+            if (TheProfile.GetPlayedZoneUnlockCutscene(i) != 0) {
                 theCutSceneManager->Play((CUTSCENE *)ZoneUnlockCuts[i], 0, 1, 0, 0, 1, 0, -1, 0, 0);
             } else {
                 instNuGCutSceneReset(ZoneUnlockCuts[i]);
@@ -544,8 +543,8 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
         } else {
             if (ZoneCutTriggerSpline != NULL && InsideSpline(ZoneCutTriggerSpline, &DAT_00652cbc->GetPos()) != 0) {
                 for (i = 0; i < 8; i++) {
-                    if (TheProfile.PlayedZoneUnlockCutscene[i] == 0 && TheProfile.GetLevelUnlocked(COMPID(LEVINDX(i))) != 0) {
-                        TheProfile.PlayedZoneUnlockCutscene[i] = 1;
+                    if (TheProfile.GetPlayedZoneUnlockCutscene(i) == 0 && TheProfile.GetLevelUnlocked(COMPID(LEVINDX(i))) != 0) {
+                        TheProfile.SetPlayedZoneUnlockCutscene(i);
                         theCutSceneManager->Play((CUTSCENE *)ZoneUnlockCuts[i], 0, 1, 0, 0, 0, "Hub_head_key_unlock", -1, 0, 0);
                         break;
                     }
@@ -576,7 +575,7 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
                     ChosenZone = i;
                     Id = COMPID(ChosenLevelIndx);
                     Unlocked = TheProfile.GetLevelUnlocked(Id);
-                    if ((Unlocked != 0 && LevelSelectPuzzles[i][j] == 0) || TheProfile.LevelsCompleted[Id] != 0 ||
+                    if ((Unlocked != 0 && LevelSelectPuzzles[i][j] == 0) || TheProfile.GetLevelCompleted(Id) != 0 ||
                         (LevelSelectPuzzles[i][j] != NULL && TheProfile.GetLevelUnlocked(Id) != 0 &&
                          DAT_006517c0->IsPuzzleCompleted(LevelSelectPuzzles[i][j]) != 0)) {
                         if (NewDoors == NULL || NuSpecialExistsFn(&NewDoors[ChosenZone][j]) == 0) {
@@ -640,16 +639,16 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
         if (LevelInfoWindowSpec != NULL && LevelInfoWindowBonus != NULL && LevelInfoWindow != NULL) {
             i = ChosenLevelIndx;
             if (Game.LevelsAvailable->BonusStage[i] != 0) {
-                LevelInfoWindowBonus->Activate(!NewZoneSelectWindow->active && i != -1 && TheProfile.LevelsCompleted[COMPID(i)] != 0 ? 1
-                                                                                                                                     : 0);
+                LevelInfoWindowBonus->Activate(!NewZoneSelectWindow->active && i != -1 && TheProfile.GetLevelCompleted(COMPID(i)) != 0 ? 1
+                                                                                                                                       : 0);
             } else {
                 Id = COMPID(i);
                 if (Id > 0 && Id <= 0x18 && Id % 4 == 0) {
-                    LevelInfoWindowSpec->Activate(!NewZoneSelectWindow->active && i != -1 && TheProfile.LevelsCompleted[Id] != 0 ? 1 : 0);
+                    LevelInfoWindowSpec->Activate(!NewZoneSelectWindow->active && i != -1 && TheProfile.GetLevelCompleted(Id) != 0 ? 1 : 0);
                 } else if (Game.LevelsAvailable->LevelSetSlot[i] == 8) {
-                    LevelInfoWindowSpec->Activate(!NewZoneSelectWindow->active && i != -1 && TheProfile.LevelsCompleted[Id] != 0 ? 1 : 0);
+                    LevelInfoWindowSpec->Activate(!NewZoneSelectWindow->active && i != -1 && TheProfile.GetLevelCompleted(Id) != 0 ? 1 : 0);
                 } else {
-                    LevelInfoWindow->Activate(!NewZoneSelectWindow->active && i != -1 && TheProfile.LevelsCompleted[Id] != 0 ? 1 : 0);
+                    LevelInfoWindow->Activate(!NewZoneSelectWindow->active && i != -1 && TheProfile.GetLevelCompleted(Id) != 0 ? 1 : 0);
                 }
             }
         }
@@ -677,7 +676,7 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
                     i = ChosenLevelIndx;
                     j = LEVINDX(ChosenZone);
                     k = i - j;
-                    if ((TheProfile.GetLevelUnlocked(Id) != 0 || TheProfile.LevelsCompleted[Id] != 0 ||
+                    if ((TheProfile.GetLevelUnlocked(Id) != 0 || TheProfile.GetLevelCompleted(Id) != 0 ||
                          LevelSelectPuzzles[ChosenZone][k] == NULL ||
                          DAT_006517c0->IsPuzzleCompleted(LevelSelectPuzzles[ChosenZone][k]) != 0) &&
                         !NewLevelSelectWindowB->active && Facing != 0) {
@@ -745,7 +744,7 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
                 } else {
                     NuSpecialSetVisibility(&LevelVortex[i][j], 0);
                 }
-                if (TheProfile.LevelsCompleted[COMPID(LEVINDX(i)) + j] != 0) {
+                if (TheProfile.GetLevelCompleted(COMPID(LEVINDX(i)) + j) != 0) {
                     NuSpecialSetDrawMtx(&LevelVortex[i][j], NuSpecialGetMtx(&LevelVortex[i][j]));
                 } else {
                     if (TheProfile.GetLevelUnlocked(COMPID(LEVINDX(i)) + j) == 0) {
@@ -754,7 +753,7 @@ void MapRoomStuff::Process(gamepad_s *GamePad) {
                 }
             }
             if (NuSpecialExistsFn(&NewDoors[i][j]) != 0) {
-                if (TheProfile.LevelsCompleted[COMPID(LEVINDX(i)) + j] != 0) {
+                if (TheProfile.GetLevelCompleted(COMPID(LEVINDX(i)) + j) != 0) {
                     NuSpecialSetDrawMtx(&NewDoors[i][j], NuSpecialGetMtx(&NewDoors[i][j]));
                 } else if (TheProfile.GetLevelUnlocked(COMPID(LEVINDX(i)) + j) == 0) {
                     NuSpecialSetDrawMtx(&NewDoors[i][j], (NUMTX *)&BaseDoorDrawMtx[i][j]);
@@ -1156,21 +1155,21 @@ void CreatureRoomStuff::Process(gamepad_s *GamePad) {
     DOWNLOADINFO Info;
     if (Active != 0) {
         Game.In3DMenu = 2;
+    }
+    if (Active != 0) {
+        if (LoadingStage == 0 && AllLoaded == 0 && RemoveStuff() != 0) {
+            Info.BGAction = 8;
+            Info.BGParamA = BaseType;
+            Info.BGParamB = 0;
+            Info.Func = BGLoadCallback;
+            TheDownloadManager->BGPostRequest(1, &Info);
+        }
         if (Active != 0) {
-            if (LoadingStage == 0 && AllLoaded == 0 && RemoveStuff() != 0) {
-                Info.BGAction = 8;
-                Info.BGParamA = BaseType;
-                Info.BGParamB = 0;
-                Info.Func = BGLoadCallback;
-                TheDownloadManager->BGPostRequest(1, &Info);
+            if (ContextArea == NULL) {
+                return;
             }
-            if (Active != 0) {
-                if (ContextArea == NULL) {
-                    return;
-                }
-                if (CTX(ContextArea)->InterestSpline != NULL) {
-                    DrawDebugSphere3(CTX(ContextArea)->InterestSpline->Points, 1.0f, 0xff00ff, 0, 2, 2500.0f);
-                }
+            if (CTX(ContextArea)->InterestSpline != NULL) {
+                DrawDebugSphere3(CTX(ContextArea)->InterestSpline->Points, 1.0f, 0xff00ff, 0, 2, 2500.0f);
             }
         }
     }
@@ -1196,12 +1195,11 @@ void CreatureRoomStuff::Process(gamepad_s *GamePad) {
                 CTX(ContextArea)->ForcedInterestPoint = CTX(ContextArea)->InterestSpline->NumPoints - 1;
             }
             if (PLAYER->State1444 == 2) {
-                CONTEXTVIEW *View = CTX(ContextArea);
-                if (GamePad->MenuCancel || (View->ForcedInterestPoint == 1 && GamePad->MenuActivate)) {
-                    View->ForcedExit = 1;
+                if (GamePad->MenuCancel || (CTX(ContextArea)->ForcedInterestPoint == 1 && GamePad->MenuActivate)) {
+                    CTX(ContextArea)->ForcedExit = 1;
 
-                    PLAYER->State1444 = 1;
                     PLAYER->Field14b4 = 0;
+                    PLAYER->State1444 = 1;
                     return;
                 }
             }
@@ -1463,7 +1461,7 @@ void FrontEnd::InitAI() {
 
     NumPiraka = 0;
     for (i = 0; i < 6; i++) {
-        if (TheProfile.LevelsCompleted[(i + 1) * 4] != 0 || Game.GenFlags[0x93] != 0) {
+        if (TheProfile.GetLevelCompleted((i + 1) * 4) != 0 || Game.GenFlags[0x93] != 0) {
             NumPiraka++;
             switch (i) {
                 case 0:
@@ -1951,7 +1949,7 @@ bool CShopRoom::CheckForUnlock(char frontendcheck) {
     NumUnlocks = -1;
     if (TheProfile.SavedPuzzle[0][0] == 0 || frontendcheck != 0) {
         for (i = 0; i < 48; i++) {
-            if (TheProfile.LevelsCompleted[i] != 0) {
+            if (TheProfile.GetLevelCompleted(i) != 0) {
                 if (frontendcheck == 0) {
                     Unlocked->Activate(1);
                     NumUnlocks++;
@@ -2134,23 +2132,21 @@ void FrontEnd::Initialise(int SoftReset, VARIPTR *Buffer, VARIPTR *BufferEnd) {
 }
 
 void CShopRoom::InitTargetHolder() {
-    VuVec *Min;
-    VuVec *Max;
+    VuVec *Min = &TargetH.Min;
+    VuVec *Max = &TargetH.Max;
 
     TargetH.Radius = 1.0f;
     TargetH.RadiusSqr = 1.0f;
     TargetH.RadiusYScale = 1.0f;
     TargetH.NumSubTargets = 0;
-    TargetH.DamageFn = NULL;
-    TargetH.DamageFnDataParent = NULL;
     TargetH.MaxTargetRange = 160.0f;
-    Min = &TargetH.Min;
-    Max = &TargetH.Max;
     TargetH.pMin = Min;
     TargetH.pMax = Max;
     TargetH.Mtx = &TargetH.Mtx0;
-    TargetH.Targetable = 1;
     TargetH.Pickup = 1;
+    TargetH.Targetable = 1;
+    TargetH.DamageFn = NULL;
+    TargetH.DamageFnDataParent = NULL;
     NuMtxCopy((NUMTX *)&TargetH.Mtx0, (NUMTX *)&Centre);
     Min->x = Centre.m[3][0] - v111.x;
     Min->y = Centre.m[3][1] - v111.y;
@@ -2291,7 +2287,7 @@ int ButtonWall::RemoveStuff() {
 }
 
 /* A button wall's cleanup (PS2: ButtonWall::Cleanup; inlined into UnlockRoomStuff::Cleanup). */
-__forceinline int ButtonWall::Cleanup(int Force) {
+int ButtonWall::Cleanup(int Force) {
     int result;
 
     result = 0;
@@ -2336,7 +2332,6 @@ void PlayGRoomStuff::BgLoadCutScene(DOWNLOADINFO *Info) {
     int PirA;
     int PirB;
     int PirC;
-    CutSceneInfo *Csi;
     char *File;
 
     Id = Info->BGParamA;
@@ -2347,20 +2342,8 @@ void PlayGRoomStuff::BgLoadCutScene(DOWNLOADINFO *Info) {
         PircsInfo.OverrideBuffEnd = TheFrontEnd->MemSlots[0].BufferEnd;
         PircsInfo.file = File;
         PircsInfo.rate = 30.0f;
-        PirCutInfo.cutSceneInfo.head = NULL;
-        PirCutInfo.cutSceneInfo.tail = NULL;
-        PirCutInfo.cutSceneInfo.m_count = 0;
-        Csi = &PircsInfo;
-        Csi->next = NULL;
-        Csi->prev = PirCutInfo.cutSceneInfo.tail;
-        if (PirCutInfo.cutSceneInfo.tail != NULL) {
-            PirCutInfo.cutSceneInfo.tail->next = Csi;
-        }
-        PirCutInfo.cutSceneInfo.tail = Csi;
-        if (PirCutInfo.cutSceneInfo.head == NULL) {
-            PirCutInfo.cutSceneInfo.head = Csi;
-        }
-        PirCutInfo.cutSceneInfo.m_count++;
+        PirCutInfo.cutSceneInfo.Init();
+        PirCutInfo.cutSceneInfo.Append(&PircsInfo);
         sprintf(Name, "Thok_lod");
         DAT_00648c64 = 1;
         PirA = (int)GetAIMessage(AIMESSAGES, "PirakaNeededA", NULL);
@@ -2383,23 +2366,21 @@ void PlayGRoomStuff::BgLoadCutScene(DOWNLOADINFO *Info) {
 }
 
 void ButtonWall::InitTargetHolder() {
-    VuVec *Min;
-    VuVec *Max;
+    VuVec *Min = &TargetH.Min;
+    VuVec *Max = &TargetH.Max;
 
     TargetH.Radius = 1.0f;
     TargetH.RadiusSqr = 1.0f;
     TargetH.RadiusYScale = 1.0f;
     TargetH.NumSubTargets = 0;
-    TargetH.DamageFn = NULL;
-    TargetH.DamageFnDataParent = NULL;
     TargetH.MaxTargetRange = 160.0f;
-    Min = &TargetH.Min;
-    Max = &TargetH.Max;
     TargetH.pMin = Min;
     TargetH.pMax = Max;
     TargetH.Mtx = &TargetH.Mtx0;
-    TargetH.Targetable = 1;
     TargetH.Pickup = 1;
+    TargetH.Targetable = 1;
+    TargetH.DamageFn = NULL;
+    TargetH.DamageFnDataParent = NULL;
     NuMtxCopy((NUMTX *)&TargetH.Mtx0, (NUMTX *)&Centre);
     Min->x = Centre.m[3][0] - v111.x;
     Min->y = Centre.m[3][1] - v111.y;
@@ -2864,46 +2845,32 @@ void FrontEnd::Process(gamepad_s *GamePad, NUPAD **Pad) {
     if (DAT_00652cbc != NULL && DAT_00652cbc->InFrontEnd == 0) {
         DAT_00652cbc->InFrontEnd = 1;
     }
-    for (i = 0;; i++) {
-        if (i >= 4) {
-            if (TheFrontEnd->RoomDescWin != NULL && TheFrontEnd->RoomDescWin->active) {
-                TheFrontEnd->RoomDescWin->Activate(0);
-            }
-            break;
-        }
+    int Locked = 0;
+    for (i = 0; i < 4; i++) {
         if (InsideSpline(BonusAreaLock[i], FPSPlayerTerrPos(DAT_00652cbc)) != 0) {
-            if (i == 0) {
-                if (!TheFrontEnd->UnlockedTrophy) {
-                    sprintf(TheFrontEnd->RoomDescStr, "UNLOCKROOM_DESC");
-                    if (TheFrontEnd->RoomDescWin != NULL && !TheFrontEnd->RoomDescWin->active) {
-                        TheFrontEnd->RoomDescWin->Activate(1);
-                    }
-                    if (LockedWindow != NULL && !LockedWindow->active) {
-                        LockedWindow->Activate(1);
-                    }
-                    break;
-                }
-            } else if (i == 1) {
-                if (!TheFrontEnd->UnlockedPiraka) {
-                    sprintf(TheFrontEnd->RoomDescStr, "LEVEL_PIRAKABEACH");
-                    if (TheFrontEnd->RoomDescWin != NULL && !TheFrontEnd->RoomDescWin->active) {
-                        TheFrontEnd->RoomDescWin->Activate(1);
-                    }
-                    if (LockedWindow != NULL && !LockedWindow->active) {
-                        LockedWindow->Activate(1);
-                    }
-                    break;
-                }
+            if (i == 0 && !TheFrontEnd->UnlockedTrophy) {
+                sprintf(TheFrontEnd->RoomDescStr, "UNLOCKROOM_DESC");
+            } else if (i == 1 && !TheFrontEnd->UnlockedPiraka) {
+                sprintf(TheFrontEnd->RoomDescStr, "LEVEL_PIRAKABEACH");
             } else if ((i == 2 || i == 3) && !TheFrontEnd->UnlockedCreature) {
                 sprintf(TheFrontEnd->RoomDescStr, " ");
-                if (TheFrontEnd->RoomDescWin != NULL && !TheFrontEnd->RoomDescWin->active) {
-                    TheFrontEnd->RoomDescWin->Activate(1);
-                }
-                if (LockedWindow != NULL && !LockedWindow->active) {
-                    LockedWindow->Activate(1);
-                }
-                break;
+            } else {
+                continue;
             }
+            if (TheFrontEnd->RoomDescWin != NULL && !TheFrontEnd->RoomDescWin->active) {
+                TheFrontEnd->RoomDescWin->Activate(1);
+            }
+            Locked = 1;
+            break;
+        }
+    }
+    if (!Locked) {
+        if (TheFrontEnd->RoomDescWin != NULL && TheFrontEnd->RoomDescWin->active) {
+            TheFrontEnd->RoomDescWin->Activate(0);
+        }
+    } else {
+        if (LockedWindow != NULL && !LockedWindow->active) {
+            LockedWindow->Activate(1);
         }
     }
     if (InsideSpline(ChangeArea, FPSPlayerTerrPos(DAT_00652cbc)) != 0) {
@@ -2969,7 +2936,7 @@ static float HubSlotSizesK[3] = {4800.0f, 1200.0f, 1200.0f};
 
 static float BeachSlotSizesK[3] = {4000.0f, 1.0f, 1.0f};
 
-__forceinline void FrontEnd::InitSlot(FENDMEMSLOT *Slot, float SizeK, VARIPTR *Buffer, VARIPTR *BufferEnd) {
+void FrontEnd::InitSlot(FENDMEMSLOT *Slot, float SizeK, VARIPTR *Buffer, VARIPTR *BufferEnd) {
     int Size;
 
     Size = (int)(SizeK * 1024.0f);

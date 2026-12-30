@@ -13,12 +13,6 @@ extern "C" {
 /* The level editor's controls: the input context the editor hands them, and one control
  * class per kind of member (bit flags, int, float, vector, matrix, string, ...). */
 
-/* Moves the editor's cursor, and the editor camera with it (name ours). */
-void LevelEditor::SetCursorPos(VuVec &pos) {
-    edCursorPos = pos;
-    edcamSetPos((NUVEC *)&edCursorPos);
-}
-
 EdInputContext::EdInputContext() {
     repeat = 0;
     released = 0;
@@ -63,8 +57,8 @@ int EdRenderControlText(EDUIMENU *menu, EDUIITEM *item, int x, int y, int w, int
 
     item->xp = x;
     item->yp = y;
-    h = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    h = (int)EDUI_LINES(NuQFntHeight(system_qfont), 1.25f);
+    yoff = (int)(EDUI_LINES(NuQFntHeight(system_qfont), 1.0f) + NuQFntBaseline(system_qfont));
     NuRndrRect2di(x << 4, y << 3, w << 4, h << 3, item->attr.bcol[item->highlight & 1], uimtls[ui_bgmtl]);
     NuQFntSet(system_qfont);
     NuQFntSetColour(system_qfont, item->attr.acol[item->highlight & 1]);
@@ -122,19 +116,23 @@ void cbEdLevelSetBit(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 }
 
 static void cbCreateBitFlagList(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    int mask;
     EDUIMENU *submenu;
 
     edBitToggleControl = (EdBitToggleControl *)item->uval;
     submenu = eduiMenuCreate(menu->x + 10, menu->y + 10, 180, 250, EdLevelFnt, cbEdLevelDestroy, "Bit Control");
-    int i;
     if (submenu) {
-        int bits;
-        for (i = 0; edBitToggleControl->BitFlags[i].flagId != -1; i++) {
-            mask = 1 << edBitToggleControl->BitFlags[i].flagId;
-            edBitToggleControl->pRef->GetMemberData(edBitToggleControl->pObject, EdType_Int, &bits, 0);
-            eduiMenuAddItem(submenu, eduiItemCheckCreate(edBitToggleControl->BitFlags[i].flagId, &EdLevelAttr, (bits & mask) != 0, 0,
-                                                         cbEdLevelSetBit, edBitToggleControl->BitFlags[i].flagDesc));
+        for (int i = 0; edBitToggleControl->BitFlags[i].flagId != -1; i++) {
+            int mask = 1 << edBitToggleControl->BitFlags[i].flagId;
+            int bits;
+            edBitToggleControl->GetVal(bits);
+            int on;
+            if (bits & mask) {
+                on = 1;
+            } else {
+                on = 0;
+            }
+            eduiMenuAddItem(submenu, eduiItemCheckCreate(edBitToggleControl->BitFlags[i].flagId, &EdLevelAttr, on, 0, cbEdLevelSetBit,
+                                                         edBitToggleControl->BitFlags[i].flagDesc));
         }
         submenu->locked = 1;
         eduiMenuAttach(menu, submenu);
@@ -491,8 +489,7 @@ void EdSpecialObjectControl::Process(EdInputContext &Input) {
         if (Input.pressed & 0x140) {
             Input.Remove(0x40);
             pRef->SetMemberData(pObject, EdType_NuHSpecial, &min_obj, 0);
-            theLevelEditor.edCursorPos = min_pos;
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+            theLevelEditor.SetCursorPos(min_pos);
         }
         sprintf(text, "special : %s", NuSpecialGetName(&nearestsph));
         theLevelEditor.AddInfoText(text);
@@ -691,8 +688,7 @@ void EdSpecialObjectNameControl::Process(EdInputContext &Input) {
         if (Input.pressed & 0x140) {
             Input.Remove(0x40);
             SetVal(NuSpecialGetName(&min_obj));
-            theLevelEditor.edCursorPos = min_pos;
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+            theLevelEditor.SetCursorPos(min_pos);
         }
         sprintf(text, "special : %s", NuSpecialGetName(&nearestsph));
         theLevelEditor.AddInfoText(text);

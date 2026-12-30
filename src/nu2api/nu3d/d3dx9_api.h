@@ -10,8 +10,8 @@ struct D3DXMATRIX : D3DMATRIX {
 };
 
 /* d3dx9math.h's 4D vector. Its constructors are inline (d3dx9math.inl), so each object that
- * uses one compiles a copy and the linker keeps the first: the exe's 4-float one is from an
- * optimized file.
+ * uses one compiles a copy and the linker keeps the first: the exe's 4-float one is
+ * nurndritem.cpp's.
  * The constructors are SDK header code, so they are library entries, left out of the count, named
  * here by symbol (a library marker takes a name, not a body). */
 

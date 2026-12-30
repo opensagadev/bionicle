@@ -17,6 +17,7 @@
 #include "game/download.h"
 #include "game/soundmgr.h"
 #include "gameapi/gui/guimaker/guimaker.h"
+#include "gameapi/gui/gamemenu/apilang.h"
 
 extern "C" {
 #include <stdio.h>
@@ -34,6 +35,7 @@ extern "C" {
 }
 #include <math.h>
 #include "nu2api/nucore/pcdisplay.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 
 #undef FindWindow /* windows.h: the member is GUIMaker::FindWindow */
 
@@ -108,7 +110,7 @@ extern float DAT_0065173c;
 extern "C" float NuTrigTable[32768];
 
 /* GUIMaker::GetTempTextBuffer, inlined by the original in a few of the queries below. */
-static __forceinline NUWCHAR *TempText(GUIMaker *gui) {
+static NUWCHAR *TempText(GUIMaker *gui) {
     gui->m_TextBuffer[gui->m_TextBufferFree % 42][0] = 0;
     return gui->m_TextBuffer[gui->m_TextBufferFree++ % 42];
 }
@@ -140,10 +142,16 @@ static int ScreenX;
 
 static int ScreenY;
 
-/* The Piraka's names, indexed by Piraka id (PS2 PirakaName). */
+/* The Piraka's names in the files. */
 char *PirakaName[7] = {
+    "PirakaRed", "PirakaBlue", "PirakaGreen", "PirakaWhite", "PirakaBrown", "Piraka", "Piraka7th",
+};
+
+/* The Piraka's names, indexed by Piraka id (PS2 PirakaRealName). */
+char *PirakaRealName[7] = {
     "Hakann", "Vezok", "Zaktan", "Thok", "Avak", "Reidak", "Vezon",
 };
+int LastDialogueType = -1;
 
 /* The ring of scratch strings the text queries hand out (PS2 GUIMaker::GetTempTextBuffer,
  * inlined at most call sites). */
@@ -157,73 +165,73 @@ void GUIMaker::DrawBox(float x, float y, float w, float h, float angle, float px
     DrawBox(x, y, w, h, 0.0f, 0.0f, 1.0f, 1.0f, angle, px, py, c, mtl);
 }
 
-void GUI_GetDialogText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetDialogText(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *buf;
 
     if (theGuiMaker != NULL) {
         buf = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = buf;
+        *(NUWCHAR **)destination.voidptr = buf;
         if (DialogText != NULL) {
             NuStrCpyW(buf, DialogText);
         } else {
-            *(NUWCHAR **)destination = NULL;
+            *(NUWCHAR **)destination.voidptr = NULL;
         }
     }
 }
 
-void GUI_GetDialogText2(GUIWindow *caller, void *destination, int param) {
+void GUI_GetDialogText2(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *buf;
 
     if (theGuiMaker != NULL) {
         buf = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = buf;
+        *(NUWCHAR **)destination.voidptr = buf;
         if (DialogText2 != NULL) {
             NuStrCpyW(buf, DialogText2);
         } else {
-            *(NUWCHAR **)destination = NULL;
+            *(NUWCHAR **)destination.voidptr = NULL;
         }
     }
 }
 
-void GUI_GetDialogText3(GUIWindow *caller, void *destination, int param) {
+void GUI_GetDialogText3(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *buf;
 
     if (theGuiMaker != NULL) {
         buf = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = buf;
+        *(NUWCHAR **)destination.voidptr = buf;
         if (DialogText3 != NULL) {
             NuStrCpyW(buf, DialogText3);
         } else {
-            *(NUWCHAR **)destination = NULL;
+            *(NUWCHAR **)destination.voidptr = NULL;
         }
     }
 }
 
-void GUI_GetDialogText4(GUIWindow *caller, void *destination, int param) {
+void GUI_GetDialogText4(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *buf;
 
     if (theGuiMaker != NULL) {
         buf = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = buf;
+        *(NUWCHAR **)destination.voidptr = buf;
         if (DialogText4 != NULL) {
             NuStrCpyW(buf, DialogText4);
         } else {
-            *(NUWCHAR **)destination = NULL;
+            *(NUWCHAR **)destination.voidptr = NULL;
         }
     }
 }
 
 /* The PS2 tests DialogText here but copies ButtonText (the PC does the same). */
-void GUI_GetDialogButton(GUIWindow *caller, void *destination, int param) {
+void GUI_GetDialogButton(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *buf;
 
     if (theGuiMaker != NULL) {
         buf = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = buf;
+        *(NUWCHAR **)destination.voidptr = buf;
         if (DialogText != NULL) {
             NuStrCpyW(buf, ButtonText);
         } else {
-            *(NUWCHAR **)destination = NULL;
+            *(NUWCHAR **)destination.voidptr = NULL;
         }
     }
 }
@@ -463,65 +471,65 @@ void GUI_SPrintInt(NUWCHAR *txt, int num) {
 
 #pragma inline_depth(0)
 
-void GUI_GetStatusLevel(GUIWindow *caller, void *destination, int param) {
+void GUI_GetStatusLevel(GUIWindow *caller, VARIPTR destination, int param) {
     char tableString[64];
     char *name;
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = NULL;
+        *(NUWCHAR **)destination.voidptr = NULL;
         if (Game.LevelsAvailable != NULL) {
             name = Game.LevelsAvailable->LevelName[Game.LastLevelPlayed];
             if (name != NULL && *name != 0) {
                 sprintf(tableString, "Level_%s", name);
-                *(NUWCHAR **)destination = NuStringTableGetByName(tableString);
-                if (*(NUWCHAR **)destination != NULL) {
+                *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(tableString);
+                if (*(NUWCHAR **)destination.voidptr != NULL) {
                     return;
                 }
             }
         }
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuAsciiToUnicode(*(NUWCHAR **)destination, "Not Known");
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, "Not Known");
     }
 }
 
 #pragma inline_depth()
 
-void GUI_GetStatusUnlockedMask(GUIWindow *caller, void *destination, int param) {
+void GUI_GetStatusUnlockedMask(GUIWindow *caller, VARIPTR destination, int param) {
     char Name[32];
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         sprintf(Name, "MASK_%i_NAME", Game.LastMaskUnlocked);
         if (Game.LastMaskUnlocked > -1) {
-            *(NUWCHAR **)destination = NuStringTableGetByName(Name);
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(Name);
         }
     }
 }
 
 /* Level names in the string table are LEVEL_<name>. */
-__inline void RemapLevelName(char *Name) {
+void RemapLevelName(char *Name) {
     char temp[64];
 
     sprintf(temp, "LEVEL_%s", Name);
     NuStrCpy(Name, temp);
 }
 
-void GUI_GetStatusUnlockedLevel(GUIWindow *caller, void *destination, int param) {
+void GUI_GetStatusUnlockedLevel(GUIWindow *caller, VARIPTR destination, int param) {
     char Name[32];
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (Game.LastLevelUnlocked > 0) {
             NuStrCpy(Name, Game.LevelsAvailable->LevelName[Game.LastLevelUnlocked]);
         } else {
             sprintf(Name, "No Level Unlocked");
         }
         RemapLevelName(Name);
-        *(NUWCHAR **)destination = NuStringTableGetByName(Name);
+        *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(Name);
     }
 }
 
-void GUI_GetStatusUnlockedAchievment(GUIWindow *caller, void *destination, int param) {
+void GUI_GetStatusUnlockedAchievment(GUIWindow *caller, VARIPTR destination, int param) {
     char Name[32];
 
     if (theGuiMaker != NULL) {
@@ -530,41 +538,41 @@ void GUI_GetStatusUnlockedAchievment(GUIWindow *caller, void *destination, int p
         } else {
             sprintf(Name, "No Achievement Unlocked");
         }
-        *(NUWCHAR **)destination = NuStringTableGetByName(Name);
+        *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(Name);
     }
 }
 
-void GUI_GetStatusUnlockedPiraka(GUIWindow *caller, void *destination, int param) {
+void GUI_GetStatusUnlockedPiraka(GUIWindow *caller, VARIPTR destination, int param) {
     char Name[32];
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (Game.LastPirakaUnlocked > 0) {
-            *(NUWCHAR **)destination = NuStringTableGetByName(PirakaName[Game.LastPirakaUnlocked]);
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(PirakaRealName[Game.LastPirakaUnlocked]);
             return;
         }
         sprintf(Name, "No Piraka Unlocked");
-        NuAsciiToUnicode(*(NUWCHAR **)destination, Name);
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, Name);
     }
 }
 
-void GUI_GetStatusComplete(GUIWindow *caller, void *destination, int param) {
+void GUI_GetStatusComplete(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL) {
         switch (Game.LastLevelCompleted) {
             case 1:
-                *(NUWCHAR **)destination = NuStringTableGetByName("Status_Standard");
+                *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Status_Standard");
                 break;
             case 2:
-                *(NUWCHAR **)destination = NuStringTableGetByName("Status_Bronze");
+                *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Status_Bronze");
                 break;
             case 3:
-                *(NUWCHAR **)destination = NuStringTableGetByName("Status_Silver");
+                *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Status_Silver");
                 break;
             case 4:
-                *(NUWCHAR **)destination = NuStringTableGetByName("Status_Gold");
+                *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Status_Gold");
                 break;
             default:
-                *(NUWCHAR **)destination = NuStringTableGetByName("Status_Failed");
+                *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Status_Failed");
                 break;
         }
     }
@@ -593,11 +601,11 @@ extern float CALCPOW_0_75f;
 extern float CALCPOW_0_03f;
 extern float CALCPOW_0_1f;
 
-void GUI_GetTotalLegoCount(GUIWindow *caller, void *destination, int param) {
+void GUI_GetTotalLegoCount(GUIWindow *caller, VARIPTR destination, int param) {
     float lastScore = LegoLastScore;
     int score;
 
-    *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+    *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
     LegoLastScore = (float)(TheProfile.TotalLegoCollected - TheProfile.TotalLegoSpent);
     LegoDelta = LegoLastScore - lastScore;
     if (Game.Paused() == 0) {
@@ -627,20 +635,20 @@ void GUI_GetTotalLegoCount(GUIWindow *caller, void *destination, int param) {
         caller->style[0]->fontScale[0] = 8.0f;
         caller->style[0]->fontScale[1] = 8.0f;
     }
-    GUI_SPrintInt(*(NUWCHAR **)destination, (int)LegoLastScore * 10);
+    GUI_SPrintInt(*(NUWCHAR **)destination.voidptr, (int)LegoLastScore * 10);
 }
 
-void GUI_GetNewStatusLegoGot(GUIWindow *caller, void *destination, int param) {
-    *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-    GUI_SPrintInt(*(NUWCHAR **)destination, LegoCountGot * 10);
+void GUI_GetNewStatusLegoGot(GUIWindow *caller, VARIPTR destination, int param) {
+    *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+    GUI_SPrintInt(*(NUWCHAR **)destination.voidptr, LegoCountGot * 10);
 }
 
-void GUI_GetStatusLegoCount(GUIWindow *caller, void *destination, int param) {
+void GUI_GetStatusLegoCount(GUIWindow *caller, VARIPTR destination, int param) {
     int Delta;
     float lastScore;
 
     lastScore = LegoLastScore;
-    *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+    *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
     LegoLastScore = (float)Game.LevelLegoCollected;
     LegoDelta = LegoLastScore - lastScore;
     Delta = Game.LevelLegoCollected - LegoLastCount;
@@ -661,7 +669,7 @@ void GUI_GetStatusLegoCount(GUIWindow *caller, void *destination, int param) {
             NewSeekHalfLife(&LegoSeekB, 7.0f, CALCPOW_0_75f);
         }
     }
-    GUI_SPrintInt(*(NUWCHAR **)destination, Game.LevelLegoCollected * 10);
+    GUI_SPrintInt(*(NUWCHAR **)destination.voidptr, Game.LevelLegoCollected * 10);
 }
 
 /* The icons and styles the HUD draws with, looked up once by InitGuiGame. */
@@ -921,7 +929,7 @@ void GUI_GetStatusLastCompleteIcon(GUIWindow *caller, VARIPTR destination, int p
 float MemFlash;
 
 /* The save slot icon of the memory card slot the window belongs to (its mask), pulsing while it is selected. */
-void GUI_MemActiveSlot(GUIWindow *caller, void *destination, int param) {
+void GUI_MemActiveSlot(GUIWindow *caller, VARIPTR destination, int param) {
     int slot;
     MemCardInfoStuff *info;
 
@@ -939,23 +947,23 @@ void GUI_MemActiveSlot(GUIWindow *caller, void *destination, int param) {
             }
         }
         if (info->active == 0) {
-            *(GUIIcon **)destination = NULL;
+            *(GUIIcon **)destination.voidptr = NULL;
         } else {
-            *(GUIIcon **)destination = MaskSaveIcon[slot];
+            *(GUIIcon **)destination.voidptr = MaskSaveIcon[slot];
         }
     } else {
-        *(GUIIcon **)destination = NULL;
+        *(GUIIcon **)destination.voidptr = NULL;
     }
 }
 
 extern NAMEID BossCDataNameList[];
 
-void GUI_GetStatusUnlockedCharacter(GUIWindow *caller, void *destination, int param) {
+void GUI_GetStatusUnlockedCharacter(GUIWindow *caller, VARIPTR destination, int param) {
     char Name[32];
     int id;
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (Game.LevelsAvailable != NULL) {
             if (param == 0 && (id = Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed]) != -1) {
                 sprintf(Name, "%s", ConvertIdToName(BossCDataNameList, id));
@@ -964,7 +972,7 @@ void GUI_GetStatusUnlockedCharacter(GUIWindow *caller, void *destination, int pa
             } else {
                 sprintf(Name, "None Unlocked");
             }
-            NuAsciiToUnicode(*(NUWCHAR **)destination, Name);
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, Name);
         }
     }
 }
@@ -1048,9 +1056,9 @@ static float GoldPulse[4];
 
 static int GoldState[4];
 
-static float SilvScale = 1.0f;
+extern float SilvScale; /* LoadingScreen.cpp */
 
-static float GoldScale[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+extern float GoldScale[4];
 
 extern int NumSilverCanisters;
 extern int SilverCanistersGot[6];
@@ -1061,7 +1069,7 @@ extern float CALCPOW_0_25f;
 extern "C" float SlowButSafeDiv(float Numerator, float Denominator);
 
 /* SlowButSafeDiv, inline (the PS2's header version) where the original inlines it. */
-static __forceinline float SafeDivInline(float Numerator, float Denominator) {
+static float SafeDivInline(float Numerator, float Denominator) {
     if (Numerator != 0.0f && Denominator != 0.0f) {
         return Numerator / Denominator;
     }
@@ -1239,27 +1247,27 @@ void GUI_DrawGoldCanChris(GUIWindow *caller, GUINamed *param) {
 
     if (theGuiMaker != NULL && caller != NULL) {
         col = 0x80808080;
-        i = 0;
-        if (i < 4) {
-            do {
-                switch (GoldState[i]) {
-                    case 1:
-                        col = ((int)(GoldAlpha[i] * 128.0f) << 24) | 0x808080;
-                        break;
-                    case 0:
-                    case 2:
-                    case 3:
-                        col = (int)(GoldAlpha[i] * 128.0f) << 24;
-                        break;
-                }
-                width = GoldScale[i] * caller->w;
-                height = caller->h * GoldScale[i];
-                xOffset = -SafeDivInline(width - caller->w, 2.0f);
-                yOffset = -SafeDivInline(height - caller->h, 2.0f);
-                theGuiMaker->DrawBox(xOffset + GoldOffset[i][0], yOffset + GoldOffset[i][1], width, height, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
-                                     0.0f, 0.0f, col, Game.LoadingMasksMtl[i]);
-                i++;
-            } while (4 > i);
+        for (i = 0; i < 4; i++) {
+            switch (GoldState[i]) {
+                case 1:
+                    col = ((int)(GoldAlpha[i] * 128.0f) << 24) | 0x808080;
+                    break;
+                case 0:
+                    col = (int)(GoldAlpha[i] * 128.0f) << 24;
+                    break;
+                case 2:
+                    col = (int)(GoldAlpha[i] * 128.0f) << 24;
+                    break;
+                case 3:
+                    col = (int)(GoldAlpha[i] * 128.0f) << 24;
+                    break;
+            }
+            width = GoldScale[i] * caller->w;
+            height = caller->h * GoldScale[i];
+            xOffset = -SafeDivInline(width - caller->w, 2.0f);
+            yOffset = -SafeDivInline(height - caller->h, 2.0f);
+            theGuiMaker->DrawBox(xOffset + GoldOffset[i][0], yOffset + GoldOffset[i][1], width, height, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                                 0.0f, col, Game.LoadingMasksMtl[i]);
         }
     }
 }
@@ -1271,7 +1279,7 @@ static float SpinSpeed;
 
 static float SpinSfxTime;
 
-extern float DAT_0069a9c8;
+extern float CALCPOW_0_07f;
 extern float DAT_0069a9e8;
 
 void GUI_DrawLegoSpinner(GUIWindow *caller, GUINamed *param) {
@@ -1279,7 +1287,7 @@ void GUI_DrawLegoSpinner(GUIWindow *caller, GUINamed *param) {
 
     if (theGuiMaker != NULL && caller != NULL) {
         if (LegoDelta > 1.0f) {
-            NewSeekHalfLife(&SpinSpeed, 5.0f, DAT_0069a9c8);
+            NewSeekHalfLife(&SpinSpeed, 5.0f, CALCPOW_0_07f);
             newResetSfxTime = 1.0f / SpinSpeed;
             if (SpinSfxTime < 0.18f) {
                 newResetSfxTime = 0.18f;
@@ -1837,12 +1845,12 @@ void GUI_MoveLvlSel(GUIWindow *caller, GUINamed *param) {
     }
 }
 
-void GUI_LevelSelPos(GUIWindow *caller, void *destination, int param) {
+void GUI_LevelSelPos(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && caller != NULL) {
         if (TheLevelManager != NULL) {
-            *(float *)destination = LvlSelPos;
+            *destination.f32 = LvlSelPos;
         } else {
-            *(int *)destination = 0;
+            *destination.s32 = 0;
         }
     }
 }
@@ -1891,14 +1899,14 @@ void GUI_GetRackColour1(GUIWindow *caller, GUINamed *param) {
 
 #pragma inline_depth(0)
 
-void GUI_GetAbilityUpgradeText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetAbilityUpgradeText(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (TheFrontEnd->ShopRoom.GetToaLevel(1) != 10) {
-            NuSPrintfW(*(NUWCHAR **)destination, NuStringTableGetByName("PURCHASE_ARMOURA"),
+            NuSPrintfW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("PURCHASE_ARMOURA"),
                        TheProfile.GetToaAbilityLevel(TheFrontEnd->ShopRoom.GetCurSelectedToa()));
         } else {
-            NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("PURCHASE_ARMOURB"));
+            NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("PURCHASE_ARMOURB"));
         }
     }
 }
@@ -1911,44 +1919,44 @@ static char UnlockMessageShown;
 /* The number of achievements the player has (set by the status screen). */
 static int AchieveCount;
 
-void GUI_GetNumAcheive(GUIWindow *caller, void *destination, int param) {
+void GUI_GetNumAcheive(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        GUI_SPrintInt(*(NUWCHAR **)destination, AchieveCount);
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        GUI_SPrintInt(*(NUWCHAR **)destination.voidptr, AchieveCount);
     }
 }
 
 #pragma inline_depth(0)
 
-void GUI_GameProgress(GUIWindow *caller, void *destination, int param) {
+void GUI_GameProgress(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR number[16];
 
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("GAMEPROGRESS"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("GAMEPROGRESS"));
         TheProfile.CalcGameCompletion();
         GUI_SPrintInt(number, (int)TheProfile.GameCompletion);
-        NuStrCatW(*(NUWCHAR **)destination, number);
-        NuStrCatW(*(NUWCHAR **)destination, (NUWCHAR *)L"%");
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, number);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, (NUWCHAR *)L"%");
     }
 }
 
-void GUI_GetHealthUpgradeText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetHealthUpgradeText(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (TheFrontEnd->ShopRoom.GetToaLevel(0) < 10) {
             int lvl = TheProfile.ToaStrengthLevel[TheFrontEnd->ShopRoom.GetCurSelectedToa()] + 1;
-            NuSPrintfW(*(NUWCHAR **)destination, NuStringTableGetByName("PURCHASE_ARMOURA"), lvl);
+            NuSPrintfW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("PURCHASE_ARMOURA"), lvl);
         } else {
-            NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("PURCHASE_ARMOURB"));
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetById(TheFrontEnd->ShopRoom.GetAttribName()));
+            NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("PURCHASE_ARMOURB"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetById(TheFrontEnd->ShopRoom.GetAttribName()));
         }
     }
 }
 
-void GUI_GetWeaponUpgradeText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetWeaponUpgradeText(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
     }
 }
 
@@ -2619,9 +2627,9 @@ void GUI_VorticesDeathSentence(GUIWindow *caller, GUINamed *param) {
     }
 }
 
-void GUI_RadarAngle(GUIWindow *caller, void *destination, int param) {
+void GUI_RadarAngle(GUIWindow *caller, VARIPTR destination, int param) {
     if (TheLevelManager != NULL && DAT_00652cbc != NULL) {
-        *(float *)destination =
+        *destination.f32 =
             ((float)NuAtan2D(DAT_00652cbc->CameraMtx.m[2][0], -DAT_00652cbc->CameraMtx.m[2][2]) * 1.5258789e-05f) * 360.0f + 180.0f;
     }
 }
@@ -2629,9 +2637,9 @@ void GUI_RadarAngle(GUIWindow *caller, void *destination, int param) {
 /* The angle of the pulsating alpha (in 1/65536 turns). */
 static int PulsateAngle;
 
-void GUI_GetPulsatingAlpha(GUIWindow *caller, void *destination, int param) {
+void GUI_GetPulsatingAlpha(GUIWindow *caller, VARIPTR destination, int param) {
     PulsateAngle += (int)(FRAMETIME * 21845.0f);
-    *(float *)destination = (NU_SIN_LUT(PulsateAngle) + 1.0f) * 0.5f;
+    *destination.f32 = (NU_SIN_LUT(PulsateAngle) + 1.0f) * 0.5f;
 }
 
 /* The "new" pop-ups' font scale pulse: set off when the pop-up value (NewStatus_NewAchievementAlpha and the like,
@@ -2656,8 +2664,8 @@ extern float NewStatus_NewGoldCanisterAlpha;
 extern int NewStatus_NewCanisterPulse;
 extern int NewStatus_NewGoldCanisterPulse;
 
-void GUI_GetNewAchievementAlpha(GUIWindow *caller, void *destination, int param) {
-    *(float *)destination = NewStatus_NewAchievementAlpha;
+void GUI_GetNewAchievementAlpha(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.f32 = NewStatus_NewAchievementAlpha;
     if (AchPrev < 0.1f && NewStatus_NewAchievementAlpha > 0.9f) {
         AchTimer = AchTimerInit;
         AchScale = 1.0f;
@@ -2690,8 +2698,8 @@ static float CanRate = 3.0f;
 
 static float CanAmp = 0.1f;
 
-void GUI_GetNewCanisterAlpha(GUIWindow *caller, void *destination, int param) {
-    *(float *)destination = NewStatus_NewCanisterAlpha;
+void GUI_GetNewCanisterAlpha(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.f32 = NewStatus_NewCanisterAlpha;
     if ((CanPrev < 0.1f && NewStatus_NewCanisterAlpha > 0.9f) || NewStatus_NewCanisterPulse != 0) {
         CanTimer = CanTimerInit;
         CanScale = 1.0f;
@@ -2725,8 +2733,8 @@ static float GoldCanRate = 3.0f;
 
 static float GoldCanAmp = 0.1f;
 
-void GUI_GetNewGoldCanisterAlpha(GUIWindow *caller, void *destination, int param) {
-    *(float *)destination = NewStatus_NewGoldCanisterAlpha;
+void GUI_GetNewGoldCanisterAlpha(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.f32 = NewStatus_NewGoldCanisterAlpha;
     if ((GoldCanPrev < 0.1f && NewStatus_NewGoldCanisterAlpha > 0.9f) || NewStatus_NewGoldCanisterPulse != 0) {
         GoldCanTimer = GoldCanTimerInit;
         GoldCanScale = 1.0f;
@@ -2746,50 +2754,50 @@ void GUI_GetNewGoldCanisterAlpha(GUIWindow *caller, void *destination, int param
     }
 }
 
-void GUI_GetStatusCanisterIcon(GUIWindow *caller, void *destination, int param) {
+void GUI_GetStatusCanisterIcon(GUIWindow *caller, VARIPTR destination, int param) {
     int depth;
     int id;
 
     if (theGuiMaker != NULL && Game.LevelsAvailable != NULL) {
         depth = caller->GetDepthFromParent();
         id = Game.LevelsAvailable->UnlockBonusId[Game.LastLevelPlayed];
-        if (id != -1) {
-            if (TheProfile.GetRequirement(1, id / 6, id - id / 6 * 6, depth)) {
-                *(GUIIcon **)destination = Icon_Canister_Silver;
-                return;
-            }
+        if (id == -1) {
+            *(GUIIcon **)destination.voidptr = Icon_Spinner_2;
+        } else if (TheProfile.GetRequirement(1, id / 6, id - id / 6 * 6, depth)) {
+            *(GUIIcon **)destination.voidptr = Icon_Canister_Silver;
+        } else {
+            *(GUIIcon **)destination.voidptr = Icon_Spinner_2;
         }
-        *(GUIIcon **)destination = Icon_Spinner_2;
     }
 }
 
-void GUI_GetRequiredConstractIcon(GUIWindow *caller, void *destination, int param) {
+void GUI_GetRequiredConstractIcon(GUIWindow *caller, VARIPTR destination, int param) {
     if (TheHelp == NULL) {
-        *(GUIIcon **)destination = theGuiMaker->m_EmptyIcon;
+        *(GUIIcon **)destination.voidptr = theGuiMaker->m_EmptyIcon;
     } else {
-        *(GUIIcon **)destination = MaskIcon[TheHelp->SuggestedConstractToa];
+        *(GUIIcon **)destination.voidptr = MaskIcon[TheHelp->SuggestedConstractToa];
     }
 }
 
-void GUI_GetRequiredConstractChangeIcon(GUIWindow *caller, void *destination, int param) {
+void GUI_GetRequiredConstractChangeIcon(GUIWindow *caller, VARIPTR destination, int param) {
     if (TheHelp == NULL) {
-        *(GUIIcon **)destination = theGuiMaker->m_EmptyIcon;
+        *(GUIIcon **)destination.voidptr = theGuiMaker->m_EmptyIcon;
     } else if (TheHelp->SuggestedConstractToa != 7) {
-        *(GUIIcon **)destination = theGuiMaker->FindIcon("ButtonTriangle");
+        *(GUIIcon **)destination.voidptr = theGuiMaker->FindIcon("ButtonTriangle");
     } else {
-        *(GUIIcon **)destination = theGuiMaker->FindIcon("ButtonSquare");
+        *(GUIIcon **)destination.voidptr = theGuiMaker->FindIcon("ButtonSquare");
     }
 }
 
 #pragma inline_depth(0)
 
-void GUI_GetNameChar(GUIWindow *caller, void *destination, int param) {
+void GUI_GetNameChar(GUIWindow *caller, VARIPTR destination, int param) {
     char Text[64];
     char Name[32];
     LOCKITEM *item;
 
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         item = TheProfile.GetLockItem(1, TheFrontEnd->UnlockRoom.CharWall.CursorY, TheFrontEnd->UnlockRoom.CharWall.CursorX);
         if (item != NULL && item->Locked != 0) {
             if (item->NumRequirementsNeeded == 0) {
@@ -2804,25 +2812,25 @@ void GUI_GetNameChar(GUIWindow *caller, void *destination, int param) {
             if (item->NumRequirementsNeeded > 1) {
                 sprintf(Text, "%s %s", Text, Name);
             }
-            NuAsciiToUnicode(*(NUWCHAR **)destination, Text);
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, Text);
             return;
         }
         NuStrCpy(Text, TheFrontEnd
                            ->UnlockableCharData[TheFrontEnd->UnlockRoom.CharWall.CursorY * TheFrontEnd->UnlockRoom.CharWall.Width +
                                                 TheFrontEnd->UnlockRoom.CharWall.CursorX]
                            .Name);
-        NuAsciiToUnicode(*(NUWCHAR **)destination, Text);
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, Text);
     }
 }
 
-void GUI_GetNameAchieve(GUIWindow *caller, void *destination, int param) {
+void GUI_GetNameAchieve(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = NuStringTableGetByName(TheFrontEnd->UnlockRoom.GetCurrentSubInfo(0));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(TheFrontEnd->UnlockRoom.GetCurrentSubInfo(0));
     }
 }
 
-void GUI_GetLevelToUnlock(GUIWindow *caller, void *destination, int param) {
+void GUI_GetLevelToUnlock(GUIWindow *caller, VARIPTR destination, int param) {
     char *LevelString;
     NUWCHAR *stringEntry;
 
@@ -2841,97 +2849,97 @@ void GUI_GetLevelToUnlock(GUIWindow *caller, void *destination, int param) {
             NuUnicodeToAscii(LevelString, stringEntry);
             RemapLevelName(LevelString);
             NuStrCpy(tableString, LevelString);
-            *(NUWCHAR **)destination = NuStringTableGetByName(tableString);
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(tableString);
         }
     }
 }
 
-void GUI_ConfirmShopBuy(GUIWindow *caller, void *destination, int param) {
+void GUI_ConfirmShopBuy(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *price;
 
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
         price = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("CONFIRMBUY"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("CONFIRMBUY"));
         GUI_SPrintInt(price, TheFrontEnd->ShopRoom.GetHintTextCost() * 10);
-        NuStrCatW(*(NUWCHAR **)destination, price);
-        NuStrCatW(*(NUWCHAR **)destination, (NUWCHAR *)L"?");
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, price);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, (NUWCHAR *)L"?");
     }
 }
 
-void GUI_ConfirmShopUpgradeBuy(GUIWindow *caller, void *destination, int param) {
+void GUI_ConfirmShopUpgradeBuy(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *price;
 
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
         price = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("CONFIRMBUY"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("CONFIRMBUY"));
         GUI_SPrintInt(price, TheFrontEnd->ShopRoom.GetAttribPrice(TheFrontEnd->ShopRoom.GetUpgradeAttrib()) * 10);
-        NuStrCatW(*(NUWCHAR **)destination, price);
-        NuStrCatW(*(NUWCHAR **)destination, (NUWCHAR *)L"?");
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, price);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, (NUWCHAR *)L"?");
     }
 }
 
-void GUI_GetShelfName(GUIWindow *caller, void *destination, int param) {
+void GUI_GetShelfName(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         switch (TheFrontEnd->ShopRoom.curRow) {
             case 0:
-                NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("HINTS"));
+                NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("HINTS"));
                 break;
             case 1:
-                NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("CHEATS"));
+                NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("CHEATS"));
                 break;
             case 2:
-                NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("UPGRADES"));
+                NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("UPGRADES"));
                 break;
         }
     }
 }
 
-void GUI_GetCheatText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetCheatText(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR cost[16];
     int id;
 
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (TheFrontEnd->ShopRoom.curRow < 2) {
             id = TheFrontEnd->ShopRoom.GetHintTextTitle();
             if (id >= 0) {
-                NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetById(id));
+                NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetById(id));
             }
         } else {
-            NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetById(TheFrontEnd->ShopRoom.GetToaName()));
+            NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetById(TheFrontEnd->ShopRoom.GetToaName()));
         }
     }
 }
 
-void GUI_GetCheatText2(GUIWindow *caller, void *destination, int param) {
+void GUI_GetCheatText2(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR cost[16];
     int price;
 
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (TheFrontEnd->ShopRoom.curRow < 2) {
             price = TheFrontEnd->ShopRoom.GetHintTextCost() * 10;
             if (price != 0) {
                 GUI_SPrintInt(cost, price);
-                NuStrCatW(*(NUWCHAR **)destination, cost);
+                NuStrCatW(*(NUWCHAR **)destination.voidptr, cost);
             }
         } else {
-            (*(NUWCHAR **)destination)[0] = 0;
+            (*(NUWCHAR **)destination.voidptr)[0] = 0;
         }
     }
 }
 
-void GUI_GetCheatName(GUIWindow *caller, void *destination, int param) {
+void GUI_GetCheatName(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetById(TheFrontEnd->ShopRoom.GetHintTextTitle()));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetById(TheFrontEnd->ShopRoom.GetHintTextTitle()));
     }
 }
 
-void GUI_DrawBoughtHint(GUIWindow *caller, void *destination, int param) {
+void GUI_DrawBoughtHint(GUIWindow *caller, VARIPTR destination, int param) {
     if (caller != NULL && theGuiMaker != NULL && TheFrontEnd != NULL) {
         NUWCHAR OrigString[1024] = {0};
         float windowW;
@@ -2943,7 +2951,7 @@ void GUI_DrawBoughtHint(GUIWindow *caller, void *destination, int param) {
         int curNumPerLine;
         int lastLineEnd;
 
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (caller->bolt_on_text != NULL) {
             caller->bolt_on_text->DoPreScanForCode = 1;
         }
@@ -2978,212 +2986,212 @@ void GUI_DrawBoughtHint(GUIWindow *caller, void *destination, int param) {
             NuStrCpyW(strings[i], &OrigString[strLen]);
             OrigString[strLen] = 0;
         }
-        NuStrCpyW(*(NUWCHAR **)destination, strings[param]);
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, strings[param]);
     }
 }
 
 /* The original inlines CShopRoom::IsPirakaHint here. */
 #pragma inline_depth()
 
-void GUI_GetBoughtCheatText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetBoughtCheatText(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
         if (caller->bolt_on_text != NULL) {
             caller->bolt_on_text->DoPreScanForCode = 1;
         }
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetById(TheFrontEnd->ShopRoom.GetHintTextDesc()));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetById(TheFrontEnd->ShopRoom.GetHintTextDesc()));
         if (TheFrontEnd->ShopRoom.IsPirakaHint()) {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("CR"));
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("PIRAKABEACH"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("CR"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("PIRAKABEACH"));
         }
     }
 }
 
 #pragma inline_depth(0)
 
-void GUI_GetShopUnlocked(GUIWindow *caller, void *destination, int param) {
+void GUI_GetShopUnlocked(GUIWindow *caller, VARIPTR destination, int param) {
     int id;
 
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         id = TheFrontEnd->ShopRoom.GetUnlockMessage();
         if (id >= 0) {
-            NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetById(id));
+            NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetById(id));
         }
     }
 }
 
 #pragma inline_depth()
 
-void GUI_GetToaArmourLevelPrice(GUIWindow *caller, void *destination, int param) {
+void GUI_GetToaArmourLevelPrice(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *price;
 
-    *(NUWCHAR **)destination = TempText(theGuiMaker);
+    *(NUWCHAR **)destination.voidptr = TempText(theGuiMaker);
     price = TempText(theGuiMaker);
     GUI_SPrintInt(price, TheFrontEnd->ShopRoom.GetAttribPrice(0) * 10);
     if (TheFrontEnd->ShopRoom.GetToaLevel(0) == 10) {
-        NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("WELLDONE"));
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("WELLDONE"));
     } else {
-        NuStrCatW(*(NUWCHAR **)destination, price);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, price);
     }
 }
 
 #pragma inline_depth(0)
 
-void GUI_GetToaArmourLevel(GUIWindow *caller, void *destination, int param) {
+void GUI_GetToaArmourLevel(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOP_UPGRADEHEALTH"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOP_UPGRADEHEALTH"));
     }
 }
 
 #pragma inline_depth()
 
-void GUI_GetToaAbilityLevelPrice(GUIWindow *caller, void *destination, int param) {
+void GUI_GetToaAbilityLevelPrice(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *price;
 
-    *(NUWCHAR **)destination = TempText(theGuiMaker);
+    *(NUWCHAR **)destination.voidptr = TempText(theGuiMaker);
     price = TempText(theGuiMaker);
     GUI_SPrintInt(price, TheFrontEnd->ShopRoom.GetAttribPrice(1) * 10);
     if (TheFrontEnd->ShopRoom.GetToaLevel(1) == 10) {
-        NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("WELLDONE"));
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("WELLDONE"));
     } else {
-        NuStrCatW(*(NUWCHAR **)destination, price);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, price);
     }
 }
 
 #pragma inline_depth(0)
 
-void GUI_GetToaAbilityLevel(GUIWindow *caller, void *destination, int param) {
+void GUI_GetToaAbilityLevel(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetById(TheFrontEnd->ShopRoom.GetAttribName()));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetById(TheFrontEnd->ShopRoom.GetAttribName()));
     }
 }
 
 #pragma inline_depth()
 
-void GUI_GetToaWeaponLevelPrice(GUIWindow *caller, void *destination, int param) {
+void GUI_GetToaWeaponLevelPrice(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *price;
 
-    *(NUWCHAR **)destination = TempText(theGuiMaker);
+    *(NUWCHAR **)destination.voidptr = TempText(theGuiMaker);
     price = TempText(theGuiMaker);
     GUI_SPrintInt(price, TheFrontEnd->ShopRoom.GetAttribPrice(2) * 10);
     if (TheFrontEnd->ShopRoom.GetToaLevel(2) == 10) {
-        NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("WELLDONE"));
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("WELLDONE"));
     } else {
-        NuStrCatW(*(NUWCHAR **)destination, price);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, price);
     }
 }
 
 #pragma inline_depth(0)
 
-void GUI_GetToaWeaponLevel(GUIWindow *caller, void *destination, int param) {
+void GUI_GetToaWeaponLevel(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetById(TheFrontEnd->ShopRoom.GetWeaponName()));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetById(TheFrontEnd->ShopRoom.GetWeaponName()));
     }
 }
 
-void GUI_GetToaName(GUIWindow *caller, void *destination, int param) {
+void GUI_GetToaName(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR plus[8];
 
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetById(TheFrontEnd->ShopRoom.GetToaName()));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetById(TheFrontEnd->ShopRoom.GetToaName()));
         if (TheProfile.GetToaAbilityLevel(TheFrontEnd->ShopRoom.GetCurSelectedToa()) != 0) {
             NuAsciiToUnicode(plus, "+");
-            NuStrCatW(*(NUWCHAR **)destination, plus);
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, plus);
         }
     }
 }
 
-void GUI_GetSFXVolume(GUIWindow *caller, void *destination, int param) {
+void GUI_GetSFXVolume(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
     NUWCHAR *num;
 
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
         num = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SFX_VOL"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SFX_VOL"));
         GUI_SPrintInt(num, button->slider_value);
-        NuStrCatW(*(NUWCHAR **)destination, num);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
     }
 }
 
-void GUI_GetMusicVolume(GUIWindow *caller, void *destination, int param) {
+void GUI_GetMusicVolume(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
     NUWCHAR *num;
 
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
         num = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("MUSIC_VOL"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("MUSIC_VOL"));
         GUI_SPrintInt(num, button->slider_value);
-        NuStrCatW(*(NUWCHAR **)destination, num);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
     }
 }
 
-void GUI_GetMotionBlur(GUIWindow *caller, void *destination, int param) {
+void GUI_GetMotionBlur(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
     NUWCHAR *num;
 
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
         num = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("MOTION_BLUR"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("MOTION_BLUR"));
         GUI_SPrintInt(num, button->slider_value);
-        NuStrCatW(*(NUWCHAR **)destination, num);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
     }
 }
 
-void GUI_GetAdof(GUIWindow *caller, void *destination, int param) {
+void GUI_GetAdof(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
 
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("ADAPTIVE_DOF"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("ADAPTIVE_DOF"));
         if (button->slider_value == 0) {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("OFF"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("OFF"));
         } else {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("ON"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("ON"));
         }
     }
 }
 
-void GUI_GetScreenPos(GUIWindow *caller, void *destination, int param) {
+void GUI_GetScreenPos(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
     NUWCHAR *num;
 
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
         num = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (param == 0) {
-            NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SCREEN_ADJUST_X"));
+            NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SCREEN_ADJUST_X"));
         } else {
-            NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SCREEN_ADJUST_Y"));
+            NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SCREEN_ADJUST_Y"));
         }
         GUI_SPrintInt(num, button->slider_value);
-        NuStrCatW(*(NUWCHAR **)destination, num);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
     }
 }
 
-void GUI_GetWidescreen(GUIWindow *caller, void *destination, int param) {
+void GUI_GetWidescreen(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *slider;
 
     if (theGuiMaker != NULL && caller != NULL) {
         slider = caller->bolt_on_button;
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("WIDESCREEN"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("WIDESCREEN"));
         if (slider->slider_value == 0) {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("OFF"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("OFF"));
         } else {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("ON"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("ON"));
         }
         if (!(caller->animdir < 0.0f)) {
             TheProfile.SetPrefWideScreen(slider->slider_value);
@@ -3191,17 +3199,17 @@ void GUI_GetWidescreen(GUIWindow *caller, void *destination, int param) {
     }
 }
 
-void GUI_GetVibration(GUIWindow *caller, void *destination, int param) {
+void GUI_GetVibration(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *slider;
 
     if (theGuiMaker != NULL && caller != NULL) {
         slider = caller->bolt_on_button;
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("VIBRATION"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("VIBRATION"));
         if (slider->slider_value == 0) {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("OFF"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("OFF"));
         } else {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("ON"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("ON"));
         }
         if (!(caller->animdir < 0.0f)) {
             TheProfile.Preferences.Vibration = (char)slider->slider_value;
@@ -3209,45 +3217,45 @@ void GUI_GetVibration(GUIWindow *caller, void *destination, int param) {
     }
 }
 
-void GUI_GetJonMode(GUIWindow *caller, void *destination, int param) {
+void GUI_GetJonMode(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("JON_MODE"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("JON_MODE"));
         if (Game.GenFlags[0x7f] != 0) {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("ON"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("ON"));
         } else {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("OFF"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("OFF"));
         }
     }
 }
 
-void GUI_GetResolution(GUIWindow *caller, void *destination, int param) {
+void GUI_GetResolution(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
     NUWCHAR *num;
 
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         num = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("RESOLUTION"));
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("RESOLUTION"));
         GUI_SPrintInt(num, ResolutionTable[button->slider_value][0]);
-        NuStrCatW(*(NUWCHAR **)destination, num);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
         NuAsciiToUnicode(num, " x ");
-        NuStrCatW(*(NUWCHAR **)destination, num);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
         GUI_SPrintInt(num, ResolutionTable[button->slider_value][1]);
-        NuStrCatW(*(NUWCHAR **)destination, num);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
     }
 }
 
-void GUI_GetShaderVersion(GUIWindow *caller, void *destination, int param) {
+void GUI_GetShaderVersion(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
     char text[8];
     NUWCHAR wtext[8];
 
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHADERVERSION"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHADERVERSION"));
         switch (button->slider_value + 1) {
             case 2:
                 NuStrCpy(text, "2.0");
@@ -3263,22 +3271,22 @@ void GUI_GetShaderVersion(GUIWindow *caller, void *destination, int param) {
                 break;
         }
         NuAsciiToUnicode(wtext, text);
-        NuStrCatW(*(NUWCHAR **)destination, wtext);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, wtext);
     }
 }
 
-void GUI_GetHiDef(GUIWindow *caller, void *destination, int param) {
+void GUI_GetHiDef(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
     NUWCHAR text[16];
 
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("HIRES"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("HIRES"));
         if (button->slider_value != 0) {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("HIGH"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("HIGH"));
         } else {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("LOW"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("LOW"));
         }
     }
 }
@@ -3478,12 +3486,12 @@ void GUI_QuitLevel(GUIWindow *caller, GUINamed *param) {
 
 extern "C" int freedebkeyptr;
 
-void GUI_GetLegoCount(GUIWindow *caller, void *destination, int param) {
+void GUI_GetLegoCount(GUIWindow *caller, VARIPTR destination, int param) {
     int legoCount;
 
-    *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+    *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
     if (Game.GenFlags[0x12] != 0) {
-        GUI_SPrintInt(*(NUWCHAR **)destination, freedebkeyptr);
+        GUI_SPrintInt(*(NUWCHAR **)destination.voidptr, freedebkeyptr);
         return;
     }
     if (Game.Paused() == 0) {
@@ -3519,16 +3527,16 @@ void GUI_GetLegoCount(GUIWindow *caller, void *destination, int param) {
             DAT_0065069c = 0;
         }
     }
-    GUI_SPrintInt(*(NUWCHAR **)destination, LegoCountVal * 10);
+    GUI_SPrintInt(*(NUWCHAR **)destination.voidptr, LegoCountVal * 10);
 }
 
-void GUI_GetVorticesLegoRem(GUIWindow *caller, void *destination, int param) {
+void GUI_GetVorticesLegoRem(GUIWindow *caller, VARIPTR destination, int param) {
     int i;
     int count;
     TargetInfo *target;
 
     if (TheTargetManager != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         count = 0;
         target = NULL;
         for (i = 0; i < 10; i++) {
@@ -3545,7 +3553,7 @@ void GUI_GetVorticesLegoRem(GUIWindow *caller, void *destination, int param) {
             caller->style[1]->fontScale[0] = (float)LegoFontW;
             caller->style[1]->fontScale[1] = (float)LegoFontH;
         }
-        GUI_SPrintInt(*(NUWCHAR **)destination, count);
+        GUI_SPrintInt(*(NUWCHAR **)destination.voidptr, count);
     }
 }
 
@@ -3558,14 +3566,14 @@ static int ZamorFontH = 12;
 
 #pragma inline_depth(0)
 
-void GUI_GetZamorCount(GUIWindow *caller, void *destination, int param) {
+void GUI_GetZamorCount(GUIWindow *caller, VARIPTR destination, int param) {
     int cur;
     float scale;
 
     if (DAT_00652cbc != NULL && theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (Game.GenFlags[0x12] != 0) {
-            GUI_SPrintInt(*(NUWCHAR **)destination, freedebkeyptr);
+            GUI_SPrintInt(*(NUWCHAR **)destination.voidptr, freedebkeyptr);
             return;
         }
         if (Game.Paused() == 0) {
@@ -3598,7 +3606,7 @@ void GUI_GetZamorCount(GUIWindow *caller, void *destination, int param) {
             caller->style[0]->fontScale[1] = 24.0f;
         }
     print:
-        GUI_SPrintInt(*(NUWCHAR **)destination, ZamorLast);
+        GUI_SPrintInt(*(NUWCHAR **)destination.voidptr, ZamorLast);
     }
 }
 
@@ -3918,9 +3926,9 @@ void ShowUnlockMessage(int type) {
 }
 
 void GUI_StatusMaskIcon(GUIWindow *caller, GUINamed *param) {
-    int SilvCansUnlocked = 0;
+    int SilvCansUnlocked;
     int CompletionId;
-    int UnlockCharId = 0;
+    int UnlockCharId;
     int Id;
     int Y;
     int i;
@@ -4090,7 +4098,7 @@ void GUI_StatusCharIcon(GUIWindow *caller, GUINamed *param) {
 }
 
 extern float CALCPOW_0_04f;
-extern float CALCPOW_0_02f;
+extern float CALCPOW_0_01f;
 extern int DAT_00651920;
 
 /* The status screen's last sine value (the bonus icons bob on it). */
@@ -4240,7 +4248,7 @@ void GUI_DrawMaskCan(GUIWindow *caller, GUINamed *param) {
         case 6:
             StatusMaskSin = NU_SIN_LUT((int)((((float)Indx - 4.0f) * 0.2f + StatusPulseTimer) * 65536.0f));
             MaskCans[Indx].x = 0.0f;
-            NewSeekHalfLife(&MaskCans[Indx].y, (1.0f - StatusMaskSin) * 6.0f, CALCPOW_0_02f);
+            NewSeekHalfLife(&MaskCans[Indx].y, (1.0f - StatusMaskSin) * 6.0f, CALCPOW_0_01f);
             break;
     }
     width = MaskCans[Indx].scale * caller->w;
@@ -4317,15 +4325,15 @@ void GUI_SelectLanguage360(GUIWindow *caller, GUINamed *param) {
     theGuiMaker->SetLanguage(NuLanguageGet());
 }
 
-void GUI_AnimAngle(GUIWindow *caller, void *destination, int param) {
+void GUI_AnimAngle(GUIWindow *caller, VARIPTR destination, int param) {
     if (TheLevelManager != NULL) {
-        *(float *)destination = TheLevelManager->anim_rotate;
+        *destination.f32 = TheLevelManager->anim_rotate;
     }
 }
 
-void GUI_AnimAngle2(GUIWindow *caller, void *destination, int param) {
+void GUI_AnimAngle2(GUIWindow *caller, VARIPTR destination, int param) {
     if (TheLevelManager != NULL) {
-        *(float *)destination = TheLevelManager->anim_rotate2;
+        *destination.f32 = TheLevelManager->anim_rotate2;
     }
 }
 
@@ -4336,43 +4344,43 @@ static char *FlagIconName[6] = {
     "FlagEnglish", "FlagFrench", "FlagItalian", "FlagGerman", "FlagSpanish", "FlagDanish",
 };
 
-void GUI_GetFlagIcon(GUIWindow *caller, void *destination, int param) {
+void GUI_GetFlagIcon(GUIWindow *caller, VARIPTR destination, int param) {
     int i;
 
     i = caller->GetDepthFromParent();
     if (FlagIcons[i] == NULL) {
         FlagIcons[i] = theGuiMaker->FindIcon(FlagIconName[i]);
     }
-    *(GUIIcon **)destination = FlagIcons[i];
+    *(GUIIcon **)destination.voidptr = FlagIcons[i];
 }
 
-void GUI_GetNumHealthBars(GUIWindow *caller, void *destination, int param) {
-    *(int *)destination = 0;
+void GUI_GetNumHealthBars(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.s32 = 0;
     if (DAT_00652cbc != NULL) {
-        *(int *)destination = DAT_00652cbc->HealthBars;
+        *destination.s32 = DAT_00652cbc->HealthBars;
     }
 }
 
-void GUI_GetTimeStamp(GUIWindow *caller, void *destination, int param) {
-    *(int *)destination = 0;
+void GUI_GetTimeStamp(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.s32 = 0;
 }
 
-void GUI_DisableWhileAutosaving(GUIWindow *caller, void *destination, int param) {
-    *(int *)destination = 1;
+void GUI_DisableWhileAutosaving(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.s32 = 1;
     if (DAT_006c9578 != 0) {
-        *(int *)destination = 0;
+        *destination.s32 = 0;
     }
 }
 
-void GUI_GetNumArenaCreatures(GUIWindow *caller, void *destination, int param) {
-    *(int *)destination = *(int *)(DAT_006509e8 + 0x144) + 1;
+void GUI_GetNumArenaCreatures(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.s32 = *(int *)(DAT_006509e8 + 0x144) + 1;
 }
 
-void GUI_GetNumGenFlags(GUIWindow *caller, void *destination, int param) {
-    *(int *)destination = Game.GenFlagCount;
+void GUI_GetNumGenFlags(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.s32 = Game.GenFlagCount;
 }
 
-void GUI_GetGenFlagText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetGenFlagText(GUIWindow *caller, VARIPTR destination, int param) {
     char Name[256];
     int i;
     NAMEID *list;
@@ -4381,60 +4389,60 @@ void GUI_GetGenFlagText(GUIWindow *caller, void *destination, int param) {
         i = caller->GetDepthFromParent();
         if (i < Game.GenFlagCount) {
             list = GenFlagLists[0].list;
-            *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+            *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
             NuStrCpy(Name, list[i].Name);
             sprintf(Name, "%s %d", Name, Game.GenFlags[list[i].Id]);
-            NuAsciiToUnicode(*(NUWCHAR **)destination, Name);
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, Name);
         }
     }
 }
 
-void GUI_GetCannisterTextSilv(GUIWindow *caller, void *destination, int param) {
+void GUI_GetCannisterTextSilv(GUIWindow *caller, VARIPTR destination, int param) {
     char Name[256];
 
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         sprintf(Name, "%i/%i", TheLevelManager->CollCannisters, 5);
-        NuAsciiToUnicode(*(NUWCHAR **)destination, Name);
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, Name);
     }
 }
 
-void GUI_GetCannisterTextGold(GUIWindow *caller, void *destination, int param) {
+void GUI_GetCannisterTextGold(GUIWindow *caller, VARIPTR destination, int param) {
     char Name[256];
 
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         sprintf(Name, "%i/%i", TheLevelManager->CollBonCannisters, 4);
-        NuAsciiToUnicode(*(NUWCHAR **)destination, Name);
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, Name);
     }
 }
 
-void GUI_GetNumCheckpoints(GUIWindow *caller, void *destination, int param) {
+void GUI_GetNumCheckpoints(GUIWindow *caller, VARIPTR destination, int param) {
     if (TheLevelManager != NULL) {
-        *(int *)destination = TheLevelManager->NumCheckpoints;
+        *destination.s32 = TheLevelManager->NumCheckpoints;
     }
 }
 
-void GUI_GetJumpCheckpointText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetJumpCheckpointText(GUIWindow *caller, VARIPTR destination, int param) {
     int i;
 
     if (theGuiMaker != NULL && caller != NULL && TheLevelManager != NULL) {
         i = caller->GetDepthFromParent();
         if (i < TheLevelManager->NumCheckpoints) {
-            *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-            NuAsciiToUnicode(*(NUWCHAR **)destination, TheLevelManager->CheckpointData[i].Bounds->Name);
+            *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, TheLevelManager->CheckpointData[i].Bounds->Name);
         }
     }
 }
 
-void GUI_GetGodModeText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetGodModeText(GUIWindow *caller, VARIPTR destination, int param) {
     char Name[256];
 
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         NuStrCpy(Name, "GOD MODE...");
         NuStrCat(Name, Game.GenFlags[2] != 0 ? "ON" : "OFF");
-        NuAsciiToUnicode(*(NUWCHAR **)destination, Name);
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, Name);
     }
 }
 
@@ -4628,7 +4636,7 @@ void GUI_PulsateWeapon(GUIWindow *caller, GUINamed *param) {
     }
 }
 
-void GUI_GetHWasherColour(GUIWindow *caller, void *destination, int param) {
+void GUI_GetHWasherColour(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
         if (caller != NULL) {
             caller->state = (STATE)(param > TheFrontEnd->ShopRoom.GetToaLevel(0));
@@ -4636,7 +4644,7 @@ void GUI_GetHWasherColour(GUIWindow *caller, void *destination, int param) {
     }
 }
 
-void GUI_GetAWasherColour(GUIWindow *caller, void *destination, int param) {
+void GUI_GetAWasherColour(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
         if (caller != NULL) {
             caller->state = (STATE)(param > TheFrontEnd->ShopRoom.GetToaLevel(1));
@@ -4644,7 +4652,7 @@ void GUI_GetAWasherColour(GUIWindow *caller, void *destination, int param) {
     }
 }
 
-void GUI_GetWWasherColour(GUIWindow *caller, void *destination, int param) {
+void GUI_GetWWasherColour(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && TheFrontEnd != NULL) {
         if (caller != NULL) {
             caller->state = (STATE)(param > TheFrontEnd->ShopRoom.GetToaLevel(2));
@@ -4652,7 +4660,7 @@ void GUI_GetWWasherColour(GUIWindow *caller, void *destination, int param) {
     }
 }
 
-void GUI_GetPCBrightness(GUIWindow *caller, void *destination, int param) {
+void GUI_GetPCBrightness(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
     NUWCHAR *buf;
     NUWCHAR num[4];
@@ -4660,16 +4668,16 @@ void GUI_GetPCBrightness(GUIWindow *caller, void *destination, int param) {
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
         buf = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = buf;
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("PCBRIGHTNESS"));
+        *(NUWCHAR **)destination.voidptr = buf;
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("PCBRIGHTNESS"));
         GUI_SPrintInt(num, button->slider_value);
         BrightSlider = (float)button->slider_value;
         PCSetGamma(2.0f - (GammaSlider * 0.1f + 0.5f), BrightSlider * 0.2f);
-        NuStrCatW(*(NUWCHAR **)destination, num);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
     }
 }
 
-void GUI_GetPCGamma(GUIWindow *caller, void *destination, int param) {
+void GUI_GetPCGamma(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
     NUWCHAR *buf;
     NUWCHAR num[4];
@@ -4678,21 +4686,21 @@ void GUI_GetPCGamma(GUIWindow *caller, void *destination, int param) {
         button = caller->bolt_on_button;
         if (button != NULL) {
             buf = theGuiMaker->GetTempTextBuffer();
-            *(NUWCHAR **)destination = buf;
+            *(NUWCHAR **)destination.voidptr = buf;
             GammaSlider = (float)button->slider_value;
-            NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("PCGAMMA"));
+            NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("PCGAMMA"));
             GUI_SPrintInt(num, (int)GammaSlider);
             PCSetGamma(2.0f - (GammaSlider * 0.1f + 0.5f), BrightSlider * 0.2f);
-            NuStrCatW(*(NUWCHAR **)destination, num);
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
         }
     }
 }
 
-void GUI_GetAntialias(GUIWindow *caller, void *destination, int param) {
+void GUI_GetAntialias(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR *level;
 
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (caller->bolt_on_button != NULL) {
             switch (caller->bolt_on_button->slider_value) {
                 case 1:
@@ -4709,62 +4717,62 @@ void GUI_GetAntialias(GUIWindow *caller, void *destination, int param) {
                     break;
             }
         }
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("ANTIALIAS"));
-        NuStrCatW(*(NUWCHAR **)destination, level);
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("ANTIALIAS"));
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, level);
     }
 }
 
-void GUI_GetInvertText(GUIWindow *caller, void *destination, int param) {
+void GUI_GetInvertText(GUIWindow *caller, VARIPTR destination, int param) {
     GUIButton *button;
 
     if (theGuiMaker != NULL && caller != NULL) {
         button = caller->bolt_on_button;
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("INVERT_Y"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("INVERT_Y"));
         if (button->slider_value == 0) {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("OFF"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("OFF"));
         } else {
-            NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("ON"));
+            NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("ON"));
         }
     }
 }
 
-void GUI_GetCurRoomName(GUIWindow *caller, void *destination, int param) {
+void GUI_GetCurRoomName(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        *(NUWCHAR **)destination = NuStringTableGetByName(TheFrontEnd->RoomDescStr);
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(TheFrontEnd->RoomDescStr);
         if (caller->bolt_on_text != NULL) {
             caller->bolt_on_text->DoPreScanForCode = 1;
         }
     }
 }
 
-void GUI_GetBossDesc(GUIWindow *caller, void *destination, int param) {
+void GUI_GetBossDesc(GUIWindow *caller, VARIPTR destination, int param) {
     char text[64];
 
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (param == 0) {
             sprintf(text, "Boss%i_Name", TheFrontEnd->BossRoom.SelIndx + 1);
-            *(NUWCHAR **)destination = NuStringTableGetByName(text);
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(text);
         } else if (param == 1) {
             sprintf(text, "Boss%i_Desc", TheFrontEnd->BossRoom.SelIndx + 1);
-            *(NUWCHAR **)destination = NuStringTableGetByName(text);
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(text);
         } else if (param == 2) {
             sprintf(text, "%i", TheFrontEnd->BossRoom.SelIndx + 1);
-            NuAsciiToUnicode(*(NUWCHAR **)destination, text);
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, text);
         } else if (param == 3) {
             if (TheFrontEnd->BossRoom.GetBossUnlocked(TheFrontEnd->BossRoom.SelIndx) != 0) {
                 sprintf(text, "Boss%i_Name", TheFrontEnd->BossRoom.SelIndx + 1);
-                *(NUWCHAR **)destination = NuStringTableGetByName(text);
+                *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(text);
             } else {
-                *(NUWCHAR **)destination = NuStringTableGetByName("MEM_EMPTY");
+                *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("MEM_EMPTY");
             }
         }
     }
 }
 
-void GUI_GetSelectedLevelName(GUIWindow *caller, void *destination, int param) {
+void GUI_GetSelectedLevelName(GUIWindow *caller, VARIPTR destination, int param) {
     char text[64];
 
     if (theGuiMaker == NULL) {
@@ -4782,30 +4790,30 @@ void GUI_GetSelectedLevelName(GUIWindow *caller, void *destination, int param) {
         sprintf(text, "Level_%s", Game.LevelsAvailable->LevelName[Game.LevelsAvailable->CurrentLevelSlot]);
         SelectedLevelName = NuStringTableGetByName(text);
     }
-    *(NUWCHAR **)destination = SelectedLevelName;
+    *(NUWCHAR **)destination.voidptr = SelectedLevelName;
 }
 
-void GUI_GetSelectedZoneName(GUIWindow *caller, void *destination, int param) {
+void GUI_GetSelectedZoneName(GUIWindow *caller, VARIPTR destination, int param) {
     char text[64];
 
     if (theGuiMaker != NULL && caller != NULL && TheFrontEnd != NULL && TheFrontEnd->MapRoom.ChosenZone != -1) {
         sprintf(text, "Levelset_%s", Game.LevelsAvailable->LevelSet[TheFrontEnd->MapRoom.ChosenZone + 2].Name);
-        *(NUWCHAR **)destination = NuStringTableGetByName(text);
+        *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(text);
     }
 }
 
 /* The navigation hint on the level select: shown while the front end has one for this direction. */
-void GUI_GetNavInst(GUIWindow *caller, void *destination, int param) {
+void GUI_GetNavInst(GUIWindow *caller, VARIPTR destination, int param) {
     char text[64];
 
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         if (caller->bolt_on_text != NULL) {
             caller->bolt_on_text->DoPreScanForCode = 1;
         }
         if (TheFrontEnd->NavHelp[param] != 0) {
             sprintf(text, "NAV_INSTR%i", param);
-            *(NUWCHAR **)destination = NuStringTableGetByName(text);
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(text);
             NewSeekHalfLife(&caller->aalpha[0], 1.0f, CALCPOW_0_25f);
         } else {
             NewSeekHalfLife(&caller->aalpha[0], 0.0f, CALCPOW_0_25f);
@@ -4815,20 +4823,20 @@ void GUI_GetNavInst(GUIWindow *caller, void *destination, int param) {
 
 /* What the shop's help line says, by what the shop is doing (param 0: the select/accept
  * button, 1: the back button). */
-void GUI_GetShopHelp(GUIWindow *caller, void *destination, int param) {
+void GUI_GetShopHelp(GUIWindow *caller, VARIPTR destination, int param) {
     int context;
 
     if (theGuiMaker != NULL && caller != NULL && TheFrontEnd != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         context = TheFrontEnd->ShopRoom.UpdateShopContext();
         switch (context) {
             case 9:
                 switch (param) {
                     case 0:
-                        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOPHELP_SELECT"));
+                        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOPHELP_SELECT"));
                         break;
                     case 1:
-                        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOPHELP_BACKUP"));
+                        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOPHELP_BACKUP"));
                         break;
                 }
                 break;
@@ -4836,33 +4844,33 @@ void GUI_GetShopHelp(GUIWindow *caller, void *destination, int param) {
                 switch (param) {
                     case 0:
                         if (TheFrontEnd->ShopRoom.FindActiveUpgrade() == -1) {
-                            NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOPHELP_XBACKUP"));
+                            NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOPHELP_XBACKUP"));
                         } else {
-                            NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOPHELP_SELECT"));
+                            NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOPHELP_SELECT"));
                         }
                         break;
                     case 1:
-                        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOPHELP_BACKUP"));
+                        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOPHELP_BACKUP"));
                         break;
                 }
                 break;
             case 4:
                 switch (param) {
                     case 0:
-                        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOPHELP_SELECT"));
+                        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOPHELP_SELECT"));
                         break;
                     case 1:
-                        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOPHELP_EXITNEW"));
+                        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOPHELP_EXITNEW"));
                         break;
                 }
                 break;
             case 10:
                 switch (param) {
                     case 0:
-                        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOPHELP_XBACKUP"));
+                        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOPHELP_XBACKUP"));
                         break;
                     case 1:
-                        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOPHELP_BACKUP"));
+                        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOPHELP_BACKUP"));
                         break;
                 }
                 break;
@@ -4876,21 +4884,21 @@ void GUI_GetShopHelp(GUIWindow *caller, void *destination, int param) {
     }
 }
 
-void GUI_GetMouseSensTxt(GUIWindow *caller, void *destination, int param) {
+void GUI_GetMouseSensTxt(GUIWindow *caller, VARIPTR destination, int param) {
     char text[32];
     NUWCHAR num[32];
 
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("MOUSE_SENS"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("MOUSE_SENS"));
         sprintf(text, "%d", caller->bolt_on_button->slider_value + 1);
         NuAsciiToUnicode(num, text);
-        NuStrCatW(*(NUWCHAR **)destination, num);
+        NuStrCatW(*(NUWCHAR **)destination.voidptr, num);
     }
 }
 
 /* The control method's name (keyboard, gamepad or custom) and the settings that go with it. */
-void GUI_PredefControls(GUIWindow *caller, void *destination, int param) {
+void GUI_PredefControls(GUIWindow *caller, VARIPTR destination, int param) {
     int method;
 
     if (theGuiMaker != NULL && caller != NULL) {
@@ -4915,17 +4923,17 @@ void GUI_PredefControls(GUIWindow *caller, void *destination, int param) {
             theGuiMaker->ActivateWindow("UserControls", 0);
         }
         ControlChanged = method;
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("CONTROLMETHOD"));
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("CONTROLMETHOD"));
         switch (method) {
             case 0:
-                NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("KEYBOARD1"));
+                NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("KEYBOARD1"));
                 break;
             case 1:
-                NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("GAMEPAD"));
+                NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("GAMEPAD"));
                 break;
             case 2:
-                NuStrCatW(*(NUWCHAR **)destination, NuStringTableGetByName("CUSTOM"));
+                NuStrCatW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("CUSTOM"));
                 break;
         }
     }
@@ -4933,7 +4941,7 @@ void GUI_PredefControls(GUIWindow *caller, void *destination, int param) {
 
 /* The help text the pause menu cycles through: "<prefix>1".."<prefix>5", fading in as the
  * window ages. */
-void GUI_GetHintCurrent(GUIWindow *caller, void *destination, int param) {
+void GUI_GetHintCurrent(GUIWindow *caller, VARIPTR destination, int param) {
     char text[256];
     float duration;
     float frac;
@@ -4954,9 +4962,9 @@ void GUI_GetHintCurrent(GUIWindow *caller, void *destination, int param) {
         }
         depth = caller->GetDepthFromParent();
         if (depth <= 4) {
-            *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+            *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
             sprintf(text, "%s%i", TheHelp->CurrentHintText, depth + 1);
-            *(NUWCHAR **)destination = NuStringTableGetByName(text);
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(text);
             if (frac >= 1.0f) {
                 caller->parent->parent->timeout = 0.5f;
             } else {
@@ -4966,7 +4974,7 @@ void GUI_GetHintCurrent(GUIWindow *caller, void *destination, int param) {
     }
 }
 
-void GUI_GetNumHelpLines(GUIWindow *caller, void *destination, int param) {
+void GUI_GetNumHelpLines(GUIWindow *caller, VARIPTR destination, int param) {
     char text[64];
     int i;
 
@@ -4978,18 +4986,18 @@ void GUI_GetNumHelpLines(GUIWindow *caller, void *destination, int param) {
         }
         NumHelpLines++;
     }
-    *(int *)destination = NumHelpLines;
+    *destination.s32 = NumHelpLines;
 }
 
 /* What a control is bound to, as text. The parent button's state shows whether the key can be
  * changed: keys the keyboard can't rebind are greyed out, a taken one is shown as such. */
-void GUI_GetKeyName(GUIWindow *caller, void *destination, int param) {
+void GUI_GetKeyName(GUIWindow *caller, VARIPTR destination, int param) {
     int pad;
     int key;
     int ctrl;
 
     if (theGuiMaker != NULL && caller != NULL) {
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
         ctrl = param;
         key = ctrl + 1;
         if (PcInput_PortIsKeyboard(0) != 0 && caller->parent != NULL &&
@@ -5017,11 +5025,11 @@ void GUI_GetKeyName(GUIWindow *caller, void *destination, int param) {
             caller->SetState(caller->parent->state);
         }
         pad = PcInput_GetPadPort(0);
-        NuUTF8ToUnicode(*(NUWCHAR **)destination, (NUWCHAR8 *)PcInput_GetCtrlInputString(pad, ctrl, 1));
+        NuUTF8ToUnicode(*(NUWCHAR **)destination.voidptr, (NUWCHAR8 *)PcInput_GetCtrlInputString(pad, ctrl, 1));
     }
 }
 
-void GUI_GetSpinnerAngle(GUIWindow *caller, void *destination, int param) {
+void GUI_GetSpinnerAngle(GUIWindow *caller, VARIPTR destination, int param) {
     Game.SpinAngle += FRAMETIME * GuiSpinSpeed;
     if (Game.SpinAngle >= 360.0f) {
         Game.SpinAngle -= 360.0f;
@@ -5029,50 +5037,50 @@ void GUI_GetSpinnerAngle(GUIWindow *caller, void *destination, int param) {
     if (Game.SpinAngle < 0.0f) {
         Game.SpinAngle += 360.0f;
     }
-    *(float *)destination = Game.SpinAngle;
+    *destination.f32 = Game.SpinAngle;
 }
 
-void GUI_GetStartTextFadeAlpha(GUIWindow *caller, void *destination, int param) {
-    *(float *)destination = StartTextFade;
+void GUI_GetStartTextFadeAlpha(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.f32 = StartTextFade;
 }
 
-void GUI_GetPauseTextFadeAlpha(GUIWindow *caller, void *destination, int param) {
+void GUI_GetPauseTextFadeAlpha(GUIWindow *caller, VARIPTR destination, int param) {
     if (DAT_0064dfd0 > 0.5f) {
-        *(float *)destination = 0.0f;
+        *destination.f32 = 0.0f;
     } else {
-        *(float *)destination = 1.0f - DAT_0064dfd0 * 2.0f;
+        *destination.f32 = 1.0f - DAT_0064dfd0 * 2.0f;
     }
 }
 
-void GUI_GetVerticalFadeAlpha(GUIWindow *caller, void *destination, int param) {
+void GUI_GetVerticalFadeAlpha(GUIWindow *caller, VARIPTR destination, int param) {
     if (caller != NULL) {
-        *(float *)destination = NuFabs((caller->GetAbsoluteY() + caller->h * 0.5f - 240.0f) / GuiVerticalFadeRange);
+        *destination.f32 = NuFabs((caller->GetAbsoluteY() + caller->h * 0.5f - 240.0f) / GuiVerticalFadeRange);
     }
 }
 
-void GUI_GetLevelIntroNameFadeAlpha(GUIWindow *caller, void *destination, int param) {
-    *(float *)destination = DAT_0064dfd0;
+void GUI_GetLevelIntroNameFadeAlpha(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.f32 = DAT_0064dfd0;
 }
 
-void GUI_GetCustomFadeAlpha(GUIWindow *caller, void *destination, int param) {
-    *(float *)destination = DAT_0065173c;
+void GUI_GetCustomFadeAlpha(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.f32 = DAT_0065173c;
 }
 
 /* The credits: the scroll position, the number of lines and each line's text (a window's
  * place among its siblings is its line). */
-void GUI_GetCreditScroll(GUIWindow *caller, void *destination, int param) {
-    *(float *)destination = CreditsData != NULL ? *(float *)(CreditsData + 0x18) : 0.0f;
+void GUI_GetCreditScroll(GUIWindow *caller, VARIPTR destination, int param) {
+    *destination.f32 = CreditsData != NULL ? *(float *)(CreditsData + 0x18) : 0.0f;
 }
 
-void GUI_GetCreditCount(GUIWindow *caller, void *destination, int param) {
+void GUI_GetCreditCount(GUIWindow *caller, VARIPTR destination, int param) {
     if (CreditsData != NULL) {
-        *(int *)destination = *(int *)(CreditsData + 0x8c);
+        *destination.s32 = *(int *)(CreditsData + 0x8c);
     } else {
-        *(int *)destination = 0;
+        *destination.s32 = 0;
     }
 }
 
-void GUI_GetCreditLine(GUIWindow *caller, void *destination, int param) {
+void GUI_GetCreditLine(GUIWindow *caller, VARIPTR destination, int param) {
     int line;
     char *text;
 
@@ -5083,9 +5091,9 @@ void GUI_GetCreditLine(GUIWindow *caller, void *destination, int param) {
         } else {
             text = NULL;
         }
-        *(char **)destination = text;
+        *(char **)destination.voidptr = text;
     } else {
-        *(char **)destination = NULL;
+        *(char **)destination.voidptr = NULL;
     }
 }
 
@@ -5093,87 +5101,87 @@ void GUI_GetCreditLine(GUIWindow *caller, void *destination, int param) {
 /* (These call GUIMaker::GetTempTextBuffer where part 1 and the queries below inline it.) */
 #pragma inline_depth(0)
 
-void GUI_GetPirakaUnlock3dA(GUIWindow *caller, void *destination, int param) {
+void GUI_GetPirakaUnlock3dA(GUIWindow *caller, VARIPTR destination, int param) {
     char text[64];
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = NULL;
+        *(NUWCHAR **)destination.voidptr = NULL;
         if (TheDownloadManager != NULL) {
             sprintf(text, "NEWPIRAKAUNLOCKA%d", TheDownloadManager->Toy.PirakaCharacterIndx - 5);
-            *(NUWCHAR **)destination = NuStringTableGetByName(text);
-            if (*(NUWCHAR **)destination != NULL) {
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(text);
+            if (*(NUWCHAR **)destination.voidptr != NULL) {
                 return;
             }
         }
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuAsciiToUnicode(*(NUWCHAR **)destination, "");
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, "");
     }
 }
 
 /* The other two Piraka's unlock text. */
-void GUI_GetPirakaUnlock3dB(GUIWindow *caller, void *destination, int param) {
+void GUI_GetPirakaUnlock3dB(GUIWindow *caller, VARIPTR destination, int param) {
     char text[64];
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = NULL;
+        *(NUWCHAR **)destination.voidptr = NULL;
         if (TheDownloadManager != NULL) {
             sprintf(text, "NEWPIRAKAUNLOCKB%d", TheDownloadManager->Toy.PirakaCharacterIndx - 5);
-            *(NUWCHAR **)destination = NuStringTableGetByName(text);
-            if (*(NUWCHAR **)destination != NULL) {
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(text);
+            if (*(NUWCHAR **)destination.voidptr != NULL) {
                 return;
             }
         }
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuAsciiToUnicode(*(NUWCHAR **)destination, "");
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, "");
     }
 }
 
-void GUI_GetPirakaUnlock3dC(GUIWindow *caller, void *destination, int param) {
+void GUI_GetPirakaUnlock3dC(GUIWindow *caller, VARIPTR destination, int param) {
     char text[64];
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = NULL;
+        *(NUWCHAR **)destination.voidptr = NULL;
         if (TheDownloadManager != NULL) {
             sprintf(text, "NEWPIRAKAUNLOCKC%d", TheDownloadManager->Toy.PirakaCharacterIndx - 5);
-            *(NUWCHAR **)destination = NuStringTableGetByName(text);
-            if (*(NUWCHAR **)destination != NULL) {
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(text);
+            if (*(NUWCHAR **)destination.voidptr != NULL) {
                 return;
             }
         }
-        *(NUWCHAR **)destination = theGuiMaker->GetTempTextBuffer();
-        NuAsciiToUnicode(*(NUWCHAR **)destination, "");
+        *(NUWCHAR **)destination.voidptr = theGuiMaker->GetTempTextBuffer();
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, "");
     }
 }
 
 #pragma inline_depth()
 
 /* The collected/total canister counts as text (the text buffer's ring is inlined here). */
-void GUI_GetNewNumSilvCans(GUIWindow *caller, void *destination, int param) {
+void GUI_GetNewNumSilvCans(GUIWindow *caller, VARIPTR destination, int param) {
     char text[12];
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = TempText(theGuiMaker);
+        *(NUWCHAR **)destination.voidptr = TempText(theGuiMaker);
         sprintf(text, "%i/%i", SilvTotal, NumSilverCanisters);
-        NuAsciiToUnicode(*(NUWCHAR **)destination, text);
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, text);
     }
 }
 
-void GUI_GetNewNumGoldCans(GUIWindow *caller, void *destination, int param) {
+void GUI_GetNewNumGoldCans(GUIWindow *caller, VARIPTR destination, int param) {
     char text[12];
 
     if (theGuiMaker != NULL) {
-        *(NUWCHAR **)destination = TempText(theGuiMaker);
+        *(NUWCHAR **)destination.voidptr = TempText(theGuiMaker);
         sprintf(text, "%i/%i", GoldTotal, NumGoldCanisters);
-        NuAsciiToUnicode(*(NUWCHAR **)destination, text);
+        NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, text);
     }
 }
 
 /* "<action>:  <key>" for the three keys the controls screen shows. */
-void GUI_GetChangeToaKey(GUIWindow *caller, void *destination, int param) {
+void GUI_GetChangeToaKey(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR sep[6];
     NUWCHAR key[64];
 
-    *(NUWCHAR **)destination = TempText(theGuiMaker);
+    *(NUWCHAR **)destination.voidptr = TempText(theGuiMaker);
     sep[0] = ':';
     sep[1] = ' ';
     sep[2] = ' ';
@@ -5181,16 +5189,16 @@ void GUI_GetChangeToaKey(GUIWindow *caller, void *destination, int param) {
     caller->bolt_on_text->DoPreScanForCode = 1;
     param = PcInput_GetPadPort(0);
     NuUTF8ToUnicode(key, (NUWCHAR8 *)PcInput_GetCtrlInputString(param, 2, 1));
-    NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("CHANGETOA"));
-    NuStrCatW(*(NUWCHAR **)destination, sep);
-    NuStrCatW(*(NUWCHAR **)destination, key);
+    NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("CHANGETOA"));
+    NuStrCatW(*(NUWCHAR **)destination.voidptr, sep);
+    NuStrCatW(*(NUWCHAR **)destination.voidptr, key);
 }
 
-void GUI_GetConstKey(GUIWindow *caller, void *destination, int param) {
+void GUI_GetConstKey(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR sep[6];
     NUWCHAR key[64];
 
-    *(NUWCHAR **)destination = TempText(theGuiMaker);
+    *(NUWCHAR **)destination.voidptr = TempText(theGuiMaker);
     sep[0] = ':';
     sep[1] = ' ';
     sep[2] = ' ';
@@ -5198,16 +5206,16 @@ void GUI_GetConstKey(GUIWindow *caller, void *destination, int param) {
     caller->bolt_on_text->DoPreScanForCode = 1;
     param = PcInput_GetPadPort(0);
     NuUTF8ToUnicode(key, (NUWCHAR8 *)PcInput_GetCtrlInputString(param, 2, 1));
-    NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("CONSTRACT"));
-    NuStrCatW(*(NUWCHAR **)destination, sep);
-    NuStrCatW(*(NUWCHAR **)destination, key);
+    NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("CONSTRACT"));
+    NuStrCatW(*(NUWCHAR **)destination.voidptr, sep);
+    NuStrCatW(*(NUWCHAR **)destination.voidptr, key);
 }
 
-void GUI_GetShootKey(GUIWindow *caller, void *destination, int param) {
+void GUI_GetShootKey(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR sep[6];
     NUWCHAR key[64];
 
-    *(NUWCHAR **)destination = TempText(theGuiMaker);
+    *(NUWCHAR **)destination.voidptr = TempText(theGuiMaker);
     sep[0] = ':';
     sep[1] = ' ';
     sep[2] = ' ';
@@ -5215,49 +5223,49 @@ void GUI_GetShootKey(GUIWindow *caller, void *destination, int param) {
     caller->bolt_on_text->DoPreScanForCode = 1;
     param = PcInput_GetPadPort(0);
     NuUTF8ToUnicode(key, (NUWCHAR8 *)PcInput_GetCtrlInputString(param, 2, 1));
-    NuStrCpyW(*(NUWCHAR **)destination, NuStringTableGetByName("SHOOT"));
-    NuStrCatW(*(NUWCHAR **)destination, sep);
-    NuStrCatW(*(NUWCHAR **)destination, key);
+    NuStrCpyW(*(NUWCHAR **)destination.voidptr, NuStringTableGetByName("SHOOT"));
+    NuStrCatW(*(NUWCHAR **)destination.voidptr, sep);
+    NuStrCatW(*(NUWCHAR **)destination.voidptr, key);
 }
 
-void GUI_SlotSelected(GUIWindow *caller, void *destination, int param) {
+void GUI_SlotSelected(GUIWindow *caller, VARIPTR destination, int param) {
     int slot;
 
     slot = TheProfile.FindMemCardSlot(caller);
     if (slot >= 0) {
-        *(int *)destination = TheProfile.MemCardInfo[slot].Selected == 0;
+        *destination.s32 = TheProfile.MemCardInfo[slot].Selected == 0;
     }
 }
 
-void GUI_SilvCansTextAlpha(GUIWindow *caller, void *destination, int param) {
+void GUI_SilvCansTextAlpha(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && caller != NULL) {
         if (NumSilverCanisters != 0 && SilvTotal < 5) {
-            *(float *)destination = 1.0f;
+            *destination.f32 = 1.0f;
         } else {
-            *(float *)destination = 0.0f;
+            *destination.f32 = 0.0f;
         }
     }
 }
 
-void GUI_GetNewLegoAlpha(GUIWindow *caller, void *destination, int param) {
+void GUI_GetNewLegoAlpha(GUIWindow *caller, VARIPTR destination, int param) {
     if (theGuiMaker != NULL && caller != NULL) {
         if (BarMoving != 0) {
-            *(float *)destination = 1.0f;
+            *destination.f32 = 1.0f;
         } else {
-            *(float *)destination = 0.0f;
+            *destination.f32 = 0.0f;
         }
     }
 }
 
-void GUI_PressStartCB(GUIWindow *caller, void *destination, int param) {
-    *(NUWCHAR **)destination = NuStringTableGetByName("PRESS_START");
+void GUI_PressStartCB(GUIWindow *caller, VARIPTR destination, int param) {
+    *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("PRESS_START");
 }
 
 /* The AI script's print text (index 1-4: fixed texts, 2 with the dead creature count, 5 the timer). */
-void GUI_AI_PRINT(GUIWindow *caller, void *destination, int param) {
+void GUI_AI_PRINT(GUIWindow *caller, VARIPTR destination, int param) {
     NUWCHAR wtext[10];
     char text[128];
-    NUWCHAR **ptxt = (NUWCHAR **)destination;
+    NUWCHAR **ptxt = (NUWCHAR **)destination.voidptr;
 
     NUWCHAR *buf = TempText(theGuiMaker);
     *ptxt = buf;
@@ -5293,7 +5301,7 @@ void GUI_AI_PRINT(GUIWindow *caller, void *destination, int param) {
 /* The credits' text styles: the five CREDITS_n styles, looked up on first use. */
 GUIStyle *CreditStyles[10];
 
-void GUI_GetCreditStyle(GUIWindow *caller, void *destination, int param) {
+void GUI_GetCreditStyle(GUIWindow *caller, VARIPTR destination, int param) {
     int line;
     int style;
 
@@ -5320,11 +5328,11 @@ void GUI_GetCreditStyle(GUIWindow *caller, void *destination, int param) {
             style = 0;
         }
         if (style < 10) {
-            *(GUIStyle **)destination = CreditStyles[style];
+            *(GUIStyle **)destination.voidptr = CreditStyles[style];
             return;
         }
     }
-    *(GUIStyle **)destination = NULL;
+    *(GUIStyle **)destination.voidptr = NULL;
 }
 
 /* The radar window's tuning: the world range it covers, where the fade starts and ends, the
@@ -5336,6 +5344,7 @@ float RadarFadeEnd = 100.0f;
 float RadarEdgeScale = 0.7f;
 
 float RadarBlipSize = 4.0f;
+float boss_radius = 6.0f;
 
 float RadarBlipSizeLarge = 6.0f;
 
@@ -5660,6 +5669,7 @@ void RadarManager::AddBlip(LEGOSTATIC *mask) {
 void RadarManager::AddBlip(DynLegoBlock *mask) {
     RadarBlip *blip;
     int Zone;
+    int Type = mask->Type;
 
     if (mask->Type - 100 < 6 && *(float *)((char *)DAT_00652cbc + 0x113c + mask->Type * 4) == 0.0f && show_all == 0) {
         return;
@@ -5757,7 +5767,7 @@ void RadarManager::AddBlip(DynLegoBlock *mask) {
     }
 }
 
-void GUI_GetAlphaFromMid(GUIWindow *caller, void *destination, int param) {
+void GUI_GetAlphaFromMid(GUIWindow *caller, VARIPTR destination, int param) {
     GUIWindow *start;
     GUIDisplay *display;
     float a;
@@ -5767,15 +5777,15 @@ void GUI_GetAlphaFromMid(GUIWindow *caller, void *destination, int param) {
         display = theGuiMaker->currentDisplay.Top();
         if (display != NULL) {
             a = (float)fabs((display->y + caller->h) - (start->y + caller->h)) * 0.0083333338f;
-            *(float *)destination = 1.0f - NuFabs(a);
-            if (*(float *)destination < 0.0f) {
-                *(float *)destination = 0.0f;
+            *destination.f32 = 1.0f - NuFabs(a);
+            if (*destination.f32 < 0.0f) {
+                *destination.f32 = 0.0f;
             }
         }
     }
 }
 
-void GUI_GetAlphaFromMid2(GUIWindow *caller, void *destination, int param) {
+void GUI_GetAlphaFromMid2(GUIWindow *caller, VARIPTR destination, int param) {
     GUIWindow *start;
     GUIDisplay *display;
     float a;
@@ -5785,9 +5795,9 @@ void GUI_GetAlphaFromMid2(GUIWindow *caller, void *destination, int param) {
         display = theGuiMaker->currentDisplay.Top();
         if (display != NULL) {
             a = (float)fabs((display->y + caller->h) - (start->y + caller->h)) * 0.0083333338f;
-            *(float *)destination = 1.0f - NuFabs(a);
-            if (*(float *)destination < 0.0f) {
-                *(float *)destination = 0.0f;
+            *destination.f32 = 1.0f - NuFabs(a);
+            if (*destination.f32 < 0.0f) {
+                *destination.f32 = 0.0f;
             }
         }
     }
@@ -5799,7 +5809,7 @@ extern float MemFlash;
 /* The save slot screens' texts, by slot (the slot is found from the window): 0 the slot number,
  * 1 the profile's name, 2 its second line, 3 the completion percentage, 4 "MEM_SLOT" and the number,
  * 5 "complete", 6 "last saved", 7 the empty slot's text (pulsing). */
-void GUI_MemCardText(GUIWindow *caller, void *destination, int param) {
+void GUI_MemCardText(GUIWindow *caller, VARIPTR destination, int param) {
     char text[128];
     NUWCHAR wtext[128];
     NUWCHAR **ptxt;
@@ -5808,7 +5818,7 @@ void GUI_MemCardText(GUIWindow *caller, void *destination, int param) {
     int angle;
     float scale;
 
-    ptxt = (NUWCHAR **)destination;
+    ptxt = (NUWCHAR **)destination.voidptr;
     *ptxt = TempText(theGuiMaker);
     slot = TheProfile.FindMemCardSlot(caller);
     if (slot < 0) {
@@ -5891,7 +5901,7 @@ float ToaColourB;
 
 extern float CALCPOW_0_75f;
 
-void GUI_GetToaStyle(GUIWindow *caller, void *destination, int param) {
+void GUI_GetToaStyle(GUIWindow *caller, VARIPTR destination, int param) {
     float r;
     float g;
     float b;
@@ -5939,7 +5949,7 @@ void GUI_GetToaStyle(GUIWindow *caller, void *destination, int param) {
         NewSeekHalfLife(&ToaColourG, g, CALCPOW_0_75f);
         NewSeekHalfLife(&ToaColourB, b, CALCPOW_0_75f);
         ToaStyleTemp.bkgColour = ((((int)ToaColourB & 0xff | 0x7f00) << 8 | ((int)ToaColourG & 0xff)) << 8) | ((int)ToaColourR & 0xff);
-        *(GUIStyle **)destination = &ToaStyleTemp;
+        *(GUIStyle **)destination.voidptr = &ToaStyleTemp;
     }
 }
 
@@ -5951,7 +5961,7 @@ static int UseCurLevel;
 /* The level select's information texts, by param: 1 the level's status (standard to gold), 2 the character
  * pieces, 3 the gold canisters of the level, 4 the zone's levels completed, 5 the zone's character pieces,
  * 6 the zone's canisters, 7 the bonus level's score name, 8 its kills. */
-void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
+void GUI_GetLevelInfo(GUIWindow *caller, VARIPTR destination, int param) {
     char buffer[128];
     char StringIdent[32];
     int indx;
@@ -5969,7 +5979,7 @@ void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
     if (TheFrontEnd == NULL) {
         return;
     }
-    *(NUWCHAR **)destination = TempText(theGuiMaker);
+    *(NUWCHAR **)destination.voidptr = TempText(theGuiMaker);
     if (TheFrontEnd->MapRoom.ChosenLevelIndx != -1) {
         UseCurLevel = TheFrontEnd->MapRoom.ChosenLevelIndx;
     }
@@ -5982,19 +5992,19 @@ void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
         case 1:
             switch (TheProfile.LevelsCompleted[Game.LevelsAvailable->CompletionId[indx]]) {
                 case 1:
-                    *(NUWCHAR **)destination = NuStringTableGetByName("Status_Standard");
+                    *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Status_Standard");
                     break;
                 case 2:
-                    *(NUWCHAR **)destination = NuStringTableGetByName("Status_Bronze");
+                    *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Status_Bronze");
                     break;
                 case 3:
-                    *(NUWCHAR **)destination = NuStringTableGetByName("Status_Silver");
+                    *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Status_Silver");
                     break;
                 case 4:
-                    *(NUWCHAR **)destination = NuStringTableGetByName("Status_Gold");
+                    *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Status_Gold");
                     break;
                 default:
-                    *(NUWCHAR **)destination = NuStringTableGetByName("Not_Completed");
+                    *(NUWCHAR **)destination.voidptr = NuStringTableGetByName("Not_Completed");
                     break;
             }
             break;
@@ -6012,7 +6022,7 @@ void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
                     }
                 }
                 sprintf(buffer, "%i/%i", got, numItems);
-                NuAsciiToUnicode(*(NUWCHAR **)destination, buffer);
+                NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, buffer);
             }
             break;
         case 3:
@@ -6029,7 +6039,7 @@ void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
                 }
             }
             sprintf(buffer, "%i/%i", got, total);
-            NuAsciiToUnicode(*(NUWCHAR **)destination, buffer);
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, buffer);
             break;
         case 4:
             i = Game.LevelsAvailable->LevelSet[zone + 2].Indx;
@@ -6047,7 +6057,7 @@ void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
                 got++;
             }
             sprintf(buffer, "%i/%i", got, 4);
-            NuAsciiToUnicode(*(NUWCHAR **)destination, buffer);
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, buffer);
             break;
         case 5:
             got = 0;
@@ -6069,7 +6079,7 @@ void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
                 }
             }
             sprintf(buffer, "%i/%i", got, total);
-            NuAsciiToUnicode(*(NUWCHAR **)destination, buffer);
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, buffer);
             break;
         case 6:
             got = 0;
@@ -6090,15 +6100,15 @@ void GUI_GetLevelInfo(GUIWindow *caller, void *destination, int param) {
                 }
             }
             sprintf(buffer, "%i/%i", got, total);
-            NuAsciiToUnicode(*(NUWCHAR **)destination, buffer);
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, buffer);
             break;
         case 7:
             sprintf(StringIdent, "BONUS_SCORE_%i", Game.LevelsAvailable->BonusStage[indx]);
-            *(NUWCHAR **)destination = NuStringTableGetByName(StringIdent);
+            *(NUWCHAR **)destination.voidptr = NuStringTableGetByName(StringIdent);
             break;
         case 8:
             sprintf(buffer, "%i", TheProfile.CreatureKills[2 + Game.LevelsAvailable->BonusStage[indx]]);
-            NuAsciiToUnicode(*(NUWCHAR **)destination, buffer);
+            NuAsciiToUnicode(*(NUWCHAR **)destination.voidptr, buffer);
             break;
     }
 }
@@ -6160,58 +6170,51 @@ void GUI_StartButtonOnly(GUIWindow *caller, GUINamed *param) {
 /* The health the heart icons saw last frame (PS2 PrevHealth), per heart. */
 static float PrevHealth[6] = {100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f};
 
-/* PulseHeart, inlined by the original here. */
-static __forceinline void PulseHeartInline(int Indx, float Val) {
-    if (Indx >= 0) {
-        PulseTimers[Indx] = Val;
-    }
-}
-
 /* One heart of the health display: `param` is its number (1-6), 20 health points each. The heart
  * is drawn full, half or not at all by the player's health, silver over the normal icon where the
  * toa's strength upgrade has covered it, and pulses (PulseHeart) when health crosses a step. */
 void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
     float playerHealth;
-    float heartTop;
-    float barHeight;
-    float barsize;
     float scale;
-    float timeSin = 0.0f;
+    float barsize;
+    float barHeight;
+    float timeSin;
     float playerStrength;
     int halfHeartSilv;
+    NUCOLOUR32 col;
     GUIIcon *icon;
 
     if (theGuiMaker != NULL && caller != NULL && DAT_00652cbc != NULL && caller->icon != NULL && caller->icon->image != NULL &&
         caller->icon->image->mtl != NULL) {
         halfHeartSilv = 0;
-        float strength = TheProfile.GetToaStrengthLevel(DAT_00652cbc->CurrentCharacterSlot);
-        playerStrength = 1.0f - (strength - 0.5f) * 2.0f;
+        playerStrength = TheProfile.GetToaStrengthLevel(DAT_00652cbc->CurrentCharacterSlot);
+        playerStrength = 1.0f - (playerStrength - 0.5f) * 2.0f;
         if (DAT_00652cbc->GoldMode != 0 && Icon_heart_gold != NULL) {
             icon = Icon_heart_gold;
-        } else if (playerStrength >= (float)(int)(int)param * 0.2f - 0.01f) {
+        } else if (playerStrength >= (float)(int)param * 0.2f - 0.01f) {
             icon = Icon_heart_silver;
         } else {
             icon = caller->icon;
-            if (playerStrength >= (float)(int)(int)param * 0.2f - 0.101f) {
+            if (playerStrength >= (float)(int)param * 0.2f - 0.101f) {
                 halfHeartSilv = 1;
             }
         }
         playerHealth = DAT_00652cbc->GetHealthNormalised(-1) * 100.0f;
-        heartTop = (float)(int)(int)param * 20.0f;
-        if (PrevHealth[(int)(int)param - 1] > heartTop && playerHealth <= heartTop) {
-            PulseHeartInline((int)(int)param - 1, 1.0f);
-        } else if (heartTop - 10.0f <= PrevHealth[(int)(int)param - 1] && playerHealth < heartTop - 10.0f) {
-            PulseHeartInline((int)(int)param - 1, 0.5f);
-        } else if (PrevHealth[(int)(int)param - 1] < heartTop - 10.0f && heartTop - 10.0f <= playerHealth) {
-            PulseHeartInline((int)(int)param - 1, 1.0f);
-        } else if (heartTop - 20.0f > PrevHealth[(int)(int)param - 1] && playerHealth >= heartTop - 20.0f) {
-            PulseHeartInline((int)(int)param - 1, 0.5f);
+        if (PrevHealth[(int)param - 1] > (float)(int)param * 20.0f && playerHealth <= (float)(int)param * 20.0f) {
+            PulseHeart((int)param - 1, 1.0f);
+        } else if (PrevHealth[(int)param - 1] >= (float)(int)param * 20.0f - 10.0f && playerHealth < (float)(int)param * 20.0f - 10.0f) {
+            PulseHeart((int)param - 1, 0.5f);
+        } else if (PrevHealth[(int)param - 1] < ((float)(int)param * 20.0f) - 10.0f &&
+                   playerHealth >= ((float)(int)param * 20.0f) - 10.0f) {
+            PulseHeart((int)param - 1, 1.0f);
+        } else if (PrevHealth[(int)param - 1] < (float)(int)param * 20.0f - 20.0f && playerHealth >= (float)(int)param * 20.0f - 20.0f) {
+            PulseHeart((int)param - 1, 0.5f);
         }
-        PrevHealth[(int)(int)param - 1] = playerHealth;
+        PrevHealth[(int)param - 1] = playerHealth;
         do {
-            if (playerHealth > heartTop - 10.0f) {
+            if (playerHealth > (float)(int)param * 20.0f - 10.0f) {
                 scale = 1.0f;
-            } else if (heartTop - 20.0f < playerHealth) {
+            } else if (playerHealth > (float)(int)param * 20.0f - 20.0f) {
                 scale = 0.5f;
             } else {
                 scale = 0.0f;
@@ -6219,11 +6222,14 @@ void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
             if (scale != 0.0f && halfHeartSilv == 2) {
                 scale = 0.5f;
             }
-            barHeight = caller->h;
             barsize = scale * caller->w;
-            timeSin = NU_SIN_LUT((int)(PulseTimers[(int)(int)param - 1] * 32768.0f));
-            theGuiMaker->DrawBox(barsize * timeSin * -0.5f, barHeight * timeSin * -0.5f, (timeSin + 1.0f) * barsize,
-                                 (timeSin + 1.0f) * barHeight, 0.0f, 0.0f, scale * icon->w, icon->h, 0.0f, 0.0f, 0.0f, caller->icon->col,
+            barHeight = caller->h;
+            timeSin = NU_SIN_LUT((int)(PulseTimers[(int)param - 1] * 32768.0f));
+            float x = barsize * timeSin * -0.5f;
+            float y = barHeight * timeSin * -0.5f;
+            timeSin += 1.0f;
+            col = caller->icon->col;
+            theGuiMaker->DrawBox(x, y, timeSin * barsize, timeSin * barHeight, 0.0f, 0.0f, scale * icon->w, icon->h, 0.0f, 0.0f, 0.0f, col,
                                  icon->image->mtl);
             if (halfHeartSilv == 1) {
                 icon = Icon_heart_silver;
@@ -6232,7 +6238,7 @@ void GUI_DrawHealthIcon(GUIWindow *caller, GUINamed *param) {
                 halfHeartSilv = 0;
             }
         } while (halfHeartSilv != 0);
-        ProcessHeartPulse((int)(int)param - 1);
+        ProcessHeartPulse((int)param - 1);
     }
 }
 
@@ -6549,7 +6555,7 @@ void GUI_DrawGoldModeBar(GUIWindow *caller, GUINamed *param) {
             } else {
                 barGoldLevel = (animGoldLevel - 0.5f) * 2.0f;
             }
-            barScale = barGoldLevel * caller->w;
+            barScale = (float)(barGoldLevel * caller->w);
             barHeight = caller->h;
         } else if ((int)(int)param == 2) {
             if (animGoldLevel > 0.5f) {
@@ -6557,10 +6563,10 @@ void GUI_DrawGoldModeBar(GUIWindow *caller, GUINamed *param) {
             } else {
                 barGoldLevel = animGoldLevel * 2.0f;
             }
-            barScale = barGoldLevel * caller->w;
+            barScale = (float)(barGoldLevel * caller->w);
             barHeight = caller->h;
         } else {
-            barScale = goldLevel * caller->w;
+            barScale = (float)(goldLevel * caller->w);
             barHeight = caller->h;
         }
         theGuiMaker->DrawBox(-(caller->w * scaleup), -(caller->h * scaleup), barScale, barHeight, caller->icon->u, caller->icon->v,
@@ -6575,10 +6581,10 @@ static float MaxDistance = 50.0f;
 
 static float MinDistance = 10.0f;
 
-extern float CALCPOW_0_02f;
+extern float CALCPOW_0_01f;
 
 /* VuVec::operator-, inlined here by the original. */
-static __forceinline VuVec VuVecSub(const VuVec &a, const VuVec &b) {
+static VuVec VuVecSub(const VuVec &a, const VuVec &b) {
     VuVec r;
     r.x = a.x - b.x;
     r.y = a.y - b.y;
@@ -6613,7 +6619,7 @@ void GUI_DrawHealthBar(GUIWindow *caller, GUINamed *param) {
             if (tm->TargetHealthBars[i].window == caller) {
                 Target = tm->TargetHealthBars[i].Target;
                 HealthValue = tm->TargetHealthBars[i].animHealth;
-                NewSeekHalfLife(&tm->TargetHealthBars[i].animHealth, tm->TargetHealthBars[i].newHealth, CALCPOW_0_02f);
+                NewSeekHalfLife(&tm->TargetHealthBars[i].animHealth, tm->TargetHealthBars[i].newHealth, CALCPOW_0_01f);
                 if (Target != NULL && Target->Mtx != NULL) {
                     VuVec pos;
                     pos = *(VuVec *)Target->Mtx->m[3];
@@ -6698,59 +6704,46 @@ static float teleMoveY;
  * at a time (`~n` waits n seconds, `*` and `@` break the line, `^X` inserts a status value). Drawn
  * twice: the shadow style first, then the main style. */
 void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
-    int NoEndChar;
-    float timerD;
-    int centered;
-    float centreOffset;
-    float scrollY;
-    float cycle;
-    float alpha;
+    NUWCHAR *stringEntry;
     NUCOLOUR32 col;
-    int scrollText;
+    float x;
+    float y;
+    float age;
+    float fProgress;
     int iProgress;
-    int isEnd;
     int firstPass;
+    float alpha;
+    int scrollText;
+    int NoEndChar;
+    int centered;
+    GUIWindow *top;
     int stringLength;
-    int nextSpace;
     int SearchDist;
     int s;
-    int id;
-    int n;
-    float age;
-    NUWCHAR *tempBuff;
     GUIQuery *q;
     char *LevelName;
-    float barProgress;
-    float fProgress;
-    float individualProg;
-    GUIWindow *top;
     int i;
-    float x;
-    NUWCHAR letter[2];
     unsigned char lower;
     int colR;
     int colB;
     int colG;
-    NUWCHAR wCharBuff[20];
-    float y;
 
     if (NULL == theGuiMaker) {
         return;
     }
+    NUWCHAR letter[2] = {0, 0};
     char tableString[1024] = {' '};
     NUWCHAR buffer[1024] = {' '};
-    letter[0] = 0;
-    letter[1] = 0;
     scrollText = 0;
     NoEndChar = 0;
     GUIStyle Style[2];
     Style[0] = *caller->style[0];
     Style[1] = *caller->style[1];
     centered = 0;
-    if ((int)(int)param != 10) {
-        NuStrCpy(tableString, TheFrontEnd->UnlockRoom.GetCurrentSubStr((int)(int)param));
+    if ((int)param != 10) {
+        NuStrCpy(tableString, TheFrontEnd->UnlockRoom.GetCurrentSubStr((int)param));
     }
-    if ((int)(int)param == 0 || (caller->bolt_on_text != NULL && caller->bolt_on_text->alignment == 1)) {
+    if ((int)param == 0 || (caller->bolt_on_text != NULL && caller->bolt_on_text->alignment == 1)) {
         centered = 1;
     }
     Style[0].fontScale[0] = (TheProfile.GetPrefWideScreen() ? 0.75f : 1.0f) * Style[0].fontScale[0];
@@ -6759,59 +6752,61 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
     LINEDISTAPART = Style[0].fontScale[1] * 1.75f;
     top = theGuiMaker->GetTopmostParent(caller);
     firstPass = 1;
-    if ((int)(int)param == -1) {
-        if (caller->bolt_on_text != NULL && (q = caller->GetQueryForType(0, NULL)) != NULL && caller->bolt_on_text != NULL) {
-            q->fn(caller, &caller->bolt_on_text->wtext, 0);
+    if ((int)param == -1) {
+        if (caller->bolt_on_text != NULL) {
+            q = caller->GetQueryForType(0, NULL);
+            if (q != NULL && caller->bolt_on_text != NULL) {
+                VARIPTR dest;
+                dest.voidptr = &caller->bolt_on_text->wtext;
+                q->fn(caller, dest, 0);
+            }
         }
         NuStrCpyW(buffer, caller->bolt_on_text->wtext);
-    } else if ((int)(int)param == 10) {
+    } else if ((int)param == 10) {
         sprintf(tableString, "Boss%i_Desc", TheFrontEnd->BossRoom.SelIndx + 1);
         NuStrCpyW(buffer, NuStringTableGetByName(tableString));
-    } else if ((int)(int)param == 11) {
+    } else if ((int)param == 11) {
         if (TheFrontEnd->SelCreatSet == -1) {
-            goto done;
+            return;
         }
         sprintf(tableString, "Creat_%i", TheFrontEnd->SelCreatSet);
         NuStrCpyW(buffer, NuStringTableGetByName(tableString));
-    } else if ((int)(int)param >= 12 && (int)(int)param <= 19) {
+    } else if ((int)param >= 12 && (int)param <= 19) {
         NoEndChar = 1;
-        switch ((int)(int)param) {
+        switch ((int)param) {
             case 12:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEVEL_COMPLETED"));
+                stringEntry = NuStringTableGetByName("STATUS_LEVEL_COMPLETED");
                 break;
             case 13:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_GRADE"));
+                stringEntry = NuStringTableGetByName("STATUS_GRADE");
                 break;
             case 14:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEGO"));
+                stringEntry = NuStringTableGetByName("STATUS_LEGO");
                 break;
             case 15:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_SILVERC"));
+                stringEntry = NuStringTableGetByName("STATUS_SILVERC");
                 break;
             case 16:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_GOLDC"));
+                stringEntry = NuStringTableGetByName("STATUS_GOLDC");
                 break;
             case 17:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_LEVEL_UNLOCK"));
+                stringEntry = NuStringTableGetByName("STATUS_LEVEL_UNLOCK");
                 break;
             case 18:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_PIRAKA_UNLOCK"));
+                stringEntry = NuStringTableGetByName("STATUS_PIRAKA_UNLOCK");
                 break;
             case 19:
-                NuStrCpyW(buffer, NuStringTableGetByName("STATUS_ACHEIVEMENT"));
-                break;
-            default:
-                NuStrCpyW(buffer, (NUWCHAR *)param);
+                stringEntry = NuStringTableGetByName("STATUS_ACHEIVEMENT");
                 break;
         }
-    } else if ((int)(int)param == 0 || (int)(int)param == 6 || (int)(int)param == 8) {
+        NuStrCpyW(buffer, stringEntry);
+    } else if ((int)param == 0 || (int)param == 6 || (int)param == 8) {
         NuAsciiToUnicode(buffer, tableString);
     } else {
         NuStrCpyW(buffer, NuStringTableGetByName(tableString));
     }
     stringLength = NuStrLenW(buffer);
-    i = 0;
-    while (i < stringLength) {
+    for (i = 0; i < stringLength; i++) {
         if (buffer[i] == '^') {
             if (buffer[i + 1] == 'L') {
                 buffer[i] = 0;
@@ -6826,48 +6821,51 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                 stringLength = NuStrLenW(buffer);
             } else if (buffer[i + 1] == 'S' || buffer[i + 1] == 'T' || buffer[i + 1] == 'U' || buffer[i + 1] == 'V' ||
                        buffer[i + 1] == 'W' || buffer[i + 1] == 'X' || buffer[i + 1] == 'Y' || buffer[i + 1] == 'Z') {
+                NUWCHAR *tempBuff;
+                VARIPTR tempVp;
+                tempVp.voidptr = &tempBuff;
                 if (buffer[i + 1] == 'S') {
-                    GUI_GetStatusLevel(NULL, &tempBuff, 0);
+                    GUI_GetStatusLevel(NULL, tempVp, 0);
                 } else if (buffer[i + 1] == 'T') {
-                    GUI_GetStatusComplete(NULL, &tempBuff, 0);
+                    GUI_GetStatusComplete(NULL, tempVp, 0);
                 } else if (buffer[i + 1] == 'U') {
+                    NUWCHAR wCharBuff[20];
                     tempBuff = wCharBuff;
                     GUI_SPrintInt(wCharBuff, (int)LegoLastScore);
                 } else if (buffer[i + 1] == 'V') {
-                    GUI_GetStatusUnlockedCharacter(NULL, &tempBuff, 0);
+                    GUI_GetStatusUnlockedCharacter(NULL, tempVp, 0);
                 } else if (buffer[i + 1] == 'W') {
-                    GUI_GetStatusUnlockedMask(NULL, &tempBuff, 0);
+                    GUI_GetStatusUnlockedMask(NULL, tempVp, 0);
                 } else if (buffer[i + 1] == 'X') {
-                    GUI_GetStatusUnlockedLevel(NULL, &tempBuff, 0);
+                    GUI_GetStatusUnlockedLevel(NULL, tempVp, 0);
                 } else if (buffer[i + 1] == 'Y') {
-                    GUI_GetStatusUnlockedPiraka(NULL, &tempBuff, 0);
+                    GUI_GetStatusUnlockedPiraka(NULL, tempVp, 0);
                 } else if (buffer[i + 1] == 'Z') {
-                    GUI_GetStatusUnlockedAchievment(NULL, &tempBuff, 0);
+                    GUI_GetStatusUnlockedAchievment(NULL, tempVp, 0);
                 }
-                NuStrCatW(&buffer[stringLength], tempBuff);
+                NuStrCatW(&buffer[stringLength - 2], tempBuff);
                 stringLength = NuStrLenW(buffer);
             }
         }
-        i++;
     }
-    if ((int)(int)param == 7 || (int)(int)param == 1 || (int)(int)param == 9 || (int)(int)param == 10) {
+    if ((int)param == 7 || (int)param == 1 || (int)param == 9 || (int)param == 10) {
         scrollText = 1;
     }
-    if ((int)(int)param == 0) {
+    if ((int)param == 0) {
         age = PREPRINTWAIT * 0.33333334f;
         if (top->age < age) {
             memset(CurrentUnlockTimer, 0, sizeof(CurrentUnlockTimer));
             teleMoveY = 0.0f;
         }
         age = top->age - age;
-    } else if ((int)(int)param == 11) {
+    } else if ((int)param == 11) {
         age = PREPRINTWAIT * 0.33333334f;
         if (top->age < age) {
             memset(CurrentUnlockTimer, 0, sizeof(CurrentUnlockTimer));
             teleMoveY = 0.0f;
         }
         age = top->age - age;
-    } else if ((int)(int)param != -1) {
+    } else if ((int)param != -1) {
         if (top->age < PREPRINTWAIT) {
             memset(CurrentUnlockTimer, 0, sizeof(CurrentUnlockTimer));
             teleMoveY = 0.0f;
@@ -6891,10 +6889,9 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
             iProgress = (int)(fProgress * 1024.0f);
             x = 0.0f;
             y = 0.0f;
-            i = 0;
-            if (iProgress >= 0) {
-                for (;;) {
-                    isEnd = 0;
+            {
+                for (i = 0; i <= iProgress; i++) {
+                    int isEnd = 0;
                     if (iProgress == i) {
                         isEnd = 1;
                     }
@@ -6905,16 +6902,17 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                         break;
                     }
                     if (buffer[i] == '~') {
-                        n = NuAToIW(&buffer[i + 1]);
-                        if ((float)i + (float)n / TELEPRINTSPEEDPERCHAR > (float)iProgress) {
+                        int n = NuAToIW(&buffer[i + 1]);
+                        float fadeOff = (float)n / TELEPRINTSPEEDPERCHAR;
+                        if ((float)iProgress < (float)i + fadeOff) {
                             isEnd = 1;
                         } else {
-                            fProgress = fProgress - ((float)n / TELEPRINTSPEEDPERCHAR) * 0.0009765625f;
+                            fProgress = fProgress - fadeOff * 0.0009765625f;
                             iProgress = (int)(fProgress * 1024.0f);
                             i = i + 2;
                         }
                     }
-                    individualProg = fProgress * 1024.0f - (float)i;
+                    float individualProg = fProgress * 1024.0f - (float)i;
                     if (fProgress * 1024.0f > CHARSTRANSLETTERS && firstPass == 1) {
                         individualProg = individualProg - CHARSTRANSLETTERS;
                         if (individualProg < 0.0f) {
@@ -6924,12 +6922,12 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                         } else {
                             CurrentUnlockTimer[i] = 1.0f - individualProg / CHARSTRANSALPHA;
                         }
-                    } else if (0.0f > individualProg || individualProg > CHARSTRANSALPHA) {
+                    } else if (individualProg < 0.0f || individualProg > CHARSTRANSALPHA) {
                         CurrentUnlockTimer[i] = 1.0f;
                     } else {
                         CurrentUnlockTimer[i] = individualProg / CHARSTRANSALPHA;
                     }
-                    nextSpace = 0;
+                    int nextSpace = 0;
                     SearchDist = 20;
                     if (stringLength - i < SearchDist) {
                         SearchDist = stringLength - i;
@@ -6946,16 +6944,16 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                         y = y + LINEDISTAPART;
                         x = 0.0f;
                     } else if (nextSpace != 0 && (float)(nextSpace + 1) * CHARDISTAPART + x > 0.95f * caller->parent->w) {
-                        x = 0.0f;
                         y = y + LINEDISTAPART;
+                        x = 0.0f;
                     } else if (buffer[i] == '@') {
                         x = 0.0f;
                         y = LINEDISTAPART * 0.5f + y;
                     } else if (buffer[i] == '^') {
+                        int id;
                         if (firstPass != 1 && (id = NuAToIW(&buffer[i + 1])) != 0) {
-                            barProgress = (fProgress - (float)i * 0.0009765625f) * 3.0f;
-                            timerD = (float)stringLength * 0.0009765625f;
-                            barProgress = SafeDivInline(barProgress, timerD);
+                            float timerD = (float)stringLength * 0.0009765625f;
+                            float barProgress = SafeDivInline((fProgress - (float)i * 0.0009765625f) * 3.0f, timerD);
                             if (barProgress > 1.0f) {
                                 barProgress = 1.0f;
                             }
@@ -6964,17 +6962,13 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                         }
                         i++;
                     } else {
-                        if (isEnd == 0 && i != iProgress) {
-                            letter[0] = buffer[i];
-                            alpha = caller->alpha * CurrentUnlockTimer[i];
-                        } else if ((int)(int)param == 0
-                                       ? (float)stringLength * 0.0009765625f > fProgress
-                                       : ((int)(int)param > 0 &&
-                                          ((top->age - 0.33333334f * PREPRINTWAIT) / TELEPRINTSPEEDPERCHAR) * 0.0009765625f >
-                                              0.01171875f) ||
-                                             ((int)(int)param == -1 && isEnd != 0)) {
+                        if ((isEnd != 0 || i == iProgress) &&
+                            (((int)param == 0 && (float)stringLength * 0.0009765625f > fProgress) ||
+                             ((int)param > 0 &&
+                              ((top->age - 0.33333334f * PREPRINTWAIT) / TELEPRINTSPEEDPERCHAR) * 0.0009765625f > 0.01171875f) ||
+                             ((int)param == -1 && isEnd != 0))) {
                             letter[0] = 0xa3;
-                            cycle = NuFmod(top->age, 1.0f);
+                            float cycle = NuFmod(top->age, 1.0f);
                             if (i == iProgress && age != 0.0f) {
                                 alpha = caller->alpha;
                             } else if (isEnd == 0 && age != 0.0f) {
@@ -6989,26 +6983,26 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                             alpha = caller->alpha * CurrentUnlockTimer[i];
                         }
                         if ((firstPass != 1 && letter[0] != 0xa3) || (firstPass != 0 && letter[0] == 0xa3)) {
-                            colB = ((unsigned char *)&Style[0].fontColour)[2];
                             colR = Style[0].fontColour & 0xff;
-                            colG = ((unsigned char *)&Style[0].fontColour)[1];
+                            colG = (Style[0].fontColour >> 8) & 0xff;
+                            colB = (Style[0].fontColour >> 16) & 0xff;
                             col = ((((int)(128.0f * alpha) << 8 | (colB & 0xff)) << 8 | (colG & 0xff)) << 8) | (colR & 0xff);
-                            scrollY = 0.0f;
+                            float scrollOffset = 0.0f;
+                            float centreOffset = 0.0f;
                             if (scrollText != 0) {
-                                scrollY = teleMoveY;
+                                scrollOffset = teleMoveY;
                             }
-                            centreOffset = 0.0f;
                             if (centered != 0) {
                                 centreOffset = (float)stringLength * CHARDISTAPART * -0.5f;
                             }
-                            if (scrollText == 0 || scrollY + y >= 0.0f) {
-                                theGuiMaker->DrawChar(centreOffset + x, scrollY + y, 2, col, letter, &Style[0]);
+                            if (scrollText == 0 || scrollOffset + y >= 0.0f) {
+                                theGuiMaker->DrawChar(centreOffset + x, scrollOffset + y, 2, col, letter, &Style[0]);
                             }
                             x = x + CHARDISTAPART;
                         } else {
-                            colB = ((unsigned char *)&Style[1].fontColour)[2];
                             colR = Style[1].fontColour & 0xff;
-                            colG = ((unsigned char *)&Style[1].fontColour)[1];
+                            colG = (Style[1].fontColour >> 8) & 0xff;
+                            colB = (Style[1].fontColour >> 16) & 0xff;
                             col = ((((int)(128.0f * alpha) << 8 | (colB & 0xff)) << 8 | (colG & 0xff)) << 8) | (colR & 0xff);
                             if (letter[0] != ' ' && letter[0] != 0xa3) {
                                 lower = NuToLower(letter[0]);
@@ -7016,38 +7010,32 @@ void GUI_DrawTextTicker(GUIWindow *caller, GUINamed *param) {
                                     lower = letter[0] % 26 + 'a';
                                 }
                                 letter[0] = lower;
-                                scrollY = 0.0f;
+                                float scrollOffset = 0.0f;
+                                float centreOffset = 0.0f;
                                 if (scrollText != 0) {
-                                    scrollY = teleMoveY;
+                                    scrollOffset = teleMoveY;
                                 }
-                                centreOffset = 0.0f;
                                 if (centered != 0) {
                                     centreOffset = (float)stringLength * CHARDISTAPART * -0.5f;
                                 }
-                                if (scrollText == 0 || scrollY + y >= 0.0f) {
-                                    theGuiMaker->DrawChar(centreOffset + x, (Style[1].fontScale[1] * 0.5f + scrollY) + y, 2, col, letter,
-                                                          &Style[1]);
+                                if (scrollText == 0 || scrollOffset + y >= 0.0f) {
+                                    theGuiMaker->DrawChar(centreOffset + x, (Style[1].fontScale[1] * 0.5f + scrollOffset) + y, 2, col,
+                                                          letter, &Style[1]);
                                 }
                             }
                             x = x + CHARDISTAPART;
                         }
                     }
                     if (isEnd != 0 && scrollText != 0) {
-                        centreOffset = caller->parent->h * 0.9f;
-                        if (y > centreOffset) {
-                            NewSeekHalfLife(&teleMoveY, -(y - centreOffset), CALCPOW_0_1f);
+                        float maxY = caller->parent->h * 0.9f;
+                        if (y > maxY) {
+                            NewSeekHalfLife(&teleMoveY, -(y - maxY), CALCPOW_0_1f);
                         }
                         break;
                     }
-                    i++;
-                    if (!(i > iProgress)) {
-                        continue;
-                    }
-                    break;
                 }
             }
             if (1 != firstPass) {
-            done:
                 return;
             }
             firstPass = 0;
@@ -7089,10 +7077,13 @@ void GUI_WordWrap(GUIWindow *caller, GUINamed *param) {
         MAXCHARSPERLINE = (int)(windowW / CHARDISTAPART);
         numLines = 0;
         if (caller->bolt_on_text != NULL && (q = caller->GetQueryForType(0, NULL)) != NULL && caller->bolt_on_text != NULL) {
-            q->fn(caller, &caller->bolt_on_text->wtext, 0);
+            VARIPTR dest;
+            dest.voidptr = &caller->bolt_on_text->wtext;
+            q->fn(caller, dest, 0);
             NuStrCpyW(OrigString, caller->bolt_on_text->wtext);
         }
-        strLen = OrigStrLen = NuStrLenW(caller->bolt_on_text->wtext);
+        strLen = NuStrLenW(caller->bolt_on_text->wtext);
+        OrigStrLen = strLen;
         lastLineEnd = 0;
         while (strLen > MAXCHARSPERLINE) {
             curNumPerLine = MAXCHARSPERLINE;
@@ -7108,16 +7099,17 @@ void GUI_WordWrap(GUIWindow *caller, GUINamed *param) {
             lastLineEnd = curNumPerLine;
         }
         charsinLine[numLines] = strLen;
-        strLen = OrigStrLen;
         numLines++;
+        strLen = OrigStrLen;
         for (j = numLines - 1; j >= 0; j--) {
             strLen -= charsinLine[j];
             NuStrCpyW(strings[j], &OrigString[strLen]);
             OrigString[strLen] = 0;
         }
         for (line = 0; line < numLines; line++) {
+            float x = caller->x - (charsinLine[line] * CHARDISTAPART) * 0.5f;
             if (line > 0) {
-                y = WWLINEDISTAPART + y;
+                y += WWLINEDISTAPART;
             }
             theGuiMaker->DrawChar(windowMid, y, 2, caller->style[0]->fontColour, strings[line], caller->style[0]);
         }
@@ -7143,9 +7135,9 @@ void GUI_DrawZamorSphere(GUIWindow *caller, GUINamed *param) {
     if (Icon_zamor_sphere_gold != NULL && DAT_00652cbc->InFrontEnd == 0) {
         halfZamor = (float)(int)(int)param * 0.125f + 0.0625f;
         if (DAT_00652cbc->GoldMode != 0) {
-            ZamorScore = DAT_00652cbc->CurrentLegoCount / (float)DAT_00652cbc->LegoAtGoldTime;
+            ZamorScore = (DAT_00652cbc->CurrentLegoCount / (float)DAT_00652cbc->LegoAtGoldTime);
         } else {
-            ZamorScore = DAT_00652cbc->CurrentLegoCount / DAT_00652cbc->GoldModePrice;
+            ZamorScore = (DAT_00652cbc->CurrentLegoCount / DAT_00652cbc->GoldModePrice);
         }
         ZamorLevel = ZamorScore;
         if (DAT_00652cbc->CanGoGold != 0) {

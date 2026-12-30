@@ -17,6 +17,7 @@ int qrand();
 
 JiggyManager *TheJiggyManager;
 
+static float DAT_00603f90 = 8.0f;
 static float HOPMUL = 0.75f;
 
 static int UPDATEFREECOUNT;
@@ -223,7 +224,8 @@ void JiggyManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
             FreeUp = Jig->Frame < MinFrame;
             CanFreeUp = 1;
             NumJigglesActive++;
-            for (JiggyBit = Jig->Bit; JiggyBit != NULL; JiggyBit = JiggyBit->Next) {
+            JiggyBit = Jig->Bit;
+            while (JiggyBit != NULL) {
                 NumJiggleBitsActive++;
                 if (JiggyBit->WobbleTime > 0.0f) {
                     JiggyBit->WobbleTime -= FRAMETIME;
@@ -266,6 +268,7 @@ void JiggyManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                 } else {
                     NuSpecialSetDrawMtx(JiggyBit->Obj, (NUMTX *)&DrawMtx);
                 }
+                JiggyBit = JiggyBit->Next;
             }
             if (FreeUp && CanFreeUp) {
                 Jig->Id = 0;

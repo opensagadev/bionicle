@@ -51,6 +51,7 @@ struct TargetManager : Thing {
     int NumTargetsWithinBounds(BIOSPLINE *Bounds, int CreaturesOnly);
     float FindTargetVal(int TargetId, VuMtx *Mtx);
     void GenerateTargetScreenCoordsFromLoc(VuVec *Pos, VuMtx *CamMtx, float *XPos, float *YPos);
+    void GenerateTargetScreenCoords(int TargetId, VuMtx *CamMtx, float *XPos, float *YPos);
     void GenerateTargetMtx(VuMtx *MtxPtr, VuVec *TPos, VuMtx *CamMtxPtr);
     void GenerateTargetMtx(VuMtx *MtxPtr, int TargetId, VuMtx *CamMtxPtr);
     int CollideContactDamageTargets(VuMtx &Mtx, VuVec &_Radius);

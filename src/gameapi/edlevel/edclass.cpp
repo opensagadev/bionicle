@@ -270,8 +270,7 @@ void ClassEditor::cbEdClassSelectInstance(EDUIMENU *menu, EDUIITEM *item, unsign
         theClassEditor.SelectedObject = theClassEditor.MenuObject;
         if (theClassEditor.MenuObject.Class->FindMember(&Member, theClassEditor.MenuObject.Object, 1, 1)) {
             if (Member.GetAttributeData(1, TypeId, &Pos, 0)) {
-                theLevelEditor.edCursorPos = Pos;
-                edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+                theLevelEditor.SetCursorPos(Pos);
             }
         }
         theLevelEditor.CloseMenu();

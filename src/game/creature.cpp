@@ -11,6 +11,7 @@ typedef int (Creature::*MoveAnimFn)();
 
 #include <stdarg.h>
 #include <stdio.h>
+#include "gameapi/DynoSDK/VuVecInline.h"
 #include "game/creature.h"
 
 extern "C" {
@@ -128,7 +129,7 @@ int CutSceneManager::Func_405800() {
 
 /* NuMtxCopy as the original has it inlined in some callers (ProcessBegin) rather than
  * called: a second copy, forced inline. */
-static __forceinline void NuMtxCopyInline(NUMTX *dst, NUMTX *src) {
+static void NuMtxCopyInline(NUMTX *dst, NUMTX *src) {
     dst->_00 = src->_00;
     dst->_01 = src->_01;
     dst->_02 = src->_02;
@@ -148,13 +149,11 @@ static __forceinline void NuMtxCopyInline(NUMTX *dst, NUMTX *src) {
 }
 
 VuVec Creature::GetFootPos() {
-    VuVec r;
     VuVec v = -TERRCHAR(this).RadiusOffset;
-
+    VuVec r;
     NuVecMtxTransform((NUVEC *)&r, (NUVEC *)&v, (NUMTX *)&TERRCHAR(this).Mtx);
-    VuVec out;
-    out = r;
-    return out;
+    VuVec out = r;
+    return VuVec(out.x, out.y, out.z, out.w);
 }
 
 void Creature::GetFootMtx(VuMtx *Mtx) {
@@ -693,30 +692,6 @@ void Creature::EvalAnimRootCallback(NUMTX *mtx, void *data, NUVEC *trans1, NUVEC
     ((Creature *)data)->EvalAnimRoot(mtx, trans1, trans2, loc_off, blend);
 }
 
-/* CreatureAnimQueue::PushAnim and PushState as the original expands them in this file's
- * callers (it also keeps the out-of-line copies above, which gameaiscript.cpp calls). */
-static __forceinline void PushAnimInl(CreatureAnimQueue *q, int set, int id, int flags, float expires, int priority) {
-    if (priority < 0) {
-        if (id >= 0) {
-            priority = CreatureData::m_Anims[id].priority;
-        } else {
-            priority = 0;
-        }
-    }
-    q->PushRaw(0, set, id, flags, expires, priority);
-}
-
-static __forceinline void PushStateInl(CreatureAnimQueue *q, int state, int id, int flags, float expires, int priority) {
-    if (priority < 0) {
-        if (id >= 0) {
-            priority = CreatureData::m_Anims[id].priority;
-        } else {
-            priority = 0;
-        }
-    }
-    q->PushRaw(1, 0, state, flags, expires, priority);
-}
-
 CHARINST *Creature::SetCharInst() {
     if (cdata->CharDef != NULL) {
         CharInst = charbaseAllocInstByCharDef((CHARDEF *)cdata->CharDef);
@@ -725,7 +700,7 @@ CHARINST *Creature::SetCharInst() {
             CharInst->rootdata = this;
             CharInst->poi_channel_data = this;
             CharInst->sem_data = this;
-            PushAnimInl(&AnimQueue, AnimSet, 1, 0, 0.5f, -1);
+            AnimQueue.PushAnim(AnimSet, 1, 0, 0.5f, -1);
         }
     }
     return CharInst;
@@ -809,7 +784,7 @@ void Creature::ProcessBegin() {
 
 /* The default priority of an animation id (PS2: CreatureData::m_Anims[id].priority; an
  * inline there, with the range check). */
-static __forceinline int AnimPriority(int id) {
+static int AnimPriority(int id) {
     if (id >= 0) {
         return CreatureData::m_Anims[id].priority;
     }
@@ -819,21 +794,12 @@ static __forceinline int AnimPriority(int id) {
 VuVecData BadJumpPos;
 
 void Creature::UpdateAiJump() {
-    NUVEC Dest;
-    VuVec Dest2;
-    VuVec Rel;
-    VuVec Nrm;
-    float Ratio = 0.0f;
-    float Sxz;
-    float Jxz;
-    float Sy;
-    int Flags;
-    int mask;
+    int Flags = *(int *)((char *)&CPad + 0x28);
 
-    Flags = *(int *)((char *)&CPad + 0x28);
-    int i;
     if (CPad.aijump != 0 || (Flags & 0x30) != 0) {
         if (ContextMove == 0) {
+            int mask;
+
             ContextMove = 1;
             ContextStage = 0;
             if (CPad.aijump != 0) {
@@ -848,24 +814,23 @@ void Creature::UpdateAiJump() {
             JumpData = cdata->Jumps[0];
             mask = 3;
             if (ai_x218 != NULL || JumpToPos != NULL) {
+                VuVec Dest;
                 if (JumpToPos != NULL) {
-                    Sy = JumpToPos->y;
+                    Dest = VuVec(JumpToPos->x, JumpToPos->y, JumpToPos->z);
                 } else {
-                    Dest = *(NUVEC *)(ai_x218 + 4);
-                    Sy = Dest.y;
+                    *(NUVEC *)&Dest = *(NUVEC *)(ai_x218 + 4);
                 }
-                if (Sy > GetPos().y) {
+                if (Dest.y > GetPos().y) {
                     mask = 1;
                 } else {
                     mask = 2;
                 }
             }
-            for (i = 0; i < cdata->NumJumps; i++) {
-                if (!(cdata->Jumps[i]->Set == AnimSet && (mask & cdata->Jumps[i]->Flags) != 0)) {
-                    continue;
+            for (int i = 0; i < cdata->NumJumps; i++) {
+                if (cdata->Jumps[i]->Set == AnimSet && (mask & cdata->Jumps[i]->Flags) != 0) {
+                    JumpData = cdata->Jumps[i];
+                    break;
                 }
-                JumpData = cdata->Jumps[i];
-                break;
             }
         }
         *(int *)((char *)&CPad + 0x28) = Flags & ~0x38;
@@ -874,61 +839,70 @@ void Creature::UpdateAiJump() {
         return;
     }
     if (ContextStage == 0) {
-        AnimQueue.PushRaw(1, 0, JumpData->Anim[0], 0, 1.0f, 3);
-        if (((1 << CData.AF_JUMP) & CharInst->anim_flags) == 0) {
-            return;
-        }
-        ContextStage = 1;
-        if (ai_x218 == NULL && JumpToPos == NULL) {
-            *(VuVec *)&BadJumpPos = GetPos();
-            return;
-        }
+        AnimQueue.PushState(JumpData->Anim[0], 0, 0, 1.0f, 3);
+        if ((CharInst->anim_flags & (1 << CData.AF_JUMP)) != 0) {
+            ContextStage = 1;
+            if (ai_x218 == NULL && JumpToPos == NULL) {
+                *(VuVec *)&BadJumpPos = GetPos();
+            } else {
+                float Ratio;
+                float Sxz;
+                float Sy;
+                float Jxz;
+                VuVec Rel;
 
-        if (JumpToPos != NULL) {
-            Dest2 = VuVec(JumpToPos->x, JumpToPos->y, JumpToPos->z);
-        } else {
-            *(NUVEC *)&Dest2 = *(NUVEC *)(ai_x218 + 4);
+                {
+                    VuVec Dest;
+                    if (JumpToPos != NULL) {
+                        Dest[0] = (&JumpToPos->x)[0];
+                        Dest[1] = (&JumpToPos->x)[1];
+                        Dest[2] = (&JumpToPos->x)[2];
+                    } else {
+                        *(NUVEC *)&Dest = *(NUVEC *)(ai_x218 + 4);
+                    }
+                    VuVec &Pos = GetPos();
+                    Rel.x = Dest.x - Pos.x;
+                    Rel.y = Dest.y - Pos.y;
+                    Rel.z = Dest.z - Pos.z;
+                }
+                Rel += TERRCHAR(this).RadiusOffset;
+                Sxz = NuFsqrt(Rel.x * Rel.x + Rel.z * Rel.z);
+                if (Sxz == 0.0f) {
+                    Sxz = 0.0001f;
+                }
+                VuVec Nrm = Rel;
+                NuVecNorm((NUVEC *)&Nrm, (NUVEC *)&Nrm);
+                Nrm.w = 1.0f;
+                VuVec Up = VuVec(0.0f, 1.0f, 0.0f);
+                VuVec JumpDir;
+                JumpDir = Nrm + Up;
+                NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
+                JumpDir.w = 1.0f;
+                if (JumpRatio == 2) {
+                    JumpDir += Up;
+                    NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
+                    JumpDir.w = 1.0f;
+                } else if (JumpRatio == 1) {
+                    JumpDir += Nrm;
+                    NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
+                    JumpDir.w = 1.0f;
+                }
+                Jxz = NuFsqrt(JumpDir.x * JumpDir.x + JumpDir.z * JumpDir.z);
+                if (Jxz == 0.0f) {
+                    Jxz = 0.001f;
+                }
+                Ratio = JumpDir.y / Jxz;
+                Sy = Rel.y - Sxz * Ratio;
+                Sy = NuFsqrt(Sxz * AIGravityAccel * Sxz / (Sy + Sy));
+                VuVec *Vel = &TERRCHAR(this).Velocity;
+                Vel->x = Rel.x * (Sy / Sxz);
+                Vel->y = 0.0f * (Sy / Sxz);
+                Vel->z = (Sy / Sxz) * Rel.z;
+                VuVecScaleAccum(Vel, (VuVec *)&v010, Sy * Ratio);
+                JumpFlag = 1;
+                JumpTime = Game.LevelTime + 0.5f;
+            }
         }
-
-        Rel.x = Dest2.x - GetPos().x;
-        Rel.y = Dest2.y - GetPos().y;
-        Rel.z = Dest2.z - GetPos().z;
-        Rel += TERRCHAR(this).RadiusOffset;
-        Sxz = NuFsqrt(Rel.x * Rel.x + Rel.z * Rel.z);
-        if (Sxz == 0.0f) {
-            Sxz = 0.0001f;
-        }
-        Nrm = Rel;
-        NuVecNorm((NUVEC *)&Nrm, (NUVEC *)&Nrm);
-        VuVec JumpDir;
-        {
-            VuVec Up = VuVec(0.0f, 1.0f, 0.0f);
-            JumpDir = Nrm + Up;
-        }
-        NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
-        JumpDir.w = 1.0f;
-        if (JumpRatio == 2) {
-            JumpDir.y += 1.0f;
-            NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
-            JumpDir.w = 1.0f;
-        } else if (JumpRatio == 1) {
-            JumpDir += Nrm;
-            NuVecNorm((NUVEC *)&JumpDir, (NUVEC *)&JumpDir);
-            JumpDir.w = 1.0f;
-        }
-        Jxz = NuFsqrt(JumpDir.x * JumpDir.x + JumpDir.z * JumpDir.z);
-        if (Jxz == 0.0f) {
-            Jxz = 0.001f;
-        }
-        Ratio = JumpDir.y / Jxz;
-        Sy = Rel.y - Sxz * Ratio;
-        Sy = NuFsqrt(Sxz * AIGravityAccel * Sxz / (Sy + Sy));
-        TERRCHAR(this).Velocity.x = Rel.x * (Sy / Sxz);
-        TERRCHAR(this).Velocity.y = 0.0f * (Sy / Sxz);
-        TERRCHAR(this).Velocity.z = (Sy / Sxz) * Rel.z;
-        VuVecScaleAccum(&TERRCHAR(this).Velocity, (VuVec *)&v010, Sy * Ratio);
-        JumpFlag = 1;
-        JumpTime = Game.LevelTime + 0.5f;
         return;
     }
     if (ContextStage == 1) {
@@ -936,9 +910,9 @@ void Creature::UpdateAiJump() {
             ContextMove = 0;
             ContextStage = 0;
             JumpToPos = NULL;
-            AnimQueue.PushRaw(1, 0, JumpData->Anim[2], 0, 1.0f, 3);
+            AnimQueue.PushState(JumpData->Anim[2], 0, 0, 1.0f, 3);
         } else {
-            AnimQueue.PushRaw(1, 0, JumpData->Anim[1], 0, 1.0f, 3);
+            AnimQueue.PushState(JumpData->Anim[1], 0, 0, 1.0f, 3);
         }
     }
 }
@@ -983,7 +957,7 @@ void Creature::UpdateAttack() {
     int i;
 
     if (CPad.defend) {
-        PushAnimInl(&AnimQueue, AnimSet, 8, 2, 0.5f, -1);
+        AnimQueue.PushAnim(AnimSet, 8, 2, 0.5f, -1);
     }
     CPad.defend = 0;
     if (TheWeaponManager != NULL && CPad.attacks != 0) {
@@ -993,7 +967,7 @@ void Creature::UpdateAttack() {
                     AnimSetAuto = AnimSet;
                     AnimSet = cdata->Attacks[i].AnimSet;
                 } else if (cdata->Attacks[i].Anim >= 0) {
-                    PushStateInl(&AnimQueue, cdata->Attacks[i].Anim, 11, 0, 10.0f, -1);
+                    AnimQueue.PushState(cdata->Attacks[i].Anim, 11, 0, 10.0f, -1);
                 } else {
                     AttackInfo[i].Attack = 1;
                     AttackInfo[i].Initialise = 1;
@@ -1004,7 +978,7 @@ void Creature::UpdateAttack() {
     CPad.attacks = 0;
 }
 
-static __forceinline void AddVec3(VuVec &a, const VuVec &b) {
+static void AddVec3(VuVec &a, const VuVec &b) {
     a.x = a.x + b.x;
     a.y = a.y + b.y;
     a.z = a.z + b.z;
@@ -1023,13 +997,16 @@ void Creature::GetPredictedTargetPos(VuVec &FirePos, int BulletType, VuVec &Targ
     float fMag;
 
     if (Opponent != NULL) {
-        if (Opponent->m_IsPlayer != 0 && PredictedPos != 0) {
+        int isPlayer = Opponent->m_IsPlayer;
+        if (isPlayer != 0 && PredictedPos != 0) {
             FPSPlayer *player = (FPSPlayer *)((char *)Opponent - 0x10);
             player->GetPredictedPosition(TargetPos, PredictionDelay, PredictionAmount);
-            TargetVel = player->TerrChar()->Velocity;
+            TerrainCharacter *terrChar = player->TerrChar();
+            TargetVel = terrChar->Velocity;
         } else {
             TargetPos = Opponent->GetPos();
-            TargetVel = Opponent->TargVel;
+            Creature *target = Opponent;
+            TargetVel = target->TargVel;
         }
         BulletDef = TheWeaponManager->GetBulletDef(BulletType);
         if (BulletDef != NULL && BulletDef->Speed > 0.0f) {
@@ -1083,7 +1060,7 @@ void Creature::LimitTrajectory(VuVec &Dir, int Limit) {
     }
 }
 
-static __forceinline VuVec XformByMtx(NUVEC *p, NUMTX *m) {
+static VuVec XformByMtx(NUVEC *p, NUMTX *m) {
     VuVec v;
 
     NuVecMtxTransform((NUVEC *)&v, p, m);
@@ -1448,14 +1425,14 @@ static void VuMtxMul(VuMtx *out, VuMtx *a, VuMtx *b) {
     NuMtxCopy((NUMTX *)out, (NUMTX *)&r);
 }
 
-/* The PS2's VuMtx::operator*= (in place), out of line. Declared here as a method of a
+/* VuMtx::operator*= (in place). Declared here as a method of a
  * derived stand-in: any new declaration in VuVec.h (even a free function) shifted
  * GetManifoldTerrainBox's register allocation. */
 struct VuMtxMulOps : VuMtx {
     VuMtx &MulAssign(VuMtx &b);
 };
 
-VuMtx &VuMtxMulOps::MulAssign(VuMtx &b) {
+inline VuMtx &VuMtxMulOps::MulAssign(VuMtx &b) {
     VuMtxMul(this, this, &b);
     return *this;
 }
@@ -1479,7 +1456,7 @@ void Creature::PoiObject(NUMTX *lmtx, CHARANIMPOIINFO *poi) {
     }
     if (obj->start <= time && time <= obj->end) {
         m = *(VuMtx *)lmtx;
-        VuMtxMul(&m, &m, &RenderMtx);
+        ((VuMtxMulOps &)m).MulAssign(RenderMtx);
         if (Opponent != NULL) {
             VuVec dir = Opponent->GetPos() - *(VuVec *)(m.m[3]);
             NuVecNorm((NUVEC *)&dir, (NUVEC *)&dir);
@@ -1524,7 +1501,7 @@ void Creature::PoiAttachment(NUMTX *lmtx, CHARANIMPOIINFO *poi) {
     m.m[0][3] = 0.0f;
     m.m[1][3] = 0.0f;
     m = *(VuMtx *)&CharInst->mtx;
-    VuMtxMul(&AttachedMtx, &AttachedMtx, &m);
+    ((VuMtxMulOps &)AttachedMtx).MulAssign(m);
     DrawDebugSphere3((VuVec *)AttachedMtx.m[3], 1.0f, NuRandInt(), 0, 3, 2500.0f);
 }
 
@@ -1595,19 +1572,19 @@ void Creature::EvalAnimRoot(NUMTX *mtx, NUVEC *_t0, NUVEC *_t1, NUVEC *loc_off, 
 
     if (CharInst->cur_state.state != -1 && CharInst->cur_state.entry->track_root != 0) {
         if (RootAnimTime[0] > CharInst->cur_state.time || RootAnimState[0] != CharInst->cur_state.state) {
-            ro[0].x = trans[0].x;
-            ro[0].y = trans[0].y;
-            ro[0].z = trans[0].z;
-            ro[0].w = 1.0f;
+            ro[0][0] = trans[0].x;
+            ro[0][1] = trans[0].y;
+            ro[0][2] = trans[0].z;
+            ro[0][3] = 1.0f;
             RootAnimState[0] = CharInst->cur_state.state;
         }
-        RootDelta[0].x = trans[0].x - ro[0].x;
+        RootDelta[0].x = trans[0].x - ro[0][0];
         RootDelta[0].y = 0.0f;
-        RootDelta[0].z = trans[0].z - ro[0].z;
-        ro[0].x = trans[0].x;
-        ro[0].y = trans[0].y;
-        ro[0].z = trans[0].z;
-        ro[0].w = 1.0f;
+        RootDelta[0].z = trans[0].z - ro[0][2];
+        ro[0][0] = trans[0].x;
+        ro[0][1] = trans[0].y;
+        ro[0][2] = trans[0].z;
+        ro[0][3] = 1.0f;
         RootAnimTime[0] = CharInst->cur_state.time;
     } else {
         RootDelta[0] = nuvec_zero;
@@ -1615,15 +1592,15 @@ void Creature::EvalAnimRoot(NUMTX *mtx, NUVEC *_t0, NUVEC *_t1, NUVEC *loc_off, 
     }
     if (CharInst->next_state.state != -1 && CharInst->next_state.entry->track_root != 0) {
         if (RootAnimTime[1] > CharInst->next_state.time || RootAnimState[1] != CharInst->next_state.state) {
-            ro[1].x = trans[1].x;
-            ro[1].y = trans[1].y;
-            ro[1].z = trans[1].z;
-            ro[1].w = 1.0f;
+            ro[1][0] = trans[1].x;
+            ro[1][1] = trans[1].y;
+            ro[1][2] = trans[1].z;
+            ro[1][3] = 1.0f;
             RootAnimState[1] = CharInst->next_state.state;
         }
-        RootDelta[1].x = trans[1].x - ro[1].x;
+        RootDelta[1].x = trans[1].x - ro[1][0];
         RootDelta[1].y = 0.0f;
-        RootDelta[1].z = trans[1].z - ro[1].z;
+        RootDelta[1].z = trans[1].z - ro[1][2];
         ro[1].Set(trans[1].x, trans[1].y, trans[1].z);
         RootAnimTime[1] = CharInst->next_state.time;
     } else {
@@ -2272,23 +2249,13 @@ int ShieldGrow = 1;
 
 float ShieldGrowScale = 1.3f;
 
-#define SHIELD_SCALE_MTX(M, sxz, sy)                                                                                                       \
-    (M).m[0][0] = sxz;                                                                                                                     \
-    (M).m[0][1] = 0.0f;                                                                                                                    \
-    (M).m[0][2] = 0.0f;                                                                                                                    \
-    (M).m[0][3] = 0.0f;                                                                                                                    \
-    (M).m[1][0] = 0.0f;                                                                                                                    \
-    (M).m[1][1] = sy;                                                                                                                      \
-    (M).m[1][2] = 0.0f;                                                                                                                    \
-    (M).m[1][3] = 0.0f;                                                                                                                    \
-    (M).m[2][0] = 0.0f;                                                                                                                    \
-    (M).m[2][1] = 0.0f;                                                                                                                    \
-    (M).m[2][2] = sxz;                                                                                                                     \
-    (M).m[2][3] = 0.0f;                                                                                                                    \
-    (M).m[3][0] = 0.0f;                                                                                                                    \
-    (M).m[3][1] = 0.0f;                                                                                                                    \
-    (M).m[3][2] = 0.0f;                                                                                                                    \
-    (M).m[3][3] = Align.w;
+/* A scale matrix, row by row as whole vectors; its last element is the vector's w, which nobody sets. */
+static inline void SetScale(VuMtx &m, const VuVec &v) {
+    m[0] = VuVec(v.x, 0.0f, 0.0f, 0.0f);
+    m[1] = VuVec(0.0f, v.y, 0.0f, 0.0f);
+    m[2] = VuVec(0.0f, 0.0f, v.z, 0.0f);
+    m[3] = VuVec(0.0f, 0.0f, 0.0f, v.w);
+}
 
 void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
     VuVec Align;
@@ -2299,8 +2266,11 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
     if (MTXPOS(InvulnerableMtx).Magnitude() > 0.0f) {
         if (ShieldGrow != 0) {
             sy = ShieldGrowScale * TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
-            sxz = ShieldGrowScale * TERRCHAR(this).Radius;
-            SHIELD_SCALE_MTX(ShieldMtx, sxz, sy)
+            sxz = (float)(ShieldGrowScale * TERRCHAR(this).Radius);
+            Align.x = sxz;
+            Align.y = sy;
+            Align.z = sxz;
+            SetScale(ShieldMtx, Align);
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
             Align.y = Align.y - (sy * 0.5f);
@@ -2309,7 +2279,11 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];
         } else {
             sy = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
-            SHIELD_SCALE_MTX(ShieldMtx, TERRCHAR(this).Radius, sy)
+            sxz = TERRCHAR(this).Radius;
+            Align.x = sxz;
+            Align.y = sy;
+            Align.z = sxz;
+            SetScale(ShieldMtx, Align);
             MTXPOS(ShieldMtx) = MTXPOS(InvulnerableMtx);
             Align = GetPos();
             Align.y = Align.y - sy * 0.5f;
@@ -2318,7 +2292,10 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
             ShieldMtx.m[3][2] = Align.z + ShieldMtx.m[3][2];
         }
     } else {
-        SHIELD_SCALE_MTX(ShieldMtx, TERRCHAR(this).Radius, (TERRCHAR(this).ScaleY * TERRCHAR(this).Radius))
+        Align.x = TERRCHAR(this).Radius;
+        Align.y = TERRCHAR(this).ScaleY * TERRCHAR(this).Radius;
+        Align.z = Align.x;
+        SetScale(ShieldMtx, Align);
         if (Dir == NULL) {
             return;
         }
@@ -2333,8 +2310,8 @@ void Creature::GetShieldMtx(VuMtx &ShieldMtx, VuVec *Dir) {
         Dir->w = 1.0f;
     }
     if (Dir != NULL) {
-        Align = *Dir;
-        NuMtxAlignZ((NUMTX *)&ShieldMtx, (NUVEC *)&Align);
+        VuVec dv = *Dir;
+        NuMtxAlignZ((NUMTX *)&ShieldMtx, (NUVEC *)&dv);
     }
 }
 
@@ -2392,13 +2369,10 @@ void Creature::CheckFeetInWater(NUMTX *poiMtx) {
     VuVec ray;
     VuVec poiPos;
     VuVec hitPos;
-    VuVec upOffset;
     NUMTX WorldPos;
     float tofi;
     KdTerrain *scene;
     u16 lastMask;
-    DynoRay Ray;
-    RayResult Result;
 
     ray.x = 0.0f;
     ray.y = -1.0f;
@@ -2406,10 +2380,9 @@ void Creature::CheckFeetInWater(NUMTX *poiMtx) {
     ray.w = 1.0f;
     NuMtxMul(&WorldPos, poiMtx, (NUMTX *)&TERRCHAR(this).Mtx);
 
-    *(NUVEC *)&poiPos = *(NUVEC *)&WorldPos._30;
-    upOffset = poiPos;
+    poiPos = *(VuVec *)&WorldPos._30;
+    VuVec upOffset = poiPos + VuVec(0.0f, 2.0f, 0.0f);
     tofi = TERRCHAR(this).Radius + 2.5f;
-    upOffset.y += 2.0f;
     scene = SceneMgr->GetTerrain();
     if (scene != NULL) {
         lastMask = scene->GetFilterMask();
@@ -2417,14 +2390,8 @@ void Creature::CheckFeetInWater(NUMTX *poiMtx) {
     if ((lastMask & 1) != 0 && scene != NULL) {
         scene->SetFilterMask(lastMask - 1);
     }
-    Ray.Normal = ray;
-
-    *(_VUVEC *)&Ray.Origin = *(_VUVEC *)&upOffset;
-    Ray.Length = tofi;
-    Ray.MinTime = 0.0f;
-    Ray.MaxTime = tofi;
-    if (SceneMgr->Scene->RayCast(Ray, Result, (RayFlags)0, 2) != NULL) {
-        NuVecScale((NUVEC *)&hitPos, (NUVEC *)&ray, Result.Tofi);
+    if (SceneMgr->RayCast(upOffset, ray, tofi, 2, NULL) != NULL) {
+        NuVecScale((NUVEC *)&hitPos, (NUVEC *)&ray, tofi);
         hitPos = hitPos + upOffset;
 
         int key;
@@ -2915,6 +2882,12 @@ void DbgPrint(int x, int y, int origin, unsigned int colour, char *fmt, ...) {
 }
 
 float CreatureDbgScale = 0.75f;
+static VuVecData DAT_005f9a90[4] = {
+    {0.0f, 1.0f, 0.0f, 0.0f},
+    {0.0f, 1.5f, 0.0f, 0.4f},
+    {0.5f, 1.0f, 0.0f, 0.2f},
+    {-0.5f, 1.0f, 0.0f, 0.2f},
+};
 
 void Creature::Display() {
     int dy;
@@ -3033,9 +3006,11 @@ void Creature::GenerateLegoParts() {
     DYNAMICPICKUPINIT InitPickups;
     VuMtx PickupMtx;
 
+    VuVec &Pos = GetPos();
+
     for (i = 0; i < cdata->NumLegoParts; i++) {
         if (cdata->LegoParts[i].Id >= 0) {
-            TheEffectsManager->AddPartDebris(cdata->LegoParts[i].Id, &GetPos());
+            TheEffectsManager->AddPartDebris(cdata->LegoParts[i].Id, &Pos);
         }
     }
     if (Game.GenFlags[0x9d] == 0 || theCreatureManager->FrameCreatureDeaths < FRAMECREATUREDEATHSTHRESHOLD) {
@@ -3045,17 +3020,18 @@ void Creature::GenerateLegoParts() {
         }
     }
     theCreatureManager->FrameCreatureDeaths = theCreatureManager->FrameCreatureDeaths + FRAMECREATUREDEATHSINC;
-    PlaySfxById(cdata->DeathSFX.Id, (NUVEC *)&GetPos());
+    PlaySfxById(cdata->DeathSFX.Id, (NUVEC *)&Pos);
     memset(&InitPickups, 0, sizeof(InitPickups));
     InitPickups.ImpScaleXZMin = 2.0f;
     InitPickups.ImpScaleXZMax = 4.0f;
     InitPickups.ImpScaleYMin = 3.0f;
     InitPickups.ImpScaleYMax = 5.0f;
-    InitPickups.NumRandomLego = RandomInt(cdata->MinLegoPickups, cdata->MaxLegoPickups);
-    InitPickups.BaseTime = DAT_00604a74;
+    creaturedata_s *CD = cdata;
+    InitPickups.Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
+    InitPickups.NumRandomLego = RandomInt(CD->MinLegoPickups, CD->MaxLegoPickups);
     InitPickups.Radius = ((TargetInfo *)Target)->Radius;
     InitPickups.RadiusYScale = ((TargetInfo *)Target)->RadiusYScale;
-    InitPickups.Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
+    InitPickups.BaseTime = DAT_00604a74;
     InitPickups.InstantCollect = cdata->InstantCollect;
     if (PickupLocator != NULL) {
         NuMtxCopyInline((NUMTX *)&PickupMtx, &numtx_identity);
@@ -3139,67 +3115,65 @@ static __inline float FabsCopy(float f) {
     return *(float *)&i;
 }
 
-void Creature::NewDefaultMove() {
-    float vy;
-    i16 ang;
-    float rate;
-    float vz;
-    int AnimLocked;
-    VuVec LocalFaceDir;
-    VuVec Target2;
-    VuVec LocalMoveDir;
-    VuMtx NewMtx;
-    VuVec &up = *(VuVec *)NewMtx.m[1];
-    VuVec Up0;
-    VuVec LocalVel;
-    float Speed;
-    float FrictionX;
-    float x;
-    i16 DeltaY;
-    float dh;
-    VuVec *grav;
-    float vx;
+/* The current animation has not yet reached the point where another may take over. */
+static inline int AnimIsLocked(charinst_s *Inst) {
+    return Inst->cur_state.lock_before_time > Inst->cur_state.cycle_time || (Inst->anim_flags & (1 << CData.AF_LOCKED)) != 0;
+}
 
-    Speed = 0.0f;
-    AnimLocked = 0;
-    DeltaY = 0;
-    Up0.Set(0.0f, 1.0f, 0.0f);
-    if (0 != Flying) {
+static __forceinline void RotateByMtx(VuVec &Out, const VuVec &In, const VuMtx &Mtx) {
+    Out.z = Mtx.m[2][2] * In.z + Mtx.m[0][2] * In.x + In.y * Mtx.m[1][2];
+    Out.x = Mtx.m[2][0] * In.z + Mtx.m[0][0] * In.x + In.y * Mtx.m[1][0];
+    Out.y = Mtx.m[2][1] * In.z + Mtx.m[0][1] * In.x + In.y * Mtx.m[1][1];
+}
+
+void Creature::NewDefaultMove() {
+    VuMtx NewMtx;
+    VuVec LocalMoveDir;
+    VuVec LocalFaceDir;
+    VuVec LocalVel;
+    VuVec up;
+    float deltahrequired;
+    float Speed = 0.0f;
+    float Turn;
+    float FrictionX;
+    float FrictionZ;
+    int AnimLocked = 0;
+    i16 LocalAng;
+    i16 DeltaY = 0;
+
+    up.Set(0.0f, 1.0f, 0.0f);
+    if (Flying) {
         if (CPad.speed >= 0.05f) {
             Speed = cdata->FLYINGSPEED;
         }
     } else if (CPad.speed >= 0.65f) {
         Speed = cdata->RUNSPEED;
+    } else if (CPad.speed >= 0.05f) {
+        Speed = cdata->WALKSPEED;
     } else {
-        Speed = CPad.speed >= 0.05f ? cdata->WALKSPEED : 0.0f;
+        Speed = 0.0f;
     }
     if (ai_x1bf == 2) {
         Speed = cdata->CHARGESPEED;
     }
-    if (CharInst->cur_state.lock_before_time > CharInst->cur_state.cycle_time) {
-        goto locked;
-    }
-    if ((CharInst->anim_flags & (1 << CData.AF_LOCKED)) != 0) {
-    locked:
+    if (AnimIsLocked(CharInst)) {
         AnimLocked = 1;
         Speed = 0.0f;
     } else if (Speed > 0.0f) {
         Speed = (float)m_id * 0.0078125f + Speed;
     }
-    if (0 != JumpFlag) {
+    if (JumpFlag) {
         TERRCHAR(this).ShouldBeOnGround = 0;
         TERRCHAR(this).OnGround = 0;
     }
     NuVecInvMtxRotate((NUVEC *)&LocalMoveDir, (NUVEC *)&CPad.movedir, (NUMTX *)&TERRCHAR(this).Mtx);
     NuVecInvMtxRotate((NUVEC *)&LocalFaceDir, (NUVEC *)&CPad.facedir, (NUMTX *)&TERRCHAR(this).Mtx);
-    int LocalAng;
-    LocalAng = NuAtan2D(-LocalFaceDir.x, -LocalFaceDir.z);
-    if ((AnimLocked == 0 || 0 != Flying || AllowedToTurnWhilstAnimLocked != 0) && (CPad.speed > 0.0f || ai_facepos != NULL)) {
-        ang = (i16)LocalAng;
-        if (ai_facepos != NULL && (float)LookAng > FabsCopy((float)ang) && ai_x1b9 == 0) {
-            FacingGoal = ang;
+    LocalAng = (i16)NuAtan2D(-LocalFaceDir.x, -LocalFaceDir.z);
+    if ((!AnimLocked || Flying || AllowedToTurnWhilstAnimLocked) && (CPad.speed > 0.0f || ai_facepos != NULL)) {
+        if (ai_facepos != NULL && (float)LookAng > FabsCopy((float)LocalAng) && ai_x1b9 == 0) {
+            FacingGoal = LocalAng;
         } else {
-            RotY = ang;
+            RotY = LocalAng;
             FacingGoal = 0;
         }
         LookAng = 0;
@@ -3207,8 +3181,7 @@ void Creature::NewDefaultMove() {
             RotY = 0;
         }
     }
-    float Turn;
-    if ((AnimLocked == 0 || AllowedToTurnWhilstAnimLocked != 0) && RotY != 0) {
+    if ((!AnimLocked || AllowedToTurnWhilstAnimLocked) && RotY != 0) {
         Turn = (float)RotY * DAT_0069a9e0;
         if (Turn < -cdata->TURNSPEED) {
             Turn = -cdata->TURNSPEED;
@@ -3219,18 +3192,16 @@ void Creature::NewDefaultMove() {
         NewSeekHalfLife(&AngVelY, Turn, CALCPOW_0_1f);
         DeltaY = (i16)(int)(FRAMETIME * AngVelY);
         if ((RotY < 0 && DeltaY < RotY) || (RotY > 0 && DeltaY > RotY)) {
-            AngVelY = 0.0f;
             DeltaY = RotY;
+            AngVelY = 0.0f;
         }
         RotY = RotY - DeltaY;
     } else {
         NewSeekHalfLife(&AngVelY, 0.0f, CALCPOW_0_1f);
-        DeltaY = 0;
     }
-    ang = AnimTurn;
-    if (ang != 0) {
-        DeltaY = AnimTurnPrev - ang;
-        if ((ang < 0 && (i16)LocalAng < 0) || (ang > 0 && (i16)LocalAng > 0)) {
+    if (AnimTurn != 0) {
+        DeltaY = AnimTurnPrev - AnimTurn;
+        if ((AnimTurn < 0 && LocalAng < 0) || (AnimTurn > 0 && LocalAng > 0)) {
             DeltaY = 0;
             RotY = 0;
         } else if (DeltaY != 0) {
@@ -3239,36 +3210,35 @@ void Creature::NewDefaultMove() {
             RotY = 0;
         }
     }
-    AnimTurnPrev = ang;
+    AnimTurnPrev = AnimTurn;
     AnimTurn = 0;
-    if (TERRCHAR(this).CanWalkOnWalls != 0 && ContextMove == 0) {
-        up = *(VuVec *)&TERRCHAR(this).Upwards;
+    if (TERRCHAR(this).CanWalkOnWalls && ContextMove == 0) {
+        NewMtx[1] = TERRCHAR(this).Upwards;
     } else {
-        up = Up0;
+        NewMtx[1] = up;
     }
-    NuVecCross((NUVEC *)NewMtx.m[0], (NUVEC *)&up, (NUVEC *)TERRCHAR(this).Mtx.m[2]);
-    NuVecNorm((NUVEC *)NewMtx.m[0], (NUVEC *)NewMtx.m[0]);
-    NewMtx[0][3] = 1.0f;
-    NuVecCross((NUVEC *)NewMtx.m[2], (NUVEC *)NewMtx.m[0], (NUVEC *)&up);
-    NewMtx[0][3] = 0.0f;
-    up.w = 0.0f;
-    NewMtx[2][3] = 0.0f;
+    NuVecCross((NUVEC *)&NewMtx[0], (NUVEC *)&NewMtx[1], (NUVEC *)&TERRCHAR(this).Mtx[2]);
+    NewMtx[0].NormaliseFwd();
+    NuVecCross((NUVEC *)&NewMtx[2], (NUVEC *)&NewMtx[0], (NUVEC *)&NewMtx[1]);
+    NewMtx[0].w = 0.0f;
+    NewMtx[1].w = 0.0f;
+    NewMtx[2].w = 0.0f;
     NuMtxPreRotateY((NUMTX *)&NewMtx, DeltaY);
-    if (0 != Flying && ApiDead == 0 && Constracting == 0) {
-        if (((AIPATHINFO_s *)ai_pathinfo)->onpath != 0) {
+    if (Flying && ApiDead == 0 && Constracting == 0) {
+        if (((AIPATHINFO_s *)ai_pathinfo)->onpath) {
             if (Opponent != NULL) {
-                SetTargetFlyingHeight(CruisingHeight + Opponent->GetPos().y);
+                SetTargetFlyingHeight(Opponent->GetPos().y + CruisingHeight);
             } else {
                 SetTargetFlyingHeightAboveGround(CruisingHeight);
             }
         } else {
             SetTargetFlyingHeight(ai_pathpos.y);
         }
-        dh = TargetFlyingHeight - GetPos().y;
-        if (FabsCopy(dh) > 0.05f) {
+        deltahrequired = TargetFlyingHeight - GetPos().y;
+        if (FabsCopy(deltahrequired) > 0.05f) {
             TERRCHAR(this).ShouldBeOnGround = 0;
             TERRCHAR(this).OnGround = 0;
-            NewSeekHalfLife(&TERRCHAR(this).Velocity.y, dh, CALCPOW_0_5f);
+            NewSeekHalfLife(&TERRCHAR(this).Velocity.y, deltahrequired, CALCPOW_0_5f);
         } else {
             if (CruisingHeight == 0.0f) {
                 TERRCHAR(this).ShouldBeOnGround = 1;
@@ -3277,88 +3247,78 @@ void Creature::NewDefaultMove() {
             NewSeekHalfLife(&TERRCHAR(this).Velocity.y, 0.0f, CALCPOW_0_2f);
         }
     }
-    if (0 == Flying || ApiDead != 0) {
-        if (TERRCHAR(this).CanWalkOnWalls != 0 && ContextMove == 0) {
-            grav = (VuVec *)&TERRCHAR(this).Upwards;
+    if (!Flying || ApiDead != 0) {
+        VuVec *upvec;
+        if (TERRCHAR(this).CanWalkOnWalls && ContextMove == 0) {
+            upvec = &TERRCHAR(this).Upwards;
         } else {
-            grav = &Up0;
+            upvec = &up;
         }
-        VuVecScaleAccum(&TERRCHAR(this).Velocity, grav, FRAMETIME * AIGravityAccel);
+        VuVecScaleAccum(&TERRCHAR(this).Velocity, upvec, FRAMETIME * AIGravityAccel);
     }
-    float FrictionZ;
-    if (Flying != 0 || (JumpFlag == 0 && TERRCHAR(this).OnGround != 0)) {
+    if (Flying || (!JumpFlag && TERRCHAR(this).OnGround)) {
         NuVecInvMtxRotate((NUVEC *)&LocalVel, (NUVEC *)&TERRCHAR(this).Velocity, (NUMTX *)&TERRCHAR(this).Mtx);
-        FrictionX = FRAMETIME * FRICTIONX;
+        FrictionX = FRICTIONX * FRAMETIME;
         FrictionZ = FRICTIONZ * FRAMETIME;
-        if (Flying != 0) {
+        if (Flying) {
             FrictionX = FrictionX * FRICTION_FLYING_SCALE;
-            FrictionZ = FRICTION_FLYING_SCALE * FrictionZ;
+            FrictionZ = FrictionZ * FRICTION_FLYING_SCALE;
         }
         if (LocalVel.x > FrictionX) {
-            LocalVel.x = LocalVel.x - FrictionX;
-        } else if (-FrictionX > LocalVel.x) {
-            LocalVel.x = LocalVel.x + FrictionX;
+            LocalVel.x -= FrictionX;
+        } else if (LocalVel.x < -FrictionX) {
+            LocalVel.x += FrictionX;
         } else {
             LocalVel.x = 0.0f;
         }
         if (LocalVel.z > FrictionZ) {
-            LocalVel.z = LocalVel.z - FrictionZ;
-        } else if (-FrictionZ > LocalVel.z) {
-            LocalVel.z = LocalVel.z + FrictionZ;
+            LocalVel.z -= FrictionZ;
+        } else if (LocalVel.z < -FrictionZ) {
+            LocalVel.z += FrictionZ;
         } else {
             LocalVel.z = 0.0f;
         }
-        Target2 = LocalMoveDir * Speed;
-        rate = CALCPOW_0_5f;
-        if (Flying == 0) {
-            rate = CALCPOW_0_1f;
+        VuVec dv = LocalMoveDir * Speed;
+        if (Flying) {
+            NewSeekHalfLife(&LocalVel, &dv, CALCPOW_0_5f);
+        } else {
+            NewSeekHalfLife(&LocalVel, &dv, CALCPOW_0_1f);
         }
-        NewSeekHalfLife(&LocalVel, &Target2, rate);
-        TERRCHAR(this).Velocity.z = NewMtx[1][2] * LocalVel.y + (NewMtx[0][2] * LocalVel.x + NewMtx[2][2] * LocalVel.z);
-        TERRCHAR(this).Velocity.x = NewMtx[1][0] * LocalVel.y + (NewMtx[0][0] * LocalVel.x + NewMtx[2][0] * LocalVel.z);
-        TERRCHAR(this).Velocity.y = NewMtx[1][1] * LocalVel.y + (NewMtx[0][1] * LocalVel.x + NewMtx[2][1] * LocalVel.z);
+        RotateByMtx(TERRCHAR(this).Velocity, LocalVel, NewMtx);
     }
     if (FallSpeedCap > 0.0f && TERRCHAR(this).Velocity.y < -FallSpeedCap) {
         TERRCHAR(this).Velocity.y = -FallSpeedCap;
     }
-
-    for (int i = 0; i < 3; i++) {
-        *(_VUVEC *)TERRCHAR(this).Mtx.m[i] = *(_VUVEC *)NewMtx.m[i];
+    int i = 0;
+    while (i < 3) {
+        *(V128 *)TERRCHAR(this).Mtx.m[i] = *(V128 *)NewMtx.m[i];
+        i++;
     }
-    VuVec Move;
-
-    Move.x = FRAMETIME * TERRCHAR(this).Velocity.x;
-    Move.y = FRAMETIME * TERRCHAR(this).Velocity.y;
-    Move.z = FRAMETIME * TERRCHAR(this).Velocity.z;
-    Move.x = Move.x + RootMove.x;
-    Move.y = Move.y + RootMove.y;
-    Move.z = Move.z + RootMove.z;
-    RootMove.w = 1.0f;
-    RootMove.x = 0.0f;
-    RootMove.y = 0.0f;
-    RootMove.z = 0.0f;
-    Move[1] = Move[1] + PushVel[1];
-    Move[0] = Move[0] + PushVel[0];
-    Move.z = Move.z + PushVel.z;
-    PushVel.w = 1.0f;
-    PushVel.x = 0.0f;
-    PushVel.y = 0.0f;
-    PushVel.z = 0.0f;
-    TERRCHAR(this).TargetMove = Move;
+    VuVec vel;
+    vel.x = FRAMETIME * TERRCHAR(this).Velocity.x;
+    vel.y = FRAMETIME * TERRCHAR(this).Velocity.y;
+    vel.z = FRAMETIME * TERRCHAR(this).Velocity.z;
+    vel += RootMove;
+    RootMove.Set(0.0f, 0.0f, 0.0f);
+    vel += PushVel;
+    PushVel.Set(0.0f, 0.0f, 0.0f);
+    TERRCHAR(this).TargetMove = vel;
     TERRCHAR(this).Move(NULL, NULL);
-    VuVec CurPos = GetPos();
-    MovePhysicsShadow(CurPos);
+    MovePhysicsShadow(GetPos());
     NuMtxCopy((NUMTX *)&TargetMtx, (NUMTX *)&TERRCHAR(this).Mtx);
     if (cdata->TARGETHEIGHT != 0.0f) {
-        VuVec t = MTXPOS(TargetMtx);
-        t.y = cdata->TARGETHEIGHT + t.y;
-        MTXPOS(TargetMtx) = t;
+        float x = TargetMtx[3].x;
+        float z = TargetMtx[3].z;
+        float y = TargetMtx[3].y + cdata->TARGETHEIGHT;
+
+        MTXPOS(TargetMtx).x = x;
+        TargetMtx[3].w = MTXPOS(TargetMtx).w;
+        MTXPOS(TargetMtx).y = y;
+        MTXPOS(TargetMtx).z = z;
     }
-    if (!(JumpFlag != 0 && JumpTime < Game.LevelTime && TERRCHAR(this).OnGround != 0 &&
-          Up0.x * TERRCHAR(this).Upwards.x + Up0.y * TERRCHAR(this).Upwards.y + Up0.z * TERRCHAR(this).Upwards.z > 0.9f)) {
-        return;
+    if (JumpFlag && JumpTime < Game.LevelTime && TERRCHAR(this).OnGround && up.Dot(TERRCHAR(this).Upwards) > 0.9f) {
+        JumpFlag = 0;
     }
-    JumpFlag = 0;
 }
 
 void Creature::UpdateAnimState() {
@@ -3378,18 +3338,18 @@ void Creature::UpdateAnimState() {
 
         if (ApiDead != 0) {
             if (Flying != 0 && TERRCHAR(this).OnGround == 0 && DeathFallMode >= 0) {
-                PushStateInl(&AnimQueue, DeathFallMode, 10, 2, 0.5f, -1);
+                AnimQueue.PushState(DeathFallMode, 10, 2, 0.5f, -1);
             } else {
-                PushStateInl(&AnimQueue, DeathAnimState, 10, 2, 0.5f, -1);
+                AnimQueue.PushState(DeathAnimState, 10, 2, 0.5f, -1);
             }
         }
         if (Constracting != 0) {
-            PushAnimInl(&AnimQueue, 0, 0x14, 2, 0.5f, -1);
+            AnimQueue.PushAnim(0, 0x14, 2, 0.5f, -1);
         } else {
             if (Magnetised != 0 || ContextMove != 0 || (id = (this->*(*(MoveAnimFn *)cdata->MoveAnimFn))()) == -1) {
                 id = 1;
             }
-            PushAnimInl(&AnimQueue, AnimSet, id, 0, 0.5f, -1);
+            AnimQueue.PushAnim(AnimSet, id, 0, 0.5f, -1);
         }
     }
     AnimQueue.Process(cdata, CharInst);
@@ -3510,7 +3470,7 @@ int Creature::ManageAiState() {
 }
 
 /* terrchar.cpp's row setter, for the copy of VuMtxSetRotY below. */
-static __forceinline void SetRow(float *r, float x, float y, float z, float w) {
+static void SetRow(float *r, float x, float y, float z, float w) {
     r[0] = x;
     r[1] = y;
     r[2] = z;
@@ -3614,9 +3574,7 @@ struct PATHINFO24 {
 };
 
 void Creature::ChooseOpponent() {
-    u64 known;
     Creature *other;
-    u64 bit;
     VuVec dv;
     Creature *nearest = NULL;
     Creature *others[32];
@@ -3629,48 +3587,49 @@ void Creature::ChooseOpponent() {
     others[0] = first;
     numothers = 1;
     if (cdata->AbilityTarget != 0) {
-        for (other = theCreatureManager->m_Creatures.head; other != NULL; other = other->next) {
+        other = theCreatureManager->m_Creatures.head;
+        while (other != NULL) {
             if (other != this && other->cdata->AbilityTarget != 0) {
                 others[numothers] = other;
                 numothers++;
             }
+            other = other->next;
         }
     }
     if (LastHitBy != NULL && LastHitFlag != 0) {
         if (cdata != LastHitBy->cdata && NuRandFloat() < cdata->VENGEANCE) {
             Opponent = LastHitBy;
             OpponentLockTime = Game.LevelTime + 30.0f;
-            m_KnowsAbout |= (u64)1 << LastHitBy->m_id;
+            SetKnowsAbout(LastHitBy);
         }
         LastHitFlag = 0;
     }
     SeekingVengeance = 0;
     for (ix = 0; ix < numothers; ix++) {
-        if ((others[ix]->ApiFlags & 0x1000) != 0 && others[ix]->ApiDead == 0 && Constracting == 0 &&
-            (TeamId != others[ix]->TeamId || SeekingVengeance != 0 ||
-             (cdata->AbilityTarget != 0 && others[ix]->cdata->AbilityTarget != 0 && others[ix]->Constracting != 0))) {
-            dist = VuVecDist((VuVec *)&TERRCHAR(this).Mtx.m[3][0], (VuVec *)&TERRCHAR(others[ix]).Mtx.m[3][0], &dv);
-            bit = (u64)1 << others[ix]->m_id;
-            known = m_KnowsAbout;
-            if ((m_KnowsAbout & bit) != 0) {
+        other = others[ix];
+        if ((other->ApiFlags & 0x1000) != 0 && other->ApiDead == 0 && Constracting == 0 &&
+            (TeamId != other->TeamId || SeekingVengeance != 0 ||
+             (cdata->AbilityTarget != 0 && other->cdata->AbilityTarget != 0 && other->Constracting != 0))) {
+            dist = VuVecDist((VuVec *)&TERRCHAR(this).Mtx.m[3][0], (VuVec *)&TERRCHAR(other).Mtx.m[3][0], &dv);
+            if (KnowsAbout(other)) {
                 if (dist >= cdata->VIEWDISTANCE) {
-                    m_KnowsAbout = known & ~bit;
+                    ClearKnowsAbout(other);
                 } else {
-                    if ((ai_flags & 0x20000) == 0 || theCreatureManager->GotLOS(this, others[ix]) != 0) {
+                    if ((ai_flags & 0x20000) == 0 || theCreatureManager->GotLOS(this, other) != 0) {
                         OpponentLOSTime = Game.LevelTime;
                     } else if (Game.LevelTime - 15.0f > OpponentLOSTime) {
-                        m_KnowsAbout = known & ~bit;
+                        ClearKnowsAbout(other);
                     }
                 }
-            } else if (((ai_flags & 0x20000) == 0 || theCreatureManager->GotLOS(this, others[ix]) != 0) &&
-                       CanSeeOpponent(others[ix], dist, dv) != 0) {
-                m_KnowsAbout = known | bit;
+            } else if (((ai_flags & 0x20000) == 0 || theCreatureManager->GotLOS(this, other) != 0) &&
+                       CanSeeOpponent(other, dist, dv) != 0) {
+                SetKnowsAbout(other);
                 OpponentLOSTime = Game.LevelTime;
             }
-            if ((m_KnowsAbout & ((u64)1 << others[ix]->m_id)) != 0) {
-                if ((ai_opponent == (char *)others[ix] + 0x28 ? dist - opponent_stick_bonus : dist) < nearest_dist) {
+            if (KnowsAbout(other)) {
+                if ((ai_opponent == (char *)other + 0x28 ? dist - opponent_stick_bonus : dist) < nearest_dist) {
                     nearest_dist = dist;
-                    nearest = others[ix];
+                    nearest = other;
                 }
             }
         }
@@ -3817,13 +3776,13 @@ int Creature::GenericDamage(int Damage, int DamageType, TargetInfo *Aggressor, S
         } else if (Game.LevelTime > NextHitTime) {
             NextHitTime = Game.LevelTime + cdata->HITDELAYTIME;
             if (sub != NULL && sub->HitAnim >= 0) {
-                PushStateInl(&AnimQueue, sub->HitAnim, 9, 6, 0.5f, -1);
+                AnimQueue.PushState(sub->HitAnim, 9, 6, 0.5f, -1);
             } else {
                 anim = GetHitAnim(DamageType);
                 if (anim >= 0 && IgnoreHitAnim == 0) {
-                    PushStateInl(&AnimQueue, anim, 9, 6, 0.5f, -1);
+                    AnimQueue.PushState(anim, 9, 6, 0.5f, -1);
                 } else if (!IgnoreHitAnim) {
-                    PushAnimInl(&AnimQueue, AnimSet, 9, 6, 0.5f, -1);
+                    AnimQueue.PushAnim(AnimSet, 9, 6, 0.5f, -1);
                 }
             }
         }
@@ -4011,23 +3970,25 @@ Creature::Creature(int id, int isplayer) {
     if (0 > id) {
         return;
     }
-    cdata = CData.m_CData[id];
-    if (cdata == NULL) {
+    creaturedata_s *Data = CData.m_CData[id];
+    cdata = Data;
+    if (Data == NULL) {
         return;
     }
     if (cdata->CharDef != NULL && SetCharInst() == NULL) {
         return;
     }
-    ApiAi = &ai_base_aiscript;
-    ApiPos = startpos;
-    ApiFlags = (ApiFlags & ~4) | 0x1001;
-    ApiId = (unsigned char)m_id;
     LastTimeDamaged = 0.0f;
     LastTimeTargeted = 0.0f;
     ApiOwner = this;
+    ApiAi = &ai_base_aiscript;
+    ApiFlags |= 1;
+    ApiFlags |= 0x1000;
     ApiFlags0 = 0;
     ApiType = 0xff;
-
+    ApiPos = startpos;
+    ApiFlags &= ~4;
+    ApiId = (unsigned char)m_id;
     ApiRadius = cdata->RADIUS;
     ApiPushPriority = (i16)cdata->PUSHPRIORITY * 64 + (i16)m_id;
     ApiAngZ = 0;
@@ -4060,30 +4021,25 @@ Creature::Creature(int id, int isplayer) {
     NuMtxCopy((NUMTX *)&TERRCHAR(this).Mtx, &numtx_identity);
     TERRCHAR(this).EdgeCollision = cdata->EDGECOLLISION;
     TERRCHAR(this).UpSeekSpeed = CALCPOW_0_05f;
-    TERRCHAR(this).ParentCreature = this;
     TERRCHAR(this).CreatureCollision = 1;
+    TERRCHAR(this).ParentCreature = this;
     TERRCHAR(this).TerrainMode = cdata->TERRAINMODE;
-    LookJoints[0].Owner = this;
-    LookJoints[1].Owner = this;
-    LookJoints[1].Data = &cdata->LookJoints[1];
-    LookJoints[0].Data = &cdata->LookJoints[0];
-    LookJoints[2].Data = &cdata->LookJoints[2];
-    LookJoints[3].Owner = this;
-    LookJoints[2].Owner = this;
-    LookJoints[3].Data = &cdata->LookJoints[3];
+    for (i = 0; i < 4; i++) {
+        LookJoints[i].Data = &cdata->LookJoints[i];
+        LookJoints[i].Owner = this;
+    }
     TargVel = *(VuVec *)&v000;
-    ((TargetInfo *)Target)->Velocity = &TargVel;
     ((TargetInfo *)Target)->Radius = 1.0f;
     ((TargetInfo *)Target)->RadiusSqr = 1.0f;
     ((TargetInfo *)Target)->RadiusYScale = 1.0f;
     ((TargetInfo *)Target)->Creature = (isplayer == 0);
+    ((TargetInfo *)Target)->Velocity = &TargVel;
     if (cdata->TARGETHEIGHT == 0.0f) {
         ((TargetInfo *)Target)->Mtx = (VuMtx *)&TERRCHAR(this).Mtx;
-        ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     } else {
         ((TargetInfo *)Target)->Mtx = (VuMtx *)((char *)this + 0x8e0);
-        ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     }
+    ((TargetInfo *)Target)->Min = (VuVec *)&AABBMin;
     ((TargetInfo *)Target)->Max = (VuVec *)&AABBMax;
     ((TargetInfo *)Target)->Lockable = 1;
     ((TargetInfo *)Target)->Targetable = 1;
@@ -4092,15 +4048,15 @@ Creature::Creature(int id, int isplayer) {
     ((TargetInfo *)Target)->DamageFnDataParent = this;
     ((TargetInfo *)Target)->type = 1;
     ((TargetInfo *)Target)->AbilityTarget = cdata->AbilityTarget;
-    if (0 != cdata->AbilityTarget) {
-        ((TargetInfo *)Target)->Lockable = 0;
+    if (cdata->AbilityTarget) {
         ((TargetInfo *)Target)->LowPriority = 1;
         ((TargetInfo *)Target)->Critter = 1;
+        ((TargetInfo *)Target)->Lockable = 0;
         ((TargetInfo *)Target)->MaxTargetRange = 20.0f;
     }
     if (cdata->SubTargets != NULL) {
-        HitTargets = HitTargetBuffer;
         HitTargetBufferUsed = 1;
+        HitTargets = HitTargetBuffer;
         for (i = 0; i < cdata->NumSubTargets; i++) {
             HitTargets[i].Owner = this;
             HitTargets[i].Data = &cdata->SubTargets[i];
@@ -4137,10 +4093,11 @@ Creature::Creature(int id, int isplayer) {
         ((TargetInfo *)Target)->type = 2;
     }
 
-    MaxHealth = Health = cdata->HEALTH;
+    MaxHealth = cdata->HEALTH;
+    Health = MaxHealth;
     NoShockwaveImpulse = cdata->NoShockwaveImpulse;
-    Magnetised = 0;
     DropLegoOnDamage = cdata->DropLegoOnDamage;
+    Magnetised = 0;
     WasMagnetised = 0;
     Targetable = 1;
     Pushable = 1;
@@ -4157,10 +4114,10 @@ Creature::Creature(int id, int isplayer) {
     FrozenVFX = -1;
     ShieldVfxHandle = -1;
     ShieldHitVfxHandle = -1;
+    ShowHealthTimer = 0.0f;
+    SpeedOverride = 0.0f;
     ForceGlassOn = 0;
     ForceGlassOff = 0;
     ForceLookAtOpponent = 0;
     m_ok = 1;
-    ShowHealthTimer = 0.0f;
-    SpeedOverride = 0.0f;
 }

@@ -16,36 +16,6 @@ extern "C" {
 /* game/lev.cpp: the level list and the level config parser (PS2: Bionicle.ps2/lev.cpp).
  * Names and layouts are the PS2 prototype's (orig/ps2proto/stdump/types.h). */
 
-/* A buffer the config parser carves memory from (PS2: MemoryBuffer). */
-struct MemoryBuffer {
-    VARIPTR *MemPtr;
-    VARIPTR *MemEnd;
-    int Allocated;
-    int Remaining;
-
-    MemoryBuffer(VARIPTR *Ptr, VARIPTR *End) {
-        Remaining = (int)(End->intaddr - Ptr->intaddr);
-        MemPtr = Ptr;
-        MemEnd = End;
-        Allocated = 0;
-    }
-
-    /* The PS2 prototype also has a default constructor and Initialise(). */
-    MemoryBuffer() {
-        Allocated = 0;
-        Remaining = 0;
-    }
-
-    void Initialise(VARIPTR *Ptr, VARIPTR *End) {
-        MemPtr = Ptr;
-        MemEnd = End;
-        Allocated = 0;
-        Remaining = (int)(MemEnd->intaddr - MemPtr->intaddr);
-    }
-
-    char *MemAllocString(char *String);
-};
-
 /* lightdef_s: a level's lights. */
 struct LIGHTDEF {
     NUCOLOUR3 Colour[3];

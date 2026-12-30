@@ -51,6 +51,8 @@ EDUIATTR edgrey = {{0x80303030, 0x80303030}, {0x80808080, 0x80808080}};
 EDUIATTR eddarkred = {{0x80000050, 0x80ff0000}, {0x80808080, 0x80404040}};
 
 EDUIATTR edred = {{0x800000c0, 0x80ff0000}, {0x80808080, 0x80404040}};
+int edqseed = 12345;
+int edbitsSfxVol = 100;
 
 /* 128 switches the debris keys test (PS2: edbits.o's bss). */
 unsigned char object_switches[128];

@@ -46,14 +46,14 @@ Only for some tools:
 match, set the other one, and run `make vc8` and `make refresh`.
 
 `make vc8` downloads into `build/tools/`: that compiler with its own headers and libraries
-(`msvc8/` or its folder above), the August 2007 DirectX SDK (`dxsdk/`), and
-[wibo](https://github.com/decompals/wibo) (`bin/`), which runs the compiler on Linux.
+(`msvc8/` or its folder above), the April 2006 DirectX SDK (`dxsdk-apr2006/`; a download of 400 MB
+that needs 7-Zip), and [wibo](https://github.com/decompals/wibo) (`bin/`), which runs the compiler on Linux.
 The script is `vc8/setup.py` in `tools/decomp-tools`. It checks
 every file against `vc8/toolchain.json` there. Compilers are not redistributable, so the repository has
 hashes, never the files.
 
 To keep them elsewhere, run `make vc8 TOOLCHAIN=FOLDER`, set `VC8`, `WINSDK6` and `DXSDK` to the compiler's folder,
-its `PlatformSDK` and `dxsdk` in it, and put its `bin` on `PATH`.
+its `PlatformSDK` and `dxsdk-apr2006` in it, and put its `bin` on `PATH`.
 
 ### Flags
 

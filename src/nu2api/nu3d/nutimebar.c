@@ -21,6 +21,7 @@ int NuTimeBar_EngineEnabled;
 /* Set to clear every slot's peak at the next render. */
 int NuTimeBar_PeakReset;
 
+static int NuTimeBar_NumFrames = 2;
 /* Renders between clears of the bars' heights (tmppeak). */
 int NuTimeBar_PeakResetTime = 30;
 

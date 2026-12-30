@@ -171,6 +171,10 @@ void NuAnimDataCalcTime(NUANIMDATA *animdata, float time, NUANIMTIME *atime);
 void NuAnimData2CalcTime(NUANIMDATA2 *animdata, float time, NUANIMTIME *atime);
 float NuAnimCurveCalcVal2(NUANIMCURVE *animcurve, NUANIMTIME *atime);
 float NuAnimCurve2CalcValEx(NUANIMCURVE2 *animcurve, NUANIMTIME *atime, NUANIMKEYTYPES keytype);
+
+/* The value of a curve. NuAnimCurve2CalcValEx's error texts name this macro: it has to deal with a constant itself. */
+#define NuAnimCurve2CalcVal(animcurve, atime, keytype)                                                                                     \
+    ((keytype) == NUANIMKEYTYPE_NONE ? (animcurve)->data.constant : (NuAnimCurve2CalcValEx((animcurve), (atime), (keytype))))
 void NuAnimCurve2SetApplyToJointTransLoc(NUANIMCURVE2 *animcurveset, char *curveflags, char curvesetflags, NUANIMTIME *atime,
                                          NUJOINTDATA *jointdata, NUVEC *scale, NUVEC *parentscale, NUMTX *T, NUJOINTANIM *offset,
                                          NUVEC *trans1, NUVEC *loc_off);

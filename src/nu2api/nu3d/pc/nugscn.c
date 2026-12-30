@@ -46,12 +46,17 @@ extern int nurndr_unknown_3513d5c;
 extern int nurndr_unknown_3513d60;
 extern NUCAMERA global_camera;
 
+static float nu2api_frame_time = 0.0166666675f;
+static float DAT_00616c4c = 1.0f;
+static float DAT_00616c50 = 1.0f;
 int disable_crossfade = 1;
 
 /* Set by NuInitHardware (to 1.0f, 0.5f and 0) and never read (names ours). */
 float nugscn_unknown_616c58 = 1.5f;
 
 float nugscn_unknown_616c5c = 0.5f;
+int DAT_00616c60 = 1;
+int DAT_00616c64 = -1;
 
 int nugscn_unknown_348cad4;
 
@@ -978,6 +983,7 @@ static void ReadTexAnimSet(NUFILE fh) {
     static int i;
     short *base;
     NUTEXANIM *tex;
+    NUTEXANIM *src;
     VARIPTR buff_after;
     NUTEXANIMPROG *prog;
     int j;
@@ -992,16 +998,17 @@ static void ReadTexAnimSet(NUFILE fh) {
         base = NuMemFileAddr(fh);
         for (i = 0; i < gscene->numtexanims; i++) {
             tex = &gscene->texanims[i];
-            tex->tids = base + (int)gscene->texanims[i].tids;
+            src = &gscene->texanims[i];
+            tex->tids = base + (int)src->tids;
             tex->succ = NULL;
             tex->prev = NULL;
             for (j = 0; j < tex->numtids; j++) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->scriptname += (int)gscene->nametable;
-            tex->ntaname += (int)gscene->nametable;
-            tex->mtl = gscene->mtls[(int)tex->mtl];
+            tex->ntaname = src->ntaname + (int)gscene->nametable;
+            tex->scriptname = src->scriptname + (int)gscene->nametable;
+            tex->mtl = gscene->mtls[(int)src->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
             buff_after.intaddr = (buffer_freeptr->intaddr + 0xf) & ~0xf;
@@ -1021,6 +1028,7 @@ static void ReadTexAnimSet2(NUFILE fh) {
     static int i;
     short *base;
     NUTEXANIM *tex;
+    NUTEXANIM *src;
     VARIPTR buff_after;
     unsigned int start;
     NUTEXANIMPROG *prog;
@@ -1036,16 +1044,17 @@ static void ReadTexAnimSet2(NUFILE fh) {
     {
         for (i = 0; i < gscene->numtexanims; i++) {
             tex = &gscene->texanims[i];
-            tex->tids = base + (int)gscene->texanims[i].tids;
+            src = &gscene->texanims[i];
+            tex->tids = base + (int)src->tids;
             tex->succ = NULL;
             tex->prev = NULL;
             for (j = 0; j < tex->numtids; j++) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->scriptname += (int)gscene->nametable;
-            tex->ntaname += (int)gscene->nametable;
-            tex->mtl = gscene->mtls[(int)tex->mtl];
+            tex->ntaname = src->ntaname + (int)gscene->nametable;
+            tex->scriptname = src->scriptname + (int)gscene->nametable;
+            tex->mtl = gscene->mtls[(int)src->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
             buff_after.intaddr = (buffer_freeptr->intaddr + 0xf) & ~0xf;

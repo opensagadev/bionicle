@@ -2,6 +2,7 @@
 #ifndef DYNO_ISLAND_H
 #define DYNO_ISLAND_H
 
+#include <math.h>
 #include "nu2api/nucore/nutypes.h"
 #include "gameapi/DynoSDK/Toolkit/ListNode.h"
 #include "gameapi/DynoSDK/Toolkit/Memory.h"
@@ -28,7 +29,7 @@ struct Agent : ListNode<Agent>, DynoMem<Agent> {
     void GetConstraints(DynoScene *Scene);
 };
 
-/* gameapi/DynoSDK/Joints/Joint.cpp: a constraint between two bodies (PS2 names; the PC has
+/* A constraint between two bodies (PS2 names; the PC has
  * the vtable first). AddConstraints fills in NumConstraints rows of the scene's constraint
  * array and GetLamdas reads the solved multipliers back. */
 struct Joint : ListNode<Joint> {
@@ -43,6 +44,29 @@ struct Joint : ListNode<Joint> {
 
     static void PlaneSpace(VuVec &N, VuVec &P, VuVec &Q);
 };
+
+/* |f| through the integer bits. */
+static __inline float JointAbs(float f) {
+    float r;
+
+    *(int *)&r = *(int *)&f & 0x7fffffff;
+    return r;
+}
+
+/* Two unit vectors P and Q at right angles to N and to each other. */
+inline void Joint::PlaneSpace(VuVec &N, VuVec &P, VuVec &Q) {
+    if (JointAbs(N[2]) > 0.70710677f) {
+        float a = N[1] * N[1] + N[2] * N[2];
+        float k = 1.0f / sqrtf(a);
+        P.Set(0.0f, -N[2] * k, N[1] * k);
+        Q.Set(a * k, -N[0] * P[2], N[0] * P[1]);
+    } else {
+        float a = N[0] * N[0] + N[1] * N[1];
+        float k = 1.0f / sqrtf(a);
+        P.Set(-N[1] * k, N[0] * k, 0.0f);
+        Q.Set(-N[2] * P[1], N[2] * P[0], a * k);
+    }
+}
 
 /* gameapi/DynoSDK/Engine/Island.cpp: a group of touching bodies that sleep and wake
  * together. Layout so far as RigidBody needs it. */

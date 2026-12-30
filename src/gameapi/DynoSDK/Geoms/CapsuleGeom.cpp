@@ -3,7 +3,6 @@ extern "C" {
 #include "nu2api/numath/nuvec.h"
 }
 #include <math.h>
-/* Clone calls the pool's `operator new` out of line. */
 #include "gameapi/DynoSDK/Geoms/CapsuleGeom.h"
 #include "gameapi/DynoSDK/Engine/Collider.h"
 #include "gameapi/DynoSDK/Toolkit/DynoDraw.h"
@@ -22,13 +21,6 @@ static __inline float AbsF(float f) {
 }
 
 // CapsuleGeom::`scalar deleting destructor'
-
-CapsuleGeom::CapsuleGeom(float SphereRadius, float Length) {
-    Radius = SphereRadius;
-    SqrRadius = SphereRadius * SphereRadius;
-    Type = CAPSULE;
-    HalfLength = Length * 0.5f;
-}
 
 float CapsuleGeom::GetRadius() {
     return Radius;
@@ -58,12 +50,12 @@ void CapsuleGeom::SupportFeature(VuVec &Normal, GjkFeature &Feature) {
 void CapsuleGeom::GetMinMax(VuVec &min, VuVec &max) {
     VuVec Rad(Radius, Radius, Radius);
     VuVec Axis = YAXIS * HalfLength;
-    Axis.x = AbsF(Axis.x);
+    Axis[0] = AbsF(Axis[0]);
     Rad.x = Axis.x + Rad.x;
-    Axis.y = AbsF(Axis.y);
+    Axis[1] = AbsF(Axis[1]);
     Rad.y = Axis.y + Rad.y;
-    Axis.z = AbsF(Axis.z);
-    Rad.z = Axis.z + Rad.z;
+    Axis[2] = AbsF(Axis[2]);
+    Rad.z = Rad.z + Axis.z;
     min = Position() - Rad;
     max = Position() + Rad;
 }
@@ -140,6 +132,9 @@ void CapsuleGeom::GetInertiaTensor(float Mass, VuMtx &I) {
     I[2].z = CapsuleIxx;
 }
 
-Geom *CapsuleGeom::Clone() {
-    return new CapsuleGeom(Radius, HalfLength + HalfLength);
+CapsuleGeom::CapsuleGeom(float SphereRadius, float Length) {
+    Type = CAPSULE;
+    Radius = SphereRadius;
+    SqrRadius = SphereRadius * SphereRadius;
+    HalfLength = Length * 0.5f;
 }

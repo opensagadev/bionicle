@@ -1,4 +1,5 @@
 // from matohero src/game/lev.cpp
+#include "game/support.h"
 #include "game/effectsmgr.h"
 #include "game/lev.h"
 #include "game/gamesys.h"
@@ -94,13 +95,12 @@ extern NUFPCOMJMP cfgtab_LevelsAvail[5];
 extern NUFPCOMJMP cfgtab_UnlockBonus[5];
 char *readcfgStringAlloc(char *String);
 char *readcfgStringAllocBuff(char *String, VARIPTR *Buff, VARIPTR End);
-CutInfo *CreateCutInfo(MemoryBuffer &Mem);
-CutSceneInfo *CreateCutSceneInfo(MemoryBuffer &Mem);
-SceneInfo *CreateSceneInfo(MemoryBuffer &Mem);
-CharacterInfo *CreateCharacterInfo(MemoryBuffer &Mem);
 extern VARIPTR *ParseBufferPtr;
 extern VARIPTR ParseBufferEnd;
 
+char *WildCard = "*";
+NAMEID CDiffCreTypeList[3] = {{0, "Easy"}, {1, "Hard"}, {-1, 0}};
+int GhostRecordBufferSize = 64000;
 static LIGHTDEF DefaultLights = {{{1.5f, 1.5f, 1.5f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
                                  {-0.2628f, 0.8496f, -0.8052f},
                                  {{-0.219f, 0.708f, -0.671f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}},
@@ -199,33 +199,26 @@ void xGScene(NUFPAR *Fp) {
 
     if (Lev != 0) {
         if (Lev->LevelCutscenes == 0) {
-            Lev->LevelCutscenes = CreateCutInfo(Mem);
+            Lev->LevelCutscenes = CreateObject<CutInfo>(Mem);
         }
         info = Lev->LevelCutscenes;
     } else {
         if (CutSceneManager::GlobalCutInfo == 0) {
-            CutSceneManager::GlobalCutInfo = CreateCutInfo(Mem);
+            CutSceneManager::GlobalCutInfo = CreateObject<CutInfo>(Mem);
         }
         info = CutSceneManager::GlobalCutInfo;
     }
     NuFParGetWord(Fp);
     for (si = info->sceneInfo.head; si != 0; si = si->next) {
         if (NuStrICmp(Fp->wbuff, si->file) == 0) {
-            return;
+            break;
         }
     }
-    si = CreateSceneInfo(Mem);
-    si->next = 0;
-    si->prev = info->sceneInfo.tail;
-    if (info->sceneInfo.tail != 0) {
-        info->sceneInfo.tail->next = si;
+    if (si == 0) {
+        si = CreateObject<SceneInfo>(Mem);
+        info->sceneInfo.Append(si);
+        si->file = Mem.MemAllocString(Fp->wbuff);
     }
-    info->sceneInfo.tail = si;
-    if (info->sceneInfo.head == 0) {
-        info->sceneInfo.head = si;
-    }
-    info->sceneInfo.m_count++;
-    si->file = Mem.MemAllocString(Fp->wbuff);
 }
 
 void xCutscene(NUFPAR *Fp) {
@@ -240,26 +233,17 @@ void xCutscene(NUFPAR *Fp) {
 
     if (Lev != 0) {
         if (Lev->LevelCutscenes == 0) {
-            Lev->LevelCutscenes = CreateCutInfo(Mem);
+            Lev->LevelCutscenes = CreateObject<CutInfo>(Mem);
         }
         info = Lev->LevelCutscenes;
     } else {
         if (CutSceneManager::GlobalCutInfo == 0) {
-            CutSceneManager::GlobalCutInfo = CreateCutInfo(Mem);
+            CutSceneManager::GlobalCutInfo = CreateObject<CutInfo>(Mem);
         }
         info = CutSceneManager::GlobalCutInfo;
     }
-    csi = CreateCutSceneInfo(Mem);
-    csi->next = 0;
-    csi->prev = info->cutSceneInfo.tail;
-    if (info->cutSceneInfo.tail != 0) {
-        info->cutSceneInfo.tail->next = csi;
-    }
-    info->cutSceneInfo.tail = csi;
-    if (info->cutSceneInfo.head == 0) {
-        info->cutSceneInfo.head = csi;
-    }
-    info->cutSceneInfo.m_count++;
+    csi = CreateObject<CutSceneInfo>(Mem);
+    info->cutSceneInfo.Append(csi);
     NuFParGetWord(Fp);
     csi->name = Mem.MemAllocString(Fp->wbuff);
     scanning = 2;
@@ -294,17 +278,8 @@ void xCutscene(NUFPAR *Fp) {
                             }
                         }
                         if (ci == 0) {
-                            ci = CreateCharacterInfo(Mem);
-                            ci->next = 0;
-                            ci->prev = info->characterInfo.tail;
-                            if (info->characterInfo.tail != 0) {
-                                info->characterInfo.tail->next = ci;
-                            }
-                            info->characterInfo.tail = ci;
-                            if (info->characterInfo.head == 0) {
-                                info->characterInfo.head = ci;
-                            }
-                            info->characterInfo.m_count++;
+                            ci = CreateObject<CharacterInfo>(Mem);
+                            info->characterInfo.Append(ci);
                             ci->name = Mem.MemAllocString(csi->name);
                             ci->file = Mem.MemAllocString(Fp->wbuff);
 
@@ -320,17 +295,8 @@ void xCutscene(NUFPAR *Fp) {
                             }
                         }
                         if (si == 0) {
-                            si = CreateSceneInfo(Mem);
-                            si->next = 0;
-                            si->prev = info->sceneInfo.tail;
-                            if (info->sceneInfo.tail != 0) {
-                                info->sceneInfo.tail->next = si;
-                            }
-                            info->sceneInfo.tail = si;
-                            if (info->sceneInfo.head == 0) {
-                                info->sceneInfo.head = si;
-                            }
-                            info->sceneInfo.m_count++;
+                            si = CreateObject<SceneInfo>(Mem);
+                            info->sceneInfo.Append(si);
                             si->file = Mem.MemAllocString(File);
                         }
                         csi->sceneinfo = si;
@@ -1598,7 +1564,7 @@ void xLevel(NUFPAR *Fp) {
     signed char Masks[4];
     int i;
     int Indx;
-    int Pos;
+    int j;
 
     NuFParGetWord(Fp);
     char *CFGPath;
@@ -1694,31 +1660,27 @@ void xLevel(NUFPAR *Fp) {
         if (NuStrNICmp("STAGERULES", Fp->wbuff, -1) == 0) {
             Rules = NuFParGetInt(Fp);
         }
-        Pos = LevelSetInsertIndx;
         Indx = LevelsAvail->NumLevelsAvail;
-        if (Indx < 50) {
+        if (LevelsAvail->NumLevelsAvail < 50) {
             if (LevelSetInsert != 0) {
-                if (Indx > LevelsAvail->LevelSet[Pos].Indx) {
-                    do {
-                        LevelsAvail->LevelName[Indx] = LevelsAvail->LevelName[Indx - 1];
-                        LevelsAvail->RemapName[Indx] = LevelsAvail->RemapName[Indx - 1];
-                        LevelsAvail->LevelCFGPath[Indx] = LevelsAvail->LevelCFGPath[Indx - 1];
-                        LevelsAvail->Status[Indx] = LevelsAvail->Status[Indx - 1];
-                        LevelsAvail->RulesType[Indx] = Rules;
-                        Indx--;
-                    } while (Indx > LevelsAvail->LevelSet[Pos].Indx);
+                for (j = LevelsAvail->NumLevelsAvail; j > LevelsAvail->LevelSet[LevelSetInsertIndx].Indx; j--) {
+                    LevelsAvail->LevelName[j] = LevelsAvail->LevelName[j - 1];
+                    LevelsAvail->RemapName[j] = LevelsAvail->RemapName[j - 1];
+                    LevelsAvail->LevelCFGPath[j] = LevelsAvail->LevelCFGPath[j - 1];
+                    LevelsAvail->Status[j] = LevelsAvail->Status[j - 1];
+                    LevelsAvail->RulesType[j] = Rules;
                 }
-                LevelsAvail->RemapName[Indx] = RemapName;
-                LevelsAvail->LevelCFGPath[Indx] = CFGPath;
-                LevelsAvail->Status[Indx] = Status;
-                LevelsAvail->LevelName[Indx] = Name;
-                for (Pos++; Pos < LevelsAvail->NumLevelSets; Pos++) {
-                    LevelsAvail->LevelSet[Pos].Indx++;
+                LevelsAvail->LevelName[j] = Name;
+                LevelsAvail->RemapName[j] = RemapName;
+                LevelsAvail->LevelCFGPath[j] = CFGPath;
+                LevelsAvail->Status[j] = Status;
+                for (j = LevelSetInsertIndx + 1; j < LevelsAvail->NumLevelSets; j++) {
+                    LevelsAvail->LevelSet[j].Indx++;
                 }
                 LevelsAvail->NumLevelsAvail++;
             } else {
+                LevelsAvail->LevelName[LevelsAvail->NumLevelsAvail] = Name;
                 LevelsAvail->RemapName[LevelsAvail->NumLevelsAvail] = RemapName;
-                LevelsAvail->LevelName[Indx] = Name;
                 if (UnlockName != 0) {
                     LevelsAvail->UnlockBonusId[Indx] = ConvertNameToId(BossCDataNameList, UnlockName);
                 } else {

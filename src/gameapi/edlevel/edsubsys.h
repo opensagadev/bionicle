@@ -37,7 +37,7 @@ class EdSubSystem : public CSListLink<EdSubSystem> {
     virtual void Reset(VARIPTR &mem, VARIPTR &end) {
     }
 
-    virtual void Process(float frametime) {
+    virtual void Process() {
     }
 
     virtual void Render() {

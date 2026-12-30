@@ -501,14 +501,38 @@ static float gui_wide_y_6a7b74;
 static float gui_phys_w_607bb4 = 1.0f;
 static float gui_phys_h_607bb8 = 1.0f;
 
+/* Where the next window goes on a wide screen: 0 stretched, 1 centred, 2 left, 3 right. */
+inline void GUIMaker::SetWidescreenMode(int mode) {
+    m_CurrentWidescreenMode = mode;
+    switch (mode) {
+        case 0:
+            PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_4_3;
+            physicalDisplay.x = gui_wide_x_6a7b70;
+            break;
+        case 1:
+            PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_16_9;
+            physicalDisplay.x = gui_wide_x_6a7b70 + PhysToVirtualOffset_16_9;
+            break;
+        case 2:
+            PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_16_9;
+            physicalDisplay.x = gui_wide_x_6a7b70;
+            break;
+        case 3:
+            PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_16_9;
+            physicalDisplay.x = gui_wide_x_6a7b70 + PhysToVirtualOffset_16_9 * 2.0f;
+            break;
+    }
+}
+
 /* Debug override for the 16:9 offset; never set. */
 static float widescreen_offset_override;
 
 void GUIMaker::SetVirtualDisplaySize(float w, float h) {
     virtualDisplay.w = w;
     virtualDisplay.h = h;
-    PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_4_3 = physicalDisplay.w / w;
-    PhysToVirtualRatioWidth_16_9 = PhysToVirtualRatioWidth * 0.75f;
+    PhysToVirtualRatioWidth_4_3 = (physicalDisplay.w / w);
+    PhysToVirtualRatioWidth_16_9 = (physicalDisplay.w / w) * 0.75f;
+    PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_4_3;
     PhysToVirtualRatioHeight = physicalDisplay.h / h;
     PhysToVirtualOffset_16_9 = (physicalDisplay.w * 0.25f) * 0.5f;
     if (widescreen_offset_override > 0.0f) {
@@ -624,6 +648,8 @@ void GUIMaker::CloseAllWindowsImmediately(GUIWindow *except) {
 char *GUIMaker::guiTypeName[22] = {"done",      "action", "font",    "image",       "movie",     "icon",  "style",      "window",
                                    "text",      "button", "list",    "query",       "namedlist", "named", "windowlist", "actionlist",
                                    "querylist", "input",  "display", "interaction", "databank",  NULL};
+int use_analogue_stick_in_menus = 1;
+float PAD_DEAD_ZONE = 120.0f;
 
 int GUIMaker::GetTypeId(char *name) {
     int i = 0;
@@ -1133,7 +1159,18 @@ GUIWindow *GUIWindow::FindChild(char *tname) {
 }
 
 int GUIWindow::GetDepthFromParent() {
-    return GetDepthInline();
+    if (parent == NULL) {
+        return 0;
+    }
+    if (depth < 0) {
+        GUINamed *p = this;
+
+        depth = 0;
+        while ((p = p->prev) != NULL) {
+            depth++;
+        }
+    }
+    return depth;
 }
 
 void GUIWindowList::InsertWindow(GUIWindow *w) {
@@ -1214,7 +1251,7 @@ GUIStyle *GUIMaker::FindStyle(char *name) {
 GUIWindow *GUIMaker::FindWindowIncChildren(char *name) {
     for (int i = 0; i < m_DataBankCount; i++) {
         for (GUINamed *w = m_DataBank[i].windows.head; w != NULL; w = w->next) {
-            GUIWindow *found = ((GUIWindow *)w)->FindChildInline(name);
+            GUIWindow *found = ((GUIWindow *)w)->FindChild(name);
 
             if (found != NULL) {
                 return found;
@@ -1277,7 +1314,9 @@ void GUIWindow::SetState(STATE newState) {
                 if (q != NULL) {
                     int result;
 
-                    q->fn(this, &result, 0);
+                    VARIPTR dest;
+                    dest.s32 = &result;
+                    q->fn(this, dest, 0);
                     if (result != 0) {
                         if (newState == SELECTED || newState == DSELECTED) {
                             state = SELECTED;
@@ -1301,7 +1340,7 @@ void GUIWindow::SetState(STATE newState) {
 }
 
 void GUIWindow::OnActivate() {
-    if (FindQueryInline(Q_ICON) != NULL) {
+    if (GetQueryForType(Q_ICON, NULL) != NULL) {
         icon = NULL;
         icon_prev = NULL;
     } else if (icon != NULL) {
@@ -1325,7 +1364,7 @@ void GUIWindow::OnActivate() {
 }
 
 void GUIWindow::OnDeactivate() {
-    if (FindQueryInline(Q_ICON) != NULL) {
+    if (GetQueryForType(Q_ICON, NULL) != NULL) {
         icon = NULL;
         icon_prev = NULL;
     }
@@ -1559,7 +1598,7 @@ static __inline GUINamed *FindInList(GUINamedList *list, char *name) {
     return NULL;
 }
 
-static __forceinline GUIQuery *FindQueryInList(GUINamedList *list, char *name) {
+static GUIQuery *FindQueryInList(GUINamedList *list, char *name) {
     return (GUIQuery *)FindInList(list, name);
 }
 
@@ -1621,9 +1660,10 @@ void GUIButton::Draw() {
                 GUIQuery *q = owner->bolt_on_interaction->query[i];
 
                 if (q != NULL) {
-                    int *result = (int *)&tooltip[owner->state];
+                    VARIPTR result;
+                    result.voidptr = &tooltip[owner->state];
 
-                    q->fn(owner, result, owner->GetDepthInline());
+                    q->fn(owner, result, owner->GetDepthFromParent());
                 }
                 return;
             }
@@ -1800,7 +1840,7 @@ void GUIList::SetSelected(int index) {
     SetSelected((GUIWindow *)w);
 }
 
-__forceinline void GUIList::SetSelectedInline(int index) {
+void GUIList::SetSelectedInline(int index) {
     GUINamed *w;
 
     i_selected = index;
@@ -2090,7 +2130,9 @@ done:
 void GUIList::CreateDynamicEntries() {
     if (dynamic != NULL) {
         current_count = 0;
-        dynamic->fn(owner, &current_count, 0);
+        VARIPTR dest;
+        dest.s32 = &current_count;
+        dynamic->fn(owner, dest, 0);
         if (current_count < owner->childList.m_count) {
             while (current_count < owner->childList.m_count) {
                 GUIWindow *w = (GUIWindow *)owner->childList.tail;
@@ -2234,7 +2276,7 @@ void GUIMaker::DestroyWindow(GUIWindow *win) {
 }
 
 void GUIMaker::Backout(GUIWindow *caller, int count) {
-    GUIWindow *top = GetTopmostParentInline(caller);
+    GUIWindow *top = GetTopmostParent(caller);
     GUIWindow *prev = top->previous;
     if (prev != NULL) {
         if (count > 1 && count < 6) {
@@ -2375,8 +2417,10 @@ void GUIMaker::LoadDataSet(int set, VARIPTR *Pntr, VARIPTR *End, char *filename)
             DataSetLoaded(m_DataBankCurrent);
         }
     }
-    for (n = CurrentBank().fonts.head; n != NULL; n = n->next) {
+    n = CurrentBank().fonts.head;
+    while (n != NULL) {
         n->Load(set, Pntr, End);
+        n = n->next;
     }
     CurrentBank().LoadPakFiles();
     for (n = CurrentBank().images.head; n != NULL; n = n->next) {
@@ -2535,7 +2579,7 @@ focused:
     if (theGuiMaker->input.Press_DB(CANCEL) != 0.0f) {
         theGuiMaker->m_BackoutCaller = owner;
 
-        GUIWindow *top = theGuiMaker->GetTopmostParentInline(owner);
+        GUIWindow *top = theGuiMaker->GetTopmostParent(owner);
         if (top->previous != NULL && theGuiMaker->stop_sfx) {
             PlaySfx("SFX_MENUBACK", NULL);
         }
@@ -2604,11 +2648,13 @@ focused:
     }
     sel = owner->childList.head;
     if (sel != NULL) {
-        for (int i = 0; i < i_selected; i++) {
+        int i = 0;
+        while (i < i_selected) {
             sel = sel->next;
             if (sel == NULL) {
                 return;
             }
+            i++;
         }
         theGuiMaker->m_CurSelInList = ((GUIWindow *)sel)->GetDepthFromParent();
         for (GUIWindow *p = ((GUIWindow *)sel)->parent; p != NULL; p = p->parent) {
@@ -2778,7 +2824,7 @@ void GUIMaker::Process(float dt) {
             }
         }
         if (m_BackoutCaller != NULL) {
-            GUIWindow *top = GetTopmostParentInline(m_BackoutCaller);
+            GUIWindow *top = GetTopmostParent(m_BackoutCaller);
             GUIWindow *prev = top->previous;
 
             if (prev != NULL) {
@@ -2873,8 +2919,8 @@ void GUIWindow::Animate(float dt) {
             end = 2;
         }
         if (animtype == JUDDER) {
-            x = (NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ax[end]) + (t * ax[start]));
-            y = (NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ay[end]) + (t * ay[start]));
+            x = (float)((NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ax[end]) + (t * ax[start])));
+            y = (float)((NuRandFloat() * (1.0f - t) * 40.0f) + (((1.0f - t) * ay[end]) + (t * ay[start])));
         } else {
             x = ((1.0f - t) * ax[end]) + (t * ax[start]);
             y = ((1.0f - t) * ay[end]) + (t * ay[start]);
@@ -2927,59 +2973,66 @@ void GUIWindow::Render() {
 
     if (parent == NULL && theGuiMaker->m_Widescreen != 0) {
         if (flags & FLAG_WIDESCREEN_LEFT) {
-            theGuiMaker->m_CurrentWidescreenMode = 2;
-            theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
-            theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70;
+            theGuiMaker->SetWidescreenMode(2);
         } else if (flags & FLAG_WIDESCREEN_RIGHT) {
-            GUIMaker *pTheGuiMaker = theGuiMaker;
-            pTheGuiMaker->m_CurrentWidescreenMode = 3;
-            pTheGuiMaker->PhysToVirtualRatioWidth = pTheGuiMaker->PhysToVirtualRatioWidth_16_9;
-            pTheGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70 + pTheGuiMaker->PhysToVirtualOffset_16_9 * 2.0f;
+            theGuiMaker->SetWidescreenMode(3);
         } else if (flags & FLAG_WIDESCREEN_CENTRE) {
-            theGuiMaker->m_CurrentWidescreenMode = 1;
-            theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_16_9;
-            theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70 + theGuiMaker->PhysToVirtualOffset_16_9;
+            theGuiMaker->SetWidescreenMode(1);
         } else {
-            theGuiMaker->m_CurrentWidescreenMode = 0;
-            theGuiMaker->PhysToVirtualRatioWidth = theGuiMaker->PhysToVirtualRatioWidth_4_3;
-            theGuiMaker->physicalDisplay.x = gui_wide_x_6a7b70;
+            theGuiMaker->SetWidescreenMode(0);
         }
     }
-    q = FindQueryInline(Q_POSX);
+    q = GetQueryForType(Q_POSX, NULL);
     if (q != NULL) {
-        q->fn(this, &x, -1);
+        VARIPTR dest;
+        dest.f32 = &x;
+        q->fn(this, dest, -1);
     }
-    q = FindQueryInline(Q_POSY);
+    q = GetQueryForType(Q_POSY, NULL);
     if (q != NULL) {
-        q->fn(this, &y, -1);
+        VARIPTR dest;
+        dest.f32 = &y;
+        q->fn(this, dest, -1);
     }
-    q = FindQueryInline(Q_WIDTH);
+    q = GetQueryForType(Q_WIDTH, NULL);
     if (q != NULL) {
-        q->fn(this, &w, -1);
+        VARIPTR dest;
+        dest.f32 = &w;
+        q->fn(this, dest, -1);
     }
-    q = FindQueryInline(Q_HEIGHT);
+    q = GetQueryForType(Q_HEIGHT, NULL);
     if (q != NULL) {
-        q->fn(this, &h, -1);
+        VARIPTR dest;
+        dest.f32 = &h;
+        q->fn(this, dest, -1);
     }
-    q = FindQueryInline(Q_ANGLE);
+    q = GetQueryForType(Q_ANGLE, NULL);
     if (q != NULL) {
-        q->fn(this, &angle, -1);
+        VARIPTR dest;
+        dest.f32 = &angle;
+        q->fn(this, dest, -1);
     }
-    q = FindQueryInline(Q_ALPHA);
+    q = GetQueryForType(Q_ALPHA, NULL);
     if (q != NULL) {
-        q->fn(this, &alpha, -1);
+        VARIPTR dest;
+        dest.f32 = &alpha;
+        q->fn(this, dest, -1);
     }
-    q = FindQueryInline(Q_STYLE);
+    q = GetQueryForType(Q_STYLE, NULL);
     if (q != NULL) {
-        q->fn(this, &style[0], -1);
+        VARIPTR dest;
+        dest.voidptr = &style[0];
+        q->fn(this, dest, -1);
     }
     if (animdir >= 0.0f) {
-        q = FindQueryInline(Q_ICON);
+        q = GetQueryForType(Q_ICON, NULL);
         if (q != NULL) {
             GUIIcon *old = icon_prev;
 
             icon_prev = icon;
-            q->fn(this, &icon, -1);
+            VARIPTR dest;
+            dest.voidptr = &icon;
+            q->fn(this, dest, -1);
             if (icon != icon_prev) {
                 if (old != icon) {
                     if (icon != NULL && icon->image != NULL) {
@@ -3296,10 +3349,12 @@ void GUIText::Draw() {
 
     param = 0;
     q = owner->GetQueryForType(Q_TEXT, &param);
-    mw = owner->w;
     if (q != NULL) {
-        q->fn(owner, &wtext, param);
+        VARIPTR dest;
+        dest.voidptr = &wtext;
+        q->fn(owner, dest, param);
     }
+    mw = owner->w;
     txt = wtext;
     mh = owner->h;
     s = owner->style[owner->state];
@@ -3403,7 +3458,7 @@ void GUIText::Draw() {
                         break;
                 }
                 total = total - lineStep;
-                top = theGuiMaker->GetTopmostParentInline(owner);
+                top = theGuiMaker->GetTopmostParent(owner);
                 if (1 == owner->state) {
                     theGuiMaker->DrawText(x, y, origin, colour, cur, s, mw, mh, &top->textPixelsWide);
                 } else {
@@ -3685,8 +3740,8 @@ void GUIMaker::DrawText(float x, float y, int origin, NUCOLOUR32 c, NUWCHAR *fmt
         float oy;
 
         max_width = s->outline + s->outline;
-        ox = max_width / virtualDisplay.w;
-        oy = max_width / virtualDisplay.h;
+        ox = (float)(max_width / virtualDisplay.w);
+        oy = (float)(max_width / virtualDisplay.h);
         NuQFntSetColour((NUQFNT *)s->font->qfnt, (s->outlineColour & 0xffffff) | alpha24);
         NuQFntMove((NUQFNT *)s->font->qfnt, ox + x, oy + y, 0.0f);
         NuQFntPrintW((NUQFNT *)s->font->qfnt, gui_text_buf_6a7348);
@@ -3762,8 +3817,8 @@ float GUIMaker::DrawChar(float x, float y, int origin, NUCOLOUR32 c, NUWCHAR *fm
         }
         if (s->outline > 0.0f) {
             ox = s->outline + s->outline;
-            oy = ox / virtualDisplay.w;
-            ox = ox / virtualDisplay.h;
+            oy = (float)(ox / virtualDisplay.w);
+            ox = (float)(ox / virtualDisplay.h);
             NuQFntSetColour((NUQFNT *)s->font->qfnt, (s->outlineColour & 0xffffff) | (alpha << 24));
             ty = ox + y;
             tx = oy + x;
@@ -3804,8 +3859,7 @@ void GUIMaker::Render() {
         NuRndrPushCoordMode(gui_coord_mode_607bb0);
         int ws = gui_widescreen_607bbc;
         if (ws >= 0) {
-            m_Widescreen = ws;
-            m_WideMultiplier = ws != 0 ? 0.75f : 1.0f;
+            SetWidescreen(ws);
         }
         wide_x = gui_wide_x_6a7b70;
         physicalDisplay.y = gui_wide_y_6a7b74;
@@ -3815,9 +3869,7 @@ void GUIMaker::Render() {
         SetVirtualDisplaySize(virtualDisplay.w, virtualDisplay.h);
         theGuiMaker->currentDisplay.ix = 0;
         theGuiMaker->currentDisplay.Push(virtualDisplay);
-        m_CurrentWidescreenMode = 0;
-        PhysToVirtualRatioWidth = PhysToVirtualRatioWidth_4_3;
-        physicalDisplay.x = wide_x;
+        SetWidescreenMode(0);
         for (i = 0; i < m_ActiveWindowCount; i++) {
             if (m_ActiveWindowList[i] != NULL) {
                 m_ActiveWindowList[i]->Render();
@@ -3901,10 +3953,6 @@ GUIMaker::GUIMaker() {
         string_table_files[i].label = NULL;
         string_table_files[i].language = NULL;
     }
-    physicalDisplay.x = -1.0f;
-    physicalDisplay.y = -1.0f;
-    physicalDisplay.w = 2.0f;
-    physicalDisplay.h = 2.0f;
     button_config = 0;
     virtualDisplay.x = 0.0f;
     virtualDisplay.y = 0.0f;
@@ -3912,6 +3960,10 @@ GUIMaker::GUIMaker() {
     virtualDisplay.h = 480.0f;
     virtualDisplay.a = 1.0f;
     virtualDisplay.s = 1.0f;
+    physicalDisplay.x = -1.0f;
+    physicalDisplay.y = -1.0f;
+    physicalDisplay.w = 2.0f;
+    physicalDisplay.h = 2.0f;
     physicalDisplay.a = 1.0f;
     physicalDisplay.s = 1.0f;
     currentDisplay.ix = 0;
@@ -4062,18 +4114,26 @@ GUIWindow *GUIWindow::ContainsRotRectPoint(float px, float py, int *depth) {
         gui_rotrect_corners_6a7b50[i * 2] = points[i][0];
         gui_rotrect_corners_6a7b50[(i * 2) + 1] = points[i][1];
     }
-    for (i = 0; i < 4; i++) {
-        sides[i][0] = points[(i + 1) % 4][0] - points[i][0];
-        sides[i][1] = points[(i + 1) % 4][1] - points[i][1];
-    }
+    sides[0][0] = points[1][0] - points[0][0];
+    sides[0][1] = points[1][1] - points[0][1];
+    sides[1][0] = points[2][0] - points[1][0];
+    sides[1][1] = points[2][1] - points[1][1];
+    sides[2][0] = points[3][0] - points[2][0];
+    sides[2][1] = points[3][1] - points[2][1];
+    sides[3][0] = points[0][0] - points[3][0];
+    sides[3][1] = points[0][1] - points[3][1];
     for (i = 0; i < 4; i++) {
         normals[i][0] = -sides[i][1];
         normals[i][1] = sides[i][0];
     }
-    for (i = 0; i < 4; i++) {
-        corners[i][0] = px - points[i][0];
-        corners[i][1] = py - points[i][1];
-    }
+    corners[0][0] = px - points[0][0];
+    corners[0][1] = py - points[0][1];
+    corners[1][0] = px - points[1][0];
+    corners[1][1] = py - points[1][1];
+    corners[2][0] = px - points[2][0];
+    corners[2][1] = py - points[2][1];
+    corners[3][0] = px - points[3][0];
+    corners[3][1] = py - points[3][1];
     for (i = 0; i < 4; i++) {
         result[i] = (normals[i][0] * corners[i][0]) + (normals[i][1] * corners[i][1]);
     }

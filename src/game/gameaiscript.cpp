@@ -28,6 +28,7 @@ extern "C" {
 #include "game/player.h"
 #include "game/profile.h"
 #include "game/scenemgr.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 #include "game/soundmgr.h"
 #include "game/frontend.h"
 #include "game/gameai.h"
@@ -368,13 +369,12 @@ static float Condition_HitTargetHealth(AISYS *aisys, AISCRIPTPROCESS *processor,
 }
 
 static float Condition_CanReachPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char *arg, void *varg) {
-    AIPATHINFO aipathinfo;
     AIPATHINFO *playerpathinfo;
 
     if (ai != NULL && ai->apiobj != NULL && aisys != NULL && aisys->player != NULL && aisys->player->ai != NULL) {
         playerpathinfo = &aisys->player->ai->pathinfo;
-        AIPATHINFO *mypathinfo = &ai->pathinfo;
-        aipathinfo = *mypathinfo;
+        AIPATHINFO aipathinfo;
+        aipathinfo = ai->pathinfo;
         if (playerpathinfo->path == NULL || aipathinfo.path == NULL || playerpathinfo->path != aipathinfo.path) {
             memset(&aipathinfo, 0, sizeof(aipathinfo));
             aipathinfo.path = playerpathinfo->path;
@@ -2281,18 +2281,17 @@ extern VuVecData v010;
 
 static int Action_VisorakSpawnRandomNormal(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init,
                                            float dt) {
-    VuVec v;
-    TerrainCharacter *tc;
+    Creature *cr;
 
-    if (ai != NULL && ai->apiobj != NULL && ai->apiobj->objptr != NULL && init) {
-        tc = TERRCHAR(AI_CREATURE(ai));
-        v.Set(0.0f, 0.0f, 1.0f);
+    if (ai != NULL && ai->apiobj != NULL && AI_CREATURE(ai) != NULL && init) {
+        cr = AI_CREATURE(ai);
+        VuVec v(0.0f, 0.0f, 1.0f);
         NuVecRotateY((NUVEC *)&v, (NUVEC *)&v, NuRandInt());
-        tc->Upwards = v;
-        TC_ROW(tc, 1) = v;
-        TC_ROW(tc, 2) = -V010;
-        NuVecCross((NUVEC *)&v, (NUVEC *)&TC_ROW(tc, 1), (NUVEC *)&TC_ROW(tc, 2));
-        TC_ROW(tc, 0) = v;
+        TERRCHAR(cr)->Upwards = v;
+        TC_ROW(TERRCHAR(cr), 1) = v;
+        TC_ROW(TERRCHAR(cr), 2) = -V010;
+        NuVecCross((NUVEC *)&v, (NUVEC *)&TC_ROW(TERRCHAR(cr), 1), (NUVEC *)&TC_ROW(TERRCHAR(cr), 2));
+        TC_ROW(TERRCHAR(cr), 0) = v;
         return 1;
     }
     return 1;
@@ -2964,18 +2963,20 @@ static int Action_BohrokFlyingAttack(AISYS *aisys, AISCRIPTPROCESS *processor, A
     if (ai == NULL || ai->apiobj == NULL || (cr = AI_CREATURE(ai)) == NULL) {
         return 1;
     }
+    unsigned char &mode = processor->action_data1;
+    float &firedelay = processor->action_data5;
     if (init) {
-        processor->action_data1 = 0;
-        processor->action_data5 = 0.0f;
+        mode = 0;
+        firedelay = 0.0f;
         for (i = 0; i < nparams; i++) {
             if (NuStrICmp(params[i], "trackopponent") == 0) {
-                processor->action_data1 |= 1;
+                mode |= 1;
             } else {
                 c = NuStrIStr(params[i], "delaytime");
                 if (c != NULL) {
-                    processor->action_data5 = AIParamToFloatEx(ai, &ai->processor, c + 10);
+                    firedelay = AIParamToFloatEx(ai, &ai->processor, c + 10);
                 } else if (NuStrICmp(params[i], "once") == 0) {
-                    processor->action_data1 |= 2;
+                    mode |= 2;
                 }
             }
         }
@@ -2983,7 +2984,7 @@ static int Action_BohrokFlyingAttack(AISYS *aisys, AISCRIPTPROCESS *processor, A
     }
     if (ai->opponent != NULL && ai->opponent->ai != NULL && (opponent = (Creature *)ai->opponent->objptr) != NULL) {
         ai->facepos = &opponent->ApiPos;
-        if (processor->action_data1 & 1) {
+        if (mode & 1) {
             cr->CruisingHeight = opponent->GetPos().y;
             cr->MovementMode = 3;
         }
@@ -2991,9 +2992,9 @@ static int Action_BohrokFlyingAttack(AISYS *aisys, AISCRIPTPROCESS *processor, A
             cr->CPad.attacks = 1;
         }
         processor->action_timer -= dt;
-        if (processor->action_timer < -processor->action_data5) {
+        if (processor->action_timer < -firedelay) {
             processor->action_timer = 0.0f;
-            if (processor->action_data1 & 2) {
+            if (mode & 2) {
                 return 1;
             }
         }
@@ -3527,25 +3528,18 @@ static int Action_HideFromPlayer(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
 static float preseek_timeout;
 
 static int Action_PlayCutscene(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
-    instNUGCUTSCENE *icut;
-    int stop;
-    float rate;
-    int i;
     char *c;
     char *name;
-    char *sfxname;
+    int i = 0;
+    int stop = 0;
+    float rate = 30.0f;
     unsigned char &iFlags = processor->action_data2;
-    int dummycut;
     float &levelend = processor->action_data4;
-    int cut_none;
+    char *sfxname = NULL;
+    int dummycut = 0;
+    instNUGCUTSCENE *icut = NULL;
+    int cut_none = 0;
 
-    i = 0;
-    stop = 0;
-    rate = 30.0f;
-    sfxname = NULL;
-    dummycut = 0;
-    icut = NULL;
-    cut_none = 0;
     if (Game.GenFlags[0x77] == 0) {
         if (init) {
             preseek_timeout = 0.0f;
@@ -4190,10 +4184,14 @@ static int Action_FollowSpline3d(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
     VuVec vSplinePos;
     BIOSPLINE *spline;
 
-    if (ai == NULL || ai->apiobj == NULL || (obj = AI_CREATURE(ai)) == NULL) {
+    if (ai == NULL || ai->apiobj == NULL) {
         return 1;
     }
+    obj = AI_CREATURE(ai);
     float &splineprogress = processor->action_data4;
+    if (obj == NULL) {
+        return 1;
+    }
     spline = obj->FollowingSpline;
     if (init) {
         if (spline == NULL) {
@@ -4213,12 +4211,11 @@ static int Action_FollowSpline3d(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
         DrawDebugSphere3(&vSplinePos, 1.0f, 0x8000, 1, 2, 2500.0f);
         splineprogress = MoveAlongSpline(spline, splineprogress, AIFloat_600a04);
         FindBestSplinePoint(spline, splineprogress, &vMovePos, 0);
+        VuVec vMoveDelta;
+        vMoveDelta = vMovePos - vCurrentPos;
         VuVec &up = TERRCHAR(obj)->Upwards;
-        float d = (vMovePos - vCurrentPos).Dot(up);
-        vMovePos -= d * up;
-        obj->ai_movep.x = vMovePos.x;
-        obj->ai_movep.y = vMovePos.y;
-        obj->ai_movep.z = vMovePos.z;
+        vMovePos -= ((vMoveDelta.z * up.z) + (vMoveDelta.y * up.y) + (vMoveDelta.x * up.x)) * up;
+        *(NUVEC *)&obj->ai_movep = *(NUVEC *)&vMovePos;
         DrawDebugSphere3(&vMovePos, 1.0f, 0x808080, 1, 2, 2500.0f);
         DrawDebugSphere3(&vCurrentPos, 1.0f, 0x800080, 1, 2, 2500.0f);
         return 0;
@@ -4356,32 +4353,32 @@ static int Action_JumpAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET 
     float &charge_time = processor->action_data4;
     float &quit_time = processor->action_data5;
     int finished = 0;
-    VuVec pos;
     VuVec dv;
+    VuVec pos;
     Creature *opponent;
-    float fMag;
 
     if (init) {
         if (ai->opponent == NULL || ai->opponent->ai == NULL || (opponent = (Creature *)ai->opponent->objptr) == NULL) {
             return 1;
         }
-        dv = (opponent->m_IsPlayer ? TheDownloadManager->Face.facePos : TC_ROW(TERRCHAR(opponent), 3)) - TC_ROW(TERRCHAR(cr), 3);
-        fMag = VuVecMagnitude(&dv);
-        NuVecNorm((NUVEC *)&dv, (NUVEC *)&dv);
-        dv.w = 1.0f;
+        if (opponent->m_IsPlayer) {
+            dv = TheDownloadManager->Face.facePos - TC_ROW(TERRCHAR(cr), 3);
+        } else {
+            dv = TC_ROW(TERRCHAR(opponent), 3) - TC_ROW(TERRCHAR(cr), 3);
+        }
+        float fMag;
+        dv.MagnitudeFwd(fMag);
+        dv.NormaliseFwd();
         if (!CREATURE_AI(opponent)->pathinfo.onpath) {
             return 1;
         }
         if (fMag < cr->cdata->ChargeAttack.Range) {
-            target_pos.x = ((NUVEC *)&TheDownloadManager->Face.facePos)->x;
-            target_pos.y = ((NUVEC *)&TheDownloadManager->Face.facePos)->y;
-            target_pos.z = ((NUVEC *)&TheDownloadManager->Face.facePos)->z;
-            cr->JumpToPos = &target_pos;
+            target_pos = *(NUVEC *)&TheDownloadManager->Face.facePos;
         } else {
             pos = TC_ROW(TERRCHAR(cr), 3) + dv * cr->cdata->ChargeAttack.Range;
             target_pos = *(NUVEC *)&pos;
-            cr->JumpToPos = &target_pos;
         }
+        cr->JumpToPos = &target_pos;
         charge_time = NuRandFloat() + cr->cdata->ChargeAttack.PauseTime + Game.LevelTime;
         quit_time = charge_time + 5.0f;
         cr->LastTouched = NULL;
@@ -4412,6 +4409,7 @@ static int Action_JumpAttack(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET 
         finished = 1;
     }
     if (Game.GenFlags[12] != 0) {
+        VuVec pos;
         *(NUVEC *)&pos = target_pos;
         int colour = NuRandInt();
         DrawDebugSphere3(&pos, 1.0f, colour, 0, 2, 2500.0f);
@@ -4570,7 +4568,9 @@ static int Action_VisorakAttackShort(AISYS *aisys, AISCRIPTPROCESS *processor, A
                     if ((processor->action_data1 & 3) == 0) {
                         ai->clockwise ^= 1;
                         if (NuRandFloat() < processor->action_data5) {
-                            if ((processor->action_data2 & 2) != 0 || ((processor->action_data2 & 1) != 0 && NuRandFloat() < 0.5f)) {
+                            if ((processor->action_data2 & 2) != 0) {
+                                cr->CPad.jump = 1;
+                            } else if ((processor->action_data2 & 1) != 0 && NuRandFloat() < 0.5f) {
                                 cr->CPad.jump = 1;
                             }
                             processor->action_timer = 0.5f;
@@ -4818,141 +4818,145 @@ static int Action_MoveToLocator(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACK
     int clear_jump;
     Creature *cr;
 
-    if (ai != NULL && ai->apiobj != NULL && (cr = AI_CREATURE(ai)) != NULL && ai->pathinfo.path != NULL && ai->pathinfo.cnx != NULL) {
-        if (init) {
-            processor->action_data1 = 0;
-            processor->action_data3 = ai->locator;
-            processor->action_data4 = Game.LevelTime + 30.0f;
-            if (nparams != 0) {
-                for (i = 0; i < nparams; i++) {
-                    if (AIActionParseSpeedFn == NULL || !((int (*)(char *, unsigned char *))AIActionParseSpeedFn)(params[i], &ai->speed)) {
-                        if (NuStrIStr(params[i], "name") == NULL && NuStrIStr(params[i], "teleport") == NULL) {
-                            if (NuStrIStr(params[i], "personal") != NULL) {
-                                personal = 1;
-                            } else if (NuStrIStr(params[i], "indexed") != NULL) {
-                                indexed = 1;
-                            } else if ((c = NuStrIStr(params[i], "random")) != NULL) {
-                                numrandom = (int)AIParamToFloatEx(ai, processor, c + 7);
-                            } else if ((c = NuStrIStr(params[i], "waittime")) != NULL) {
-                                processor->action_timer = AIParamToFloatEx(ai, processor, c + 9);
-                            } else if ((c = NuStrIStr(params[i], "mintime")) != NULL) {
-                                min = AIParamToFloatEx(ai, processor, c + 8);
-                            } else if ((c = NuStrIStr(params[i], "maxtime")) != NULL) {
-                                max = AIParamToFloatEx(ai, processor, c + 8);
-                            } else if ((c = NuStrIStr(params[i], "timeout")) != NULL) {
-                                dist = AIParamToFloatEx(ai, processor, c + 8);
-                                if (dist > 0.0f) {
-                                    processor->action_data4 = Game.LevelTime + dist;
-                                } else {
-                                    processor->action_data4 = -1.0f;
-                                }
-                            } else if (NuStrICmp(params[i], "on_ground") == 0) {
-                                processor->action_data1 |= 1;
-                            } else if (NuStrICmp(params[i], "xz_rangecheck") == 0) {
-                                processor->action_data1 |= 2;
-                            } else if (NuStrICmp(params[i], "face_opponent") == 0) {
-                                processor->action_data1 |= 4;
+    if (ai == NULL || ai->apiobj == NULL || (cr = AI_CREATURE(ai)) == NULL || ai->pathinfo.path == NULL || ai->pathinfo.cnx == NULL) {
+        return 1;
+    }
+
+    if (init) {
+        processor->action_data1 = 0;
+        processor->action_data3 = ai->locator;
+        processor->action_data4 = Game.LevelTime + 30.0f;
+        if (nparams != 0) {
+            for (i = 0; i < nparams; i++) {
+                if (AIActionParseSpeedFn == NULL || !((int (*)(char *, unsigned char *))AIActionParseSpeedFn)(params[i], &ai->speed)) {
+                    if (NuStrIStr(params[i], "name") == NULL && NuStrIStr(params[i], "teleport") == NULL) {
+                        if (NuStrIStr(params[i], "personal") != NULL) {
+                            personal = 1;
+                        } else if (NuStrIStr(params[i], "indexed") != NULL) {
+                            indexed = 1;
+                        } else if ((c = NuStrIStr(params[i], "random")) != NULL) {
+                            numrandom = (int)AIParamToFloatEx(ai, processor, c + 7);
+                        } else if ((c = NuStrIStr(params[i], "waittime")) != NULL) {
+                            processor->action_timer = AIParamToFloatEx(ai, processor, c + 9);
+                        } else if ((c = NuStrIStr(params[i], "mintime")) != NULL) {
+                            min = AIParamToFloatEx(ai, processor, c + 8);
+                        } else if ((c = NuStrIStr(params[i], "maxtime")) != NULL) {
+                            max = AIParamToFloatEx(ai, processor, c + 8);
+                        } else if ((c = NuStrIStr(params[i], "timeout")) != NULL) {
+                            dist = AIParamToFloatEx(ai, processor, c + 8);
+                            if (dist > 0.0f) {
+                                processor->action_data4 = Game.LevelTime + dist;
                             } else {
-                                ai->goalrange = AIParamToFloatEx(ai, processor, params[i]);
+                                processor->action_data4 = -1.0f;
                             }
+                        } else if (NuStrICmp(params[i], "on_ground") == 0) {
+                            processor->action_data1 |= 1;
+                        } else if (NuStrICmp(params[i], "xz_rangecheck") == 0) {
+                            processor->action_data1 |= 2;
+                        } else if (NuStrICmp(params[i], "face_opponent") == 0) {
+                            processor->action_data1 |= 4;
                         } else {
-                            i++;
-                            if (i < nparams) {
-                                if (indexed && ai->apiobj->player_id != -1) {
-                                    sprintf(name, "%s_%d", params[i], (int)ai->apiobj->player_id);
-                                } else if (personal && ai->apiobj->name != NULL) {
-                                    sprintf(name, "%s_%s", params[i], ai->apiobj->name);
-                                } else if (numrandom != 0) {
-                                    sprintf(name, "%s_%d", params[i], NuRandInt() % numrandom);
-                                } else {
-                                    sprintf(name, params[i]);
-                                }
-                                processor->action_data3 = AIPathFindLocator(aisys, name);
+                            ai->goalrange = AIParamToFloatEx(ai, processor, params[i]);
+                        }
+                    } else {
+                        i++;
+                        if (i < nparams) {
+                            if (indexed && ai->apiobj->player_id != -1) {
+                                sprintf(name, "%s_%d", params[i], (int)ai->apiobj->player_id);
+                            } else if (personal && ai->apiobj->name != NULL) {
+                                sprintf(name, "%s_%s", params[i], ai->apiobj->name);
+                            } else if (numrandom != 0) {
+                                sprintf(name, "%s_%d", params[i], NuRandInt() % numrandom);
+                            } else {
+                                sprintf(name, params[i]);
                             }
-                            if (NuStrIStr(params[i - 1], "teleport") != NULL) {
-                                locator = (AILOCATOR *)processor->action_data3;
-                                if (locator == NULL) {
-                                    return 1;
-                                }
-                                Creature *tcr = AI_CREATURE(ai);
-                                if (tcr != NULL) {
-                                    VuVec tmp((float *)&locator->pos);
-                                    TERRCHAR(tcr)->SetPos(tmp);
-                                    return 1;
-                                }
-                                ai->apiobj->pos = locator->pos;
+                            processor->action_data3 = AIPathFindLocator(aisys, name);
+                        }
+                        if (NuStrIStr(params[i - 1], "teleport") != NULL) {
+                            locator = (AILOCATOR *)processor->action_data3;
+                            if (locator == NULL) {
                                 return 1;
                             }
-                        }
-                    }
-                }
-            }
-            if (processor->action_timer == 0.0f) {
-                if (min == 0.0f || max == 0.0f) {
-                    processor->action_timer = 0.01f;
-                } else {
-                    processor->action_timer = (max - min) * NuRandFloat() + min;
-                }
-            }
-            locator = (AILOCATOR *)processor->action_data3;
-            if (locator != NULL && (AI_CREATURE(ai)->cdata->BossKamikazee == 0 || locator->pathinfo.onpath)) {
-                AIMoveInstruction(ai, &locator->pos, 0.0f, &locator->pathinfo, 1, ai->goalrange);
-                processor->action_pos.x = 0.0f;
-                processor->action_pos.y = 0.0f;
-                processor->action_pos.z = 1.0f;
-                NuVecRotateY(&processor->action_pos, &processor->action_pos, locator->roty);
-                NuVecAdd(&processor->action_pos, &processor->action_pos, &locator->pos);
-                return 0;
-            }
-        } else {
-            cr->CPad.strafe = 1;
-            locator = (AILOCATOR *)processor->action_data3;
-            if (locator != NULL) {
-                AIMoveInstruction(ai, &locator->pos, 0.0f, &locator->pathinfo, 1, ai->goalrange);
-                if ((processor->action_data1 & 4) != 0 && ai->opponent != NULL) {
-                    ai->facepos = &ai->opponent->pos;
-                }
-                if ((processor->action_data1 & 1) == 0 || ai->apiobj->ground != 0) {
-                    if ((processor->action_data1 & 2) != 0) {
-                        dist = NuVecXZDistSqr(&ai->aipos, &locator->pos, &dp);
-                    } else {
-                        dist = NuVecDistSqr(&ai->aipos, &locator->pos, &dp);
-                    }
-                    goalrange = ai_moveradius + ai->goalrange;
-                    if (dist < goalrange * goalrange) {
-                        if ((processor->action_data1 & 4) == 0 || ai->opponent == NULL) {
-                            ai->facepos = &processor->action_pos;
-                        }
-                        if (!(processor->action_timer > 0.0f)) {
+                            Creature *tcr = AI_CREATURE(ai);
+                            if (tcr != NULL) {
+                                VuVec tmp((float *)&locator->pos);
+                                TERRCHAR(tcr)->SetPos(tmp);
+                            } else {
+                                ai->apiobj->pos = locator->pos;
+                            }
                             return 1;
                         }
-                        processor->action_timer = processor->action_timer - dt;
-                        if (processor->action_timer < 0.0f) {
-                            processor->action_timer = 0.0f;
-                        }
                     }
-                }
-                clear_jump = 0;
-                if (CREATURE_APIOBJ(cr)->stuck_time > 5.0f) {
-                    clear_jump = 1;
-                }
-                if ((processor->action_data4 > 0.0f && processor->action_data4 < Game.LevelTime) || clear_jump == 1) {
-                    cr->ContextMove = 0;
-                    cr->ContextStage = 0;
-                } else {
-                    return 0;
                 }
             }
         }
-        return 1;
+        if (processor->action_timer == 0.0f) {
+            if (min == 0.0f || max == 0.0f) {
+                processor->action_timer = 0.01f;
+            } else {
+                processor->action_timer = (max - min) * NuRandFloat() + min;
+            }
+        }
+        locator = (AILOCATOR *)processor->action_data3;
+        if (locator != NULL && (AI_CREATURE(ai)->cdata->BossKamikazee == 0 || locator->pathinfo.onpath)) {
+            AIMoveInstruction(ai, &locator->pos, 0.0f, &locator->pathinfo, 1, ai->goalrange);
+            processor->action_pos.x = 0.0f;
+            processor->action_pos.y = 0.0f;
+            processor->action_pos.z = 1.0f;
+            NuVecRotateY(&processor->action_pos, &processor->action_pos, locator->roty);
+            NuVecAdd(&processor->action_pos, &processor->action_pos, &locator->pos);
+            return 0;
+        }
+    } else {
+        cr->CPad.strafe = 1;
+        locator = (AILOCATOR *)processor->action_data3;
+        if (locator == NULL) {
+            return 1;
+        }
+        {
+            AIMoveInstruction(ai, &locator->pos, 0.0f, &locator->pathinfo, 1, ai->goalrange);
+            if ((processor->action_data1 & 4) != 0 && ai->opponent != NULL) {
+                ai->facepos = &ai->opponent->pos;
+            }
+            if ((processor->action_data1 & 1) == 0 || ai->apiobj->ground != 0) {
+                if ((processor->action_data1 & 2) != 0) {
+                    dist = NuVecXZDistSqr(&ai->aipos, &locator->pos, &dp);
+                } else {
+                    dist = NuVecDistSqr(&ai->aipos, &locator->pos, &dp);
+                }
+                goalrange = ai_moveradius + ai->goalrange;
+                if (dist < goalrange * goalrange) {
+                    if ((processor->action_data1 & 4) == 0 || ai->opponent == NULL) {
+                        ai->facepos = &processor->action_pos;
+                    }
+                    if (!(processor->action_timer > 0.0f)) {
+                        return 1;
+                    }
+                    processor->action_timer = processor->action_timer - dt;
+                    if (processor->action_timer < 0.0f) {
+                        processor->action_timer = 0.0f;
+                    }
+                }
+            }
+            clear_jump = 0;
+            if (CREATURE_APIOBJ(cr)->stuck_time > 5.0f) {
+                clear_jump = 1;
+            }
+            if ((processor->action_data4 > 0.0f && processor->action_data4 < Game.LevelTime) || clear_jump == 1) {
+                cr->ContextMove = 0;
+                cr->ContextStage = 0;
+                return 1;
+            }
+            return 0;
+        }
     }
     return 1;
 }
 
 static int Action_FollowSpline(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
-    VuVec pnt;
     VuVec pos;
+    VuVec pnt;
     char *c;
     char *name;
     int i;
@@ -4988,8 +4992,9 @@ static int Action_FollowSpline(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKE
         name = (char *)processor->action_data3;
         {
             VuVec dv = cr->GetFootPos();
-            pos = dv - ((BIOSPLINE *)cr->aispline)->Points[splineix];
+            pos = dv;
         }
+        pos = pos - ((BIOSPLINE *)cr->aispline)->Points[splineix];
         if (pos.x * pos.x + pos.y * pos.y + pos.z * pos.z < range * range) {
             splineix++;
             if (splineix >= ((BIOSPLINE *)cr->aispline)->NumPoints) {
@@ -5252,7 +5257,7 @@ static __inline float FAbsCopy(float f) {
  * action_data5 fire interval, action_timer the countdown to the next shot). */
 static int Action_EngageOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     Creature *cr;
-    Creature *opponent;
+    Creature *opponent = NULL;
     NUVEC dp;
     float dist;
     float mover;
@@ -5346,7 +5351,10 @@ static int Action_EngageOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
             flags |= 0x20;
         }
     }
-    if (ai->opponent == NULL || ai->opponent->ai == NULL || (opponent = (Creature *)ai->opponent->objptr) == NULL) {
+    if (opponent == NULL && ai->opponent != NULL && ai->opponent->ai != NULL) {
+        opponent = (Creature *)ai->opponent->objptr;
+    }
+    if (opponent == NULL) {
         return 1;
     }
     dist = NuVecDistSqr(&ai->apiobj->pos, &opponent->ApiPos, &dp);
@@ -5374,26 +5382,25 @@ static int Action_EngageOpponent(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
     }
     if (ai->goalrange == 0.0f || los) {
         goalrange = ai->goalrange;
-        if (goalrange == 0.0f) {
-            ai->facepos = &opponent->ApiPos;
-            goto timer;
-        }
     } else {
         goalrange = 0.1f;
     }
-    mover = goalrange < CREATURE_AI(opponent)->mover ? goalrange : CREATURE_AI(opponent)->mover;
-    if (dist < (goalrange - AIFloat_6009e4) * (goalrange - AIFloat_6009e4)) {
-        AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 2, goalrange);
-        ai->speed = ~(flags >> 5) & 1;
-    } else if (dist > (AIFloat_6009e4 + goalrange) * (AIFloat_6009e4 + goalrange) && !(flags & 2)) {
-        AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 1, goalrange);
-        ai->speed = (flags >> 4) & 1;
-    } else if (flags & 8) {
-        AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 3, goalrange);
-        ai->speed = (flags >> 4) & 1;
-        cr->CPad.strafe = 1;
+    if (goalrange == 0.0f) {
+        ai->facepos = &opponent->ApiPos;
+    } else {
+        mover = goalrange < CREATURE_AI(opponent)->mover ? goalrange : CREATURE_AI(opponent)->mover;
+        if (dist < (goalrange - AIFloat_6009e4) * (goalrange - AIFloat_6009e4)) {
+            AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 2, goalrange);
+            ai->speed = ~(flags >> 5) & 1;
+        } else if (dist > (AIFloat_6009e4 + goalrange) * (AIFloat_6009e4 + goalrange) && !(flags & 2)) {
+            AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 1, goalrange);
+            ai->speed = (flags >> 4) & 1;
+        } else if (flags & 8) {
+            AIMoveInstruction(ai, &CREATURE_AI(opponent)->pathpos, mover, &CREATURE_AI(opponent)->pathinfo, 3, goalrange);
+            ai->speed = (flags >> 4) & 1;
+            cr->CPad.strafe = 1;
+        }
     }
-timer:
     processor->action_timer = processor->action_timer - dt;
     if (opponent->ApiDead == 0) {
         if (flags & 0x40) {
@@ -6549,47 +6556,37 @@ static int Action_CreatureSet(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET
 static int Action_CreateCreatures(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
     int i;
     int j;
+    int groupsize;
     int min = -1;
     int max = -1;
-    int ntypes;
-    int grouped;
-    int num_to_create;
-    int set_on_surface;
+    int ntypes = 0;
+    int grouped = 1;
+    int num_to_create = 1;
+    int set_on_surface = 1;
     unsigned char types[10];
     unsigned char type;
     AILOCATOR *locator;
+    AILOCATOR *start_locator;
     AILOCATOR *locators[32] = {0};
     AiLocatorGroup *locator_group;
-    int nlocators;
+    int nlocators = 0;
     char *c;
     char scriptname[64] = "default";
-    int creature_set;
+    char creature_set = 0;
     AIGROUP *group;
-    int nacross;
-    float xspacing;
-    float zspacing;
+    int nacross = 2;
+    float xspacing = 0.8f;
+    float zspacing = 0.8f;
+    AIPATHINFO *pathinfo = NULL;
     NUVEC startpos;
     int roty;
     NUVEC offset = {0.0f, 0.0f, 0.0f};
 
-    ntypes = 0;
-    nlocators = 0;
-    *(char *)&creature_set = 0;
-    grouped = 1;
-    num_to_create = 1;
-    set_on_surface = 1;
-    nacross = 2;
-    xspacing = 0.8f;
-    zspacing = 0.8f;
-    if (!init) {
-        return 1;
-    }
-    if (ai != NULL && ai->apiobj != NULL) {
-        startpos = *(NUVEC *)&ai->apiobj->pos;
-    }
-    i = 0;
-    if (0 < nparams) {
-        do {
+    if (init) {
+        if (ai != NULL && ai->apiobj != NULL) {
+            startpos = *(NUVEC *)&ai->apiobj->pos;
+        }
+        for (i = 0; i < nparams; i++) {
             c = NuStrIStr(params[i], "mingroupsize");
             if (c != NULL) {
                 min = (int)AIParamToFloatEx(ai, (AISCRIPTPROCESS *)ai, c + 13);
@@ -6606,10 +6603,7 @@ static int Action_CreateCreatures(AISYS *aisys, AISCRIPTPROCESS *processor, AIPA
                         if (c != NULL) {
                             locator_group = ((GameAI *)DAT_0064dc80)->LocatorGroups->GetLocatorGroup(c + 14);
                             if (locator_group != NULL) {
-                                for (j = 0; j < locator_group->nlocators; j++) {
-                                    if (nlocators >= 32) {
-                                        break;
-                                    }
+                                for (j = 0; j < locator_group->nlocators && nlocators < 32; j++) {
                                     if (locator_group->assigned[j] == NULL) {
                                         locators[nlocators] = locator_group->locators[j];
                                         nlocators++;
@@ -6673,7 +6667,7 @@ static int Action_CreateCreatures(AISYS *aisys, AISCRIPTPROCESS *processor, AIPA
                                                                     } else {
                                                                         c = NuStrIStr(params[i], "set");
                                                                         if (c != NULL) {
-                                                                            *(char *)&creature_set = (char)(int)AIParamToFloatEx(
+                                                                            creature_set = (char)(int)AIParamToFloatEx(
                                                                                 ai, (AISCRIPTPROCESS *)ai, c + 4);
                                                                         }
                                                                     }
@@ -6691,78 +6685,64 @@ static int Action_CreateCreatures(AISYS *aisys, AISCRIPTPROCESS *processor, AIPA
                     }
                 }
             }
-            i++;
-        } while (i < nparams);
+        }
         if (min >= 0) {
-            if (min < max) {
+            if (max > min) {
                 num_to_create = NuRand(NULL) % (max - min + 1) + min;
             } else if (max == min) {
                 num_to_create = min;
             }
         }
-        if (num_to_create == 0) {
-            return 1;
+        while (num_to_create != 0 && nlocators != 0) {
+            int valid_ix[32];
+            int nvalid = 0;
+            int n = nlocators;
+            if (n > 32) {
+                n = 32;
+            }
+            for (i = 0; i < n; i++) {
+                if (locators[i] != NULL) {
+                    valid_ix[nvalid] = i;
+                    nvalid++;
+                }
+            }
+            if (nvalid == 0) {
+                break;
+            }
+            j = NuRandInt() % (unsigned int)nvalid;
+            start_locator = locators[j];
+            locators[j] = NULL;
+            if (start_locator == NULL) {
+                break;
+            }
+            startpos = *(NUVEC *)&start_locator->pos;
+            pathinfo = &start_locator->pathinfo;
+            roty = start_locator->roty;
+            if (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f) {
+                NuVecRotateY(&offset, &offset, roty);
+                NuVecAdd(&startpos, &startpos, &offset);
+            }
+            if (ntypes != 0 && num_to_create > 0) {
+                group = NULL;
+                type = types[NuRand(NULL) % ntypes];
+                groupsize = grouped ? num_to_create : 1;
+                num_to_create -= groupsize;
+                for (j = 0; j < groupsize; j++) {
+                    VuVec pos;
+                    Creature *cr;
+                    int id = type;
+                    if (j == 0 && groupsize > 1) {
+                        group = CreateAIGroup(aisys, nacross, xspacing, zspacing, CData.GetCData(id)->RUNSPEED);
+                    }
+                    pos = VuVec(startpos.x, startpos.y, startpos.z);
+                    cr = theCreatureManager->AddDynamicCreature(id, pos, roty, scriptname, pathinfo, group, set_on_surface, creature_set);
+                    if (cr != NULL) {
+                        CREATURE_AI(cr)->locator = start_locator;
+                    }
+                }
+            }
         }
     }
-    do {
-        int valid_ix[32];
-        int nvalid;
-        int n;
-        if (nlocators == 0) {
-            return 1;
-        }
-        nvalid = 0;
-        n = nlocators;
-        if (n > 32) {
-            n = 32;
-        }
-        for (i = 0; i < n; i++) {
-            if (locators[i] != NULL) {
-                valid_ix[nvalid] = i;
-                nvalid++;
-            }
-        }
-        if (nvalid == 0) {
-            return 1;
-        }
-        j = NuRandInt() % (unsigned int)nvalid;
-        locator = locators[j];
-        locators[j] = NULL;
-        if (locator == NULL) {
-            return 1;
-        }
-        startpos = *(NUVEC *)&locator->pos;
-        roty = locator->roty;
-        if (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f) {
-            NuVecRotateY(&offset, &offset, roty);
-            NuVecAdd(&startpos, &startpos, &offset);
-        }
-        if (ntypes != 0 && num_to_create > 0) {
-            VuVec pos;
-            Creature *cr;
-            group = NULL;
-            n = num_to_create;
-            type = types[NuRand(NULL) % ntypes];
-            if (grouped == 0) {
-                n = 1;
-            }
-            num_to_create -= n;
-            for (j = 0; j < n; j++) {
-                if (j == 0 && n > 1) {
-                    group = CreateAIGroup(aisys, nacross, xspacing, zspacing, CData.GetCData((int)type)->RUNSPEED);
-                }
-                pos.x = startpos.x;
-                pos.y = startpos.y;
-                pos.z = startpos.z;
-                pos.w = 1.0f;
-                cr = theCreatureManager->AddDynamicCreature(type, pos, roty, scriptname, &locator->pathinfo, group, set_on_surface,
-                                                            creature_set);
-                if (cr != NULL) {
-                    CREATURE_AI(cr)->locator = locator;
-                }
-            }
-        }
-    } while (num_to_create != 0);
     return 1;
 }
 

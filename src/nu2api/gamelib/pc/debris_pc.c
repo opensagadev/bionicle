@@ -9,51 +9,28 @@
 /* The PC version of gamelib/ps2/debris_ps.c (the PS2's draws through the VU1 and DMA):
  * the emitter's particle batch builder, in pieces. Names ours. */
 
-/* A box the particles repeat in: its corner and its size. */
-NUVEC debris_box_origin;
-
-NUVEC debris_box_size;
+/* The box the particles repeat in (nurndr_gen.c). */
+extern NUVEC debris_box_origin;
+extern NUVEC debris_box_size;
 
 /* The matrix the batch's particles are placed with. */
 NUMTX debris_mtx;
-
-/* Set once the box has its own view of the camera: until then NuPartSetRepeatBox takes the
- * camera's matrix (name ours). */
-int debris_box_fixed;
-
-/* The reciprocal of the box's size. */
-NUVEC debris_box_invsize;
-
-/* The camera's matrix as the box was last set up with it. */
-NUMTX debris_cam_mtx;
-
-/* The corners of the volume in front of the camera that the box has to cover (a small
- * rectangle near it, a larger one far off). */
-NUVEC debris_view_corners[8] = {
-    {-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f}, {-0.2f, 0.2f, -0.05f}, {0.2f, 0.2f, -0.05f},
-    {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},   {-0.5f, 0.5f, 0.8f},   {0.5f, 0.5f, 0.8f},
-};
 
 /* Wraps a position into the box, so particles loop around the camera. */
 #pragma optimize("p", on) // NOLINT(clang-diagnostic-ignored-pragmas)
 
 void DebrisWrapPosition(NUVEC *pos) {
-    float fx;
-    float fy;
-    float fz;
-
     pos->x = (pos->x - debris_box_origin.x) / debris_box_size.x;
     pos->y = (pos->y - debris_box_origin.y) / debris_box_size.y;
     pos->z = (pos->z - debris_box_origin.z) / debris_box_size.z;
-    fx = pos->x - (float)((int)(pos->x + 65536.0f) - 0x10000);
-    pos->x = fx;
-    fy = pos->y - (float)((int)(pos->y + 65536.0f) - 0x10000);
-    pos->y = fy;
-    fz = pos->z - (float)((int)(pos->z + 65536.0f) - 0x10000);
-    pos->z = fz;
-    pos->x = fx * debris_box_size.x + debris_box_origin.x;
-    pos->y = fy * debris_box_size.y + debris_box_origin.y;
-    pos->z = fz * debris_box_size.z + debris_box_origin.z;
+
+    pos->x = pos->x - (float)((int)(pos->x + 65536.0f) - 0x10000);
+    pos->y = pos->y - (float)((int)(pos->y + 65536.0f) - 0x10000);
+    pos->z = pos->z - (float)((int)(pos->z + 65536.0f) - 0x10000);
+
+    pos->x = pos->x * debris_box_size.x + debris_box_origin.x;
+    pos->y = pos->y * debris_box_size.y + debris_box_origin.y;
+    pos->z = pos->z * debris_box_size.z + debris_box_origin.z;
 }
 
 #pragma optimize("p", off) // NOLINT(clang-diagnostic-ignored-pragmas)
@@ -357,83 +334,6 @@ void NuPartDrawChunk(void *chunk, PartHeader *hdr, NUMTL *mtl, float ltime, NUMT
     } while (n <= 0x100 && !done);
 }
 
-/* Sets the box particles repeat within, the size given: the box is placed so it covers the
- * volume in front of the camera. */
-void NuPartSetRepeatBox(NUVEC *box) {
-    NUVEC size;
-    NUVEC origin;
-    NUVEC pts[7];
-    float minx;
-    float miny;
-    float minz;
-    float maxx;
-    float maxy;
-    float maxz;
-    float x;
-    float y;
-    float z;
-    float sx;
-    float sy;
-    float sz = 0.0f;
-    int i;
-
-    if (debris_box_fixed == 0) {
-        debris_cam_mtx = global_camera.mtx;
-    }
-    size = *box;
-    sx = size.x;
-    sy = size.y;
-    sz = size.z;
-    minx = debris_cam_mtx._00 * debris_view_corners[0].x * size.x + debris_cam_mtx._10 * debris_view_corners[0].y * size.y +
-           debris_cam_mtx._20 * debris_view_corners[0].z * size.z + debris_cam_mtx._30;
-    maxx = minx;
-    miny = debris_cam_mtx._01 * debris_view_corners[0].x * size.x + debris_cam_mtx._11 * debris_view_corners[0].y * size.y +
-           debris_view_corners[0].z * debris_cam_mtx._21 * size.z + debris_cam_mtx._31;
-    maxy = miny;
-    minz = debris_view_corners[0].x * debris_cam_mtx._02 * size.x + debris_cam_mtx._12 * debris_view_corners[0].y * size.y +
-           debris_cam_mtx._22 * debris_view_corners[0].z * size.z + debris_cam_mtx._32;
-    maxz = minz;
-    i = 0;
-    do {
-        x = debris_cam_mtx._20 * debris_view_corners[i + 1].z * sz + debris_cam_mtx._10 * debris_view_corners[i + 1].y * sy +
-            debris_cam_mtx._00 * debris_view_corners[i + 1].x * sx + debris_cam_mtx._30;
-        pts[i].x = x;
-        y = (debris_cam_mtx._21 * debris_view_corners[i + 1].z * sz) + debris_cam_mtx._11 * debris_view_corners[i + 1].y * sy +
-            debris_cam_mtx._01 * debris_view_corners[i + 1].x * sx + debris_cam_mtx._31;
-        pts[i].y = y;
-        z = debris_view_corners[i + 1].z * debris_cam_mtx._22 * sz + debris_cam_mtx._12 * debris_view_corners[i + 1].y * sy +
-            debris_cam_mtx._02 * debris_view_corners[i + 1].x * sx + debris_cam_mtx._32;
-        pts[i].z = z;
-        if (x < minx) {
-            minx = x;
-        }
-        if (y < miny) {
-            miny = y;
-        }
-        if (z < minz) {
-            minz = z;
-        }
-        if (x > maxx) {
-            maxx = x;
-        }
-        if (y > maxy) {
-            maxy = y;
-        }
-        if (z > maxz) {
-            maxz = z;
-        }
-        i++;
-    } while (i < 7);
-    debris_box_size = size;
-    origin.y = (maxy + miny) * 0.5f - 0.5f * sy;
-    origin.z = (maxz + minz) * 0.5f - sz * 0.5f;
-    origin.x = (maxx + minx) * 0.5f - sx * 0.5f;
-    debris_box_origin = origin;
-    debris_box_invsize.x = 1.0f / debris_box_size.x;
-    debris_box_invsize.y = 1.0f / debris_box_size.y;
-    debris_box_invsize.z = 1.0f / debris_box_size.z;
-}
-
 /* Placed in the exe's .bss in this order: the queue of vertices (100000 of them), the
  * matrix the batch's quads are placed with (above), the batches (up to 0x200), and the
  * counts. */
@@ -492,6 +392,7 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
     int idx;
     int cur;
     int nverts;
+    int vert;
     int i;
     char same = 0;
     char used;
@@ -500,14 +401,14 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
         return NULL;
     }
     deb = (uv1deb *)((char *)start + 0x20);
-    zclip = hdr->ZClip;
-    g = zclip / debris_zclip_div;
+    g = hdr->ZClip;
+    g = g / debris_zclip_div;
     D3DXMatrixScaling(scale, distortx * 25.0f, distorty * 25.0f, 1.0f);
     NuMtxCalcDebrisFaceOn(&debris_mtx);
-    v1 = hdr->v1;
     u0 = hdr->u0;
-    u1 = hdr->u1;
     v0 = hdr->v0;
+    u1 = hdr->u1;
+    v1 = hdr->v1;
     if (debris_nbatches > 0) {
         same = 1;
         if (debris_batches[debris_nbatches - 1].mtl.tid != mtl->tid) {
@@ -555,7 +456,7 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
     }
     if (!same) {
         cur = debris_nbatches;
-        if (cur >= 0x200) {
+        if (debris_nbatches >= 0x200) {
             return deb;
         }
         debris_batches[cur].start = debris_nverts;
@@ -571,6 +472,7 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
         debris_batches[cur].distorty = distorty;
     }
     nverts = debris_nverts;
+    vert = nverts;
     used = 0;
     for (i = 0x20; i != 0; i--) {
         dt = ltime - deb->time;
@@ -601,84 +503,93 @@ uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float
             DebrisTransformPoint(&pa, pp);
             pp++;
             debris_verts[nverts].pos = pa;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 0.0f;
-                debris_verts[nverts].v = 1.0f;
+                debris_verts[vert].u = 0.0f;
+                debris_verts[vert].v = 1.0f;
             } else {
-                debris_verts[nverts].u = u1;
-                debris_verts[nverts].v = v1;
+                debris_verts[vert].u = u1;
+                debris_verts[vert].v = v1;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             DebrisTransformPoint(&pb, pp);
             pp++;
             debris_verts[nverts].pos = pb;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 0.0f;
-                debris_verts[nverts].v = 0.0f;
+                debris_verts[vert].u = 0.0f;
+                debris_verts[vert].v = 0.0f;
             } else {
-                debris_verts[nverts].u = u1;
-                debris_verts[nverts].v = v0;
+                debris_verts[vert].u = u1;
+                debris_verts[vert].v = v0;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             DebrisTransformPoint(&pc, pp);
             pp++;
             debris_verts[nverts].pos = pc;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 1.0f;
-                debris_verts[nverts].v = 0.0f;
+                debris_verts[vert].u = 1.0f;
+                debris_verts[vert].v = 0.0f;
             } else {
-                debris_verts[nverts].u = u0;
-                debris_verts[nverts].v = v0;
+                debris_verts[vert].u = u0;
+                debris_verts[vert].v = v0;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             debris_verts[nverts].pos = pa;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 0.0f;
-                debris_verts[nverts].v = 1.0f;
+                debris_verts[vert].u = 0.0f;
+                debris_verts[vert].v = 1.0f;
             } else {
-                debris_verts[nverts].u = u1;
-                debris_verts[nverts].v = v1;
+                debris_verts[vert].u = u1;
+                debris_verts[vert].v = v1;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             debris_verts[nverts].pos = pc;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 1.0f;
-                debris_verts[nverts].v = 0.0f;
+                debris_verts[vert].u = 1.0f;
+                debris_verts[vert].v = 0.0f;
             } else {
-                debris_verts[nverts].u = u0;
-                debris_verts[nverts].v = v0;
+                debris_verts[vert].u = u0;
+                debris_verts[vert].v = v0;
             }
             debris_nverts++;
             nverts++;
-            pd.x = pc.x - pb.x + pa.x;
-            pd.y = pc.y - pb.y + pa.y;
-            pd.z = pc.z - pb.z + pa.z;
+            vert++;
+            pd.x = (pc.x - pb.x) + pa.x;
+            pd.y = (pc.y - pb.y) + pa.y;
+            pd.z = (pc.z - pb.z) + pa.z;
             debris_verts[nverts].pos = pd;
-            debris_verts[nverts].diffuse = colour;
+            debris_verts[vert].diffuse = colour;
             if (mtl->fxid == 0x82) {
-                debris_verts[nverts].u = 1.0f;
-                debris_verts[nverts].v = 1.0f;
+                debris_verts[vert].u = 1.0f;
+                debris_verts[vert].v = 1.0f;
             } else {
-                debris_verts[nverts].u = u0;
-                debris_verts[nverts].v = v1;
+                debris_verts[vert].u = u0;
+                debris_verts[vert].v = v1;
             }
             debris_nverts++;
             nverts++;
+            vert++;
             debris_batches[cur].nverts += 6;
         }
         deb++;
     }
     if (used && !same) {
         debris_nbatches++;
+        if (debris_nbatches >= 0x200) {
+            return deb;
+        }
     }
     return deb;
 }

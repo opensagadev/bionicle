@@ -12,14 +12,14 @@ extern "C" {
 void ClipFeatures(ContactPoint2 *&Manifold, GjkFeature *Fa, GjkFeature *Fb, VuVec &Normal, float Depth);
 
 /* The PS2's inline fabs: the sign bit masked off through a result local. */
-static __forceinline float FabsBits(float f) {
+static float FabsBits(float f) {
     float result;
     *(int *)&result = *(int *)&f & 0x7fffffff;
     return result;
 }
 
 /* -(x, y, z) with w left unset, as VuVec::operator- inlined. */
-static __forceinline VuVec NegXYZ(float x, float y, float z) {
+static VuVec NegXYZ(float x, float y, float z) {
     VuVec r;
     r.x = -x;
     r.y = -y;
@@ -37,6 +37,14 @@ static __forceinline VuVec NegXYZ(float x, float y, float z) {
  * triangle's face normal and the nine edge crossings) for the axis of least penetration,
  * then the box's and the triangle's features along it are clipped (ClipFeatures). */
 #define XF ((float *)Box->Transform)
+
+/* The dot product with its three parts named. Name ours. */
+static __inline float DotParts(const VuVec &a, const VuVec &b) {
+    float x = a.x * b.x;
+    float y = a.y * b.y;
+    float z = a.z * b.z;
+    return x + y + z;
+}
 
 void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVec &vC, Geom *Box, int TriMat, int PolyIndex) {
     VuVec Tri[3];
@@ -91,30 +99,40 @@ void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVe
     }
 
     /* The triangle's face normal. */
-    FabsFaceNorm[0] = FabsBits(FaceNorm[0]);
-    FabsFaceNorm.y = FabsBits(FaceNorm.y);
-    FabsFaceNorm.z = FabsBits(FaceNorm.z);
+    FabsFaceNorm.x = FabsBits(FaceNorm[0]);
+    FabsFaceNorm.y = FabsBits(FaceNorm[1]);
+    FabsFaceNorm.z = FabsBits(FaceNorm[2]);
     float BoxRad;
     float BoxRadPart = FabsFaceNorm.z * (&Db->Extents.x)[2] + FabsFaceNorm.y * (&Db->Extents.x)[1];
     BoxRad = BoxRadPart + FabsFaceNorm.x * (&Db->Extents.x)[0];
-    float TriDPart = FaceNorm[2] * Tri[0].z + FaceNorm[0] * Tri[0].x;
-    float TriD = TriDPart + FaceNorm.y * Tri[0].y;
+    float TriD = Tri[0].y * FaceNorm.y + Tri[0].z * FaceNorm.z + Tri[0].x * FaceNorm.x;
     if (TriD < -BoxRad || TriD > BoxRad) {
         return;
     }
     if (TriD + BoxRad < MinDepth) {
-        Normal = NegXYZ(XF[4] * FaceNorm.y + FaceNorm.x * XF[0] + FaceNorm.z * XF[8],
-                        (FaceNorm.x * XF[1] + FaceNorm.z * XF[9]) + FaceNorm.y * XF[5],
-                        (FaceNorm.x * XF[2] + FaceNorm.z * XF[10]) + FaceNorm.y * XF[6]);
         MinDepth = TriD + BoxRad;
+        {
+            float xr = ((FaceNorm.z * XF[8]) + (FaceNorm.y * XF[4])) + (FaceNorm.x * XF[0]);
+            float yr = FaceNorm.x * XF[1] + FaceNorm.y * XF[5] + FaceNorm.z * XF[9];
+            float zr = (FaceNorm.y * XF[6]) + ((FaceNorm.z * XF[10]) + (FaceNorm.x * XF[2]));
+            Normal.z = zr;
+            Normal.x = xr;
+            Normal.y = yr;
+        }
+        Normal = -Normal;
     }
     if (BoxRad - TriD < MinDepth) {
-        Normal = NegXYZ(FaceNorm.x * XF[0] + XF[4] * FaceNorm.y + FaceNorm.z * XF[8],
-                        (FaceNorm.x * XF[1] + FaceNorm.z * XF[9]) + FaceNorm.y * XF[5],
-                        (FaceNorm.x * XF[2] + FaceNorm.z * XF[10]) + FaceNorm.y * XF[6]);
         MinDepth = BoxRad - TriD;
+        {
+            float xr = ((FaceNorm.z * XF[8]) + (FaceNorm.y * XF[4])) + (FaceNorm.x * XF[0]);
+            float yr = (FaceNorm.z * XF[9] + FaceNorm.x * XF[1]) + FaceNorm.y * XF[5];
+            float zr = (FaceNorm.x * XF[2]) + (FaceNorm.y * XF[6]) + (FaceNorm.z * XF[10]);
+            Normal.z = zr;
+            Normal.y = yr;
+            Normal.x = xr;
+        }
+        Normal = -Normal;
     }
-
     /* The edge crossings. */
     Axis[0].x = 1.0f;
     Axis[0].y = 0.0f;
@@ -132,19 +150,21 @@ void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVe
         for (int be = 0; be < 3; be++) {
             VuVec TestAxis;
             NuVecCross((NUVEC *)&TestAxis, (NUVEC *)&TriEdge[te], (NUVEC *)&Axis[be]);
-            float fMagSqr = TestAxis.y * TestAxis.y + TestAxis.z * TestAxis.z + TestAxis.x * TestAxis.x;
+            VuVec &Cross = TestAxis;
+            float fMagSqr = Cross.y * Cross.y + Cross.z * Cross.z + (Cross.x * Cross.x);
             if (!(fMagSqr < 0.00001f)) {
                 NuVecNorm((NUVEC *)&TestAxis, (NUVEC *)&TestAxis);
 
                 TestAxis.w = 1.0f;
                 VuVec FabsTestAxis;
-                FabsTestAxis.x = FabsBits(TestAxis.x);
-                FabsTestAxis.y = FabsBits(TestAxis.y);
-                FabsTestAxis.z = FabsBits(TestAxis.z);
-                float d0p = TestAxis.x * Tri[0].x + TestAxis.z * Tri[0].z;
-                float d0 = d0p + TestAxis.y * Tri[0].y;
-                float d1 = TestAxis.y * Tri[1].y + TestAxis.z * Tri[1].z + TestAxis.x * Tri[1].x;
-                float d2 = TestAxis.y * Tri[2].y + TestAxis.z * Tri[2].z + TestAxis.x * Tri[2].x;
+                VuVec &Unit = TestAxis; /* normalised by now */
+                FabsTestAxis.x = FabsBits(Unit.x);
+                FabsTestAxis.y = FabsBits(Unit.y);
+                FabsTestAxis.z = FabsBits(Unit.z);
+                float d0;
+                d0 = DotParts(Unit, Tri[0]);
+                float d1 = Unit.z * Tri[1].z + Unit.y * Tri[1].y + Unit.x * Tri[1].x;
+                float d2 = Unit.z * Tri[2].z + Unit.y * Tri[2].y + Unit.x * Tri[2].x;
                 float TriMin = MIN3LT(d0, d1, d2);
                 float TriMax = MAX3GT(d0, d1, d2);
                 float BoxRPart = FabsTestAxis.z * (&Db->Extents.x)[2] + FabsTestAxis.y * (&Db->Extents.x)[1];
@@ -155,9 +175,14 @@ void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVe
                 }
                 if (DepthFront < MinDepth) {
                     MinDepth = DepthFront;
-                    Normal.x = TestAxis.x * XF[0] + TestAxis.y * XF[4] + TestAxis.z * XF[8];
-                    Normal.y = (TestAxis.x * XF[1] + TestAxis.z * XF[9]) + TestAxis.y * XF[5];
-                    Normal.z = (TestAxis.x * XF[2] + TestAxis.z * XF[10]) + TestAxis.y * XF[6];
+                    {
+                        float xr = TestAxis.y * XF[4] + TestAxis.x * XF[0] + TestAxis.z * XF[8];
+                        float yr = TestAxis.y * XF[5] + TestAxis.z * XF[9] + (TestAxis.x * XF[1]);
+                        float zr = (TestAxis.x * XF[2]) + TestAxis.y * XF[6] + TestAxis.z * XF[10];
+                        Normal.z = zr;
+                        Normal.x = xr;
+                        Normal.y = yr;
+                    }
                 }
                 float DepthBack = BoxR + TriMax;
                 if (DepthBack < 0.0f) {
@@ -165,9 +190,15 @@ void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVe
                 }
                 if (DepthBack < MinDepth) {
                     MinDepth = DepthBack;
-                    Normal = NegXYZ(TestAxis.x * XF[0] + TestAxis.y * XF[4] + TestAxis.z * XF[8],
-                                    (TestAxis.z * XF[9] + TestAxis.y * XF[5]) + TestAxis.x * XF[1],
-                                    (TestAxis.z * XF[10] + TestAxis.y * XF[6]) + TestAxis.x * XF[2]);
+                    {
+                        float xr = TestAxis.x * XF[0] + TestAxis.y * XF[4] + TestAxis.z * XF[8];
+                        float yr = (TestAxis.x * XF[1]) + ((TestAxis.y * XF[5]) + (TestAxis.z * XF[9]));
+                        float zr = (TestAxis.x * XF[2]) + ((TestAxis.y * XF[6]) + (TestAxis.z * XF[10]));
+                        Normal.z = zr;
+                        Normal.x = xr;
+                        Normal.y = yr;
+                    }
+                    Normal = -Normal;
                 }
             }
         }
@@ -176,12 +207,12 @@ void GetManifoldTriangleBox(ContactPoint2 *&Manifold, VuVec &vA, VuVec &vB, VuVe
     ((BoxGeom *)Box)->SupportFeature(Normal, BoxF);
     BoxF.Radius = 0.0f;
     TriF.Points[0] = vA;
-    VuVec MinusNormal = -Normal;
     TriF.Points[1] = vB;
     TriF.Points[2] = vC;
     TriF.NumPoints = 3;
     TriF.ReverseWinding = true;
     TriF.Radius = 0.0f;
+    VuVec MinusNormal = -Normal;
     ClipFeatures(Manifold, &TriF, &BoxF, MinusNormal, MinDepth);
 }
 

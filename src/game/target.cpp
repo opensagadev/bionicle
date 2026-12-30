@@ -10,6 +10,7 @@ extern "C" {
 #include "nu2api/numath/nutrig.h"
 }
 #include <math.h>
+#include <string.h>
 #include "nu2api/numath/nufloat.h"
 #include "game/target.h"
 #include "game/levelmgr.h"
@@ -23,6 +24,7 @@ extern "C" {
 #include "gameapi/DynoSDK/Entities/SpecialObj.h"
 #include "gameapi/DynoSDK/Geoms/Geom.h"
 #include "game/scenemgr.h"
+#include "game/scenemgr_raylength.h"
 #include "gameapi/DynoSDK/Engine/DynoScene.h"
 
 void NuEmptyFolded();
@@ -188,7 +190,7 @@ static float VuVecLengthSqr(VuVec *V) {
     return V->x * V->x + V->y * V->y + V->z * V->z;
 }
 
-static __forceinline float VecMagSqrInl(VuVec *V) {
+static float VecMagSqrInl(VuVec *V) {
     float result;
     result = V->z * V->z + V->x * V->x + V->y * V->y;
     return result;
@@ -337,11 +339,15 @@ void TargetManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
     ProcessTargetDamage();
 }
 
-VuVec *GetTargetPos(int TargetId) {
+inline VuVec *GetTargetPos(int TargetId) {
     if (TargetId != 0) {
         return (VuVec *)&((TargetInfo *)TargetId)->Mtx->m[3][0];
     }
     return NULL;
+}
+
+inline void TargetManager::GenerateTargetScreenCoords(int TargetId, VuMtx *CamMtx, float *XPos, float *YPos) {
+    GenerateTargetScreenCoordsFromLoc(GetTargetPos(TargetId), CamMtx, XPos, YPos);
 }
 
 int TargetManager::NumTargetsWithinBounds(BIOSPLINE *Bounds, int CreaturesOnly) {
@@ -398,14 +404,16 @@ int TargetMightBeTargetable(TargetInfo *Target) {
 }
 
 void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, float NewValue, int Numeric) {
-    VuVec targetPos;
     GUIWindow *healthWin;
-    int i;
-    float TargetY = 0.0f;
-    float TargetX = 0.0f;
+    float TargetX;
+    float TargetY;
+    VuVec targetPos;
+
+    TargetX = 0.0f;
+    TargetY = 0.0f;
 
     if (Target != NULL) {
-        for (i = 0; i < 10; i++) {
+        for (int i = 0; i < 10; i++) {
             if (TargetHealthBars[i].Target == Target) {
                 TargetHealthBars[i].newHealth = NewValue;
                 TargetHealthBars[i].timer = DAT_006076b0;
@@ -413,7 +421,7 @@ void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, flo
                 return;
             }
         }
-        for (i = 0; i < 10; i++) {
+        for (int i = 0; i < 10; i++) {
             if (TargetHealthBars[i].Target != NULL) {
                 continue;
             }
@@ -423,10 +431,8 @@ void TargetManager::RegisterTargetDamage(TargetInfo *Target, float OldValue, flo
             }
             targetPos = *(VuVec *)&Target->Mtx->m[3][0];
             targetPos.y = targetPos.y - Target->Radius;
-            TargetHealthBars[i].LastPosition.x = targetPos.x;
-            TargetHealthBars[i].LastPosition.y = targetPos.y;
-            TargetHealthBars[i].LastPosition.z = targetPos.z;
-            TargetManager::GenerateTargetScreenCoordsFromLoc((VuVec *)&Target->Mtx->m[3][0], &DAT_00652cbc->CameraMtx, &TargetX, &TargetY);
+            TargetHealthBars[i].LastPosition = targetPos;
+            GenerateTargetScreenCoords((int)Target, &DAT_00652cbc->CameraMtx, &TargetX, &TargetY);
             TargetX = TargetX - healthWin->w * 0.5f;
             TargetY = TargetY - healthWin->h * 0.5f;
             healthWin->ax[0] = TargetX;
@@ -509,10 +515,13 @@ float TargetHeightCheck = 0.45f;
 float PoiHeightCheck = 1.0f;
 float LookIndirectOffset = 0.2f;
 float LookIndirectRange = 0.1f;
+int SubColours[4] = {0xff0000, 0xff00, 0xff, 0xff00ff};
 float TargetRayStartDist = 1.0f;
+static float DAT_006076ec = 1.0f;
 float TargetBehindDot = 2.0f;
 float ZoomHeightScale = 0.7f;
 float ZoomWidthScale = 0.7f;
+static int DAT_006076fc = 1;
 int DrawLookPoints;
 
 #define DrawDebugSphere6 ((void (*)(VuVec *, float, int, int, int, float))NuEmptyFolded)
@@ -559,7 +568,6 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
     int NotSniper;
     float UseMinTargetZ;
     float ClosestToCentreVal;
-    VuVec Temp;
     int JustHighPriority;
     POINTOFINTEREST *Poi;
     Geom *Geo;
@@ -665,15 +673,14 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
         return NumValidTargets;
     }
     if (CalcYLook) {
+        VuVec Temp;
         TotalPriorityCount = 0.0f;
         TotalPriority2DY = 0.0f;
         ClosestToCentreVal = 0.0f;
         for (i = 0; i < NumValidTargets; i++) {
-            TargetInfo *Target;
             LookPriority = 1.0f - (1.0f / WidthCheck) * TempListFabs2DX[i];
             if (LookPriority > 0.0f) {
-                Target = TempList[i];
-                if (!Target->NoLineSightReq) {
+                if (!TempList[i]->NoLineSightReq) {
                     Line = SubFwd(TempPosList[i], *(VuVec *)&Mtx.m[3][0]);
                     if (DrawLookPoints != 0) {
                         DrawDebugSphere6(&TempPosList[i], 10.0f, 0xffffff, 0, 2, 2500.0f);
@@ -683,30 +690,30 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
                         Dir = ScaleBack(Line, 1.0f / Time);
                         float RayDist = Time - TargetRayStartDist;
                         Geo = SceneMgr->RayCast(*(VuVec *)&Mtx.m[3][0], Dir, RayDist, 6, NULL);
-                        if (DAT_006517c0->ShootableIsGeomMine(Target->Shootable, Geo) == 0 && Geo != NULL) {
+                        if (DAT_006517c0->ShootableIsGeomMine(TempList[i]->Shootable, Geo) == 0 && Geo != NULL) {
                             LookPriority = 0.0f;
                         }
                     }
                 }
-            }
-            Look2DY = TempList2DY[i];
-            if (!(LookPriority > 0.0f)) {
-                continue;
-            }
-            if (Target->LookIndirectlyAt) {
-                Look2DY = Look2DY - LookIndirectOffset;
-                if (Look2DY <= 0.0f) {
+                Look2DY = TempList2DY[i];
+                if (!(LookPriority > 0.0f)) {
                     continue;
                 }
-                if (Look2DY < LookIndirectRange) {
-                    LookPriority = (Look2DY / LookIndirectRange) * LookPriority;
+                if (TempList[i]->LookIndirectlyAt) {
+                    Look2DY = Look2DY - LookIndirectOffset;
+                    if (Look2DY <= 0.0f) {
+                        continue;
+                    }
+                    if (Look2DY < LookIndirectRange) {
+                        LookPriority = (Look2DY / LookIndirectRange) * LookPriority;
+                    }
                 }
-            }
-            if (LookPriority > 0.0f) {
-                TotalPriorityCount = LookPriority + TotalPriorityCount;
-                TotalPriority2DY = LookPriority * Look2DY + TotalPriority2DY;
-                if (LookPriority > ClosestToCentreVal) {
-                    ClosestToCentreVal = LookPriority;
+                if (LookPriority > 0.0f) {
+                    TotalPriorityCount = LookPriority + TotalPriorityCount;
+                    TotalPriority2DY = LookPriority * Look2DY + TotalPriority2DY;
+                    if (LookPriority > ClosestToCentreVal) {
+                        ClosestToCentreVal = LookPriority;
+                    }
                 }
             }
         }
@@ -774,49 +781,38 @@ int TargetManager::FindBestTarget(VuMtx &PlayerMtx, VuMtx &Mtx, int TargetId, in
         return 0;
     }
     JustHighPriority = 1;
-    if (1) {
-        do {
-            Best = 100000.0f;
-            for (i = 0; i < NumValidTargets; i++) {
-                if ((!JustHighPriority || (TempList[i]->HighPriority)) && Best > TempVals[i]) {
-                    Best = TempVals[i];
-                    BestIdent = i;
-                }
+    for (;;) {
+        Best = 100000.0f;
+        for (i = 0; i < NumValidTargets; i++) {
+            if ((!JustHighPriority || (TempList[i]->HighPriority)) && Best > TempVals[i]) {
+                Best = TempVals[i];
+                BestIdent = i;
             }
-            if (Best == 100000.0f) {
-                if (!JustHighPriority) {
-                    return 0;
-                }
-                JustHighPriority = 0;
-                continue;
+        }
+        if (Best == 100000.0f) {
+            if (!JustHighPriority) {
+                return 0;
             }
-            if (TempList[BestIdent]->NoLineSightReq) {
-                break;
+            JustHighPriority = 0;
+            continue;
+        }
+        if (TempList[BestIdent]->NoLineSightReq) {
+            return (int)TempList[BestIdent];
+        }
+        Line = TempPosList[BestIdent] - *(VuVec *)&Mtx.m[3][0];
+        Time = VuVecMagnitude(&Line);
+        if (Time > TargetRayStartDist) {
+            Dir = Line * (1.0f / Time);
+            Geo = SceneMgr->RayCast(*(VuVec *)&Mtx.m[3][0], Dir, Time - TargetRayStartDist, 6);
+            if (!DAT_006517c0->ShootableIsGeomMine(TempList[BestIdent]->Shootable, Geo) && Geo != NULL) {
+                TempVals[BestIdent] = 100000.0f;
+            } else {
+                return (int)TempList[BestIdent];
             }
-            Line = SubFwd(TempPosList[BestIdent], *(VuVec *)&Mtx.m[3][0]);
-            Time = VuVecMagnitude(&Line);
-            if (!(Time > TargetRayStartDist)) {
-                break;
-            }
-            Dir = ScaleBack(Line, 1.0f / Time);
-            {
-                DynoRay Ray;
-                RayResult Result;
-                Time -= TargetRayStartDist;
-                Ray.Origin = *(VuVec *)&Mtx.m[3][0];
-                Ray.Normal = Dir;
-                Ray.Length = Time;
-                Ray.MinTime = 0.0f;
-                Ray.MaxTime = Time;
-                Geo = SceneMgr->Scene->RayCast(Ray, Result, (RayFlags)0, 6);
-            }
-            if (DAT_006517c0->ShootableIsGeomMine(TempList[BestIdent]->Shootable, Geo) != 0 || Geo == NULL) {
-                break;
-            }
-            TempVals[BestIdent] = 100000.0f;
-        } while (1);
+        } else {
+            return (int)TempList[BestIdent];
+        }
     }
-    return (int)TempList[BestIdent];
 }
 
 void TargetManager::GenerateTargetScreenCoordsFromLoc(VuVec *Pos, VuMtx *CamMtx, float *XPos, float *YPos) {
@@ -843,6 +839,12 @@ void TargetManager::GenerateTargetScreenCoordsFromLoc(VuVec *Pos, VuMtx *CamMtx,
     if (TheProfile.GetPrefWideScreen()) {
         *XPos = *XPos * 1.333f;
     }
+}
+
+static inline void VuVecSub(VuVec *Out, const VuVec *a, const VuVec *b) {
+    Out->x = a->x - b->x;
+    Out->y = a->y - b->y;
+    Out->z = a->z - b->z;
 }
 
 TargetInfo *TargetManager::HitTarget(VuVec &Start, VuVec &Dir, float &ToFi, int FavouredTargetId, TargetInfo *Self, int *SubTargetId) {
@@ -921,9 +923,9 @@ TargetInfo *TargetManager::HitTarget(VuVec &Start, VuVec &Dir, float &ToFi, int 
             VecB.x = -VecB.x;
             VecB.y = -VecB.y;
             VecB.z = -VecB.z;
-            LocalDirRec.x = 1.0f / LocalDir.x;
-            LocalDirRec.y = 1.0f / LocalDir.y;
-            LocalDirRec.z = 1.0f / LocalDir.z;
+            LocalDirRec.x = (float)(1.0f / LocalDir.x);
+            LocalDirRec.y = (float)(1.0f / LocalDir.y);
+            LocalDirRec.z = (float)(1.0f / LocalDir.z);
             RVecA.x = VecA.x * LocalDirRec.x;
             RVecA.y = LocalDirRec.y * VecA.y;
             RVecA.z = LocalDirRec.z * VecA.z;
@@ -992,7 +994,7 @@ TargetInfo *TargetManager::HitTarget(VuVec &Start, VuVec &Dir, float &ToFi, int 
                     } else {
                         Ans = (Root - b) * TempDirMag;
                     }
-                    if (Ans >= 0.0f && ToFi >= Ans) {
+                    if (Ans >= 0.0f && Ans <= ToFi) {
                         ToFi = Ans;
                         HitId = Target;
                     }
@@ -1012,33 +1014,17 @@ TargetInfo *TargetManager::HitTarget(VuVec &Start, VuVec &Dir, float &ToFi, int 
             PQ.y = Stop.y - Start.y;
             PQ.z = Stop.z - Start.z;
             PQSqr = PQ.z * PQ.z + PQ.y * PQ.y + PQ.x * PQ.x;
-            if (PQSqr > 0.01f && 0 < HitId->NumSubTargets) {
-                i = 0;
-                if (HitId->NumSubTargets > i) {
-                    do {
-                        {
-                            VuVec *o = &HitId->SubTargetOffsets[i];
-                            PA.x = o->x - Start.x;
-                            PA.y = o->y - Start.y;
-                            PA.z = o->z - Start.z;
-                        }
-                        {
-                            VuVec *o;
-                            o = &HitId->SubTargetOffsets[i];
-                            QA.x = o->x - Stop.x;
-                            QA.y = o->y - Stop.y;
-                            QA.z = o->z - Stop.z;
-                        }
-                        NuVecCross((NUVEC *)&PAcrossQA, (NUVEC *)&PA, (NUVEC *)&QA);
-                        ScaleSqr =
-                            ((PAcrossQA.x * PAcrossQA.x + (PAcrossQA.y * PAcrossQA.y + PAcrossQA.z * PAcrossQA.z)) * (1.0f / PQSqr)) /
-                            (HitId->SubTargetOffsets[i].w * HitId->SubTargetOffsets[i].w);
-                        if (ScaleSqr <= BestScaleSqr) {
-                            *SubTargetId = i;
-                            BestScaleSqr = ScaleSqr;
-                        }
-                        i++;
-                    } while (i < HitId->NumSubTargets);
+            if (PQSqr > 0.01f) {
+                for (int i = 0; i < HitId->NumSubTargets; i++) {
+                    VuVecSub(&PA, &HitId->SubTargetOffsets[i], &Start);
+                    VuVecSub(&QA, &HitId->SubTargetOffsets[i], &Stop);
+                    NuVecCross((NUVEC *)&PAcrossQA, (NUVEC *)&PA, (NUVEC *)&QA);
+                    ScaleSqr = (PAcrossQA.x * PAcrossQA.x + PAcrossQA.y * PAcrossQA.y + PAcrossQA.z * PAcrossQA.z) / PQSqr /
+                               (HitId->SubTargetOffsets[i].w * HitId->SubTargetOffsets[i].w);
+                    if (ScaleSqr <= BestScaleSqr) {
+                        BestScaleSqr = ScaleSqr;
+                        *SubTargetId = i;
+                    }
                 }
             }
             DAT_006076dc = *SubTargetId;
@@ -1080,7 +1066,7 @@ TargetInfo *TargetManager::HitTargetElectric(VuVec &Start, VuVec &Dir, float &To
     int i;
     int j;
 
-    fWidthSq = fWidth * fWidth;
+    fWidthSq = (float)(fWidth * fWidth);
     TargetList = Targets[1 - CurrentTargetList];
     NewToFi = ToFi;
     HitId = NULL;
@@ -1229,17 +1215,14 @@ int TargetManager::CollideContactDamageTargets(VuMtx &Mtx, VuVec &_Radius) {
 }
 
 void TargetManager::GenerateTargetMtx(VuMtx *MtxPtr, VuVec *TPos, VuMtx *CamMtxPtr) {
-    VuVec *Row2;
-    VuVec *CamPos;
-
     if (TPos == NULL) {
         NuMtxCopy((NUMTX *)MtxPtr, (NUMTX *)CamMtxPtr);
         return;
     }
-    Row2 = (VuVec *)&MtxPtr->m[2][0];
-    CamPos = (VuVec *)&CamMtxPtr->m[3][0];
-    *Row2 = *TPos;
-    Row2->x = Row2->x - CamMtxPtr->m[3][0];
+    VuVec *Row2 = &(*MtxPtr)[2];
+    VuVec *CamPos = &(*CamMtxPtr)[3];
+    (*MtxPtr)[2] = *TPos;
+    Row2->x = Row2->x - CamPos->x;
     Row2->y = Row2->y - CamPos->y;
     Row2->z = Row2->z - CamPos->z;
     NuVecNorm((NUVEC *)Row2, (NUVEC *)Row2);
@@ -1251,7 +1234,7 @@ void TargetManager::GenerateTargetMtx(VuMtx *MtxPtr, VuVec *TPos, VuMtx *CamMtxP
     MtxPtr->m[0][3] = 0.0f;
     MtxPtr->m[1][3] = 0.0f;
     MtxPtr->m[2][3] = 0.0f;
-    *(VuVec *)&MtxPtr->m[3][0] = *CamPos;
+    memcpy(&(*MtxPtr)[3], CamPos, sizeof(VuVec));
 }
 
 void TargetManager::GenerateTargetMtx(VuMtx *MtxPtr, int TargetId, VuMtx *CamMtxPtr) {
@@ -1367,11 +1350,12 @@ void TargetManager::Render(int Flags) {
                     NuQFntSet(NULL);
                     NuQFntSetScale(NULL, 2.0f, 2.0f);
                     NuQFntSetColour(NULL, col);
-                    GenerateTargetScreenCoordsFromLoc((VuVec *)&Target->Mtx->m[3][0], &DAT_00652cbc->CameraMtx, &x, &y);
+                    GenerateTargetScreenCoords((int)Target, &DAT_00652cbc->CameraMtx, &x, &y);
                     x = x * 0.0015625f;
+                    x = x + x - 1.0f;
                     y = y * 0.0020833334f;
                     y = -(y + y - 1.0f);
-                    NuQFntMove(NULL, (x + x - 1.0f), y, 0.0f);
+                    NuQFntMove(NULL, x, y, 0.0f);
                     NuQFntPrintU(NULL, Text);
                     NuQFntSetScale(NULL, 1.0f, 1.0f);
                     NuQFntPopPrintMode();

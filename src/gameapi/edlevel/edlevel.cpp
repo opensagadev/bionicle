@@ -48,9 +48,6 @@ EDUIATTR EdLevelAttr = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
 /* The vtables' destructors. */
 // EdStream::`scalar deleting destructor'
 
-__inline EdStream::~EdStream() {
-}
-
 // EditorSettings::`scalar deleting destructor'
 
 LevelEditor::~LevelEditor() {
@@ -167,8 +164,8 @@ void LevelEditor::DrawInfoText(char **text, int lines, int sx, int sy, int sw, i
     NuQFntPushPrintMode(2);
     NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
     NuQFntSet(system_qfont);
-    dy = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    dy = (int)EDUI_LINES(NuQFntHeight(system_qfont), 1.25f);
+    yoff = (int)(EDUI_LINES(NuQFntHeight(system_qfont), 1.0f) + NuQFntBaseline(system_qfont));
     for (i = 0; i < lines; i++) {
         if (text[i] != NULL) {
             _w = (int)NuQFntPrintLenU(system_qfont, text[i]);
@@ -215,8 +212,8 @@ void LevelEditor::DrawButtonText(char **text, int lines, int sx, int sy, int sw,
     NuQFntPushPrintMode(2);
     NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
     NuQFntSet(system_qfont);
-    dy = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    dy = (int)EDUI_LINES(NuQFntHeight(system_qfont), 1.25f);
+    yoff = (int)(EDUI_LINES(NuQFntHeight(system_qfont), 1.0f) + NuQFntBaseline(system_qfont));
     for (i = 0; i < lines; i++) {
         if (text[i] != NULL) {
             _w = (int)NuQFntPrintLenU(system_qfont, text[i]);
@@ -369,7 +366,7 @@ int LevelEditor::ReadStream(char *Filename, MemoryBuffer *EdMem, MemoryBuffer *T
     g_buffSize = size;
     g_filename = Filename;
     if (bytes > 0) {
-        TempMem->MemAlloc(bytes);
+        TempMem->MemAlloc(bytes, 1, 0);
         fh = NuMemFileOpen(buff_ptr, bytes, NUFILE_READ);
         if (fh) {
             stream.Open(fh, 3);
@@ -686,3 +683,7 @@ void cbEdLevelDestroyOnSelect(EDUIMENU *menu, EDUIITEM *item, unsigned int butto
     eduiMenuDetach(menu);
     eduiMenuDestroy(menu);
 }
+
+/* The editor's registration. */
+EDREG EdLevelDesc = {NULL, NULL, "Level Editor", edLevelInit, NuEmptyFolded, edLevelEnter,  edLevelLeave,
+                     NULL, NULL, NULL,           0x3156454c,  edLevelProc,   edLevelRender, 0};

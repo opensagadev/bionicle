@@ -594,8 +594,10 @@ PickupManager::~PickupManager() {
     if (ThePickupManager == this) {
         ThePickupManager = NULL;
     }
-    for (i = 0; i < 32; i++) {
+    i = 0;
+    while (i < 32) {
         LegoPick2d[i].Active = 0;
+        i++;
     }
     RemoveMask();
 }
@@ -675,6 +677,9 @@ static float Local2dPickupPos[6][4] = {
 };
 
 static int RECALCSCEENMASKMTX = 1;
+NAMEID LegoPickConvertList[7] = {
+    {0, "Collect_1"}, {1, "Collect_2"}, {2, "Collect_3"}, {3, "Collect_4"}, {4, "Collect_5"}, {5, "Collect_6"}, {-1, 0},
+};
 
 extern float CALCPOW_0_3f;
 extern float CALCPOW_0_2f;
@@ -714,15 +719,20 @@ static __inline DynLegoBlock *NewDynLegoBlock() {
 void PickupManager::LaunchDynLegoBlock(int Type, VuMtx *CMtx, VuVec &Impulse, VuVec &AngVel, float Time, int BigPieceFlag,
                                        int InstantCollect, int Unique) {
     float DistSqr;
+    NUHSPECIAL *Obj;
     VuVec Temp;
     NUMTL *ForceMtl;
     int PickupAuto;
     DynLegoBlock *p;
 
-    DistSqr = VuVecDistSqr((VuVec *)&CMtx->m[3][0], (VuVec *)(DAT_0063a2cc + 0x140));
+    DistSqr = VuVecDistSqr(&(*CMtx)[3], &(*(VuMtx *)CAM_INV_MTX)[3]);
     ForceMtl = NULL;
     PickupAuto = 0;
-    NUHSPECIAL *Obj = !(Type < 100) ? &TheEffectsManager->LegoObj[0] : &TheEffectsManager->LegoObj[Type];
+    if (Type < 100) {
+        Obj = &TheEffectsManager->LegoObj[Type];
+    } else {
+        Obj = &TheEffectsManager->LegoObj[0];
+    }
     if (Time < 0.0f) {
         Time = 0.0f;
     }
@@ -749,7 +759,11 @@ void PickupManager::LaunchDynLegoBlock(int Type, VuMtx *CMtx, VuVec &Impulse, Vu
             return;
         }
     }
-    p->AutoPickupTime = PickupAuto != 0 ? AUTOPICKUPTIME : 0.0f;
+    if (PickupAuto != 0) {
+        p->AutoPickupTime = AUTOPICKUPTIME;
+    } else {
+        p->AutoPickupTime = 0.0f;
+    }
     p->UniqueIndx = UniqueIndxCounter & 3;
     UniqueIndxCounter++;
     p->Type = Type;
@@ -1091,6 +1105,8 @@ PickupManager::PickupManager(VARIPTR *Buffer, VARIPTR *BufferEnd) {
 static float MASKCOLLSIZE[4] = {0.1f, 0.15f, 0.1f, 1.0f};
 
 static float MASKINITIMPULSE[4] = {0.0f, 1.45f, -3.5f, 1.0f};
+static VuVecData LOCALPICKUPPOS = {-0.4f, 0.3f, 1.0f, 1.0f};
+static VuVecData LOCALPICKUPMASKPOS = {0.4f, 0.3f, 1.0f, 1.0f};
 
 static float MASKMASS = 10.0f;
 
@@ -1214,6 +1230,11 @@ void PickupManager::CalcFaceMtx(VuMtx *DestMtx, VuMtx *SourceMtx, int ScaleIt) {
 static float PICKUPFLASHVAL = 2.0f;
 
 static float SPINXSPEED = 12000.0f;
+
+/* The light colours of the mask pickups, with their light's type (unused on PC). */
+static unsigned int TheMaskPickupLightColours[6][2] = {
+    {0x060000ff, 2}, {0x06ff0000, 2}, {0x0600ff00, 2}, {0x06ffffff, 2}, {0x060080ff, 2}, {0x06800080, 2},
+};
 
 static float MASKHALOALPHA = 0.5f;
 
@@ -1339,7 +1360,11 @@ void PickupManager::Render(int Flags) {
 }
 
 static float STATICHALOALPHA = 0.5f;
+static float PICKUPRESPAWNTIME = 5.0f;
 
+static float PICKUPPULSEXZ = 0.125f;
+static float PICKUPPULSEY = -0.125f;
+static float PICKUPPULSETIME = 1.0f;
 /* ProcessZamorSpheres' constants: the bobbing period, the amplitude, the limit scale, the
  * smooth-motion switch, and the scale range. */
 static float ZamorPeriod = 1.75f;
@@ -1501,6 +1526,7 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     SPLINEHOLDER GenSplines[256];
     int NumStaticLegoSplines;
     int ObjType;
+    int MemSize;
     int NumInSpline;
     i16 RoomId[1000];
     LEGOSTATIC *LegoBlock;
@@ -1546,18 +1572,19 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     for (i = 0; i < NumStaticLegoSplines; i++) {
         NumStatic += GenSplineGetNumPoints(&GenSplines[i], 1);
     }
+    MemSize = NumStatic * sizeof(LEGOSTATIC);
     StaticPickups = (LEGOSTATIC *)((Buffer->intaddr + 0xf) & ~0xf);
-    Buffer->intaddr = ((Buffer->intaddr + 0xf) & ~0xf) + NumStatic * sizeof(LEGOSTATIC);
-    memset(StaticPickups, 0, NumStatic * sizeof(LEGOSTATIC));
+    Buffer->intaddr = ((Buffer->intaddr + 0xf) & ~0xf) + MemSize;
+    memset(StaticPickups, 0, MemSize);
     LegoBlock = StaticPickups;
     BounceValIndx = 0;
     NumStatic = 0;
     for (i = 0; i < NumStaticLegoSplines; i++) {
         UnlockId = -1;
         Valid = 1;
-        RegenPuzzle = NULL;
-        SplineName = GenSplineGetName(&GenSplines[i]);
         PickupRadiusIndx = 0;
+        SplineName = GenSplineGetName(&GenSplines[i]);
+        RegenPuzzle = NULL;
         NumInSpline = GenSplineGetNumPoints(&GenSplines[i], 1);
         ObjType = -1;
         SubName = NuStrIStr(SplineName, "Puzzle");
@@ -1603,11 +1630,10 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 if (NumGoldMasksFound < 4) {
                     Game.LevelsAvailable->OriginalGoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound] = UnlockId;
                     if (Game.GenFlags[0x90] != 0) {
-                        Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound] = UnlockId;
+                        Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound++] = UnlockId;
                     } else {
-                        UnlockId = Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound];
+                        UnlockId = Game.LevelsAvailable->GoldCanisterMask[Game.LevelsAvailable->CurrentLevelSlot][NumGoldMasksFound++];
                     }
-                    NumGoldMasksFound++;
                 }
             } else {
                 ObjType = 0x12;
@@ -1621,10 +1647,8 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                     break;
                 }
             }
-            if (j == 6) {
-                if (NuStrIStr(SplineName, "Next") != NULL || NuStrIStr(SplineName, "Boss") != NULL) {
-                    ObjType = 0x6a;
-                }
+            if (j == 6 && (NuStrIStr(SplineName, "Next") != NULL || NuStrIStr(SplineName, "Boss") != NULL)) {
+                ObjType = 0x6a;
             }
         } else {
             ObjType = 0x19;
@@ -1643,8 +1667,7 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
             }
         }
         if (Valid != 0) {
-            Valid = 0;
-            for (j = 0; j < NumInSpline; j++) {
+            for (j = 0; j < NumInSpline; j++, LegoBlock++) {
                 NumStatic++;
                 LegoBlock->ActiveState = 1;
                 LegoBlock->BeenCollected = 0;
@@ -1663,18 +1686,21 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 }
                 if (UnlockId == -2) {
                     LegoBlock->UnlockId = j + 100;
-                    Temp = Game.LevelsAvailable->UnlockBonusId[Game.LevelsAvailable->CurrentLevelSlot];
-                    if (Temp != -1) {
-                        Temp = TheProfile.GetRequirement(1, Temp / 6, Temp - Temp / 6 * 6, j);
-                        goto GotReq;
+                    int LevelUnlockId = Game.LevelsAvailable->UnlockBonusId[Game.LevelsAvailable->CurrentLevelSlot];
+                    if (LevelUnlockId != -1) {
+                        int Y = LevelUnlockId / 6;
+                        int X = LevelUnlockId - Y * 6;
+                        if (TheProfile.GetRequirement(1, Y, X, j) != 0) {
+                            LegoBlock->ActiveState = 0;
+                            LegoBlock->BeenCollected = 2;
+                        }
                     }
                 } else {
                     LegoBlock->UnlockId = UnlockId;
                     if (LegoBlock->UnlockId >= 0) {
-                        Temp =
-                            TheProfile.GetRequirement(0, LegoBlock->UnlockId / 10, LegoBlock->UnlockId - LegoBlock->UnlockId / 10 * 10, 0);
-                    GotReq:
-                        if (Temp != 0) {
+                        int Y = LegoBlock->UnlockId / 10;
+                        int X = LegoBlock->UnlockId - Y * 10;
+                        if (TheProfile.GetRequirement(0, Y, X, 0) != 0) {
                             LegoBlock->ActiveState = 0;
                             LegoBlock->BeenCollected = 2;
                         }
@@ -1685,11 +1711,11 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                 } else {
                     LegoBlock->BounceIndx = BounceValIndx;
                 }
-                Temp = ObjType;
                 if (ObjType == -1) {
-                    Temp = RandomInt(0, 5);
+                    LegoBlock->Type = RandomInt(0, 5);
+                } else {
+                    LegoBlock->Type = ObjType;
                 }
-                LegoBlock->Type = Temp;
                 if (!(LegoBlock->Type < 100)) {
                     LegoBlock->MtxIndx = 0;
                 } else {
@@ -1709,7 +1735,6 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
                     LegoBlock->Obj = NULL;
                 }
                 LegoBlock->PickRadIndx = PickupRadiusIndx;
-                LegoBlock++;
             }
         }
     }
@@ -1732,8 +1757,10 @@ void PickupManager::Find(VARIPTR *Buffer, VARIPTR *BufferEnd) {
             NumStaticMasks++;
         }
     }
+    MemSize = NumStaticMasks * 4;
     MaskStaticPickups = (LEGOSTATIC **)((Buffer->intaddr + 3) & ~3);
-    Buffer->intaddr = ((Buffer->intaddr + 3) & ~3) + NumStaticMasks * 4;
+    Buffer->intaddr = ((Buffer->intaddr + 3) & ~3);
+    Buffer->intaddr += MemSize;
     NumStaticMasks = 0;
     LegoBlock = StaticPickups;
     for (i = 0; i < NumStatic; i++, LegoBlock++) {
@@ -2058,24 +2085,26 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                 Vel = &p->Velocity;
                 RayDir[0] = ToFi * Vel->x;
                 RayDir.y = ToFi * Vel->y;
-                RayDir[2] = ToFi * Vel->z;
-                RayDir[1] = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + RayDir[1];
+                VuVec &Dir = RayDir;
+                Dir[2] = ToFi * Vel->z;
+                Dir[1] = (float)(ToFi * ToFi * 0.5f) * DYNGRAVITY + Dir[1];
                 p->NextCollisionTime = (Game.LevelTime - FRAMETIME) + ToFi;
-                fMag = VuVecMagnitude(&RayDir);
+                fMag = VuVecMagnitude(&Dir);
                 OrigToFi = fMag;
                 if (fMag != 0.0f) {
-                    RayDir *= 1.0f / fMag;
+                    Dir *= 1.0f / fMag;
                     Geom *C;
-                    C = p->Type >= 0x12 ? SceneMgr->SphereCast(*(VuVec *)&p->Mtx.m[3][0], RayDir, p->Radius, 1.0f, OrigToFi, &Result)
-                                        : SceneMgr->SphereCast(*(VuVec *)&p->Mtx.m[3][0], RayDir, p->Radius, OrigToFi, 2, &Result);
+                    RayResult &Hit = Result;
+                    C = p->Type >= 0x12 ? SceneMgr->SphereCast(*(VuVec *)&p->Mtx.m[3][0], Dir, p->Radius, 1.0f, OrigToFi, &Hit)
+                                        : SceneMgr->SphereCast(*(VuVec *)&p->Mtx.m[3][0], Dir, p->Radius, OrigToFi, 2, &Hit);
                     if (C != NULL) {
-                        if (Result.Embedded != 0 && p->Type >= 0x12) {
+                        if (Hit.Embedded != 0 && p->Type >= 0x12) {
                             p->Sleeping = 1;
                         } else {
                             p->NextCollisionTime = (Game.LevelTime - FRAMETIME) + (1.0f / fMag) * OrigToFi * ToFi;
                             if (Game.LevelTime >= p->NextCollisionTime) {
-                                Normal = &Result.HitNormal;
-                                if (Result.HitNormal.y > FLOORNORMALY) {
+                                Normal = &Hit.HitNormal;
+                                if (Hit.HitNormal.y > FLOORNORMALY) {
                                     Normal = (VuVec *)&v010;
                                 }
                                 fDot = p->Velocity.Dot(*Normal);
@@ -2094,9 +2123,9 @@ void PickupManager::Process(gamepad_s *GamePad, NUPAD **Pad) {
                                         p->BounceIndx = p->BounceIndx + 1;
                                     }
                                     if (p->Type >= 100) {
-                                        p->Mtx.m[3][1] = OrigToFi * RayDir[1] + p->Mtx.m[3][1];
+                                        p->Mtx.m[3][1] = OrigToFi * Dir[1] + p->Mtx.m[3][1];
                                     } else {
-                                        VuVecScaleAccum((VuVec *)&p->Mtx.m[3][0], &RayDir, OrigToFi);
+                                        VuVecScaleAccum((VuVec *)&p->Mtx.m[3][0], &Dir, OrigToFi);
                                     }
                                     NormalMove = 0;
                                 }

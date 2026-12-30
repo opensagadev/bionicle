@@ -1,6 +1,12 @@
 // from matohero src/gameapi/edtools/edui.c
 #define NU_FILE ".\\edtools\\edui.c"
 
+/* The PC build's system headers come first here: the compiler numbers names in the order they are declared and orders the
+ * two calls in `NuStrLen(a) < NuStrLen(b)` by that number, so the original declared about this many before nustring.h. */
+#include <windows.h>
+#include <shlobj.h>
+#include <d3dx9.h>
+
 #include "gameapi/edtools/edui.h"
 
 #include <stdio.h>
@@ -27,10 +33,14 @@ static char *TextPickCopyHelp = "Copy L2+R2 Paste L1+R1";
 static int cursor_period = 32;
 
 int edui_filepick_listsize = 8;
+static int showcurve = 1;
+static int depth = 10;
+static int depth1 = 3;
 
 static int rep_timer = 30;
 
 static float dynascale = 1.0f;
+static int DAT_00608fe8 = 30;
 
 static float tp_right_rept;
 
@@ -506,13 +516,8 @@ void eduiMenuHighlight(EDUIMENU *menu, EDUIITEM *item) {
 
 /* Sets an item's text, reallocating when the new text is longer. */
 int eduiItemSetText(EDUIITEM *i, char *txt) {
-    char *cur;
-    int fl;
-
-    cur = i->txt;
-    if (cur) {
-        fl = NuStrLen(txt);
-        if (NuStrLen(cur) < fl) {
+    if (i->txt) {
+        if (NuStrLen(i->txt) < NuStrLen(txt)) {
             NuMemFreeAt(i->txt, 1181);
             i->txt = NULL;
         }
@@ -561,8 +566,8 @@ static int eduicbRenderSel(EDUIMENU *menu, EDUIITEM *item, int x, int y, int w, 
 
     item->xp = x;
     item->yp = y;
-    h = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    h = (int)EDUI_LINES(NuQFntHeight(system_qfont), 1.25f);
+    yoff = (int)(EDUI_LINES(NuQFntHeight(system_qfont), 1.0f) + NuQFntBaseline(system_qfont));
     NuRndrRect2di(x << 4, y << 3, w << 4, h << 3, item->attr.bcol[item->highlight], uimtls[ui_bgmtl]);
     NuQFntSet(system_qfont);
     NuQFntSetColour(system_qfont, item->attr.acol[item->highlight]);
@@ -667,14 +672,9 @@ static void eduicbItemTextPickDestroy(EDUIMENU *m, EDUIITEM *i) {
 void eduiItemTextPickSetFmt(EDUIITEM *i, char *fmt) {
     EDUIITEM_TEXTPICK *tp;
 
-    char *cur;
-    int fl;
-
     tp = (EDUIITEM_TEXTPICK *)i;
-    cur = tp->fmt;
-    if (cur != NULL) {
-        fl = NuStrLen(fmt);
-        if (NuStrLen(cur) < fl) {
+    if (tp->fmt) {
+        if (NuStrLen(tp->fmt) < NuStrLen(fmt)) {
             NuMemFreeAt(tp->fmt, 1479);
             tp->fmt = (char *)NuMemAllocAt(NuStrLen(fmt) + 1, 1480);
         }
@@ -1104,8 +1104,6 @@ static unsigned int eduicbProcessGreyPick(EDUIMENU *m, EDUIITEM *item, float fra
 static int eduicbRenderColourPick(EDUIMENU *menu, EDUIITEM *item, int x, int y, int w, int sel) {
     EDUIITEM_COLOURPICK *cp;
     int h;
-    int b;
-    int h8;
     float r;
     float g;
     float bl;
@@ -1122,33 +1120,32 @@ static int eduicbRenderColourPick(EDUIMENU *menu, EDUIITEM *item, int x, int y, 
     eduiRenderGradBox(x, y, w, h, 0.5f, 0.6666667f, 0x80000000, 0x80000000, 0x80ffff00, 0x80ff0000, 8);
     eduiRenderGradBox(x, y, w, h, 0.6666667f, 0.8333333f, 0x80000000, 0x80000000, 0x80ff0000, 0x80ff00ff, 8);
     eduiRenderGradBox(x, y, w, h, 0.8333333f, 1.0f, 0x80000000, 0x80000000, 0x80ff00ff, 0x800000ff, 8);
-    NuRndrLine2di(x << 4, (int)((float)(int)(float)h * cp->y + (float)y) << 3, ((x + w) << 4) - 16, (int)((float)h * cp->y + (float)y) << 3,
+    NuRndrLine2di(x << 4, (int)((float)y + ((float)(int)(float)h) * cp->y) << 3, (x + w - 1) << 4, (int)((float)y + (float)h * cp->y) << 3,
                   0x80ffffff, uimtls[UIMTL_SOLID]);
-    NuRndrLine2di((int)(((float)w * cp->x) + (float)x) << 4, y << 3, (int)(((float)w * cp->x) + (float)x) << 4, ((y + h) << 3) - 8,
-                  0x80ffffff, uimtls[UIMTL_SOLID]);
-    h += y;
-    h8 = w / 8;
+    NuRndrLine2di((int)((float)x + (float)w * cp->x) << 4, y << 3, (int)((float)x + (float)w * cp->x) << 4, (y + h - 1) << 3, 0x80ffffff,
+                  uimtls[UIMTL_SOLID]);
+    y += h;
+    h = w / 8;
     HSVtoRGB(cp->h, 1.0f, cp->v, &r, &g, &bl);
-    col1 = ((((((char)0x80 << 8) + (int)(bl * 255.0f)) << 8) + (int)(g * 255.0f)) << 8) + (int)(r * 255.0f);
+    col1 = ((unsigned int)(bl * 255.0f) << 16) + ((unsigned int)(g * 255.0f) << 8) + (unsigned int)(r * 255.0f) + 0x80000000;
     HSVtoRGB(cp->h, 0.0f, cp->v, &r, &g, &bl);
-    col0 = ((((((char)0x80 << 8) + (int)(bl * 255.0f)) << 8) + (int)(g * 255.0f)) << 8) + (int)(r * 255.0f);
-    eduiRenderGradBar(x, h, w, h8, 0.0f, 1.0f, col0, col1);
-    b = (h8 & ~1) + h * 2;
-    NuRndrLine2di((int)((float)(w - 2) * cp->s + (float)(x + 1)) << 4, h << 3, (int)((float)(w - 2) * cp->s + (float)(x + 1)) << 4,
-                  4 * b - 8, 0x80ffffff, uimtls[UIMTL_SOLID]);
-    NuRndrLine2di((int)((float)(w - 2) * cp->s + (float)x) << 4, h << 3, (int)((float)(w - 2) * cp->s + (float)x) << 4, b * 4 - 8,
-                  0x80ffffff, uimtls[UIMTL_SOLID]);
-    NuRndrLine2di((int)((float)(w - 2) * cp->s + (float)(x - 1)) << 4, h << 3, (int)((float)(w - 2) * cp->s + (float)(x - 1)) << 4,
-                  b * 4 - 8, 0x80ffffff, uimtls[UIMTL_SOLID]);
-    NuRndrLine2di((int)((float)(w - 2) * cp->s + (float)(x + 1)) << 4, b * 4, (int)((float)(w - 2) * cp->s + (float)(x + 1)) << 4,
-                  ((h + h8) << 3) - 8, 0x80000000, uimtls[UIMTL_SOLID]);
-    NuRndrLine2di((int)((float)(w - 2) * cp->s + (float)x) << 4, b * 4, (int)((float)(w - 2) * cp->s + (float)x) << 4, ((h + h8) << 3) - 8,
-                  0x80000000, uimtls[UIMTL_SOLID]);
-    NuRndrLine2di((int)((float)(w - 2) * cp->s + (float)(x - 1)) << 4, b * 4, (int)((float)(w - 2) * cp->s + (float)(x - 1)) << 4,
-                  ((h + h8) << 3) - 8, 0x80000000, uimtls[UIMTL_SOLID]);
+    col0 = ((unsigned int)(bl * 255.0f) << 16) + ((unsigned int)(g * 255.0f) << 8) + (unsigned int)(r * 255.0f) + 0x80000000;
+    eduiRenderGradBar(x, y, w, h, 0.0f, 1.0f, col0, col1);
+    NuRndrLine2di((int)(cp->s * (float)(w - 2) + (float)(x + 1)) << 4, y << 3, (int)(cp->s * (float)(w - 2) + (float)(x + 1)) << 4,
+                  (y + (h >> 1) - 1) << 3, 0x80ffffff, uimtls[UIMTL_SOLID]);
+    NuRndrLine2di((int)(cp->s * (float)(w - 2) + (float)x) << 4, y << 3, (int)(cp->s * (float)(w - 2) + (float)x) << 4,
+                  (y + (h >> 1) - 1) << 3, 0x80ffffff, uimtls[UIMTL_SOLID]);
+    NuRndrLine2di((int)(cp->s * (float)(w - 2) + (float)(x - 1)) << 4, y << 3, (int)(cp->s * (float)(w - 2) + (float)(x - 1)) << 4,
+                  (y + (h >> 1) - 1) << 3, 0x80ffffff, uimtls[UIMTL_SOLID]);
+    NuRndrLine2di((int)(cp->s * (float)(w - 2) + (float)(x + 1)) << 4, (y + (h >> 1)) << 3,
+                  (int)(cp->s * (float)(w - 2) + (float)(x + 1)) << 4, (y + h - 1) << 3, 0x80000000, uimtls[UIMTL_SOLID]);
+    NuRndrLine2di((int)(cp->s * (float)(w - 2) + (float)x) << 4, (y + (h >> 1)) << 3, (int)(cp->s * (float)(w - 2) + (float)x) << 4,
+                  (y + h - 1) << 3, 0x80000000, uimtls[UIMTL_SOLID]);
+    NuRndrLine2di((int)(cp->s * (float)(w - 2) + (float)(x - 1)) << 4, (y + (h >> 1)) << 3,
+                  (int)(cp->s * (float)(w - 2) + (float)(x - 1)) << 4, (y + h - 1) << 3, 0x80000000, uimtls[UIMTL_SOLID]);
     HSVtoRGB(cp->h, cp->s, cp->v, &r, &g, &bl);
-    col0 = ((((((char)0x80 << 8) + (int)(bl * 255.0f)) << 8) + (int)(g * 255.0f)) << 8) + (int)(r * 255.0f);
-    eduiRenderGradBar(x, h + h8, w, h8, 0.0f, 1.0f, col0, col0);
+    col0 = ((unsigned int)(bl * 255.0f) << 16) + ((unsigned int)(g * 255.0f) << 8) + (unsigned int)(r * 255.0f) + 0x80000000;
+    eduiRenderGradBar(x, y + h, w, h, 0.0f, 1.0f, col0, col0);
     return w;
 }
 
@@ -1274,8 +1271,8 @@ static int eduicbRenderTexturePick(EDUIMENU *menu, EDUIITEM *item, int x, int y,
     item->yp = y;
     tx = ((EDUIITEM_TEXTUREPICK *)item)->x[((EDUIITEM_TEXTUREPICK *)item)->which] - 0.5 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
     ty = ((EDUIITEM_TEXTUREPICK *)item)->y[((EDUIITEM_TEXTUREPICK *)item)->which] - 0.5 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
-    tw = 1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
-    th = 1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
+    tw = (1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom);
+    th = (1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom);
     tx = MIN(1.0f - tw, MAX(0.0f, tx));
     ty = MIN(1.0f - th, MAX(0.0f, ty));
     for (i = 0; i < 2; i++) {
@@ -1289,7 +1286,7 @@ static int eduicbRenderTexturePick(EDUIMENU *menu, EDUIITEM *item, int x, int y,
     col[((EDUIITEM_TEXTUREPICK *)item)->which] = 0x80ffffff;
     NuRndrRectUV2di(x << 4, y << 3, w << 4, w << 3, tx, ty, tw + tx, th + ty, 0x80808080, ((EDUIITEM_TEXTUREPICK *)item)->mtl);
     for (i = 0; i < 2; i++) {
-        NuRndrLine2di(x << 4, (int)((float)(int)(float)w * oy[i] + (float)y) << 3, ((x + w) << 4) - 16,
+        NuRndrLine2di(x << 4, (int)((float)(int)(float)w * oy[i] + (float)y) << 3, (((x + w) << 4) - 16),
                       (int)((float)w * oy[i] + (float)y) << 3, col[i], uimtls[UIMTL_SOLID]);
         NuRndrLine2di((int)((float)w * ox[i] + (float)x) << 4, y << 3, (int)((float)w * ox[i] + (float)x) << 4, ((y + w) << 3) - 8, col[i],
                       uimtls[UIMTL_SOLID]);
@@ -1324,14 +1321,9 @@ void eduiItemSliderSetValEx(EDUIITEM *i, float val, int show, int cb) {
 /* Sets the printf format of a slider's value, reallocating when it gets longer. */
 void eduiItemSliderSetFmt(EDUIITEM *i, char *fmt) {
     EDUIITEM_SLIDER *s;
-    char *cur;
-    int fl;
-
     s = (EDUIITEM_SLIDER *)i;
-    cur = s->fmt;
-    if (cur != NULL) {
-        fl = NuStrLen(fmt);
-        if (NuStrLen(cur) < fl) {
+    if (s->fmt) {
+        if (NuStrLen(s->fmt) < NuStrLen(fmt)) {
             NuMemFreeAt(s->fmt, 3924);
             s->fmt = (char *)NuMemAllocAt(NuStrLen(fmt) + 1, 3925);
         }
@@ -1547,8 +1539,8 @@ void eduiMenuRender(EDUIMENU *m) {
     NuQFntPushPrintMode(2);
     NuQFntSet(system_qfont);
     NuQFntSetScale(system_qfont, 0.9f, 0.9f);
-    h = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    h = (int)EDUI_LINES(NuQFntHeight(system_qfont), 1.25f);
+    yoff = (int)(EDUI_LINES(NuQFntHeight(system_qfont), 1.0f) + NuQFntBaseline(system_qfont));
     if (m->title) {
         NuRndrRect2di(m->x << 4, y << 3, m->w << 4, h << 3, 0x80000000, uimtls[ui_bgmtl]);
         NuQFntSet(system_qfont);
@@ -2017,11 +2009,13 @@ static unsigned int eduicbProcessTextPick(EDUIMENU *m, EDUIITEM *item, float fra
             tp->curpos++;
         }
         if ((pad->paddata_db & 0x80) && tp->curpos != 0) {
-            if (tp->buff[tp->curpos--] != 0) {
+            if (tp->buff[tp->curpos] != 0) {
+                tp->curpos--;
                 for (n = tp->curpos; n < 255; n++) {
                     tp->buff[n] = tp->buff[n + 1];
                 }
             } else {
+                tp->curpos--;
                 tp->buff[tp->curpos] = 0;
             }
         }

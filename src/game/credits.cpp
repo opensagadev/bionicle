@@ -78,7 +78,9 @@ void Credits::Process(gamepad_s *GamePad, NUPAD **Pad) {
     }
     CamRotate += (int)(FRAMETIME * 910.0f);
     NuMtxSetRotationY((NUMTX *)&CameraMtx, CamRotate);
-    campos.Set(-(NU_SIN_LUT(CamRotate) * m_CamDist), 0.0f, -(NU_COS_LUT(CamRotate) * m_CamDist));
+    campos.x = -m_CamDist * NU_SIN_LUT(CamRotate);
+    campos.z = -m_CamDist * NU_COS_LUT(CamRotate);
+    campos.y = 0.0f;
     campos += CursorPosition;
     CameraMtx[3] += campos;
 }

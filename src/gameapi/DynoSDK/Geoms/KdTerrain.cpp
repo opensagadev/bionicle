@@ -150,30 +150,32 @@ int KdTerrain::GetTrisNearVerticalLine(VuVec &Point, DynoTri *TriList, int MaxTr
     NodeStack.Push(0);
     do {
         int NodeIndex = NodeStack.Pop();
-        KdNode *n = &Nodes[NodeIndex];
-        if (n->Norm_Index != 3) {
-            if (AXIS(Point, n->Norm_Index) >= n->Back_Plane) {
+        KdNode &N = Nodes[NodeIndex];
+        if (N.Norm_Index != 3) {
+            if (AXIS(Point, N.Norm_Index) >= N.Back_Plane) {
                 NodeStack.Push(NodeIndex + 1);
             }
-            if (AXIS(Point, n->Norm_Index) <= n->Front_Plane) {
-                NodeStack.Push(n->Back_Index);
+            if (AXIS(Point, N.Norm_Index) <= N.Front_Plane) {
+                NodeStack.Push(N.Back_Index);
             }
         } else {
-            KdBucket *b = &Buckets[n->Back_Index];
-            if (Point.x >= b->Min.x && Point.x <= b->Max.x && Point.z >= b->Min.z && Point.z <= b->Max.z) {
-                for (u16 i = 0; i < b->NumTris(); i++) {
-                    KdQuad *q = &Quads[b->TriIndex() + i];
-                    if (q->TerrainExtra == 0 || (FilterMask & q->TerrainExtra) == 0) {
-                        if (Point.x >= CORNER(q, 0)->x && Point.z >= CORNER(q, 4)->z && Point.x <= CORNER(q, 6)->x &&
-                            Point.z <= CORNER(q, 10)->z) {
-                            VuVec *V0 = &Verts[q->Indeces[0]];
-                            VuVec *V2 = &Verts[q->Indeces[2]];
-                            VuVec *V3 = &Verts[q->Indeces[3]];
+            KdBucket &Leaves = Buckets[N.Back_Index];
+            if (Point.x >= Leaves.Min.x && Point.x <= Leaves.Max.x && Point.z >= Leaves.Min.z && Point.z <= Leaves.Max.z) {
+                for (u16 i = 0; i < Leaves.NumTris(); i++) {
+                    int PolyIndex = Leaves.TriIndex() + i;
+                    KdQuad &Poly = Quads[PolyIndex];
+                    if (Poly.TerrainExtra == 0 || (FilterMask & Poly.TerrainExtra) == 0) {
+                        if (Point.x >= CORNER(&Poly, 0)->x && Point.z >= CORNER(&Poly, 4)->z && Point.x <= CORNER(&Poly, 6)->x &&
+                            Point.z <= CORNER(&Poly, 10)->z) {
+                            VuVec &A = Verts[Poly.Indeces[0]];
+                            VuVec &B = Verts[Poly.Indeces[1]];
+                            VuVec &C = Verts[Poly.Indeces[2]];
+                            VuVec &D = Verts[Poly.Indeces[3]];
                             if (NumTris < MaxTris) {
-                                TriList[NumTris++].Init(*V2, Verts[q->Indeces[1]], *V0, q->Material, q->TerrainExtra);
+                                TriList[NumTris++].Init(C, B, A, Poly.Material, Poly.TerrainExtra);
                             }
-                            if (q->Indeces[2] != q->Indeces[3] && NumTris < MaxTris) {
-                                TriList[NumTris++].Init(*V0, *V3, *V2, q->Material, q->TerrainExtra);
+                            if (Poly.Indeces[2] != Poly.Indeces[3] && NumTris < MaxTris) {
+                                TriList[NumTris++].Init(A, D, C, Poly.Material, Poly.TerrainExtra);
                             }
                         }
                     }
@@ -299,13 +301,13 @@ float KdTerrain::SqrDistanceFromPoint(VuVec &P, VuVec &ClosestPoint, float Toler
 }
 
 bool KdTerrain::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
+    Result.FaceIndex = -1;
+    Result.Tofi = R.Length;
     KdStack<i16> NearStack;
     KdStack<i16> FarStack;
     KdStack<float> NearMinStack;
     KdStack<float> FarMinStack;
 
-    Result.FaceIndex = -1;
-    Result.Tofi = R.Length;
     NearStack.Push(0);
     NearMinStack.Push(0.0f);
     do {
@@ -356,38 +358,39 @@ bool KdTerrain::RayCast(DynoRay &R, RayResult &Result, RayFlags Flags) {
                 float d;
                 KdBucket *b = &Buckets[n->Back_Index];
                 d = RayCastAABB(b->Min, b->Max, R.Origin, R.Normal);
-                if (0.0f <= d && d < Result.Tofi) {
+                if (d >= 0.0f && d < Result.Tofi) {
                     for (unsigned int i = 0; i < b->NumTris(); i++) {
                         KdQuad *q = &Quads[b->TriIndex() + i];
-                        if (q->TerrainExtra == 0 || (FilterMask & q->TerrainExtra) == 0) {
-                            VuVec QMax;
-                            VuVec QMin;
-                            QMin.x = CORNER(q, 0)->x;
-                            QMin.y = CORNER(q, 2)->y;
-                            QMin.z = CORNER(q, 4)->z;
-                            QMax.x = CORNER(q, 6)->x;
-                            QMax.y = CORNER(q, 8)->y;
-                            QMax.z = CORNER(q, 10)->z;
-                            d = RayCastAABB(QMin, QMax, R.Origin, R.Normal);
-                            if (d >= 0.0f && d < Result.Tofi) {
-                                VuVec *V0 = &Verts[q->Indeces[0]];
-                                VuVec *V1 = &Verts[q->Indeces[1]];
-                                VuVec *V3 = &Verts[q->Indeces[3]];
-                                VuVec *V2 = &Verts[q->Indeces[2]];
-                                VuVec Normal;
-                                d = RayCastTri(*V2, *V1, *V0, R.Origin, R.Normal, Normal);
+                        if (q->TerrainExtra != 0 && (FilterMask & q->TerrainExtra) != 0) {
+                            continue;
+                        }
+                        VuVec QMax;
+                        VuVec QMin;
+                        QMin.x = CORNER(q, 0)->x;
+                        QMin.y = CORNER(q, 2)->y;
+                        QMin.z = CORNER(q, 4)->z;
+                        QMax.x = CORNER(q, 6)->x;
+                        QMax.y = CORNER(q, 8)->y;
+                        QMax.z = CORNER(q, 10)->z;
+                        d = RayCastAABB(QMin, QMax, R.Origin, R.Normal);
+                        if (d >= 0.0f && d < Result.Tofi) {
+                            VuVec *V0 = &Verts[q->Indeces[0]];
+                            VuVec *V1 = &Verts[q->Indeces[1]];
+                            VuVec *V3 = &Verts[q->Indeces[3]];
+                            VuVec *V2 = &Verts[q->Indeces[2]];
+                            VuVec Normal;
+                            d = RayCastTri(*V2, *V1, *V0, R.Origin, R.Normal, Normal);
+                            if (d >= 0.0f && d <= Result.Tofi) {
+                                Result.Tofi = d;
+                                Result.HitNormal = Normal;
+                                Result.FaceIndex = b->TriIndex() + i;
+                            }
+                            if (q->Indeces[2] != q->Indeces[3]) {
+                                d = RayCastTri(*V0, *V3, *V2, R.Origin, R.Normal, Normal);
                                 if (d >= 0.0f && d <= Result.Tofi) {
                                     Result.Tofi = d;
                                     Result.HitNormal = Normal;
                                     Result.FaceIndex = b->TriIndex() + i;
-                                }
-                                if (q->Indeces[2] != q->Indeces[3]) {
-                                    d = RayCastTri(*V0, *V3, *V2, R.Origin, R.Normal, Normal);
-                                    if (d >= 0.0f && d <= Result.Tofi) {
-                                        Result.Tofi = d;
-                                        Result.HitNormal = Normal;
-                                        Result.FaceIndex = b->TriIndex() + i;
-                                    }
                                 }
                             }
                         }

@@ -389,8 +389,7 @@ void EdObjectNameControl::Process(EdInputContext &Input) {
         if (Input.pressed & 0x140) {
             Input.Remove(0x40);
             SetVal(min_obj->GetName());
-            theLevelEditor.edCursorPos = min_pos;
-            edcamSetPos((NUVEC *)&theLevelEditor.edCursorPos);
+            theLevelEditor.SetCursorPos(min_pos);
         }
         sprintf(text, "rigid : %s", nearest->GetName());
         theLevelEditor.AddInfoText(text);

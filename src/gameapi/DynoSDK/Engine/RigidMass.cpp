@@ -153,14 +153,11 @@ static __inline void Scale3(VuVec *V, float s) {
     V->z = s * V->z;
 }
 
-/* D += T times the matrix W (as a row vector), in x, y and z. */
-static __inline void AddRotated(VuVec *D, VuVec *T, VuMtx *W) {
-    float z = ((W->m[2][2] * T->z) + (W->m[1][2] * T->y)) + (W->m[0][2] * T->x);
-    float x = W->m[2][0] * T->z + W->m[1][0] * T->y + W->m[0][0] * T->x;
-    float y = ((W->m[2][1] * T->z) + (W->m[1][1] * T->y)) + (W->m[0][1] * T->x);
-    D->y = y + D->y;
-    D->x = x + D->x;
-    D->z = z + D->z;
+/* D = T times the matrix W (as a row vector), in x, y and z. */
+static __inline void Rotate(VuVec *D, VuMtx *W, VuVec *T) {
+    D->z = (W->m[2][2] * T->z) + (W->m[1][2] * T->y) + (W->m[0][2] * T->x);
+    D->x = (W->m[2][0] * T->z) + (W->m[1][0] * T->y) + (W->m[0][0] * T->x);
+    D->y = (W->m[2][1] * T->z) + (W->m[1][1] * T->y) + (W->m[0][1] * T->x);
 }
 
 /* The x, y and z of a vector. */
@@ -206,7 +203,9 @@ void RigidMass::ApplyImpulseForce(VuVec &Force) {
 void RigidMass::IntegrateVelocity(float dt) {
     Add3(LinearVelocity, NetForce * (dt * InverseMass));
     Scale3(&NetTorque, dt);
-    AddRotated(&AngularVelocity, &NetTorque, WorldInertia);
+    VuVec dR;
+    Rotate(&dR, WorldInertia, &NetTorque);
+    Add3(AngularVelocity, dR);
     if (Damped) {
         AngularVelocity.x = AngularVelocity.x * 0.99f;
         AngularVelocity.y = AngularVelocity.y * 0.99f;
@@ -327,12 +326,15 @@ void RigidMass::Initialise() {
     LinearVelocity.Set(0.0f, 0.0f, 0.0f);
     AngularVelocity.Set(0.0f, 0.0f, 0.0f);
     LocalCom.Set(0.0f, 0.0f, 0.0f);
-    Damped = 1;
     WorldCom.Set(0.0f, 0.0f, 0.0f);
-    SetInertia(0.0f, 0.0f, 0.0f);
-    Rotation.Set(0.0f, 0.0f, 0.0f);
+    Rotation.x = 0.0f;
+    Rotation.y = 0.0f;
+    Rotation.z = 0.0f;
+    Rotation.w = 1.0f;
     Mass = 0.0f;
+    Damped = 1;
     InverseMass = 0.0f;
+    SetInertia(0.0f, 0.0f, 0.0f);
     WorldInertia = 0;
     NetForce.Set(0.0f, 0.0f, 0.0f);
     NetTorque.Set(0.0f, 0.0f, 0.0f);
@@ -368,11 +370,21 @@ void RigidMass::ApplyImpulseForce(VuVec &Force, VuVec &WorldPoint) {
     Add3(AngularVelocity, a);
 }
 
+/* The vector by the matrix's rotation, through three locals. Name ours. */
+static __inline void RotVec(VuVec &r, VuVec &v, VuMtx &m) {
+    float x = (v.x * m.m[0][0]) + (m.m[1][0] * v.y) + (v.z * m.m[2][0]);
+    float y = m.m[0][1] * v.x + (m.m[1][1] * v.y) + (m.m[2][1] * v.z);
+    float z = (m.m[1][2] * v.y) + (m.m[2][2] * v.z) + m.m[0][2] * v.x;
+    r.z = z;
+    r.x = x;
+    r.y = y;
+}
+
 void RigidMass::ApplyContactImpulse(VuVec &WorldPoint, VuVec &Normal, VuVec &Velocity, float PMass, float Restitution) {
     VuVec rn;
     float vn;
     if (Mass != 0.0f) {
-        float InvPMass = PMass == 0.0f ? 0.0f : 1.0f / PMass;
+        float InvPMass = PMass == 0.0f ? 0.0f : (1.0f / PMass);
         vn = -(Normal.x * Velocity.x + (Velocity.y * Normal.y + Velocity.z * Normal.z));
         if (vn > 0.0f) {
             return;
@@ -382,14 +394,12 @@ void RigidMass::ApplyContactImpulse(VuVec &WorldPoint, VuVec &Normal, VuVec &Vel
         CalculateWorldInertia(WI);
         NuVecCross((NUVEC *)&rn, (NUVEC *)&r, (NUVEC *)&Normal);
         VuVec t;
-        t.z = ((rn.y * WI.m[1][2]) + (rn.z * WI.m[2][2])) + (rn.x * WI.m[0][2]);
-        t.x = WI.m[0][0] * rn.x + (rn.y * WI.m[1][0] + WI.m[2][0] * rn.z);
-        t.y = WI.m[0][1] * rn.x + (WI.m[1][1] * rn.y + WI.m[2][1] * rn.z);
+        RotVec(t, rn, WI);
         VuVec c;
         NuVecCross((NUVEC *)&c, (NUVEC *)&t, (NUVEC *)&r);
         float k;
         k = (-1.0f - Restitution) * vn;
-        VuVec Impulse = Normal * (k * (1.0f / (((((Normal.z * c.z) + (c.y * Normal.y)) + (c.x * Normal.x)) + InvPMass) + InverseMass)));
+        VuVec Impulse = Normal * (k * (1.0f / ((((Normal.z * c.z) + (c.y * Normal.y)) + (c.x * Normal.x) + InvPMass) + InverseMass)));
         float im = InverseMass;
         VuVec dv = ScaleBack(Impulse, im);
         LinearVelocity.x = dv.x + LinearVelocity.x;
@@ -398,9 +408,7 @@ void RigidMass::ApplyContactImpulse(VuVec &WorldPoint, VuVec &Normal, VuVec &Vel
         VuVec e;
         NuVecCross((NUVEC *)&e, (NUVEC *)&Impulse, (NUVEC *)&r);
         VuVec a;
-        a.z = ((e.z * WI.m[2][2]) + (e.y * WI.m[1][2])) + (e.x * WI.m[0][2]);
-        a.x = ((e.z * WI.m[2][0]) + (e.y * WI.m[1][0])) + (e.x * WI.m[0][0]);
-        a.y = ((e.z * WI.m[2][1]) + (e.y * WI.m[1][1])) + (e.x * WI.m[0][1]);
+        RotVec(a, e, WI);
         Add3(AngularVelocity, a);
     }
 }

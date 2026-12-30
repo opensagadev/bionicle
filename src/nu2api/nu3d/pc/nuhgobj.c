@@ -529,7 +529,8 @@ NUHGOBJ *NuGHGFixup(VARIPTR start, VARIPTR *ptr, VARIPTR end) {
             }
         }
     }
-    layer = hgo->layers = (NULAYERDATA *)(f[0x4c / 4] + base);
+    layer = (NULAYERDATA *)(f[0x4c / 4] + base);
+    hgo->layers = (NULAYERDATA *)(f[0x4c / 4] + base);
     hgo->num_layers = (unsigned char)f[0x48 / 4];
     for (i = 0; i < hgo->num_layers; i++) {
         if (layer->name != NULL) {

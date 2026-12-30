@@ -22,14 +22,17 @@ extern FPSPlayer *DAT_00652cbc;
 extern float FRAMETIME;
 extern TargetManager *TheTargetManager;
 extern NUPAD *jpad[2];
-extern float CALCPOW_0_01f;
 extern float CALCPOW_0_02f;
+extern float CALCPOW_0_01f;
 extern float CALCPOW_0_03f;
 extern float CALCPOW_0_04f;
 extern float CALCPOW_0_05f;
 void NuEmptyFolded();
 extern VuVecData v010;
 #define V010 (*(VuVec *)&v010)
+
+/* Seconds between two damage steps of an arc. */
+static const float WaterDamageTime = 0.15f;
 
 #define DrawDebugLine ((void (*)(VuVec *, VuVec *, int, int, int, float))NuEmptyFolded)
 #define DrawDebugSphere ((void (*)(VuVec *, float, int, int, int, float))NuEmptyFolded)
@@ -200,44 +203,47 @@ void WaterArc::Render() {
     offset = 0.0f;
     seg_length = 0.0f;
     traverse_beam = m_BackEdge;
+    segment = 0;
     particle_step = 0;
-    if (0.0f < m_FrontEdge) {
-        segment = 1;
-        do {
-            if (seg_changed) {
-                if (segment >= m_VisibleCount) {
-                    return;
-                }
-                seg = m_VisiblePoints[segment] - m_VisiblePoints[segment - 1];
-                seg_length = VuVecMagnitude(&seg);
-                if (seg_length == 0.0f) {
-                    seg_length = 0.01f;
-                }
-                seg_changed = 0;
-                f = 1.0f / seg_length;
-                seg *= f;
+    while (offset < m_FrontEdge) {
+        if (seg_changed) {
+            if (segment + 1 >= m_VisibleCount) {
+                return;
             }
-            pos = m_VisiblePoints[segment - 1] + seg * traverse_beam;
+            seg = m_VisiblePoints[segment + 1] - m_VisiblePoints[segment];
+            seg_length = VuVecMagnitude(&seg);
+            if (seg_length == 0.0f) {
+                seg_length = 0.01f;
+            }
+            seg_changed = 0;
+            f = 1.0f / seg_length;
+            seg *= f;
+        }
+        pos = m_VisiblePoints[segment] + seg * traverse_beam;
 
-            *(V128 *)&mtx.m[3][0] = *(V128 *)&pos;
-            mtx.m[3][3] = 1.0f;
-            NuSpecialDrawAtAlpha(&m_Bullet->Object, (NUMTX *)&mtx, m_Timeout);
-            if (Game.Field3c0 == 0 && particle_step == 0) {
-                AddVariableShotDebrisEffectTimed1(m_Bullet->TrailParticle[0], (NUVEC *)&pos, 30, FRAMETIME, 0, 0, NULL);
-            }
-            particle_step++;
-            if (particle_step > particle_density) {
-                particle_step = 0;
-            }
-            offset += m_Spacing;
-            traverse_beam += m_Spacing;
-            if (traverse_beam > seg_length) {
-                traverse_beam -= seg_length;
-                segment++;
-                seg_changed = 1;
-            }
-        } while (offset < m_FrontEdge);
+        *(V128 *)&mtx.m[3][0] = *(V128 *)&pos;
+        mtx.m[3][3] = 1.0f;
+        NuSpecialDrawAtAlpha(&m_Bullet->Object, (NUMTX *)&mtx, m_Timeout);
+        if (Game.Field3c0 == 0 && particle_step == 0) {
+            AddVariableShotDebrisEffectTimed1(m_Bullet->TrailParticle[0], (NUVEC *)&pos, 30, FRAMETIME, 0, 0, NULL);
+        }
+        particle_step++;
+        if (particle_step > particle_density) {
+            particle_step = 0;
+        }
+        offset += m_Spacing;
+        traverse_beam += m_Spacing;
+        if (traverse_beam > seg_length) {
+            traverse_beam -= seg_length;
+            segment++;
+            seg_changed = 1;
+        }
     }
+}
+
+/* The squared length, as the original's vector header has it (name ours). */
+static __inline float VuVecMagSqr(VuVec *v) {
+    return (v->x * v->x) + (v->y * v->y) + (v->z * v->z);
 }
 
 int WaterArc::Process() {
@@ -339,10 +345,9 @@ int WaterArc::Process() {
             m_VisiblePoints[i] += sideways * m_Parent->m_SineWobble[(i + 3) % 8] * m_Bullet->BeamAmp;
         }
     }
-    if (!water_fix || m_DamageTime > 0.15f) {
+    if (!water_fix || m_DamageTime > WaterDamageTime) {
         VuVec ray;
         VuVec pos;
-        VuVec rel;
         float fMagSqr;
         float fMin;
         float fDist;
@@ -351,12 +356,12 @@ int WaterArc::Process() {
         for (i = 0; i < m_TargetCount; i++) {
             pos = *(VuVec *)m_TargetArray[i]->Mtx->m[3];
             ray = pos - m_ReferencePoints[0];
-            fMagSqr = (ray.x * ray.x) + ray.z * ray.z + ray.y * ray.y;
+            fMagSqr = VuVecMagSqr(&ray);
             if (fMagSqr < m_FrontEdge * m_FrontEdge && fMagSqr > (m_BackEdge * m_BackEdge) - water_damage_min) {
                 fMin = fMagSqr;
                 for (j = 0; j < m_VisibleCount; j++) {
-                    rel = pos - m_VisiblePoints[j];
-                    fDist = ((rel.x * rel.x) + rel.z * rel.z) + (rel.y * rel.y);
+                    VuVec rel = pos - m_VisiblePoints[j];
+                    fDist = VuVecMagSqr(&rel);
                     if (fDist < fMin) {
                         fMin = fDist;
                     }
@@ -520,12 +525,12 @@ WaterWeaponArc::WaterWeaponArc(VARIPTR *Buffer, VARIPTR *BufferEnd) {
     for (i = 0; i < 8; i++) {
         m_Arc[i].m_Parent = this;
     }
-    m_JointMoveSpeed[0] = CALCPOW_0_02f;
-    m_JointMoveSpeed[1] = CALCPOW_0_02f;
-    m_JointMoveSpeed[2] = CALCPOW_0_02f;
-    m_JointMoveSpeed[3] = CALCPOW_0_01f;
-    m_JointMoveSpeed[4] = CALCPOW_0_01f;
-    m_JointMoveSpeed[5] = CALCPOW_0_01f;
+    m_JointMoveSpeed[0] = CALCPOW_0_01f;
+    m_JointMoveSpeed[1] = CALCPOW_0_01f;
+    m_JointMoveSpeed[2] = CALCPOW_0_01f;
+    m_JointMoveSpeed[3] = CALCPOW_0_02f;
+    m_JointMoveSpeed[4] = CALCPOW_0_02f;
+    m_JointMoveSpeed[5] = CALCPOW_0_02f;
     m_JointMoveSpeed[6] = CALCPOW_0_03f;
     m_JointMoveSpeed[7] = CALCPOW_0_03f;
     m_JointMoveSpeed[8] = CALCPOW_0_03f;

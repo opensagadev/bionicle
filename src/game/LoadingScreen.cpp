@@ -10,6 +10,7 @@
 #include "gameapi/gui/guimaker/guimaker.h"
 #include "game/download.h"
 #include "gameapi/charsys/charbase.h"
+#include "gameapi/DynoSDK/VuVecInline.h"
 #include "nu2api/numath/numtx.h"
 #include <stdio.h>
 
@@ -40,79 +41,22 @@ static int NewStatSfx[6];
 static int LOOPLEVELBOSS;
 static int LOOPBOSS3D;
 static int LOOPLEGOCOUNT;
-/* The 3D boss stage's constants and positions (PS2 BOSS3D*, PIRAKAPREVIEWTURNTIME). */
+/* How long the Piraka preview turns (PS2 PIRAKAPREVIEWTURNTIME). */
 static float PIRAKAPREVIEWTURNTIME = 6.0f;
-static float BOSS3DOFFSIDEVAL = 3.0f;
-static float BOSS3DUPSPEED = 6.0f;
-static float BOSS3DTOENDSPEED = 6.0f;
-static float DROPSPEEDY = -6.0f;
-static VuVecData BOSS3DMIDDLEPOS = {0.0f, -2.2f, 6.8f, 1.0f};
-static VuVecData BOSS3DSTARTPOS = {0.0f, 3.5f, 6.8f, 1.0f};
-static VuVecData BOSS3DENDPOS = {-5.5f, -4.5f, 20.0f, 1.0f};
 /* Set while the stages that count lego run (PS2 BlockLegoCounter). */
 static int BlockLegoCounter;
 
-static float NEWLEGOACTIONSPEEDB = 1000.0f;
-static float NEWLEGOACTIONAPEEDDELTA = 150.0f;
 static float lego_sfx_rate = 0.008f;
 static float LEGOACTIONSPEEDA;
 int LegoCountGot;
 int LegoFinishedCounting;
-/* The canister stages' constants (PS2 ICONCANISTER*, GGRIDSIZE, GOLDOBJSCALE, SGRIDSIZE,
- * SILOBJSCALE) and the icon canister's position. */
-static i16 ICONCANISTERANGX = 0x1000;
-static float GGRIDSIZE = 0.15f;
-static float GOLDOBJSCALE = 1.0f;
-static float ICONCANISTERSCALE = 1.0f;
-static float SGRIDSIZE = 0.15f;
-static float SILOBJSCALE = 1.0f;
-static int ICONCANISTERDRAW = 1;
-static VuVecData ICONCANISTERPOS = {-1.2f, -0.7f, 0.0f, 1.0f};
-static VuVecData TARGETBASEPOS = {0.0f, -0.45f, 0.0f, 1.0f};
-/* The achievements stage's constants (PS2 names; the PC's data keeps them in this order). */
-static float TARGETGRIDSIZE = 0.2f;
-static float SUBACHTOSCREENSPEED = 80.0f;
-static float SUBACHTOGRIDSPEED = 20.0f;
-static float WIBBLEINTERESTINGMINVAL = 4.0f;
-static float WIBBLEINTERESTINGMAXVAL = 7.0f;
-static float WIBBLEHITSCREENMINVAL = 7.0f;
-static float WIBBLEHITSCREENMAXVAL = 15.0f;
-static float WIBBLEHITGRIDMINVAL = 7.0f;
-static float WIBBLEHITGRIDMAXVAL = 15.0f;
-static float CLOSEZVAL = -0.25f;
-static float MAXWIBBLEVAL = 3.0f;
-static float FORCEVALA = -4.0f;
-static float FORCEVALB = 1.0f;
-static float FORCEVALC = 0.707f;
-static float VALTESTY = 2.0f;
-static float VALTESTX = 2.0f;
-static i16 NEWANGOFFY = -16384;
-static i16 NEWANGOFFX = -16384;
-static float TIMEACHWAIT2 = 1.75f;
-static float GRIDUPSPEED = 1.0f;
-static float GRIDSTOPY = -0.1f;
-static float WIBBLEINTERESTTIMEA = 5.0f;
-static float WIBBLEINTERESTTIMEB = 7.0f;
-static VuVecData TARGETSCREENPOS = {0.0f, 3.75f, -16.0f, 1.0f};
-static VuVecData STARTSCREENPOS = {0.0f, 8.0f, 20.0f, 1.0f};
 static int FORCELOOPACH;
-static float ACHOBJSCALE = 0.94f;
-static float QUESTIONOFF = 0.1f;
 /* A debug draw of the screen target (PS2 DRAWTARGETPOS, ANGX/ANGY/ANGZ). */
 static i16 ANGX;
 static i16 ANGY;
 static i16 ANGZ;
 static int DRAWTARGETPOS;
 float NewStatus_NewAchievementAlpha;
-static VuVecData GoldTargetBase = {-1.1f, 0.9f, 0.0f, 1.0f};
-static VuVecData SilverTargetBase = {-1.1f, 0.9f, 0.0f, 1.0f};
-/* Where the gold canisters' masks sit (PS2 MASKPOS1-4). */
-static VuVecData MASKPOS1 = {0.95f, -0.5f, 0.0f, 1.0f};
-static VuVecData MASKPOS2 = {1.25f, -0.5f, 0.0f, 1.0f};
-static VuVecData MASKPOS3 = {0.95f, -0.8f, 0.0f, 1.0f};
-static VuVecData MASKPOS4 = {1.25f, -0.8f, 0.0f, 1.0f};
-static float ICONCANISTERANGYSPEED = 65536.0f;
-static float ICONCANISTERANGYSPEEDSLOW = 32768.0f;
 float NewStatus_NewCanisterAlpha;
 int NewStatus_NewCanisterPulse;
 int GoldCanistersGot[5];
@@ -137,26 +81,9 @@ static __inline void CopyMtx(VuMtx *Dest, VuMtx *Src) {
     Dest->m[3][3] = Src->m[3][3];
 }
 
-/* The gold canisters' flight (PS2 CANTARGSTART/END, SUBCANTOSCREENSPEED, SUBCANTOGRIDSPEED,
- * DELTAANGX, GOLDTIMECANWAIT2, FORCELOOPGCAN). */
-static VuVecData CANTARGSTART = {0.0f, 0.0f, 20.0f, 1.0f};
-static VuVecData CANTARGEND = {0.0f, 0.0f, -2.75f, 1.0f};
-static float GOLDTIMECANWAIT2 = 1.0f;
-float SUBCANTOSCREENSPEED = 30.0f;
-static float SUBCANTOGRIDSPEED = 4.0f;
-static float DELTAANGX = 65536.0f;
+/* The debug flag that loops the gold canisters' flight (PS2 FORCELOOPGCAN). */
 static int FORCELOOPGCAN;
-/* The silver canisters' flight (PS2 SCANTARGSTART/END, SILVCANPTLPOSA-E, TIMECANWAIT2,
- * SCREENBLIPSIZE, BLIPNOW, FORCELOOPSCAN). */
-static VuVecData SCANTARGSTART = {0.0f, 0.0f, 20.0f, 1.0f};
-static VuVecData SCANTARGEND = {0.0f, 0.0f, -2.75f, 1.0f};
-static VuVecData SILVCANPTLPOSA = {-1.25f, -0.75f, 0.0f, 1.0f};
-static VuVecData SILVCANPTLPOSB = {-0.95f, -0.75f, 0.0f, 1.0f};
-static VuVecData SILVCANPTLPOSC = {-1.25f, -0.45f, 0.0f, 1.0f};
-static VuVecData SILVCANPTLPOSD = {-0.95f, -0.45f, 0.0f, 1.0f};
-static VuVecData SILVCANPTLPOSE = {-1.1f, -0.6f, 0.0f, 1.0f};
-static float TIMECANWAIT2 = 1.0f;
-static float SCREENBLIPSIZE = 0.8f;
+/* The silver canisters' blip and debug flag (PS2 BLIPNOW, FORCELOOPSCAN). */
 static float BLIPNOW;
 static int FORCELOOPSCAN;
 float NewStatus_NewGoldCanisterAlpha;
@@ -173,29 +100,28 @@ int NewStatusAllDone;
 int NumSilverCanisters;
 int NumGoldCanisters;
 int SilverCanistersGot[5];
-/* The level boss stage's particle bursts (PS2 LEVBOSSPTLPOSA-E). */
-static float LEVBOSSPTLPOSA[4] = {-1.25f, 0.2f, 0.0f, 1.0f};
-static float LEVBOSSPTLPOSB[4] = {-0.95f, 0.2f, 0.0f, 1.0f};
-static float LEVBOSSPTLPOSC[4] = {-1.25f, -0.2f, 0.0f, 1.0f};
-static float LEVBOSSPTLPOSD[4] = {-0.95f, -0.2f, 0.0f, 1.0f};
-static float LEVBOSSPTLPOSE[4] = {-1.1f, 0.0f, 0.0f, 1.0f};
 int ZonePirakaType(int slot);
 void TidyMtx(VuMtx *Mtx);
 extern unsigned int DAT_006518d4;
 /* The loading stage counter the background load's callers step (volatile in the original: every
  * access is a memory access). */
 volatile int DAT_006518d8;
-extern int DAT_0065183c;
-extern float DAT_00604de8;
+static volatile int DAT_0065183c;
 
 /* This file's statics (the PS2's SparkleTimer and SfxId1..6). */
 float SparkleTimer;
+extern float DAT_00604de8;
 int SfxId1 = -1;
 int SfxId2 = -1;
 int SfxId3 = -1;
 int SfxId4 = -1;
 int SfxId5 = -1;
 int SfxId6 = -1;
+/* Nothing uses these four: a seventh sound and three constants. */
+int DAT_00604dc8 = -1;
+int DAT_00604dcc = 1000;
+int DAT_00604dd0 = 500;
+float DAT_00604dd4 = 0.75f;
 
 static void MtxMul(VuMtx *dst, VuMtx *A, VuMtx *B) {
     VuMtx r;
@@ -224,6 +150,7 @@ static void MtxMul(VuMtx *dst, VuMtx *A, VuMtx *B) {
  * SpineJointConversion, PIRAKAPREVIEWANGSYA/B/C, PIRAKADRAWANGX). */
 VuMtx *CalcPoiMtx(NUHGOBJ *GObj, VuMtx *MtxArray, int Id);
 extern int SpineJointConversion[20];
+static float DAT_00604b70 = 15.0f;
 static int LOADINGPOIIDHEAD = 6;
 static int LOADINGPOIIDWEAPON = 5;
 static i16 PIRAKAPREVIEWANGSYA[4] = {0x1000, -0x1000, 0x1000, -0x1000};
@@ -322,8 +249,6 @@ void ProcessSparkleSfx() {
 
 void LoadingScreenLoop_NoBgLoad(LoadingBgFn *dofn, int total) {
     int exitTimer;
-    int wide;
-    GUIMaker *gm;
 
     TheProfile.OkToCheckHardware = 1;
     theGuiMaker->ActivateWindow("LoadingNoBgLoad", 1);
@@ -337,10 +262,7 @@ void LoadingScreenLoop_NoBgLoad(LoadingBgFn *dofn, int total) {
         NuRndrBeginSceneEx(1, 2, 1);
         NuRndrClear(0xb00, DAT_006518d4, 1.0f);
         if (theGuiMaker != NULL) {
-            wide = TheProfile.GetPrefWideScreen();
-            gm = theGuiMaker;
-            gm->m_Widescreen = wide;
-            gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+            theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
             theGuiMaker->Render();
         }
         NuRndrEndScene();
@@ -461,19 +383,125 @@ static char *LoadScreens[10][6] = {
         "gui\\gfx\\SplashScreen\\Loading_Piraka2.pnt",
     },
 };
+char *DAT_00604ca0 = "gui\\gfx\\SplashScreen\\Heroes.pnt"; /* nothing uses it */
 static char *PegiScreenName = "gui\\gfx\\splashscreen\\pegi.pnt";
+char *NintendoLicenseScreenName = "gui\\gfx\\nintendo.pnt";
+char ControllerConfigScreenName[256] = "gui\\gfx\\SplashScreen\\pc_#LAN_cntrlcfg.pnt";
 
 LOADITEM LoadOrder_PC[3] = {{PegiScreenName, 1, 5.0f, 0}, {LoadScreens[0][0], 1, 20.0f, 0}, {NULL}};
-/* The other versions' (nothing uses them on PC; the names of the first three are the PS2 version's). */
-LOADITEM LoadOrder_NGC[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
+/* The other versions' (nothing uses them on PC). NTSC and PAL are the PS2 version's names. PSP and E3 are guesses: the
+ * compiler sorts the tables by a hash of their names, and with these they are in the exe's order. */
+LOADITEM LoadOrder_PSP[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
 LOADITEM LoadOrder_NTSC[2] = {{LoadScreens[0][0], 1, 5.0f, 0}, {NULL}};
 LOADITEM LoadOrder_PAL[3] = {{LoadScreens[0][0], 1, 5.0f, 0}, {PegiScreenName, 1, 5.0f, 0}, {NULL}};
-LOADITEM LoadOrder_Logos[5] = {{"gui\\gfx\\splashscreen\\LOADING_EIDOS.pnt", 1, 10.0f, 0},
-                               {"gui\\gfx\\splashscreen\\LOADING_TTGAMES.pnt", 1, 5.0f, 0},
-                               {"gui\\gfx\\splashscreen\\LOADING_LEGO.pnt", 1, 5.0f, 0},
-                               {LoadScreens[0][0], 1, 1.0f, 0},
-                               {NULL}};
-extern LOADITEM *CurrentLoadItem;
+LOADITEM LoadOrder_E3[5] = {{"gui\\gfx\\splashscreen\\LOADING_EIDOS.pnt", 1, 10.0f, 0},
+                            {"gui\\gfx\\splashscreen\\LOADING_TTGAMES.pnt", 1, 5.0f, 0},
+                            {"gui\\gfx\\splashscreen\\LOADING_LEGO.pnt", 1, 5.0f, 0},
+                            {LoadScreens[0][0], 1, 1.0f, 0},
+                            {NULL}};
+static float RotationSpeedY = 1024.0f;
+static float TEMPSPECINTENSITY = 1.0f;
+static NUCOLOUR3 BaseCol = {2.0f, 2.0f, 2.0f};
+static float LEGOACTIONSPEEDB = 10000.0f;
+static float LEGOACTIONAPEEDDELTA = 1000.0f;
+static int UnlockPiraka3DStage = 10;
+static float status_debris_fudge = 0.95f;
+static int LoadingRectH = 0xe00;
+static int LoadingRectW = 0x2800;
+static float UnlockPiraka3DStageTimer = 5.0f;
+float DAT_00604de8 = 1.5f;
+static LOADITEM *CurrentLoadItem = LoadOrder_PC;
+
+/* The constants of the screens (PS2 names, but for the DAT_ ones and the canister windows' scales, which GuiGame.cpp uses), in
+ * the exe's order: the numbers first, then the positions and directions. Nothing uses the DAT_ ones. */
+static int RENDERBG = 1;
+float SilvScale = 1.0f;
+float GoldScale[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+static float BOSS3DOFFSIDEVAL = 3.0f;
+static float BOSS3DUPSPEED = 6.0f;
+static float BOSS3DTOENDSPEED = 6.0f;
+static float DROPSPEEDY = -6.0f;
+static float NEWLEGOACTIONSPEEDB = 1000.0f;
+static float NEWLEGOACTIONAPEEDDELTA = 150.0f;
+static i16 ICONCANISTERANGX = 0x1000;
+static float ICONCANISTERANGYSPEED = 65536.0f;
+static float ICONCANISTERANGYSPEEDSLOW = 32768.0f;
+static float GOLDTIMECANWAIT2 = 1.0f;
+static float GGRIDSIZE = 0.15f;
+float DAT_00604e34 = 1.0f;
+float SUBCANTOSCREENSPEED = 30.0f;
+static float SUBCANTOGRIDSPEED = 4.0f;
+static float DELTAANGX = 65536.0f;
+static float GOLDOBJSCALE = 1.0f;
+static float ICONCANISTERSCALE = 1.0f;
+static float TIMECANWAIT2 = 1.0f;
+static float SCREENBLIPSIZE = 0.8f;
+static float SGRIDSIZE = 0.15f;
+static float SILOBJSCALE = 1.0f;
+static int ICONCANISTERDRAW = 1;
+static float TARGETGRIDSIZE = 0.2f;
+static float SUBACHTOSCREENSPEED = 80.0f;
+static float SUBACHTOGRIDSPEED = 20.0f;
+static float WIBBLEINTERESTINGMINVAL = 4.0f;
+static float WIBBLEINTERESTINGMAXVAL = 7.0f;
+static float WIBBLEHITSCREENMINVAL = 7.0f;
+static float WIBBLEHITSCREENMAXVAL = 15.0f;
+static float WIBBLEHITGRIDMINVAL = 7.0f;
+static float WIBBLEHITGRIDMAXVAL = 15.0f;
+static float CLOSEZVAL = -0.25f;
+static float MAXWIBBLEVAL = 3.0f;
+static float FORCEVALA = -4.0f;
+static float FORCEVALB = 1.0f;
+static float FORCEVALC = 0.707f;
+static float VALTESTY = 2.0f;
+static float VALTESTX = 2.0f;
+static i16 NEWANGOFFY = -16384;
+static i16 NEWANGOFFX = -16384;
+static float TIMEACHWAIT2 = 1.75f;
+static float GRIDUPSPEED = 1.0f;
+static float GRIDSTOPY = -0.1f;
+static float WIBBLEINTERESTTIMEA = 5.0f;
+static float WIBBLEINTERESTTIMEB = 7.0f;
+static float ACHOBJSCALE = 0.94f;
+static float QUESTIONOFF = 0.1f;
+
+static VuVec BasePirakaPos(0.0f, -2.2f, 6.8f, 1.0f);
+static VuVec BaseColDir(0.0f, -1.0f, 0.0f, 1.0f);
+static VuVec BaseSpecDir(0.0f, 0.0f, 1.0f, 1.0f);
+static VuVec BaseSpecAmb(0.5f, 0.5f, 0.5f, 1.0f);
+static VuVec NewBaseColDir(0.0f, 0.707f, -0.707f, 1.0f);
+static VuVec LEVBOSSPTLPOSA(-1.25f, 0.2f, 0.0f, 1.0f);
+static VuVec LEVBOSSPTLPOSB(-0.95f, 0.2f, 0.0f, 1.0f);
+static VuVec LEVBOSSPTLPOSC(-1.25f, -0.2f, 0.0f, 1.0f);
+static VuVec LEVBOSSPTLPOSD(-0.95f, -0.2f, 0.0f, 1.0f);
+static VuVec LEVBOSSPTLPOSE(-1.1f, 0.0f, 0.0f, 1.0f);
+static VuVec BOSS3DMIDDLEPOS(0.0f, -2.2f, 6.8f, 1.0f);
+static VuVec BOSS3DSTARTPOS(0.0f, 3.5f, 6.8f, 1.0f);
+static VuVec BOSS3DENDPOS(-5.5f, -4.5f, 20.0f, 1.0f);
+static VuVec ICONCANISTERPOS(-1.2f, -0.7f, 0.0f, 1.0f);
+static VuVec GoldTargetBase(-1.1f, 0.9f, 0.0f, 1.0f);
+static VuVec MASKPOS1(0.95f, -0.5f, 0.0f, 1.0f);
+static VuVec MASKPOS2(1.25f, -0.5f, 0.0f, 1.0f);
+static VuVec MASKPOS3(0.95f, -0.8f, 0.0f, 1.0f);
+static VuVec MASKPOS4(1.25f, -0.8f, 0.0f, 1.0f);
+static VuVec CANTARGSTART(0.0f, 0.0f, 20.0f, 1.0f);
+static VuVec CANTARGEND(0.0f, 0.0f, -2.75f, 1.0f);
+VuVec GOLDTARGETBASEPOS(0.0f, 0.0f, 0.0f, 1.0f);
+VuVec GOLDTARGETPOS(0.0f, 0.0f, 0.0f, 1.0f);
+static VuVec SilverTargetBase(-1.1f, 0.9f, 0.0f, 1.0f);
+static VuVec SCANTARGSTART(0.0f, 0.0f, 20.0f, 1.0f);
+static VuVec SCANTARGEND(0.0f, 0.0f, -2.75f, 1.0f);
+static VuVec SILVCANPTLPOSA(-1.25f, -0.75f, 0.0f, 1.0f);
+static VuVec SILVCANPTLPOSB(-0.95f, -0.75f, 0.0f, 1.0f);
+static VuVec SILVCANPTLPOSC(-1.25f, -0.45f, 0.0f, 1.0f);
+static VuVec SILVCANPTLPOSD(-0.95f, -0.45f, 0.0f, 1.0f);
+static VuVec SILVCANPTLPOSE(-1.1f, -0.6f, 0.0f, 1.0f);
+VuVec SILVERTARGETBASEPOS(0.0f, 0.0f, 0.0f, 1.0f);
+static VuVec TARGETBASEPOS(0.0f, -0.45f, 0.0f, 1.0f);
+VuVec SUBACHSTARTPOS(0.0f, 3.0f, 10.0f, 1.0f);
+static VuVec TARGETSCREENPOS(0.0f, 3.75f, -16.0f, 1.0f);
+static VuVec STARTSCREENPOS(0.0f, 8.0f, 20.0f, 1.0f);
+
 static LOADITEM *LastLoadItem;
 static float LoadItemTimer;
 /* The progress through the intro (PS2 LoadDebug: written at each step of the loop). */
@@ -494,32 +522,32 @@ extern VARIPTR *DAT_0064ecd0;
 extern int LoadingProgress;
 extern "C" void DrawMenu(int paused);
 
+/* The game only sets the demo's exit timer; the part that ran it is compiled out. The name and what stands
+ * behind the switch are guesses. */
+static const int DemoBuild = 0;
+
 void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
-    int WaitHardware;
-
-    struct {
-        char *List[8];
-        float AlphaTestVal;
-    } Intro;
-
+    float DemoExitTimer;
+    char *StaticScreenList[8];
+    float FadeTimer;
     int NumStaticScreens;
     LOADITEM *LoadItem;
     int Finished;
-    Finished = 0;
-    int Done = 0;
-    int AlmostFinished = 0;
-    float FadeTimer;
+    int Done;
+    int AlmostFinished;
+    int WaitHardware;
+    GUIWindow *StatWindow[21];
     int RequestedAutoSave;
     int WindowsClosed;
     int CheckHardware;
     int Toggle;
     int NextSlot[2];
-    GUIWindow *StatWindow[21];
     int i;
-    int wide;
-    GUIMaker *gm;
 
-    Intro.AlphaTestVal = 10.0f;
+    Finished = 0;
+    Done = 0;
+    AlmostFinished = 0;
+    DemoExitTimer = 10.0f;
     FadeTimer = 0.0f;
     DAT_006518d8 = 0;
     DAT_00651918 = 0;
@@ -530,16 +558,14 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
         DAT_00651738->Activate(0);
     }
     DAT_0065173c = 0.0f;
-    LoadItem = CurrentLoadItem;
     NumStaticScreens = 0;
-    while (LoadItem->Name != NULL && NumStaticScreens < 8) {
+    for (LoadItem = CurrentLoadItem; LoadItem->Name != NULL && NumStaticScreens < 8; LoadItem++) {
         if (LoadItem->Type == 1) {
-            Intro.List[NumStaticScreens] = LoadItem->Name;
+            StaticScreenList[NumStaticScreens] = LoadItem->Name;
             NumStaticScreens++;
         }
-        LoadItem++;
     }
-    Game.LoadLoadingScreen(Intro.List, Game.LoadingScreenMtl, Game.LoadingScreenTexId, NumStaticScreens, (int)DAT_0064ecd0,
+    Game.LoadLoadingScreen(StaticScreenList, Game.LoadingScreenMtl, Game.LoadingScreenTexId, NumStaticScreens, DAT_0064ecd0,
                            (VARIPTR *)&DAT_0064eccc, NumStaticScreens << 21, &Game.LoadingScreenBufferStart, &Game.LoadingScreenBufferEnd,
                            &Game.LoadingMasksPntr);
     DAT_00652558 = total;
@@ -612,8 +638,7 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
         }
         LoadDebug = 4.0f;
         CheckHardware =
-            0 != WindowsClosed || (CheckHardware == 0 && (AlmostFinished == 0 || (jpad[0] != NULL && (jpad[0]->paddata & 0x40) != 0))) ? 0
-                                                                                                                                       : 1;
+            WindowsClosed == 0 && (CheckHardware != 0 || (AlmostFinished != 0 && (jpad[0] == NULL || (jpad[0]->paddata & 0x40) == 0)));
         if (StatWindow[9] != NULL && (CurrentLoadItem == NULL || CurrentLoadItem->Name == NULL)) {
             StatWindow[9]->Activate(AlmostFinished == 0);
         }
@@ -668,6 +693,11 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
             Finished = 1;
         }
         ProcessInputs();
+        if (DemoBuild) {
+            if (ProcessTimer(DemoExitTimer) != 0) {
+                Finished = 1;
+            }
+        }
         ProcessBuildInfoStage(BuildInfoStage);
         LoadDebug = 13.0f;
         if (CheckHardware != 0) {
@@ -685,10 +715,7 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
         NuRndrBeginSceneEx(1, 2, 1);
         LoadDebug = 19.0f;
         if (theGuiMaker != NULL) {
-            wide = TheProfile.GetPrefWideScreen();
-            gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
-            gm->m_Widescreen = wide;
-            gm = theGuiMaker;
+            theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
             theGuiMaker->Render();
         }
         if (Game.BlockingTrcMenu(0) == 0) {
@@ -710,12 +737,9 @@ void LoadingScreenLoop_MainIntro(LoadingBgFn *dofn, int total) {
 }
 
 /* Level-complete sparkle: a debris burst (page spblastsilver/gold/all) at pos, scaled down. */
-static float status_debris_fudge = 0.95f;
 
 void TriggerLoadingPtl(int id, VuVec *pos) {
     int type;
-    int key;
-    VuVec adjusted_pos;
 
     switch (id) {
         case 0:
@@ -731,14 +755,12 @@ void TriggerLoadingPtl(int id, VuVec *pos) {
             return;
     }
     if (type >= 0 && pos != NULL) {
-        *(int *)&adjusted_pos.x = *(int *)&pos->x;
-        *(int *)&adjusted_pos.y = *(int *)&pos->y;
-        *(int *)&adjusted_pos.z = *(int *)&pos->z;
-        adjusted_pos.z = adjusted_pos.z - 0.1f;
-        adjusted_pos.x = adjusted_pos.x * status_debris_fudge;
-        adjusted_pos.y = adjusted_pos.y * status_debris_fudge;
-        key = -1;
-        *(int *)&adjusted_pos.w = *(int *)&pos->w;
+        int key = -1;
+        VuVec adjusted_pos;
+        *(VuVecData *)&adjusted_pos = *(VuVecData *)pos;
+        adjusted_pos[2] -= 0.1f;
+        adjusted_pos.x *= status_debris_fudge;
+        adjusted_pos.y *= status_debris_fudge;
         AddFiniteShotDebrisEffect(&key, type, (NUVEC *)&adjusted_pos, 1);
     }
 }
@@ -799,11 +821,11 @@ int NewStatusLevelBoss::Process(int Flags) {
         if (GotLevelBoss == 0) {
             PlaySfxById(NewStatSfx[1], NULL);
             PlaySfxById(NewStatSfx[2], NULL);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSA);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSB);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSC);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSD);
-            TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSE);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSA);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSB);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSC);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSD);
+            TriggerLoadingPtl(0, &LEVBOSSPTLPOSE);
         }
         GotLevelBoss = Getting;
         Skipping = 1;
@@ -842,11 +864,11 @@ int NewStatusLevelBoss::Process(int Flags) {
             if (ProcessTimer(Timer) != 0 || Skipping != 0) {
                 PlaySfxById(NewStatSfx[1], NULL);
                 PlaySfxById(NewStatSfx[2], NULL);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSA);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSB);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSC);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSD);
-                TriggerLoadingPtl(0, (VuVec *)LEVBOSSPTLPOSE);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSA);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSB);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSC);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSD);
+                TriggerLoadingPtl(0, &LEVBOSSPTLPOSE);
                 GotLevelBoss = Getting;
                 Timer = 3.0f;
                 Stage++;
@@ -911,6 +933,24 @@ void NewStatusBoss3D::Init() {
     }
 }
 
+/* Small vector helpers of the original's own vector header; it expands them everywhere here. */
+static __inline void VuVecSub(VuVec *Out, VuVec *a, VuVec *b) {
+    Out->x = a->x - b->x;
+    Out->y = a->y - b->y;
+    Out->z = a->z - b->z;
+}
+
+static __inline void VuVecScale(VuVec *Out, VuVec *a, float s) {
+    Out->x = a->x * s;
+    Out->y = a->y * s;
+    Out->z = a->z * s;
+}
+
+static __inline void VuVecNorm(VuVec *Out, VuVec *a) {
+    NuVecNorm((NUVEC *)Out, (NUVEC *)a);
+    Out->w = 1.0f;
+}
+
 int NewStatusBoss3D::Process(int Flags) {
     VuVec Rel;
 
@@ -924,27 +964,25 @@ int NewStatusBoss3D::Process(int Flags) {
             NewRotationSpeedY = 0.0f;
             NewPirakaTurnStage = 0;
             NewPirakaTurnTimer = 0.0f;
-            NewBasePirakaPos.x = ((VuVec *)&BOSS3DSTARTPOS)->x;
-            NewBasePirakaPos.y = ((VuVec *)&BOSS3DSTARTPOS)->y;
-            NewBasePirakaPos.z = ((VuVec *)&BOSS3DSTARTPOS)->z;
+            NewBasePirakaPos = BOSS3DSTARTPOS;
             NewBasePirakaVel = *(VuVec *)&v000;
             if (Getting == 0) {
-                Ret = 8;
+                Ret |= 8;
             } else {
-                Ret = 1;
+                Ret |= 1;
                 Timer = 1.0f;
                 if (Got != 0) {
-                    NewBasePirakaPos = *(VuVec *)&BOSS3DENDPOS;
+                    NewBasePirakaPos = BOSS3DENDPOS;
                     NewBasePirakaPos.x = NewBasePirakaPos.x - BOSS3DOFFSIDEVAL;
                     Stage = 6;
-                    return Ret;
+                } else {
+                    NewBasePirakaVel.y = DROPSPEEDY;
+                    Stage = Stage + 1;
                 }
-                NewBasePirakaVel.y = DROPSPEEDY;
-                Stage = Stage + 1;
             }
             break;
         case 2:
-            Ret = 1;
+            Ret |= 1;
             if (ProcessTimer(Timer) != 0) {
                 if (NewStatWindow[13] != NULL) {
                     NewStatWindow[13]->Activate(1);
@@ -967,15 +1005,13 @@ int NewStatusBoss3D::Process(int Flags) {
             if (ProcessTimer(Timer) != 0 || Skipping != 0) {
                 Timer = 1.0f;
                 Stage++;
-                Rel.x = BOSS3DENDPOS.x - NewBasePirakaPos.x;
-                Rel.y = BOSS3DENDPOS.y - NewBasePirakaPos.y;
-                Rel.z = BOSS3DENDPOS.z - NewBasePirakaPos.z;
+                VuVecSub(&Rel, &BOSS3DENDPOS, &NewBasePirakaPos);
                 NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
                 NewBasePirakaVel.x = BOSS3DTOENDSPEED * Rel.x;
                 NewBasePirakaVel.y = BOSS3DTOENDSPEED * Rel.y;
                 NewBasePirakaVel.z = Rel.z * BOSS3DTOENDSPEED;
             }
-            Ret = 3;
+            Ret |= 3;
             break;
         case 4:
             if (NewPirakaTurnStage != 1) {
@@ -984,46 +1020,41 @@ int NewStatusBoss3D::Process(int Flags) {
                     NewPirakaTurnStage = 1;
                 }
             }
-            Ret = 1;
+            Ret |= 1;
             VuVecScaleAccum(&NewBasePirakaPos, &NewBasePirakaVel, FRAMETIME);
             if (NewBasePirakaPos.x < BOSS3DENDPOS.x) {
-                NewBasePirakaPos.x = BOSS3DENDPOS.x;
-                NewBasePirakaPos.w = BOSS3DENDPOS.w;
-                NewBasePirakaPos.y = BOSS3DENDPOS.y;
-                NewBasePirakaPos.z = BOSS3DENDPOS.z;
-                NewBasePirakaVel.x = ((VuVec *)&v000)->x;
-                NewBasePirakaVel.y = ((VuVec *)&v000)->y;
-                NewBasePirakaVel.z = ((VuVec *)&v000)->z;
-                NewBasePirakaVel.w = ((VuVec *)&v000)->w;
+                NewBasePirakaPos = BOSS3DENDPOS;
+                NewBasePirakaVel = *(VuVec *)&v000;
                 if (LOOPBOSS3D != 0 && Skipping == 0) {
                     Stage = 1;
-                    return Ret;
+                } else {
+                    Timer = 1.0f;
+                    Stage++;
                 }
-                Timer = 1.0f;
-                Stage++;
             }
             break;
         case 5:
-            Ret = 1;
+            Ret |= 1;
             if (NewPirakaTurnStage != 1) {
                 if (ProcessTimer(NewPirakaTurnTimer) != 0) {
                     NewPirakaTurnTimer = PIRAKAPREVIEWTURNTIME;
                     NewPirakaTurnStage = 1;
                 }
             }
-            NewBasePirakaPos = *(VuVec *)&BOSS3DENDPOS;
+            NewBasePirakaPos = BOSS3DENDPOS;
             if (ProcessTimer(Timer) != 0) {
                 if (NewStatWindow[13] != NULL) {
                     NewStatWindow[13]->Activate(0);
                 }
+                Ret |= 8;
                 Stage = 7;
-                return 9;
+                break;
             }
             break;
         case 6:
             NewPirakaTurnStage = 1;
             NewPirakaTurnTimer = PIRAKAPREVIEWTURNTIME;
-            Ret = 1;
+            Ret |= 1;
             NewBasePirakaPos.x = 5.0f * FRAMETIME + NewBasePirakaPos.x;
             if (NewBasePirakaPos.x >= BOSS3DENDPOS.x) {
                 NewBasePirakaPos.x = BOSS3DENDPOS.x;
@@ -1037,10 +1068,10 @@ int NewStatusBoss3D::Process(int Flags) {
                     NewPirakaTurnStage = 1;
                 }
             }
-            Ret = 8;
+            Ret |= 8;
             break;
     }
-    if (2 <= Stage && Stage <= 5) {
+    if (Stage >= 2 && Stage <= 5) {
         BlockLegoCounter = 1;
     }
     return Ret;
@@ -1148,13 +1179,6 @@ int NewStatusLegoCount::Process(int Flags) {
 
 /* The loading screen's Piraka preview (PS2: PirakaDrawAngleY/TurnTimer/TurnStage, RotationSpeedY,
  * TEMPSPECINTENSITY, BaseCol, BasePirakaPos, BaseColDir, BaseSpecDir, BaseSpecAmb). */
-static float RotationSpeedY = 1024.0f;
-static float TEMPSPECINTENSITY = 1.0f;
-static NUCOLOUR3 BaseCol = {2.0f, 2.0f, 2.0f};
-static VuVecData BasePirakaPos = {0.0f, -2.2f, 6.8f, 1.0f};
-static VuVecData BaseColDir = {0.0f, -1.0f, 0.0f, 1.0f};
-static VuVecData BaseSpecDir = {0.0f, 0.0f, 1.0f, 1.0f};
-static VuVecData BaseSpecAmb = {0.5f, 0.5f, 0.5f, 1.0f};
 static float PirakaTurnTimer;
 static int PirakaTurnStage;
 static i16 PirakaDrawAngleY;
@@ -1192,7 +1216,7 @@ static void DrawLoadingPiraka() {
             PirakaTurnTimer = PIRAKAPREVIEWTURNTIME;
             PirakaTurnStage = (PirakaTurnStage + 1) & 3;
         }
-        *(VuVec *)DrawMtx.m[3] = *(VuVec *)&BasePirakaPos;
+        *(VuVec *)DrawMtx.m[3] = BasePirakaPos;
         Inst = TheDownloadManager->Toy.BodyCharInst[1];
         if (Inst == NULL) {
             return;
@@ -1365,13 +1389,13 @@ void NewStatusGoldCanisters::Init() {
         GridMtx[i].m[3][1] = 0.0f;
         GridMtx[i].m[3][2] = 0.0f;
         GridMtx[i].m[3][3] = 1.0f;
-        VuVecAddScale((VuVec *)GridMtx[i].m[3], (VuVec *)&GoldTargetBase, (VuVec *)GridMtx[i].m[3], GridSize);
-        *(VuVec *)GridMtx[i].m[3] = *(VuVec *)&ICONCANISTERPOS;
+        VuVecAddScale((VuVec *)GridMtx[i].m[3], &GoldTargetBase, (VuVec *)GridMtx[i].m[3], GridSize);
+        *(VuVec *)GridMtx[i].m[3] = ICONCANISTERPOS;
     }
-    *(VuVec *)GridMtx[0].m[3] = *(VuVec *)&MASKPOS1;
-    *(VuVec *)GridMtx[1].m[3] = *(VuVec *)&MASKPOS2;
-    *(VuVec *)GridMtx[2].m[3] = *(VuVec *)&MASKPOS3;
-    *(VuVec *)GridMtx[3].m[3] = *(VuVec *)&MASKPOS4;
+    *(VuVec *)GridMtx[0].m[3] = MASKPOS1;
+    *(VuVec *)GridMtx[1].m[3] = MASKPOS2;
+    *(VuVec *)GridMtx[2].m[3] = MASKPOS3;
+    *(VuVec *)GridMtx[3].m[3] = MASKPOS4;
 }
 
 int NewStatusGoldCanisters::SubProcess(int SkipNow) {
@@ -1383,32 +1407,10 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
 
     Ret = 0;
     if (SkipNow != 0 && Skipping == 0 && 0 < NumGoldCanisters) {
-        VuVec *pos = (VuVec *)GridMtx[0].m[3];
         for (i = 0; i < NumGoldCanisters; i++) {
             GoldCanistersGot[i] = Getting[i];
-            int type = LookupDebrisEffectPage("spblastgold", 0);
-            if (type >= 0 && pos != NULL) {
-                VuVec adjusted_pos;
-                int key;
-                *(VuVecData *)&adjusted_pos = *(VuVecData *)pos;
-                adjusted_pos.z = adjusted_pos.z - 0.1f;
-                adjusted_pos.x = adjusted_pos.x * status_debris_fudge;
-                adjusted_pos.y = adjusted_pos.y * status_debris_fudge;
-                key = -1;
-                AddFiniteShotDebrisEffect(&key, type, (NUVEC *)&adjusted_pos, 1);
-            }
-            type = LookupDebrisEffectPage("spblastall", 0);
-            if (type >= 0 && pos != NULL) {
-                VuVec adjusted_pos;
-                int key;
-                *(VuVecData *)&adjusted_pos = *(VuVecData *)pos;
-                adjusted_pos.z = adjusted_pos.z - 0.1f;
-                adjusted_pos[0] = adjusted_pos[0] * status_debris_fudge;
-                adjusted_pos[1] = adjusted_pos[1] * status_debris_fudge;
-                key = -1;
-                AddFiniteShotDebrisEffect(&key, type, (NUVEC *)&adjusted_pos, 1);
-            }
-            pos = (VuVec *)((char *)pos + sizeof(VuMtx));
+            TriggerLoadingPtl(1, (VuVec *)GridMtx[i].m[3]);
+            TriggerLoadingPtl(2, (VuVec *)GridMtx[i].m[3]);
         }
         PlaySfxById(NewStatSfx[1], NULL);
         PlaySfxById(NewStatSfx[2], NULL);
@@ -1434,7 +1436,7 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
             if (Skipping == 0 && SubCanisterId != -1) {
                 VuVec Rel;
                 NuMtxCopy((NUMTX *)&SubCanisterMtx, &numtx_identity);
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&CANTARGSTART;
+                *(VuVec *)SubCanisterMtx.m[3] = CANTARGSTART;
                 SubCanisterVelAngX = 0.0f;
                 SubCanisterAngX = (i16)(int)-DELTAANGX;
                 Rel[0] = CANTARGEND.x - CANTARGSTART.x;
@@ -1445,21 +1447,21 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 SubCanisterVel[1] = Rel[1] * SUBCANTOSCREENSPEED;
                 SubCanisterVel[2] = Rel[2] * SUBCANTOSCREENSPEED;
                 SubStage++;
-                return Ret;
+                break;
             }
             SubStage = 100;
-            return Ret;
+            break;
         case 1:
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
             if (SubCanisterMtx[3][2] <= CANTARGEND.z) {
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&CANTARGEND;
+                *(VuVec *)SubCanisterMtx.m[3] = CANTARGEND;
                 SubTimer = 1.0f;
                 SubStage++;
                 NewStatus_NewGoldCanisterAlpha = 1.0f;
                 NewStatus_NewGoldCanisterPulse = 1;
                 if (Skipping == 0) {
                     PlaySfxById(NewStatSfx[0], NULL);
-                    return Ret;
+                    break;
                 }
             }
             break;
@@ -1477,16 +1479,16 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 fMag = VuVecMagnitude(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
-                    Dir.x = Rel[0] * s;
-                    Dir.y = Rel[1] * s;
-                    Dir.z = s * Rel[2];
+                    Dir[0] = Rel[0] * s;
+                    Dir[1] = Rel[1] * s;
+                    Dir[2] = s * Rel[2];
                 }
-                SubCanisterVel[0] = Dir.x * SUBCANTOGRIDSPEED;
-                SubCanisterVel[1] = Dir.y * SUBCANTOGRIDSPEED;
-                SubCanisterVel[2] = Dir.z * SUBCANTOGRIDSPEED;
+                SubCanisterVel[0] = Dir[0] * SUBCANTOGRIDSPEED;
+                SubCanisterVel[1] = Dir[1] * SUBCANTOGRIDSPEED;
+                SubCanisterVel[2] = Dir[2] * SUBCANTOGRIDSPEED;
                 SubStage++;
                 SubCanisterVelAngX = DELTAANGX / (fMag / SUBCANTOGRIDSPEED);
-                return Ret;
+                break;
             }
             break;
         case 3:
@@ -1502,13 +1504,13 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 PlaySfxById(NewStatSfx[2], NULL);
                 TriggerLoadingPtl(1, (VuVec *)SubCanisterMtx.m[3]);
                 TriggerLoadingPtl(2, (VuVec *)SubCanisterMtx.m[3]);
-                return Ret;
+                break;
             }
             break;
         case 4:
             if (ProcessTimer(SubTimer) != 0 || Skipping != 0) {
                 SubStage = 0;
-                return Ret;
+                break;
             }
             break;
         case 100:
@@ -1517,7 +1519,7 @@ int NewStatusGoldCanisters::SubProcess(int SkipNow) {
                 for (i = 0; i < NumGoldCanisters; i++) {
                     GoldCanistersGot[i] = 0;
                 }
-                return Ret;
+                break;
             } else {
                 Ret = 1;
             }
@@ -1599,7 +1601,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
             SilverCanistersGot[i] = Getting[i];
         }
         SubStage = 3;
-        *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&ICONCANISTERPOS;
+        *(VuVec *)SubCanisterMtx.m[3] = ICONCANISTERPOS;
         SubCanisterAngX = 0;
         SubCanisterVelAngX = 0.0f;
         SubCanisterVel = *(VuVec *)&v000;
@@ -1627,33 +1629,33 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
             if (Skipping == 0 && SubCanisterId != -1) {
                 VuVec Rel;
                 NuMtxCopy((NUMTX *)&SubCanisterMtx, &numtx_identity);
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&SCANTARGSTART;
+                *(VuVec *)SubCanisterMtx.m[3] = SCANTARGSTART;
                 SubCanisterVelAngX = 0.0f;
                 SubCanisterAngX = (i16)(int)-DELTAANGX;
                 Rel[0] = SCANTARGEND.x - SCANTARGSTART.x;
                 Rel[1] = SCANTARGEND.y - SCANTARGSTART.y;
                 Rel[2] = SCANTARGEND.z - SCANTARGSTART.z;
                 NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
-                SubCanisterVel[1] = Rel[1] * SUBCANTOSCREENSPEED;
-                SubCanisterVel[0] = SUBCANTOSCREENSPEED * Rel[0];
+                SubCanisterVel.x = Rel[0] * SUBCANTOSCREENSPEED;
+                SubCanisterVel.y = Rel[1] * SUBCANTOSCREENSPEED;
                 SubCanisterVel[2] = Rel[2] * SUBCANTOSCREENSPEED;
                 SubStage++;
-                return Ret;
+                break;
             }
             SubStage = 100;
-            return Ret;
+            break;
         case 1:
             VuVecScaleAccum((VuVec *)SubCanisterMtx.m[3], &SubCanisterVel, FRAMETIME);
             if (SubCanisterMtx[3][2] <= SCANTARGEND.z) {
                 IconCanisterScale = SCREENBLIPSIZE;
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&SCANTARGEND;
+                *(VuVec *)SubCanisterMtx.m[3] = SCANTARGEND;
                 SubTimer = 1.0f;
                 SubStage++;
                 NewStatus_NewCanisterAlpha = 1.0f;
                 NewStatus_NewCanisterPulse = 1;
                 if (Skipping == 0) {
                     PlaySfxById(NewStatSfx[0], NULL);
-                    return Ret;
+                    break;
                 }
             }
             break;
@@ -1680,7 +1682,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 fMag /= SUBCANTOGRIDSPEED;
                 SubStage++;
                 SubCanisterVelAngX = DELTAANGX / fMag;
-                return Ret;
+                break;
             }
             break;
         case 3:
@@ -1688,9 +1690,9 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
             SubCanisterAngX += (i16)(int)(FRAMETIME * SubCanisterVelAngX);
             if (SubCanisterMtx[3][2] >= 0.0f) {
                 SilverCanistersGot[SubCanisterId] = Getting[SubCanisterId];
-                *(VuVec *)SubCanisterMtx.m[3] = *(VuVec *)&ICONCANISTERPOS;
-                SubStage++;
+                *(VuVec *)SubCanisterMtx.m[3] = ICONCANISTERPOS;
                 SubCanisterId = -1;
+                SubStage++;
                 SubTimer = TIMECANWAIT2;
                 IconCanisterScale = 1.5f;
                 Count = 0;
@@ -1704,37 +1706,25 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 PlaySfxById(NewStatSfx[1], NULL);
                 TriggerLoadingPtl(0, (VuVec *)SubCanisterMtx.m[3]);
                 if (Count == 5) {
-                    int type;
-                    VuVec adjusted_pos;
-                    int key;
                     PlaySfxById(NewStatSfx[4], NULL);
                     if (NewStatWindow[2] != NULL) {
                         NewStatWindow[2]->ActivateWithoutAnim(0);
                     }
-                    TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSA);
-                    TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSB);
-                    TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSC);
-                    TriggerLoadingPtl(0, (VuVec *)&SILVCANPTLPOSD);
-                    type = LookupDebrisEffectPage("spblastall", 0);
-                    if (type >= 0) {
-                        *(VuVecData *)&adjusted_pos = SILVCANPTLPOSE;
-                        adjusted_pos.z = adjusted_pos.z - 0.1f;
-                        adjusted_pos.x = adjusted_pos.x * status_debris_fudge;
-                        adjusted_pos.y = adjusted_pos.y * status_debris_fudge;
-                        key = -1;
-                        AddFiniteShotDebrisEffect(&key, type, (NUVEC *)&adjusted_pos, 1);
-                        return Ret;
-                    }
+                    TriggerLoadingPtl(0, &SILVCANPTLPOSA);
+                    TriggerLoadingPtl(0, &SILVCANPTLPOSB);
+                    TriggerLoadingPtl(0, &SILVCANPTLPOSC);
+                    TriggerLoadingPtl(0, &SILVCANPTLPOSD);
+                    TriggerLoadingPtl(2, &SILVCANPTLPOSE);
                 } else {
                     PlaySfxById(NewStatSfx[2], NULL);
-                    return Ret;
+                    break;
                 }
             }
             break;
         case 4:
             if (ProcessTimer(SubTimer) != 0 || Skipping != 0) {
                 SubStage = 0;
-                return Ret;
+                break;
             }
             break;
         case 100:
@@ -1743,7 +1733,7 @@ int NewStatusSilverCanisters::SubProcess(int SkipNow) {
                 for (i = 0; i < NumSilverCanisters; i++) {
                     SilverCanistersGot[i] = 0;
                 }
-                return Ret;
+                break;
             } else {
                 Ret = 1;
             }
@@ -1877,7 +1867,7 @@ void NewStatusSilverCanisters::Render() {
             if (Skipping == 0 && Draw != 0) {
                 NuMtxSetRotationX((NUMTX *)&Mtx, ICONCANISTERANGX);
                 NuMtxRotateY((NUMTX *)&Mtx, IconCanisterAngY);
-                *(VuVec *)Mtx.m[3] = *(VuVec *)&ICONCANISTERPOS;
+                *(VuVec *)Mtx.m[3] = ICONCANISTERPOS;
                 s = IconCanisterScale * GridSize * ICONCANISTERSCALE * SILOBJSCALE;
                 ScaleRow3b(Mtx.m[0], Mtx.m[0], s);
                 ScaleRow3b(Mtx.m[1], Mtx.m[1], s);
@@ -1924,8 +1914,8 @@ void NewStatusSilverCanisters::Init() {
         GridMtx[i].m[3][1] = 0.0f;
         GridMtx[i].m[3][2] = 0.0f;
         GridMtx[i].m[3][3] = 1.0f;
-        VuVecAddScale((VuVec *)GridMtx[i].m[3], (VuVec *)&SilverTargetBase, (VuVec *)GridMtx[i].m[3], GridSize);
-        *(VuVec *)GridMtx[i].m[3] = *(VuVec *)&ICONCANISTERPOS;
+        VuVecAddScale((VuVec *)GridMtx[i].m[3], &SilverTargetBase, (VuVec *)GridMtx[i].m[3], GridSize);
+        *(VuVec *)GridMtx[i].m[3] = ICONCANISTERPOS;
     }
 }
 
@@ -1985,7 +1975,7 @@ void NewStatusAchievements::Render() {
         NuMtxRotateX((NUMTX *)&Mtx, ANGX);
         NuMtxRotateY((NUMTX *)&Mtx, ANGY);
         NuMtxRotateZ((NUMTX *)&Mtx, ANGZ);
-        VuVecAddScale((VuVec *)Mtx.m[3], &TargetBasePos, (VuVec *)&TARGETSCREENPOS, GridSize);
+        VuVecAddScale((VuVec *)Mtx.m[3], &TargetBasePos, &TARGETSCREENPOS, GridSize);
         TidyMtx(&Mtx);
         NuSpecialDrawAt(&TheEffectsManager->AchievementObj[4], (NUMTX *)&Mtx);
     }
@@ -2000,7 +1990,7 @@ void NewStatusAchievements::Init() {
     SkipTimer = 0.0f;
     SubAchievementScale = 1.0f;
     GridSize = 0.0f;
-    TargetBasePos = *(VuVec *)&TARGETBASEPOS;
+    TargetBasePos = TARGETBASEPOS;
     for (i = 3; i > -4; i--) {
         for (j = 0; j < 7; j++) {
             GridVelZ[3 - i][j] = 0.0f;
@@ -2086,11 +2076,6 @@ void NewStatusAchievements::ProcessWibble() {
 int NewStatusAchievements::SubProcess(int SkipNow) {
     int Ret;
     int i;
-    VuVec Rel;
-    VuVec Dir;
-    float fMag;
-    float s;
-    float *p;
 
     Ret = 0;
     if (SkipNow != 0 && Skipping == 0) {
@@ -2122,21 +2107,17 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
             if (SubAchievementId == -1 || Skipping != 0) {
                 SubStage = 100;
             } else {
+                VuVec Rel;
                 SubStage++;
                 NuMtxCopy((NUMTX *)&SubAchievementMtx, &numtx_identity);
-                *(VuVec *)SubAchievementMtx.m[3] = *(VuVec *)&STARTSCREENPOS;
+                *(VuVec *)SubAchievementMtx.m[3] = STARTSCREENPOS;
                 SubAchievementAngX = (i16)(int)-DELTAANGX;
                 SubAchievementAngY = 0;
                 SubAchievementVelAngX = 0.0f;
                 SubAchievementVelAngY = 0.0f;
-                Rel.x = TARGETSCREENPOS.x - STARTSCREENPOS.x;
-                Rel.y = TARGETSCREENPOS.y - STARTSCREENPOS.y;
-                Rel.z = TARGETSCREENPOS.z - STARTSCREENPOS.z;
-                NuVecNorm((NUVEC *)&Rel, (NUVEC *)&Rel);
-                Rel.w = 1.0f;
-                SubAchievementVel[0] = SUBACHTOSCREENSPEED * Rel.x;
-                SubAchievementVel[1] = SUBACHTOSCREENSPEED * Rel.y;
-                SubAchievementVel[2] = Rel.z * SUBACHTOSCREENSPEED;
+                VuVecSub(&Rel, &TARGETSCREENPOS, &STARTSCREENPOS);
+                VuVecNorm(&Rel, &Rel);
+                VuVecScale(&SubAchievementVel, &Rel, SUBACHTOSCREENSPEED);
                 theGuiMaker->ActivateWindow("NewAchievement", 1);
             }
             break;
@@ -2144,7 +2125,7 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
             NewStatus_NewAchievementAlpha = 0.0f;
             VuVecScaleAccum((VuVec *)SubAchievementMtx.m[3], &SubAchievementVel, FRAMETIME);
             if (SubAchievementMtx[3][2] <= TARGETSCREENPOS.z) {
-                *(VuVec *)SubAchievementMtx.m[3] = *(VuVec *)&TARGETSCREENPOS;
+                *(VuVec *)SubAchievementMtx.m[3] = TARGETSCREENPOS;
                 AddWibble(-1, WIBBLEHITSCREENMINVAL, WIBBLEHITSCREENMAXVAL);
                 SubTimer = 1.0f;
                 SubStage++;
@@ -2159,24 +2140,25 @@ int NewStatusAchievements::SubProcess(int SkipNow) {
                 break;
             }
             if (Skipping == 0) {
+                VuVec Rel;
+                VuVec Dir;
+                float fMag;
+                float s;
+                float *p;
                 SubAchievementY = SubAchievementId / 7;
                 SubAchievementX = SubAchievementId - SubAchievementY * 7;
                 p = GridMtx[SubAchievementY][SubAchievementX].m[3];
-                Rel.x = p[0] - SubAchievementMtx[3][0];
-                Rel.y = p[1] - SubAchievementMtx[3][1];
-                Rel.z = p[2] - SubAchievementMtx[3][2];
+                VuVecSub(&Rel, (VuVec *)p, (VuVec *)SubAchievementMtx.m[3]);
                 fMag = VuVecMagnitude(&Rel);
                 if (fMag != 0.0f) {
                     s = 1.0f / fMag;
-                    Dir.x = Rel.x * s;
-                    Dir.y = Rel.y * s;
-                    Dir.z = s * Rel.z;
+                    Dir[0] = Rel.x * s;
+                    Dir[1] = Rel.y * s;
+                    Dir[2] = s * Rel.z;
                 }
-                SubAchievementVel[0] = SUBACHTOGRIDSPEED * Dir.x;
-                SubAchievementVel[1] = Dir.y * SUBACHTOGRIDSPEED;
-                SubAchievementVel[2] = Dir.z * SUBACHTOGRIDSPEED;
-                SubStage++;
+                VuVecScale(&SubAchievementVel, &Dir, SUBACHTOGRIDSPEED);
                 SubAchievementVelAngY = 0.0f;
+                SubStage++;
                 SubAchievementVelAngX = DELTAANGX / (fMag / SUBACHTOGRIDSPEED);
             }
             break;
@@ -2348,15 +2330,11 @@ void NewStatusAchievements::AddWibble(int Indx, float MinVal, float MaxVal) {
 /* The loading screens' camera (PS2: LoadingCam), the stage counters the status screens keep and the
  * rectangle the background picture is drawn in. */
 static NUCAMERA *LoadingCam;
-int LoadingLinkUpStageA;
-int LoadingLinkUpStageB;
+/* Volatile in the original like the stage counter above: their stores keep their order. */
+volatile int LoadingLinkUpStageA;
+volatile int LoadingLinkUpStageB;
 static int LoadingRectX;
 static int LoadingRectY;
-static int LoadingRectW = 0x2800;
-static int LoadingRectH = 0xe00;
-static int RENDERBG = 1;
-/* The lighting of the status screens' 3D stages (PS2 NewBaseColDir). */
-static VuVecData NewBaseColDir = {0.0f, 0.707f, -0.707f, 1.0f};
 extern int DAT_00652554;
 extern int LastDeadCount;
 
@@ -2416,8 +2394,6 @@ void LoadingScreenLoop_NewStatus(LoadingBgFn *dofn, int total) {
     int PrevStage;
     int CanFinish;
     int BonusIndx;
-    int wide;
-    GUIMaker *gm;
     float Fade;
     RTLDATA TempRtlData;
 
@@ -2452,8 +2428,8 @@ void LoadingScreenLoop_NewStatus(LoadingBgFn *dofn, int total) {
     DoneCounter = 5;
     Game.Field438 = 1;
     DAT_0065183c = 0;
-    Game.LoadLoadingScreen1("gui\\gfx\\Unlock\\status_back.pnt", (int)DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x289800);
-    Game.LoadLoadingMasks((int)DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0);
+    Game.LoadLoadingScreen1("gui\\gfx\\Unlock\\status_back.pnt", DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x289800);
+    Game.LoadLoadingMasks(DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0);
     BonusIndx = Game.LevelsAvailable->BonusStage[Game.LastLevelPlayed];
     if (BonusIndx != 0 && Game.LastLevelCompleted != 0 && LastDeadCount > TheProfile.BonusKills[BonusIndx - 1]) {
         TheProfile.BonusKills[BonusIndx - 1] = LastDeadCount;
@@ -2515,8 +2491,7 @@ void LoadingScreenLoop_NewStatus(LoadingBgFn *dofn, int total) {
     do {
         NuFrameBegin();
         ProcessTimer(FadeInTimer);
-        int Folded = Game.ZeroFolded();
-        if (TheProfile.BlockingMenuInProgress() != 0 || Folded != 0) {
+        if (TheProfile.BlockingMenuInProgress() != 0 || Game.ZeroFolded() != 0) {
             goto Draw;
         }
         PrevStage = Stage;
@@ -2733,10 +2708,7 @@ void LoadingScreenLoop_NewStatus(LoadingBgFn *dofn, int total) {
             }
         }
         if (theGuiMaker != NULL) {
-            wide = TheProfile.GetPrefWideScreen();
-            gm = theGuiMaker;
-            gm->m_Widescreen = wide;
-            gm->m_WideMultiplier = wide != 0 ? 0.75f : 1.0f;
+            theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
             theGuiMaker->Render();
         }
         NuRndrEndScene();
@@ -2784,48 +2756,60 @@ extern "C" int multithreaded;
 /* Set once the status screen has nothing left to show (PS2 StatusScreenFinished). */
 int StatusScreenFinished;
 static int NOLOADINGSCREENGFX;
-static float LEGOACTIONSPEEDB = 10000.0f;
-static float LEGOACTIONAPEEDDELTA = 1000.0f;
-static int UnlockPiraka3DStage = 10;
-static float UnlockPiraka3DStageTimer = 5.0f;
+
+/* Picks the picture for the level about to load: its own one, or one of the six general ones. */
+static __forceinline char *ChooseLoadingScreenPath() {
+    int zone = -1;
+    int slot = -1;
+    int rnd;
+
+    if (Game.LevelSlotToLoad > -1) {
+        zone = Game.LevelsAvailable->LevelSetSlot[Game.LevelSlotToLoad] - 1;
+        slot = Game.LevelsAvailable->LevelTypeSlot[Game.LevelSlotToLoad];
+    }
+    if (zone > 0 && zone < 8) {
+        return LoadScreens[zone][slot];
+    } else if (zone == 8) {
+        if (slot < 0 || slot > 2) {
+            slot = 0;
+        }
+        return LoadScreens[8][slot];
+    } else if (zone == 0 && slot == 3) {
+        rnd = NuRandInt() & 1;
+        return LoadScreens[9][rnd];
+    } else {
+        rnd = NuRandInt() % 6;
+        return LoadScreens[0][rnd];
+    }
+}
 
 void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
+    int Exit = 0;
+    int Closed = 0;
     int Stage;
-    int PendingStage;
-    int UnlockType;
+    int DoneLoading = 0;
+    int PendingStage = 0;
+    int Hold = 0;
+    int Outro = 0;
+    int ShowRating = 0;
+    float LegoSpeed;
+    float OutroTimer;
+    NEWUNLOCK NewUnlock;
+    GUIWindow *StatWindow[21];
+    int RequestedAutoSave;
     float ItemTimer;
     int WindowsClosed;
-    float LegoSpeed;
-    int Outro;
-    int RequestedAutoSave;
-    GUIWindow *StatWindow[21];
-    int Done;
-    int Exit;
-    float OutroTimer;
-    int Already;
-    NEWUNLOCK NewUnlock;
-    int Hold;
     int CanExit;
-    int Ready;
-    int AllClosed;
+    int Unlocked;
+    int Already;
     int i;
-    int slot;
-    int zone;
-    int rnd;
-    int wide;
-    int mtl;
-    PENDINGUNLOCK *Pending;
-    GUIWindow *Win;
-    char *Name;
-    char acBuf[260];
-    GUIMaker *gm;
 
     DAT_00651918 = 0;
     Stage = 10;
     UnlockPiraka3DStage = 10;
-    LegoSpeed = LEGOACTIONSPEEDA;
     OutroTimer = 10.0f;
     UnlockPiraka3DStageTimer = 5.0f;
+    LegoSpeed = LEGOACTIONSPEEDA;
     Game.GenFlags[0x8f] = 0;
     DAT_006518d8 = 0;
     LoadingLinkUpStageA = 0;
@@ -2833,14 +2817,6 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     LoadingLinkUpStageB = 0;
     DAT_00651918 = Game.GenFlags[0x4c];
     Game.GenFlags[0x4c] = 0;
-    Exit = 0;
-    Done = 0;
-    int AlmostFinished;
-    PendingStage = 0;
-    AlmostFinished = 0;
-    UnlockType = 0;
-    Outro = 0;
-    Hold = 0;
     DAT_00651738 = theGuiMaker->FindWindow("CustomFade", 1);
     if (DAT_00651738 != NULL) {
         DAT_00651738->Activate(0);
@@ -2853,7 +2829,8 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     }
     if (Game.GenFlags[0x72] == 0) {
         LoadingScreenLoop_MainIntro((LoadingBgFn *)dofn, total);
-        goto Finish;
+        Game.GenFlags[0x72] = 1;
+        return;
     }
     if (Game.GenFlags[0xa4] != 0) {
         LoadingScreenLoop((LoadingBgFn *)dofn, total);
@@ -2897,45 +2874,26 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         TheProfile.OkToCheckHardware = 1;
     }
     if (DAT_00651918 == 0) {
-        slot = Game.LevelSlotToLoad;
-        if (slot > -1) {
-            zone = Game.LevelsAvailable->LevelSetSlot[Game.LevelSlotToLoad] - 1;
-            slot = Game.LevelsAvailable->LevelTypeSlot[Game.LevelSlotToLoad];
-            if (zone > 0 && zone < 8) {
-                Name = LoadScreens[zone][slot];
-            } else if (zone == 8) {
-                if (slot < 0 || slot > 2) {
-                    slot = 0;
-                }
-                Name = LoadScreens[8][slot];
-            } else if (zone == 0 && slot == 3) {
-                Name = LoadScreens[9][NuRandInt() & 1];
-            } else {
-                Name = LoadScreens[0][NuRandInt() % 6];
-            }
-        } else {
-            Name = LoadScreens[0][NuRandInt() % 6];
-        }
-        Game.LoadLoadingScreen1(Name, (int)DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x200000);
+        Game.LoadLoadingScreen1(ChooseLoadingScreenPath(), DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x200000);
         if (Game.GenFlags[0x2c] != 0) {
-            Game.LoadLoadingScreen(&PegiScreenName, Game.LoadingScreenMtl, Game.LoadingScreenTexId, 1, (int)DAT_0064ecd0,
+            Game.LoadLoadingScreen(&PegiScreenName, Game.LoadingScreenMtl, Game.LoadingScreenTexId, 1, DAT_0064ecd0,
                                    (VARIPTR *)&DAT_0064eccc, 1, &Game.LoadingScreenBufferStart, &Game.LoadingScreenBufferEnd,
                                    &Game.LoadingMasksPntr);
-            UnlockType = 1;
+            ShowRating = 1;
             Hold = 1;
         }
-        DAT_00652558 = total;
     } else if (Game.GenFlags[0x57] != 0) {
         DAT_00651918 = 0;
+        char acBuf[256];
         sprintf(acBuf, "gui\\gfx\\SplashScreen\\outro_splash_%s.pnt", theGuiMaker->GetCurrentLanguageString());
-        Game.LoadLoadingScreen1(acBuf, (int)DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x200000);
+        Game.LoadLoadingScreen1(acBuf, DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x200000);
         Outro = 1;
         Game.ScriptPrint = 1;
         Hold = 1;
-        DAT_00652558 = total;
     } else {
         char StatusBack[] = "gui\\gfx\\Unlock\\status_back.pnt";
-        rnd = NuRandInt() % 6;
+        char *Name;
+        int rnd = NuRandInt() % 6;
         if (Game.LastLevelCompleted != 0) {
             Name = StatusBack;
         } else if (rnd > 0 && rnd < 6) {
@@ -2943,8 +2901,8 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         } else {
             Name = LoadScreens[0][0];
         }
-        Game.LoadLoadingScreen1(Name, (int)DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x289800);
-        Game.LoadLoadingMasks((int)DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0);
+        Game.LoadLoadingScreen1(Name, DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0x289800);
+        Game.LoadLoadingMasks(DAT_0064ecd0, (VARIPTR *)&DAT_0064eccc, 0);
         if (DAT_00651918 == 1) {
             Hold = 1;
             if (Game.GenFlags[0x98] != 0 && theSoundManager != NULL) {
@@ -2952,12 +2910,11 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 theSoundManager->ResetLevelMusic();
                 theSoundManager->SetMusicOverride((i16)i);
             }
-            DAT_00652558 = total;
         } else {
             Hold = 0;
-            DAT_00652558 = total;
         }
     }
+    DAT_00652558 = total;
     Game.Field438 = 1;
     RequestedAutoSave = 0;
     WindowsClosed = 0;
@@ -2972,14 +2929,18 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
     }
     StatWindow[2] = theGuiMaker->FindWindow("LoadingInfo", 1);
     StatWindow[9] = theGuiMaker->FindWindow("StatusLoadingBar", 1);
-    StatWindow[19] = NULL;
+    /* Slot 19's window is gone from the retail build: both ways leave it empty. */
+    if (DAT_00651918 != 0 && Game.LevelsAvailable->BonusStage[Game.LastLevelPlayed] == 0) {
+        StatWindow[19] = NULL;
+    } else {
+        StatWindow[19] = NULL;
+    }
     StatusScreenFinished = 0;
     DAT_00651920 = 0;
     if (DAT_00651918 == 1) {
-        zone = Game.LevelsAvailable->LevelType[Game.LastLevelPlayed];
+        int zone = Game.LevelsAvailable->LevelType[Game.LastLevelPlayed];
         zone = ZonePirakaType(zone);
-        i = TheProfile.IsPirakaPending(zone + -6);
-        if (i != 0) {
+        if (TheProfile.IsPirakaPending(zone + -6) != 0) {
             UnlockPiraka3DStage = 0;
         }
         StatWindow[2] = theGuiMaker->FindWindow("LoadingInfo", 1);
@@ -3060,11 +3021,10 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         StatWindow[9]->Activate(1);
     }
     bgPostRequest((bgprocdofn *)dofn, (bgprocackfn *)LoadingScreenAck, NULL, 0);
-    if (UnlockType != 0) {
+    if (ShowRating != 0) {
         theGuiMaker->ActivateWindow("esrb", 1);
     }
     do {
-        Ready = 1;
         if (Game.GenFlags[0x6b] == 0 && RequestedAutoSave == 0 && DAT_00651918 == 1) {
             RequestedAutoSave = 1;
             TheProfile.PleaseAutoSaveGame = 1;
@@ -3076,22 +3036,18 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 TheProfile.PleaseAutoSaveGame = 1;
                 TheProfile.SaveLoadInProgress = 1;
             }
-            AlmostFinished = 1;
+            DoneLoading = 1;
         }
-        if (UnlockPiraka3DStage != 0 &&
-            (WindowsClosed != 0 || (CanExit == 0 && (AlmostFinished == 0 || (jpad[0] != NULL && (jpad[0]->paddata & 0x40) != 0))))) {
-            Ready = 0;
-        }
-        CanExit = Ready;
-        int Blocked = TheProfile.BlockingMenuInProgress();
-        if (Game.ZeroFolded() != 0 || Blocked != 0) {
+        CanExit = UnlockPiraka3DStage == 0 ||
+                  (WindowsClosed == 0 && (CanExit != 0 || (DoneLoading != 0 && (jpad[0] == NULL || (jpad[0]->paddata & 0x40) == 0))));
+        if (Game.ZeroFolded() != 0 || TheProfile.BlockingMenuInProgress() != 0) {
             CanExit = 0;
         }
-        if (0 == StatusScreenFinished) {
+        if (StatusScreenFinished == 0) {
             CanExit = 0;
         }
-        if (NULL != StatWindow[9]) {
-            StatWindow[9]->Activate(AlmostFinished == 0);
+        if (StatWindow[9] != NULL) {
+            StatWindow[9]->Activate(DoneLoading == 0);
         }
         if (StatWindow[10] != NULL && CanExit != 0 && !StatWindow[10]->active &&
             (UnlockPiraka3DStage == 0 || UnlockPiraka3DStage == 10 || UnlockPiraka3DStage == 4)) {
@@ -3103,6 +3059,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 PlaySfxById(SfxId1, NULL);
             }
             Game.IsOnStatusScreen = 1;
+            Unlocked = 0;
             if ((WindowsClosed == 0 || Hold != 0) && TheProfile.BlockingMenuInProgress() == 0) {
                 if ((Stage == 0 || Stage == 10) && (UnlockPiraka3DStage == 0 || UnlockPiraka3DStage == 10) && StatWindow[7] != NULL) {
                     if (!StatWindow[7]->active && DAT_00651920 == 0) {
@@ -3115,7 +3072,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 }
                 if (ProcessTimer(ItemTimer) != 0 || DAT_00651920 != 0) {
                     if (PendingStage == 0) {
-                        LegoSpeed = LegoSpeed + FRAMETIME * LEGOACTIONAPEEDDELTA;
+                        LegoSpeed += FRAMETIME * LEGOACTIONAPEEDDELTA;
                         if (LegoSpeed > LEGOACTIONSPEEDB) {
                             LegoSpeed = LEGOACTIONSPEEDB;
                         }
@@ -3125,6 +3082,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                             PendingStage = 1;
                         }
                     } else if (PendingStage < 4) {
+                        int UnlockType;
                         if (PendingStage == 1) {
                             UnlockType = 0;
                         } else if (PendingStage == 2) {
@@ -3132,39 +3090,41 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                         } else if (PendingStage == 3) {
                             UnlockType = 1;
                         }
-                        Pending = TheProfile.GetNextPending(UnlockType);
+                        PENDINGUNLOCK *Pending = TheProfile.GetNextPending(UnlockType);
                         if (Pending != NULL) {
-                            i = TheProfile.ActionPending(Pending, &NewUnlock, &Already);
+                            Unlocked = TheProfile.ActionPending(Pending, &NewUnlock, &Already);
                             if (Already == 0) {
                                 ItemTimer = 1.5f;
-                            }
-                            if (i != 0) {
-                                if (NewUnlock.UnlockType == 0) {
-                                    Game.LastMaskUnlocked = NewUnlock.UnlockId;
-                                    Win = StatWindow[12];
-                                } else if (NewUnlock.UnlockType != 1) {
-                                    goto Skip;
-                                } else {
-                                    Win = StatWindow[11];
-                                }
-                                if (Win != NULL && DAT_00651920 == 0) {
-                                    ItemTimer = 2.5f;
-                                    Win->Activate(1);
-                                    PlaySfxById(SfxId3, NULL);
-                                }
                             }
                         } else {
                             PendingStage++;
                         }
+                        if (Unlocked != 0) {
+                            if (NewUnlock.UnlockType == 0) {
+                                Game.LastMaskUnlocked = NewUnlock.UnlockId;
+                                if (StatWindow[12] != NULL && DAT_00651920 == 0) {
+                                    ItemTimer = 2.5f;
+                                    StatWindow[12]->Activate(1);
+                                    PlaySfxById(SfxId3, NULL);
+                                }
+                            } else if (NewUnlock.UnlockType == 1) {
+                                if (StatWindow[11] != NULL && DAT_00651920 == 0) {
+                                    ItemTimer = 2.5f;
+                                    StatWindow[11]->Activate(1);
+                                    PlaySfxById(SfxId3, NULL);
+                                }
+                            }
+                        }
                     } else if (PendingStage == 5) {
-                        if (Game.LastUnlockedChar <= -1 || NULL == StatWindow[14] ||
-                            Game.LevelsAvailable->LevelTypeSlot[Game.LastLevelPlayed] == 3 || StatWindow[14]->active || DAT_00651920 != 0) {
-                            PendingStage = 6;
-                        } else {
+                        if (Game.LastUnlockedChar > -1 && StatWindow[14] != NULL &&
+                            Game.LevelsAvailable->LevelTypeSlot[Game.LastLevelPlayed] != 3 && !StatWindow[14]->active &&
+                            DAT_00651920 == 0) {
                             ItemTimer = 2.5f;
                             StatWindow[14]->Activate(1);
                             PendingStage = 6;
                             PlaySfxById(SfxId3, NULL);
+                        } else {
+                            PendingStage = 6;
                         }
                     } else if (PendingStage == 4) {
                         TheProfile.ActionPendingBionicle();
@@ -3193,7 +3153,6 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 }
             }
         }
-    Skip:
         if (Outro != 0 && ProcessTimer(OutroTimer) != 0) {
             Hold = 0;
         }
@@ -3204,12 +3163,10 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
             Stage = 2;
         }
         if ((DAT_006518d8 >= 2 || UnlockPiraka3DStage == 2) && Hold == 0 && (Stage == 2 || UnlockPiraka3DStage == 2)) {
-            i = 0;
-            while (i < 21) {
+            for (i = 0; i < 21; i++) {
                 if (StatWindow[i] != NULL && i != 0) {
                     StatWindow[i]->Activate(0);
                 }
-                i++;
             }
             if (Stage == 2) {
                 if (StatWindow[19] != NULL) {
@@ -3260,7 +3217,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
             Game.ScriptPrint = 0;
         }
         if (Stage >= 5 && UnlockPiraka3DStage >= 6) {
-            if (AlmostFinished != 0 && WindowsClosed == 0 && Hold == 0) {
+            if (DoneLoading != 0 && WindowsClosed == 0 && Hold == 0) {
                 for (i = 0; i < 21; i++) {
                     if (StatWindow[i] != NULL) {
                         StatWindow[i]->Activate(0);
@@ -3268,47 +3225,28 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
                 }
                 WindowsClosed = 1;
             }
-            if (Done != 0) {
-            Closed:
-                if (0 != DAT_0065183c) {
-                    Exit = 1;
-                }
-            } else {
-                if (WindowsClosed != 0 && Game.LoadingScreenMtl[0] == NULL) {
-                    Done = AllClosed = 1;
-                    i = 0;
-                    do {
-                        if (StatWindow[i] != NULL && StatWindow[i]->active) {
-                            AllClosed = 0;
-                        }
-                        if (StatWindow[i + 1] != NULL && StatWindow[i + 1]->active) {
-                            AllClosed = 0;
-                        }
-                        if (StatWindow[i + 2] != NULL && StatWindow[i + 2]->active) {
-                            AllClosed = 0;
-                        }
-                        i = i + 3;
-                    } while (i < 21);
-                    Done = AllClosed;
-                    if (AllClosed != 0) {
-                        theCutSceneManager->FadeIn(1);
-                        goto Closed;
+            if (Closed == 0 && WindowsClosed != 0 && Game.LoadingScreenMtl[0] == NULL) {
+                Closed = 1;
+                for (i = 0; i < 21; i++) {
+                    if (StatWindow[i] != NULL && StatWindow[i]->active) {
+                        Closed = 0;
                     }
                 }
+                if (Closed != 0) {
+                    theCutSceneManager->FadeIn(1);
+                }
+            }
+            if (Closed != 0 && DAT_0065183c != 0) {
+                Exit = 1;
             }
         }
         ProcessInputs();
         ProcessBuildInfoStage(BuildInfoStage);
-        if (Hold != 0) {
-            if (CanExit != 0) {
-                Game.InOptionsMenu = 1;
-                goto Held;
-            }
-        } else {
-        Held:
-            if (CanExit != 0 && ((jpad[0] != NULL && (jpad[0]->paddata & 0x40) != 0) || StatWindow[10] == NULL)) {
-                Hold = 0;
-            }
+        if (Hold != 0 && CanExit != 0) {
+            Game.InOptionsMenu = 1;
+        }
+        if (CanExit != 0 && ((jpad[0] != NULL && (jpad[0]->paddata & 0x40) != 0) || StatWindow[10] == NULL)) {
+            Hold = 0;
         }
         if (UnlockPiraka3DStage >= 10 && Stage == 0 && Hold == 0) {
             Stage = 1;
@@ -3328,9 +3266,7 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         NuRndrBeginSceneEx(1, 2, 1);
         NuRndrClear(0xb00, 0, 1.0f);
         if (theGuiMaker != NULL) {
-            gm = theGuiMaker;
-            gm->m_Widescreen = TheProfile.GetPrefWideScreen();
-            gm->m_WideMultiplier = TheProfile.GetPrefWideScreen() != 0 ? 0.75f : 1.0f;
+            theGuiMaker->SetWidescreen(TheProfile.GetPrefWideScreen());
             theGuiMaker->Render();
         }
         NuRndrEndScene();
@@ -3365,6 +3301,5 @@ void LoadingScreenLoop_New(void (*dofn)(bgprocinfo_s *info), int total) {
         LoadingCam = NULL;
     }
     Game.Field438 = 0;
-Finish:
     Game.GenFlags[0x72] = 1;
 }

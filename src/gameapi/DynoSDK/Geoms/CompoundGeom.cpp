@@ -101,7 +101,7 @@ static void MtxAdd(VuMtx *Out, VuMtx *A, VuMtx *B) {
 /* The PS2 lists an inlined VuMtx member here (`this`, then MtxAdd's `pm1` and `pm0`). The call
  * has to come through an inline: called straight from a function whose frame is aligned for
  * a VuMtx local, MSVC gives MtxAdd two register parameters, not the original's three. */
-static __forceinline void MtxAddTo(VuMtx *This, VuMtx &M) {
+static void MtxAddTo(VuMtx *This, VuMtx &M) {
     MtxAdd(This, This, &M);
 }
 
@@ -238,7 +238,10 @@ void CompoundGeom::GetCentreOfMass(VuVec &com) {
 }
 
 void CompoundGeom::GetInertiaTensor(float Mass, VuMtx &I) {
-    I.Zero();
+    I[0] = VuVec(0.0f, 0.0f, 0.0f, 0.0f);
+    I[1] = VuVec(0.0f, 0.0f, 0.0f, 0.0f);
+    I[2] = VuVec(0.0f, 0.0f, 0.0f, 0.0f);
+    I[3] = VuVec(0.0f, 0.0f, 0.0f, 0.0f);
     float invVol = Mass / Volume();
     for (int i = 0; i < NumChildren; i++) {
         float m = Children[i]->Volume() * invVol;
