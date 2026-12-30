@@ -16937,7 +16937,9 @@ address,symbol,size,ctype,unit
 0x005f7168,nu2api/nu3d/pc/shader_parser.cpp:$T65406,16,,
 0x005f7178,nu2api/nu3d/pc/shader_parser.cpp:$T65404,28,,
 0x005f7194,__CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12,28,,libcpmt.lib:nomemory.obj
-0x005f71e8,__CTA3?AVlength_error@std@@,,,
+0x005f71b0,__CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z40,28,,nu2api/nu3d/pc/shader_parser.cpp
+0x005f71cc,__CT??_R0?AVlength_error@std@@@8??0length_error@std@@QAE@ABV01@@Z40,28,,nu2api/nu3d/pc/shader_parser.cpp
+0x005f71e8,__CTA3?AVlength_error@std@@,16,,nu2api/nu3d/pc/shader_parser.cpp
 0x005f71f8,__TI3?AVlength_error@std@@,16,,nu2api/nu3d/pc/shader_parser.cpp
 0x005f7208,nu2api/nu3d/pc/shader_parser.cpp:$T65605,8,,
 0x005f7210,nu2api/nu3d/pc/shader_parser.cpp:$T65602,28,,
@@ -18883,6 +18885,8 @@ address,symbol,size,ctype,unit
 0x00636f60,?pc_shader_semantics@@3PAUPCSHADERSEMANTIC@@A,8232,,unplaced/unk_00636f60.cpp
 0x00638f88,?shader_type_names@@3PAPBDA,60,,unplaced/unk_00638f88.cpp
 0x00638fc4,??_R0?AVexception@@@8,24,,libcmt.lib:stdexcpt.obj
+0x00638fdc,??_R0?AVlogic_error@std@@@8,30,,nu2api/nu3d/pc/shader_parser.cpp
+0x00638ffc,??_R0?AVlength_error@std@@@8,31,,nu2api/nu3d/pc/shader_parser.cpp
 0x0063901c,gameapi/radarmap/radarmap.cpp:_ROGUEIDENT,4,,
 0x00639020,gameapi/radarmap/radarmap.cpp:_col1,4,,
 0x00639024,gameapi/radarmap/radarmap.cpp:_radar_sort_pri,4,,
