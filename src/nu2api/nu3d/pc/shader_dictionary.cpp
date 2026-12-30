@@ -678,6 +678,8 @@ void ShaderCompilerDictionary::Expand(ShaderNode *nodes, ShaderCompilerBufferAll
                     out->AppendBytes(((ShaderNodeText *)n)->text, ((ShaderNodeText *)n)->length);
                 }
                 break;
+            default:
+                break;
         }
         n = n->next;
     }

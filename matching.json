@@ -6372,7 +6372,7 @@
     {"name": "EmitAttribute", "symbol": "?EmitAttribute@ShaderCompilerDictionary@@QAEXPAUShaderCompilerBufferAllocator@@@Z", "address": "0x00590600", "units": ["src/nu2api/nu3d/pc/shader_dictionary.cpp"], "target_size": 1591, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "EmitType", "symbol": "?EmitType@ShaderCompilerDictionary@@QAEXPAUShaderCompilerBufferAllocator@@@Z", "address": "0x00590c40", "units": ["src/nu2api/nu3d/pc/shader_dictionary.cpp"], "target_size": 217, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "EmitRegister", "symbol": "?EmitRegister@ShaderCompilerDictionary@@QAEXPAUShaderCompilerBufferAllocator@@@Z", "address": "0x00590d20", "units": ["src/nu2api/nu3d/pc/shader_dictionary.cpp"], "target_size": 258, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "Expand", "symbol": "?Expand@ShaderCompilerDictionary@@QAEXPAUShaderNode@@PAUShaderCompilerBufferAllocator@@@Z", "address": "0x00590e30", "units": ["src/nu2api/nu3d/pc/shader_dictionary.cpp"], "target_size": 712, "exact_match": false, "status": "different", "objdiff_percent": 90.5},
+    {"name": "Expand", "symbol": "?Expand@ShaderCompilerDictionary@@QAEXPAUShaderNode@@PAUShaderCompilerBufferAllocator@@@Z", "address": "0x00590e30", "units": ["src/nu2api/nu3d/pc/shader_dictionary.cpp"], "target_size": 712, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "EmitDeclarations", "symbol": "?EmitDeclarations@ShaderCompilerDictionary@@QAEXPAUShaderCompilerBufferAllocator@@@Z", "address": "0x00591100", "units": ["src/nu2api/nu3d/pc/shader_dictionary.cpp"], "target_size": 233, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?0ShaderCompilerBufferAllocator", "symbol": "??0ShaderCompilerBufferAllocator@@QAE@H_N@Z", "address": "0x005911f0", "units": ["src/nu2api/nu3d/pc/shader_buffer_allocator.cpp"], "target_size": 43, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?0ShaderCompilerBufferAllocator", "symbol": "??0ShaderCompilerBufferAllocator@@QAE@AAUVirtualStackAllocator@@H@Z", "address": "0x00591220", "units": ["src/nu2api/nu3d/pc/shader_buffer_allocator.cpp"], "target_size": 39, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1696408,
-    "exact_match_percent": 97.94814500460465,
-    "fuzzy_coverage_percent": 99.86305084745763,
+    "exact_match_bytes": 1697120,
+    "exact_match_percent": 97.98925485509066,
+    "fuzzy_coverage_percent": 99.8669562832538,
     "functions": 6997,
-    "exact_functions": 6967,
-    "different_functions": 25,
+    "exact_functions": 6968,
+    "different_functions": 24,
     "unwritten_functions": 5
   }
 }
