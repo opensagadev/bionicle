@@ -4585,7 +4585,7 @@
     {"name": "PcCtlMouseKeyUsed", "symbol": "_PcCtlMouseKeyUsed", "address": "0x00526760", "units": ["src/gameapi/gui/gamemenu/apiinput.cpp"], "target_size": 268, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PcPadMask", "symbol": "_PcPadMask", "address": "0x00526870", "units": ["src/gameapi/gui/gamemenu/apiinput.cpp"], "target_size": 417, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuInputPadBound", "symbol": "_NuInputPadBound", "address": "0x00526a20", "units": ["src/gameapi/gui/gamemenu/apiinput.cpp"], "target_size": 58, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "PcCtlClearDuplicates", "symbol": "_PcCtlClearDuplicates", "address": "0x00526a60", "units": ["src/gameapi/gui/gamemenu/apiinput.cpp"], "target_size": 90, "exact_match": false, "status": "different", "objdiff_percent": 48.3},
+    {"name": "PcCtlClearDuplicates", "symbol": "_PcCtlClearDuplicates", "address": "0x00526a60", "units": ["src/gameapi/gui/gamemenu/apiinput.cpp"], "target_size": 90, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PcCtlInitText", "symbol": "_PcCtlInitText", "address": "0x00526ac0", "units": ["src/gameapi/gui/gamemenu/apiinput.cpp"], "target_size": 1552, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "MenuDrawControlText", "symbol": "_MenuDrawControlText", "address": "0x005270d0", "units": ["src/gameapi/gui/gamemenu/apiinput.cpp"], "target_size": 751, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "MenuDrawControls", "symbol": "_MenuDrawControls", "address": "0x005273c0", "units": ["src/gameapi/gui/gamemenu/apiinput.cpp"], "target_size": 851, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -5320,7 +5320,7 @@
     {"name": "DisplayListFindFirstMtls", "symbol": "_DisplayListFindFirstMtls", "address": "0x00553d90", "units": ["src/nu2api/nu3d/nudlist.c"], "target_size": 168, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DisplayListLinkDynamicMtls", "symbol": "_DisplayListLinkDynamicMtls", "address": "0x00553e40", "units": ["src/nu2api/nu3d/nudlist.c"], "target_size": 1812, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuDisplaySceneAdd", "symbol": "_NuDisplaySceneAdd", "address": "0x00554560", "units": ["src/nu2api/nu3d/nudlist.c"], "target_size": 161, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "NuDisplayListUpdateSpecial", "symbol": "_NuDisplayListUpdateSpecial", "address": "0x00554610", "units": ["src/nu2api/nu3d/nudlist.c"], "target_size": 875, "exact_match": false, "status": "different", "objdiff_percent": 99.1},
+    {"name": "NuDisplayListUpdateSpecial", "symbol": "_NuDisplayListUpdateSpecial", "address": "0x00554610", "units": ["src/nu2api/nu3d/nudlist.c"], "target_size": 875, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DisplayListClipUpdate", "symbol": "_DisplayListClipUpdate", "address": "0x00554980", "units": ["src/nu2api/nu3d/nudlist.c"], "target_size": 404, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuDisplayListSwapBuffersBeginFrame", "symbol": "_NuDisplayListSwapBuffersBeginFrame", "address": "0x00554b20", "units": ["src/nu2api/nu3d/nudlist.c"], "target_size": 180, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuDisplayListRndrSpecial", "symbol": "_NuDisplayListRndrSpecial", "address": "0x00554be0", "units": ["src/nu2api/nu3d/nudlist.c"], "target_size": 1375, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1697120,
-    "exact_match_percent": 97.98925485509066,
-    "fuzzy_coverage_percent": 99.8669562832538,
+    "exact_match_bytes": 1698085,
+    "exact_match_percent": 98.04497255975218,
+    "fuzzy_coverage_percent": 99.87009754928707,
     "functions": 6997,
-    "exact_functions": 6968,
-    "different_functions": 24,
+    "exact_functions": 6970,
+    "different_functions": 22,
     "unwritten_functions": 5
   }
 }

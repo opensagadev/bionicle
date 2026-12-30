@@ -3045,19 +3045,23 @@ extern "C" int NuInputPadBound(int dev) {
 extern "C" int PcCtlClearDuplicates(int index) {
     int key;
     int i;
-    int none;
     int used;
 
     key = (&PcInputCur1.v[0])[index];
-    none = 0;
     for (i = 0; i < 48; i++) {
         if (i < 24) {
             used = PcControlUsed[i];
+            if (used == 0) {
+                continue;
+            }
         } else {
             used = PcControlUsed[i - 24];
+            if (used == 0) {
+                continue;
+            }
         }
-        if (used != none && index != i && (&PcInputCur1.v[0])[i] == key) {
-            (&PcInputCur1.v[0])[i] = none;
+        if (index != i && (&PcInputCur1.v[0])[i] == key) {
+            (&PcInputCur1.v[0])[i] = 0;
         }
     }
     return -1;

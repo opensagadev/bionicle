@@ -517,6 +517,29 @@ void NuDisplaySceneAdd(NUDISPLAYSCENE *ds) {
     NuThreadCriticalSectionEnd(global_dlist_manager.loading_critical_section);
 }
 
+/* The absolute value of each component. */
+static __inline void VuVecFabs(_VUVEC *out, const _VUVEC *in) {
+    float x;
+    float y;
+    float z;
+
+    x = NuFabs(in->v.x);
+    out->v.x = x;
+    y = NuFabs(in->v.y);
+    out->v.y = y;
+    z = NuFabs(in->v.z);
+    out->v.z = z;
+}
+
+/* Rotates a direction by the matrix's 3x3 part. */
+static __inline void VuVecRotate(NUVEC *result, const NUVEC *v, const NUMTX *m) {
+    float x = (v->x * m->_00) + (v->y * m->_10) + (v->z * m->_20);
+    float y = (v->x * m->_01) + (v->y * m->_11) + (v->z * m->_21);
+    result->z = (v->x * m->_02) + (v->y * m->_12) + (v->z * m->_22);
+    result->x = x;
+    result->y = y;
+}
+
 void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     _VUMTX mtx_a;
     NUSPECIALOBJECT *spec;
@@ -527,12 +550,6 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     float result;
     _VUVEC wmin;
     _VUVEC wmax;
-    float x;
-    float y;
-    float a22;
-    float a21;
-    float a12;
-    float a11;
 
     ds = hspec->scene->display_list;
     spec = hspec->special_obj;
@@ -549,20 +566,10 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     centre.v.x *= 0.5f;
     centre.v.y *= 0.5f;
     centre.v.z *= 0.5f;
-    FabsTransform.m._00 = NuFabs(mtx_a.m._00);
-    FabsTransform.m._01 = NuFabs(mtx_a.m._01);
-    FabsTransform.m._02 = NuFabs(mtx_a.m._02);
-    FabsTransform.m._10 = NuFabs(mtx_a.m._10);
-    a11 = NuFabs(mtx_a.m._11);
-    a12 = NuFabs(mtx_a.m._12);
-    FabsTransform.m._20 = NuFabs(mtx_a.m._20);
-    a21 = NuFabs(mtx_a.m._21);
-    a22 = NuFabs(mtx_a.m._22);
-    x = (FabsTransform.m._10 * extents.v.y) + FabsTransform.m._00 * extents.v.x + (extents.v.z * FabsTransform.m._20);
-    y = a21 * extents.v.z + extents.v.y * a11 + (FabsTransform.m._01 * extents.v.x);
-    extents.v.z = ((FabsTransform.m._02 * extents.v.x) + a22 * extents.v.z) + extents.v.y * a12;
-    extents.v.x = x;
-    extents.v.y = y;
+    VuVecFabs(&FabsTransform.v[0], &mtx_a.v[0]);
+    VuVecFabs(&FabsTransform.v[1], &mtx_a.v[1]);
+    VuVecFabs(&FabsTransform.v[2], &mtx_a.v[2]);
+    VuVecRotate(&extents.v, &extents.v, &FabsTransform.m);
     NuVecMtxTransform(&centre.v, &centre.v, &mtx_a.m);
     result = NuFsqrt(extents.v.x + extents.v.y + extents.v.z);
     centre.f[3] = result;
