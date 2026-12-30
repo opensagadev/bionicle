@@ -74,13 +74,16 @@ void BallJoint::AddConstraints(Constraint *C) {
     VuVec R2;
     VuVec R1;
     if (Body1) {
-        Rotate(R1, Body1->GetTransform(), r1);
+        const VuVec &Local = r1;
+        Rotate(R1, Body1->GetTransform(), Local);
         Wp1 = R1 + Body1->MyRigidMass->WorldCom;
     }
     if (Body2) {
         Rotate(R2, Body2->GetTransform(), r2);
         Wp2 = R2 + Body2->MyRigidMass->WorldCom;
     }
+    const VuVec &Arm2 = R2;
+    const VuVec &Arm1 = R1;
     VuVec d = SubFwd(Wp2, Wp1);
     RigidMass *M1 = Body1 ? Body1->MyRigidMass : 0;
     RigidMass *M2 = Body2 ? Body2->MyRigidMass : 0;
@@ -88,9 +91,9 @@ void BallJoint::AddConstraints(Constraint *C) {
     C->Body1 = M1;
     C->Body2 = M2;
     C->J1l = VuVec(1.0f, 0.0f, 0.0f);
-    C->J1a = VuVec(0.0f, -R1.z, R1.y);
+    C->J1a = VuVec(0.0f, -Arm1.z, Arm1.y);
     C->J2l = VuVec(-1.0f, 0.0f, 0.0f);
-    C->J2a = VuVec(0.0f, R2.z, -R2.y);
+    C->J2a = VuVec(0.0f, Arm2.z, -Arm2.y);
     C->c = d.x * Erp;
     C->Lamda = Lamdas.x;
     C->Dependency = 0;
@@ -101,9 +104,9 @@ void BallJoint::AddConstraints(Constraint *C) {
     C->Body1 = M1;
     C->Body2 = M2;
     C->J1l = VuVec(0.0f, 1.0f, 0.0f);
-    C->J1a = VuVec(R1.z, 0.0f, -R1.x);
+    C->J1a = VuVec(Arm1.z, 0.0f, -Arm1.x);
     C->J2l = VuVec(0.0f, -1.0f, 0.0f);
-    C->J2a = VuVec(-R2.z, 0.0f, R2.x);
+    C->J2a = VuVec(-Arm2.z, 0.0f, Arm2.x);
     C->c = d.y * Erp;
     C->hi() = FLT_MAX;
     C->lo() = -FLT_MAX;
@@ -114,9 +117,9 @@ void BallJoint::AddConstraints(Constraint *C) {
     C->Body1 = M1;
     C->Body2 = M2;
     C->J1l = VuVec(0.0f, 0.0f, 1.0f);
-    C->J1a = VuVec(-R1.y, R1.x, 0.0f);
+    C->J1a = VuVec(-Arm1.y, Arm1.x, 0.0f);
     C->J2l = VuVec(0.0f, 0.0f, -1.0f);
-    C->J2a = VuVec(R2.y, -R2.x, 0.0f);
+    C->J2a.Set(Arm2.y, -Arm2.x, 0.0f);
     C->c = d.z * Erp;
     C->Lamda = Lamdas.z;
     C->Dependency = 0;

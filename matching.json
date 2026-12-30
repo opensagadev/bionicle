@@ -6777,7 +6777,7 @@
     {"name": "GetLamdas", "symbol": "?GetLamdas@BallJoint@@UAEXPAUConstraint@@@Z", "address": "0x005ad0a0", "units": ["src/gameapi/DynoSDK/Joints/BallJoint.cpp"], "target_size": 64, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ConnectBodies", "symbol": "?ConnectBodies@BallJoint@@QAEXPAURigidBody@@0AAUVuVec@@@Z", "address": "0x005ad0e0", "units": ["src/gameapi/DynoSDK/Joints/BallJoint.cpp"], "target_size": 380, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Render", "symbol": "?Render@BallJoint@@UAEXXZ", "address": "0x005ad260", "units": ["src/gameapi/DynoSDK/Joints/BallJoint.cpp"], "target_size": 106, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "AddConstraints", "symbol": "?AddConstraints@BallJoint@@UAEXPAUConstraint@@@Z", "address": "0x005ad2d0", "units": ["src/gameapi/DynoSDK/Joints/BallJoint.cpp"], "target_size": 925, "exact_match": false, "status": "different", "objdiff_percent": 98.7},
+    {"name": "AddConstraints", "symbol": "?AddConstraints@BallJoint@@UAEXPAUConstraint@@@Z", "address": "0x005ad2d0", "units": ["src/gameapi/DynoSDK/Joints/BallJoint.cpp"], "target_size": 925, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?0BallJoint", "symbol": "??0BallJoint@@QAE@PAURigidBody@@0AAUVuVec@@@Z", "address": "0x005ad670", "units": ["src/gameapi/DynoSDK/Joints/BallJoint.cpp"], "target_size": 77, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PlaneSpace", "symbol": "?PlaneSpace@Joint@@SAXAAUVuVec@@00@Z", "address": "0x005ad6c0", "units": ["src/gameapi/DynoSDK/Joints/HingeJoint.cpp"], "target_size": 240, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GetLamdas", "symbol": "?GetLamdas@HingeJoint@@UAEXPAUConstraint@@@Z", "address": "0x005ad7b0", "units": ["src/gameapi/DynoSDK/Joints/HingeJoint.cpp"], "target_size": 75, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -7002,12 +7002,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1731945,
-    "exact_match_bytes": 1730763,
-    "exact_match_percent": 99.93175302910889,
-    "fuzzy_coverage_percent": 99.9935448873954,
+    "exact_match_bytes": 1731688,
+    "exact_match_percent": 99.98516119160828,
+    "fuzzy_coverage_percent": 99.99423919350788,
     "functions": 6997,
-    "exact_functions": 6988,
-    "different_functions": 4,
+    "exact_functions": 6989,
+    "different_functions": 3,
     "unwritten_functions": 5
   }
 }
