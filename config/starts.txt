@@ -1,7 +1,7 @@
 # Function starts nothing in the exe points at, and the few it gets wrong. One
-# per line; tools/decomp.py retail reads them. `-0x...` is not a start.
+# per line; tools/decomp-tools/decomp.py retail reads them. `-0x...` is not a start.
 0x005b4a34  # where the libraries start
-0x00587dc2  # the linker's import stubs (`jmp [table]`), tools/progress.py LIBRARY
+0x00587dc2  # the linker's import stubs (`jmp [table]`), tools/decomp-tools/decomp.py progress LIBRARY
 0x0058b45c
 0x005b4a22
 0x005c51d8
