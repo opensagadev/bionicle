@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import progress  # noqa: E402  (puts wibo and the shared tools on their paths)
 import settings  # noqa: E402
-from vc8 import compilers  # noqa: E402
+from vc8 import compilers, setup  # noqa: E402
 
 ROOT = HERE.parent
 EXE = progress.EXE
@@ -35,7 +35,7 @@ BUILD = ROOT / "build"
 COMPILER = compilers.get(settings.COMPILER)
 VC8 = Path(os.environ.get("VC8", ROOT / progress.TOOLCHAIN / COMPILER.folder))
 WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / COMPILER.sdk))
-DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / progress.DXSDK))
+DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / "dxsdk"))
 MODULE = settings.NAME
 FUNCTIONS, ENDS = ROOT / "config/functions.tsv", ROOT / "config/retail-hashes.csv"
 COMPLETE = False  # most functions are not written yet
@@ -69,6 +69,7 @@ EXCEPTIONS = {
     # The PC layer is built without optimization, with frame pointers, and with one copy of each string.
     "nu2api/nuwin32": {"/O2": "/Od /GF", "/Oy": ""},
 }
+LIBRARIES = setup.sources(SRC / "lib", *settings.LIBRARIES)
 
 
 def vc8_bin(src):
@@ -82,7 +83,8 @@ def cflags(src):
     for place, other in EXCEPTIONS.items():
         if src.is_relative_to((SRC / place).resolve()):
             flags = [new for x in flags for new in other.get(x, x).split()]
-    return flags + [f"/IZ:{d}" for d in (SRC, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
+    own = (*sorted(LIBRARIES.glob("*/include")), SRC)
+    return flags + [f"/IZ:{d}" for d in (*own, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
 
 
 def open_exe():
