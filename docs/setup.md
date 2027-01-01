@@ -33,9 +33,9 @@ Only for some tools:
 
 ## The compiler
 
-`compiler` in `config/game.json` names what built the original:
+`COMPILER` in `tools/settings.py` names what built the original:
 
-| `compiler` | `cl.exe` | folder |
+| `COMPILER` | `cl.exe` | folder |
 |---|---|---|
 | `vc8-sp1` | Visual C++ 2005 SP1, 14.00.50727.762 | `msvc8` |
 | `vc71-sp1` | Visual C++ 2003 SP1, 13.10.6030 | `msvc71-sp1` |
@@ -46,14 +46,14 @@ Only for some tools:
 match, set the other one, and run `make vc8` and `make refresh`.
 
 `make vc8` downloads into `build/tools/`: that compiler with its own headers and libraries
-(`msvc8/` or its folder above), the April 2006 DirectX SDK (`dxsdk-apr2006/`; a download of 400 MB
+(`msvc8/` or its folder above), the April 2006 DirectX SDK (`dxsdk/`; a download of 400 MB
 that needs 7-Zip), and [wibo](https://github.com/decompals/wibo) (`bin/`), which runs the compiler on Linux.
 The script is `vc8/setup.py` in `tools/decomp-tools`. It checks
 every file against `vc8/toolchain.json` there. Compilers are not redistributable, so the repository has
 hashes, never the files.
 
 To keep them elsewhere, run `make vc8 TOOLCHAIN=FOLDER`, set `VC8`, `WINSDK6` and `DXSDK` to the compiler's folder,
-its `PlatformSDK` and `dxsdk-apr2006` in it, and put its `bin` on `PATH`.
+its `PlatformSDK` and `dxsdk` in it, and put its `bin` on `PATH`.
 
 ### Flags
 
@@ -88,10 +88,10 @@ functions that are the same. Copy, never include: this game has its own layouts.
 
 ## Third-party code
 
-If the game has open source libraries built into it, do not commit them: write a script that downloads the right release into
-the ignored `src/lib/`, and run it in `make setup` and in [build.yml](../.github/workflows/build.yml).
-[lij1's](https://github.com/opensagadev/lij1/blob/main/tools/dependencies.py) does that for Ogg and Vorbis. Their code counts
-as the game's until `code` in `config/game.json` leaves it out.
+If the game has open source libraries built into it, do not commit them: name their releases in `LIBRARIES` in
+`tools/settings.py`. The tools then fetch them from the official repositories into the ignored `src/lib/` before they compile
+anything. `vc8/toolchain.json` in `tools/decomp-tools` has the releases to choose from, with the hash of every file; add one that
+is missing there. Their code counts as the game's until `CODE` in `tools/settings.py` leaves it out.
 
 ## Editor
 
