@@ -1189,7 +1189,7 @@ void FPSPlayer::ProcessFreeLook(gamepad_s *GPad) {
         AngOffX += (i16)(FRAMETIME * AngOffMomX);
         Temp = FreeLookSpeedY * ZoomLookScale;
         NewSeekHalfLife(&AngOffMomY, Temp * LookLeftRight, CALCPOW_0_1f);
-        AngOffY += (i16)(FRAMETIME * AngOffMomY + 0.5f); // NOLINT(bugprone-incorrect-roundings)
+        AngOffY += (i16)(FRAMETIME * AngOffMomY + 0.5f);
         AngOffMagSqr = (float)AngOffX * (float)AngOffX + (float)AngOffY * (float)AngOffY;
         MaxLookAng = MaxLookAngle * ZoomLookScale;
         MaxLookAngSqr = MaxLookAng * MaxLookAng;

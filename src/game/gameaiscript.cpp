@@ -1166,7 +1166,7 @@ static int Action_AnimSet(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai
                 } else {
                     c = params[i];
                 }
-                cr->AnimSet = (int)(AIParamToFloatEx(ai, &ai->processor, c) + 0.5f); // NOLINT(bugprone-incorrect-roundings)
+                cr->AnimSet = (int)(AIParamToFloatEx(ai, &ai->processor, c) + 0.5f);
                 if (cr->AnimSet < 0 || cr->AnimSet >= 4) {
                     cr->AnimSet = 0;
                 }
@@ -3655,7 +3655,7 @@ static int Action_CutsceneController(AISYS *aisys, AISCRIPTPROCESS *processor, A
             pC = NuStrIStr(params[i], "set=");
             if (pC != NULL) {
                 pC += NuStrLen("set=");
-                iSet = (int)(AIParamToFloatEx(ai, &ai->processor, pC) + 0.5f); // NOLINT(bugprone-incorrect-roundings)
+                iSet = (int)(AIParamToFloatEx(ai, &ai->processor, pC) + 0.5f);
             } else {
                 pC = NuStrIStr(params[i], "delay=");
                 if (pC != NULL) {
@@ -6365,8 +6365,7 @@ static int Action_CreatureSet(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET
                     if (NuStrIStr(params[i], "on_empty") != NULL || NuStrIStr(params[i], "onempty") != NULL) {
                         c = NuStrRChr(params[i], '=');
                         if (c != NULL) {
-                            on_empty =
-                                (int)(AIParamToFloatEx(ai, (AISCRIPTPROCESS *)ai, c + 1) + 0.5f); // NOLINT(bugprone-incorrect-roundings)
+                            on_empty = (int)(AIParamToFloatEx(ai, (AISCRIPTPROCESS *)ai, c + 1) + 0.5f);
                         } else {
                             on_empty = 1;
                         }

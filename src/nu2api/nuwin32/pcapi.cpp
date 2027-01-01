@@ -1,6 +1,6 @@
 // from matohero src/nu2api/nuwin32/pcapi.cpp
-#define _WIN32_WINNT 0x0501 // NOLINT(readability-identifier-naming)
-#define _WIN32_IE 0x0600    // NOLINT(readability-identifier-naming)
+#define _WIN32_WINNT 0x0501
+#define _WIN32_IE 0x0600
 /* The game's newer Platform SDK declares VerSetConditionMask NTSYSAPI (dllimport); ours
  * doesn't, so its declaration is moved aside and the import declared here. */
 #define VerSetConditionMask VerSetConditionMask_PlatformSDK
