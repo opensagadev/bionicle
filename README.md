@@ -21,8 +21,8 @@ the exact bytes of the original `Bionicle.exe`.
 `src/` compiles function by function and is compared with the original. `make link` also makes a program of it, with a
 stand-in for each function and variable that is still missing.
 
-The source started from [matohero](https://github.com/ChristopherJMiller/matohero), Christopher Miller's decompilation of the
-same game, and nearly all of the matched code is his ([docs/credits.md](docs/credits.md)).
+The source is based on [matohero](https://github.com/ChristopherJMiller/matohero), Christopher Miller's decompilation of the
+same game ([docs/credits.md](docs/credits.md)).
 
 ## Quick start
 
